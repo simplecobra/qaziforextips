@@ -797,14 +797,36 @@ function s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function fmt(t,o){return t.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
 function h32(str,seed){var h=seed>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
-function cidOld(n,d,sc){var k=n.trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
-function cid(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-v2';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36),p=String(d).split('-');return 'QFT-'+p[0].slice(2)+p[1]+p[2]+'-'+('00'+sc).slice(-3)+'-'+((a+b).toUpperCase()+'00000000').slice(0,8)}
+var QB32='0123456789ABCDEFGHJKMNPQRSTVWXYZ',QNA=" ABCDEFGHIJKLMNOPQRSTUVWXYZ.-'";
+function qbits(v,n){var s=Number(v).toString(2);while(s.length<n)s='0'+s;return s}
+function qchk(b){return h32(b+'|qft-cert-v3',2166136261)&1048575}
+function cid(n,d,sc){n=String(n).replace(/\s+/g,' ').trim();var up=n.toUpperCase(),simple=up.length<=63,i;
+ for(i=0;i<up.length&&simple;i++)if(QNA.indexOf(up[i])<0)simple=false;
+ var p=String(d).split('-'),days=Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-Date.UTC(2026,0,1))/864e5);
+ var b=(simple?'00':'01')+qbits(days,13)+qbits(+sc,7);
+ if(simple){b+=qbits(up.length,6);for(i=0;i<up.length;i++)b+=qbits(QNA.indexOf(up[i]),5)}
+ else{var u=new TextEncoder().encode(n).slice(0,127);b+=qbits(u.length,7);for(i=0;i<u.length;i++)b+=qbits(u[i],8)}
+ b+=qbits(qchk(b),20);while(b.length%5)b+='0';var s='';for(i=0;i<b.length;i+=5)s+=QB32[parseInt(b.substr(i,5),2)];
+ return 'QFT-'+s.match(/.{1,5}/g).join('-')}
+function qdec(code){var s=String(code).toUpperCase().replace(/\s+/g,'').replace(/^QFT-?/,'').replace(/-/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'),b='',i;
+ if(s.length<8)return null;for(i=0;i<s.length;i++){var k=QB32.indexOf(s[i]);if(k<0)return null;b+=qbits(k,5)}
+ var pos=0;function rd(n){if(pos+n>b.length)throw 0;var v=parseInt(b.substr(pos,n),2);pos+=n;return v}
+ try{var ver=rd(2),days=rd(13),sc=rd(7),name='',L;
+  if(ver===0){L=rd(6);for(i=0;i<L;i++){var c=rd(5);if(c>=QNA.length)return null;name+=QNA[c]}
+   name=name.toLowerCase().replace(/(^|[ .\-'])([a-z])/g,function(m,a,c){return a+c.toUpperCase()})}
+  else if(ver===1){L=rd(7);var u=new Uint8Array(L);for(i=0;i<L;i++)u[i]=rd(8);name=new TextDecoder().decode(u)}
+  else return null;
+  var body=b.substr(0,pos),ck=rd(20),rest=b.substr(pos);if(rest.length>=5||/1/.test(rest))return null;
+  if(qchk(body)!==ck)return {bad:true};
+  return {n:name,d:new Date(Date.UTC(2026,0,1)+days*864e5).toISOString().slice(0,10),s:sc,i:'QFT-'+s.match(/.{1,5}/g).join('-')}}catch(e){return null}}
+function cidOld(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
+function cidMid(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-v2';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36),p=String(d).split('-');return 'QFT-'+p[0].slice(2)+p[1]+p[2]+'-'+('00'+sc).slice(-3)+'-'+((a+b).toUpperCase()+'00000000').slice(0,8)}
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
 var Q=g('smc-quiz',{}),F=g('smc-final',{}),CERT=g('smc-cert',null);
 /* ---- verification mode ---- */
 var vp=new URLSearchParams(location.search).get('v');
-if(vp){var vb=$('ceVer');vb.hidden=false;try{var o=b64d(vp),ok=o.i===cid(o.n,o.d,o.s)||o.i===cidOld(o.n,o.d,o.s);
+if(vp){var vb=$('ceVer');vb.hidden=false;try{var o=b64d(vp),ok=o.i===cid(o.n,o.d,o.s)||o.i===cidOld(o.n,o.d,o.s)||o.i===cidMid(o.n,o.d,o.s);
  vb.querySelector('.ce-msg').className='ce-msg '+(ok?'ok':'no');vb.querySelector('.ce-msg').textContent=ok?U.ve_ok:U.ve_bad;
  vb.querySelector('dl').innerHTML='<dt>'+U.f_name+'</dt><dd></dd><dt>'+U.f_date+'</dt><dd>'+o.d+'</dd><dt>'+U.f_score+'</dt><dd>'+o.s+'%</dd><dt>'+U.f_id+'</dt><dd>'+o.i+'</dd>';
  vb.querySelector('dd').textContent=o.n;}catch(e){vb.querySelector('.ce-msg').className='ce-msg no';vb.querySelector('.ce-msg').textContent=U.ve_bad}
@@ -875,7 +897,7 @@ function show(c){draw(c.name,c.date,c.score,c.id,false);acts.hidden=false;nm.val
  $('ceWa').href='https://wa.me/?text='+encodeURIComponent(U.ce_share+C.hub+'\n'+v);
  $('ceFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(v);$('ceCopy').dataset.v=v}
 function certState(){var ok=passedFinal();$('ceLock').hidden=ok;$('ceForm').hidden=!ok;
- if(CERT&&ok){show(CERT)}else{document.fonts&&document.fonts.ready.then(function(){if(!(CERT&&ok))draw('Your Name',today(),'85','QFT-YYMMDD-085-XXXXXXXX',true)})}}
+ if(CERT&&ok){var nid=cid(CERT.name,CERT.date,CERT.score);if(CERT.id!==nid){CERT.id=nid;s('smc-cert',CERT)}show(CERT)}else{document.fonts&&document.fonts.ready.then(function(){if(!(CERT&&ok))draw('Your Name',today(),'85','QFT-XXXXX-XXXXX-XXXXX-XXXXX',true)})}}
 mk.addEventListener('click',function(){var n=nm.value.replace(/\s+/g,' ').trim();if(n.length<3){nm.focus();return}
  var d=today();CERT={name:n,date:d,score:F.score,id:cid(n,d,F.score)};s('smc-cert',CERT);document.fonts.ready.then(function(){show(CERT)})});
 $('cePng').addEventListener('click',function(){var a=document.createElement('a');a.download='SMC-Certificate-'+(CERT?CERT.name.replace(/\W+/g,'-'):'sample')+'.png';a.href=cv.toDataURL('image/png');a.click()});
