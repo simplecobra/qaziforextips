@@ -49,9 +49,18 @@ window.SITE = {
       button: "Free download"
     },
     {
+      name: "QFT SMC Indicator (Teacher Mode)",
+      type: "Free indicator",
+      badge: "NEW v2.32",
+      text: "Free MT5 SMC indicator that marks the chart and teaches you: click any label for a full lesson, setup cards with a 0-10 score and an entry checklist. English + Roman Urdu.",
+      points: ["Teacher Mode on every label", "Setup card with score + entry checklist", "Sessions, killzones, HTF zones"],
+      link: "smc-indicator-mt5.html",
+      button: "Free download"
+    },
+    {
       name: "QFT TradingView Chart",
       type: "Free indicator",
-      badge: "NEW v1.55",
+      badge: "v1.55",
       text: "Free MT5 indicator that makes your chart look and work like TradingView: TV candles, legend and movement, 38 drawing tools and the Long / Short Position tool with lot size.",
       points: ["TradingView Light & Dark + TV movement", "38 drawing tools, a menu for each", "Long / Short position with lot size"],
       link: "tradingview-chart-for-mt5.html",
