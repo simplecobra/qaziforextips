@@ -1,10 +1,11 @@
-import re, sys, json, html, urllib.request, urllib.parse, concurrent.futures as cf
+import re, sys, json, html, ssl, urllib.request, urllib.parse, concurrent.futures as cf
+CTX=ssl.create_default_context(); CTX.check_hostname=False; CTX.verify_mode=ssl.CERT_NONE
 UA={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36","Accept-Language":"en"}
 EM=re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 BAD=re.compile(r"(example\.|sentry|wixpress|\.png|\.jpg|\.webp|\.gif|\.svg|domain\.com|email\.com|yourname|u003e|@2x|@3x)",re.I)
 def get(u):
     try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20)
+        r=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20,context=CTX)
         return r.read(800000).decode("utf-8","ignore"),r.geturl(),r.status
     except Exception as e:
         return "",u,str(e)[:60]
@@ -26,7 +27,7 @@ def scan(u):
     h,final,st=get(u); es=emails(h); pr,dof=hints(h); tried=[]
     if not es:
         p=urllib.parse.urlparse(final if final else u); base=f"{p.scheme}://{p.netloc}"
-        for path in ["/contact","/contact-us","/contact-us/","/about","/about-us","/advertise"]:
+        for path in ["/write-for-us/","/contact/","/contact-us/","/contact-us-2/","/about/","/about-us/","/advertise/","/advertise-with-us/","/submit/"]:
             h2,_,_=get(base+path); tried.append(path)
             es=emails(h2)
             if es: break
