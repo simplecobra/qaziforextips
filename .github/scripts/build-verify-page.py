@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds verify-certificate.html (public SMC certificate checker) from about.html's head/header/footer,
-and adds the slim "Verify certificate" bar at the very top of every page (idempotent, marker id="qft-vbar").
+and the short /verify redirect (printed on certificates). The old sitewide bar is removed (button now only on the certificate pages).
 
 Run from the repo root:  python3 .github/scripts/build-verify-page.py
 """
@@ -9,8 +9,8 @@ import glob, json, re
 SITE = "https://qaziforextips.com"
 URL = SITE + "/verify-certificate.html"
 TITLE = "Verify SMC Certificate | Qazi Forex Tips Certificate Check"
-DESC = ("Check if a Qazi Forex Tips SMC course certificate is genuine. Paste the verification link or enter the "
-        "name, date, score and certificate ID to verify it in seconds.")
+DESC = ("Check if a Qazi Forex Tips SMC course certificate is genuine. Enter the certificate code and the name "
+        "printed on it, or paste the verification link, and verify it in seconds.")
 
 LD = [
     {"@context": "https://schema.org", "@type": "WebPage", "@id": URL + "#page", "url": URL, "name": TITLE,
@@ -25,7 +25,7 @@ LD = [
         {"@type": "ListItem", "position": 3, "name": "Verify certificate", "item": URL}]},
     {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": "How do I verify a Qazi Forex Tips certificate?",
-         "acceptedAnswer": {"@type": "Answer", "text": "Ask the student for the verification link printed with the certificate and paste it on this page, or type the name, date, final exam score and certificate ID exactly as written on the certificate. The page shows Valid if the details match the ID."}},
+         "acceptedAnswer": {"@type": "Answer", "text": "Open qaziforextips.com/verify, type the certificate code and the name exactly as printed on the certificate, and press Verify. The page shows Valid if the name matches the code. A verification link from the student works too."}},
         {"@type": "Question", "name": "What does Invalid mean?",
          "acceptedAnswer": {"@type": "Answer", "text": "The name, date, score or ID was changed or typed wrongly. Check the spelling and the date first; if it is still Invalid, the certificate details have been altered."}},
         {"@type": "Question", "name": "Is the SMC certificate a licence?",
@@ -64,35 +64,38 @@ MAIN = r"""<main id="top">
 <section class="vc"><div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> › <a href="smc-course.html">SMC Course</a> › Verify certificate</div>
   <h1>Verify a Qazi Forex Tips Certificate</h1>
-  <p class="ur" lang="ur">سرٹیفکیٹ اصلی ہے یا نہیں؟ یہاں چیک کریں۔ ویری فکیشن لنک پیسٹ کریں یا سرٹیفکیٹ کی تفصیل لکھیں۔</p>
+  <p class="ur" lang="ur">سرٹیفکیٹ اصلی ہے یا نہیں؟ سرٹیفکیٹ پر لکھا کوڈ اور نام نیچے لکھیں اور ویری فائی کا بٹن دبائیں۔</p>
   <p class="lead">Anyone can check here whether an SMC course certificate is genuine: a student, an employer, a prop firm or a group member. No sign-up needed.</p>
 
   <div class="vc-res" id="vcRes" hidden aria-live="polite"></div>
 
   <div class="vc-card">
-    <h2>Option 1: paste the verification link</h2>
-    <p class="s">Every certificate comes with a verification link. Ask the student for it and paste it below.</p>
-    <label for="vcLink">Verification link</label>
-    <input id="vcLink" type="url" inputmode="url" autocomplete="off" placeholder="https://qaziforextips.com/smc-certificate-en.html?v=...">
-    <button class="btn gold go" id="vcLinkBtn" type="button">Verify link</button>
-  </div>
-
-  <div class="vc-card">
-    <h2>Option 2: type the certificate details</h2>
-    <p class="s">Only have the certificate image? Type the details exactly as they appear on it.</p>
+    <h2>Enter the certificate code</h2>
+    <p class="s">Type the code printed on the certificate (next to "ID") and the name exactly as written on it.</p>
     <div class="g2">
+      <div><label for="vcId">Certificate code</label><input id="vcId" autocomplete="off" spellcheck="false" placeholder="QFT-261129-085-XXXXXXXX" style="text-transform:uppercase"></div>
       <div><label for="vcName">Name on certificate</label><input id="vcName" autocomplete="off" placeholder="e.g. Ali Raza"></div>
-      <div><label for="vcId">Certificate ID</label><input id="vcId" autocomplete="off" placeholder="QFT-SMC-XXXXXXXXXXXX" style="text-transform:uppercase"></div>
+    </div>
+    <div class="g2" id="vcOld" hidden>
       <div><label for="vcDate">Date on certificate</label><input id="vcDate" type="date"></div>
       <div><label for="vcScore">Final exam score (%)</label><input id="vcScore" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 85"></div>
     </div>
-    <button class="btn gold go" id="vcFormBtn" type="button">Verify details</button>
+    <p class="s" id="vcOldNote" hidden style="margin-top:10px">This is an older certificate code (QFT-SMC-…). Please also enter the date and the final exam score shown on it.</p>
+    <button class="btn gold go" id="vcFormBtn" type="button">Verify certificate</button>
+  </div>
+
+  <div class="vc-card">
+    <h2>Or paste the verification link</h2>
+    <p class="s">The student can also share a verification link from the certificate page. Paste it here.</p>
+    <label for="vcLink">Verification link</label>
+    <input id="vcLink" type="url" inputmode="url" autocomplete="off" placeholder="https://qaziforextips.com/verify-certificate.html?v=...">
+    <button class="btn gold go" id="vcLinkBtn" type="button">Verify link</button>
   </div>
 
   <div class="vc-card">
     <h2>How the check works</h2>
     <ol class="steps">
-      <li>The certificate ID is made from the student's name, the date and the final exam score.</li>
+      <li>The certificate code is made from the student's name, the date and the final exam score, so a code only matches its own name.</li>
       <li><b>Valid</b> means the name, date and score match the ID: nothing on the certificate was changed.</li>
       <li><b>Invalid</b> means a detail was changed or typed wrongly. Check the spelling and date first.</li>
       <li>To earn a certificate, a student passes all 38 lesson quizzes (70%+) and the 40-question final exam (80%+).</li>
@@ -102,7 +105,7 @@ MAIN = r"""<main id="top">
 
   <div class="vc-card faq">
     <h2>Questions</h2>
-    <details><summary>How do I verify a Qazi Forex Tips certificate?</summary><p>Paste the verification link, or type the name, date, score and ID exactly as written on the certificate, then press Verify.</p></details>
+    <details><summary>How do I verify a Qazi Forex Tips certificate?</summary><p>Go to qaziforextips.com/verify, type the certificate code and the name printed on the certificate, then press Verify.</p></details>
     <details><summary>What does Invalid mean?</summary><p>One of the details was changed or typed wrongly. Names are not case-sensitive, but spelling, the date and the score must match.</p></details>
     <details><summary>Is the certificate a licence?</summary><p>No. It shows the student studied all 38 SMC lessons and passed the final exam. It is not a licence or regulatory qualification.</p></details>
     <details><summary>Something looks wrong?</summary><p>Send the certificate to Dr. Qazi's team on WhatsApp +92-323-6700010 and we will check it.</p></details>
@@ -111,7 +114,9 @@ MAIN = r"""<main id="top">
 <script>
 (function(){
 function h32(str,seed){var h=seed>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
-function cid(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
+function cidOld(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
+function cid(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-v2';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36),p=String(d).split('-');return 'QFT-'+p[0].slice(2)+p[1]+p[2]+'-'+('00'+sc).slice(-3)+'-'+((a+b).toUpperCase()+'00000000').slice(0,8)}
+function match(o){return o.i===cid(o.n,o.d,o.s)||o.i===cidOld(o.n,o.d,o.s)}
 function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
 function nice(d){var p=String(d).split('-');if(p.length!==3)return d;return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
 var R=document.getElementById('vcRes');
@@ -120,15 +125,24 @@ function show(ok,o,msg){R.hidden=false;R.className='vc-res '+(ok?'ok':'no');R.in
  var p=document.createElement('p');p.textContent=msg;R.appendChild(p);
  if(o){var dl=document.createElement('dl');[['Name',o.n],['Date',nice(o.d)],['Final exam',o.s+'%'],['Certificate ID',o.i]].forEach(function(r){var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=r[0];dd.textContent=r[1];dl.appendChild(dt);dl.appendChild(dd)});R.appendChild(dl)}
  R.scrollIntoView({behavior:'smooth',block:'start'})}
-var OK='These details match the certificate ID. The certificate was issued by the Qazi Forex Tips SMC course page and nothing on it was changed.';
+var OK='The name matches this certificate code. The certificate was issued by the Qazi Forex Tips SMC course page and nothing on it was changed.';
 var BAD='The details and the certificate ID do not match. A detail may have been changed or typed wrongly.';
-function checkToken(t){try{var o=b64d(t);if(!o||!o.n||!o.d||o.s==null||!o.i)throw 0;show(o.i===cid(o.n,o.d,o.s),o,o.i===cid(o.n,o.d,o.s)?OK:BAD)}catch(e){show(false,null,'This is not a valid verification link. Copy the full link again from the student.')}}
+function checkToken(t){try{var o=b64d(t);if(!o||!o.n||!o.d||o.s==null||!o.i)throw 0;show(match(o),o,match(o)?OK:BAD)}catch(e){show(false,null,'This is not a valid verification link. Copy the full link again from the student.')}}
 function tokenFrom(s){s=String(s||'').trim();var m=s.match(/[?&]v=([A-Za-z0-9_\-]+)/);if(m)return m[1];if(/^[A-Za-z0-9_\-]{20,}$/.test(s))return s;return null}
 document.getElementById('vcLinkBtn').addEventListener('click',function(){var t=tokenFrom(document.getElementById('vcLink').value);if(!t){show(false,null,'Paste the full verification link (it contains "?v=").');return}checkToken(t)});
+var idIn=document.getElementById('vcId');
+function isOld(c){return /^QFT-SMC-/.test(c)}
+idIn.addEventListener('input',function(){var o=isOld(idIn.value.trim().toUpperCase());document.getElementById('vcOld').hidden=!o;document.getElementById('vcOldNote').hidden=!o});
 document.getElementById('vcFormBtn').addEventListener('click',function(){
- var n=document.getElementById('vcName').value.replace(/\s+/g,' ').trim(),i=document.getElementById('vcId').value.trim().toUpperCase(),d=document.getElementById('vcDate').value,s=document.getElementById('vcScore').value.trim();
- if(n.length<2||!i||!d||s===''){show(false,null,'Fill in all four fields: name, certificate ID, date and score.');return}
- var sc=parseInt(s,10),o={n:n,d:d,s:sc,i:i},ok=cid(n,d,sc)===i;show(ok,o,ok?OK:BAD)});
+ var i=idIn.value.replace(/\s+/g,'').toUpperCase(),n=document.getElementById('vcName').value.replace(/\s+/g,' ').trim();
+ if(!i||n.length<2){show(false,null,'Enter both the certificate code and the name printed on the certificate.');return}
+ if(isOld(i)){var d=document.getElementById('vcDate').value,s=document.getElementById('vcScore').value.trim();
+  if(!d||s===''){document.getElementById('vcOld').hidden=false;document.getElementById('vcOldNote').hidden=false;show(false,null,'For an older QFT-SMC code, also enter the date and final exam score shown on the certificate.');return}
+  var o={n:n,d:d,s:parseInt(s,10),i:i},ok=cidOld(n,d,o.s)===i;show(ok,o,ok?OK:BAD);return}
+ var m=i.match(/^QFT-(\d{2})(\d{2})(\d{2})-(\d{3})-([A-Z0-9]{8})$/);
+ if(!m){show(false,null,'This code is not in the right format. It looks like QFT-261129-085-AB12CD34. Check it on the certificate.');return}
+ var d='20'+m[1]+'-'+m[2]+'-'+m[3],sc=parseInt(m[4],10),o={n:n,d:d,s:sc,i:i},ok=cid(n,d,sc)===i;
+ show(ok,o,ok?OK:'The name and the certificate code do not match. Check the spelling of the name exactly as printed; if it still fails, the certificate details were changed.')});
 var q=new URLSearchParams(location.search).get('v');if(q){document.getElementById('vcLink').value=location.href;checkToken(q)}
 })();
 </script>
@@ -171,12 +185,17 @@ def build_page():
     open("verify-certificate.html", "w", encoding="utf-8").write(head + rest)
 
 
-def add_bar(h):
-    if 'id="qft-vbar"' in h or "<body" not in h:
-        return h
-    if 'id="qft-vbar-css"' not in h and "</head>" in h:
-        h = h.replace("</head>", BAR_CSS + "\n</head>", 1)
-    return re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + "\n" + BAR, h, count=1)
+def remove_bar(h):
+    """The sitewide bar was replaced (29 Nov 2026) by a button on the certificate pages only."""
+    h = h.replace(BAR_CSS + "\n", "").replace(BAR_CSS, "")
+    return h.replace("\n" + BAR, "").replace(BAR, "")
+
+
+REDIRECT = """<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Verify certificate | Qazi Forex Tips</title>
+<meta name="robots" content="noindex, follow"><link rel="canonical" href="https://qaziforextips.com/verify-certificate.html">
+<meta http-equiv="refresh" content="0; url=/verify-certificate.html"><script>location.replace('/verify-certificate.html'+location.search+location.hash)</script>
+</head><body><p><a href="/verify-certificate.html">Verify a Qazi Forex Tips certificate</a></p></body></html>
+"""
 
 
 if __name__ == "__main__":
@@ -186,7 +205,8 @@ if __name__ == "__main__":
         if f in SKIP:
             continue
         s = open(f, encoding="utf-8").read()
-        t = add_bar(s)
+        t = remove_bar(s)
         if t != s:
             open(f, "w", encoding="utf-8").write(t); n += 1
-    print("verify page built; bar added to", n, "pages")
+    open("verify.html", "w", encoding="utf-8").write(REDIRECT)
+    print("verify page + /verify redirect built; bar removed from", n, "pages")

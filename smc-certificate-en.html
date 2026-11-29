@@ -740,10 +740,8 @@ document.querySelectorAll('.smc-prac').forEach(function(z){var t=JSON.parse(z.da
 :root[data-theme="light"] footer{background:#2a0a10;color:#d9b9be;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
 :root[data-theme="light"] footer a{color:#fff}
 </style>
-<style id="qft-vbar-css">.qft-vbar{background:#1a1214;color:#f3e6c4;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;padding:7px 12px;position:relative;z-index:60}.qft-vbar a{color:#ffd76a;text-decoration:none;border:1px solid rgba(255,215,106,.55);border-radius:999px;padding:3px 11px;margin-left:8px;display:inline-block}.qft-vbar a:hover{background:#ffd76a;color:#1a1214}@media(max-width:520px){.qft-vbar span{display:none}.qft-vbar a{margin-left:0}}@media print{.qft-vbar{display:none}}</style>
 </head>
 <body>
-<div class="qft-vbar" id="qft-vbar"><span>🎓 Got a Qazi Forex Tips certificate?</span><a href="/verify-certificate.html">✓ Verify Certificate</a></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="index.html"><img src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128"><b>Qazi Forex Tips</b></a>
   <nav class="nav" id="nav" aria-label="Main"><a href="index.html">Home</a><a href="youtube.html">Courses</a><a href="smc-course-en.html" style="color:var(--ink)">SMC</a><a href="free-mt5-tools.html">Free Tools</a><a href="group-qa.html">Sawal Jawab</a><a href="simulator.html">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="index.html#faq">FAQ</a></nav>
@@ -761,7 +759,7 @@ document.querySelectorAll('.smc-prac').forEach(function(z){var t=JSON.parse(z.da
   <p class="smc-sub">Free Smart Money Concepts course certificate</p>
   <p class="smc-leade" lang="en">Finished the 38 lessons of the SMC course? Prove it. Pass every lesson quiz, score 80% in the 40-question final exam and download a free certificate with your name. Add it to LinkedIn or share it with the group.</p>
   <div class="byline smc-by"><img src="img/smc/dr-qazi-96.webp" alt="Dr. Qazi Abdul Basit" width="46" height="46"><div>Course by <a href="about.html" rel="author"><b>Dr. Qazi Abdul Basit</b></a>, Ph.D · Forex &amp; Gold trader since 2013<br>Updated 22 November 2026</div></div>
-</div><figure class="qa-art"><img src="img/smc/smc-certificate.webp" srcset="img/smc/smc-certificate-540.webp 540w, img/smc/smc-certificate.webp 1080w" sizes="(min-width:1000px) 420px, 100vw" width="1080" height="1350" alt="Free SMC Course with Certificate | Final Exam | Qazi Forex Tips" fetchpriority="high" decoding="async"></figure></div></section>
+</div><figure class="qa-art"><a class="ce-vbtn" href="verify-certificate.html" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;padding:13px 18px;border-radius:14px;background:#7a1426;color:#fff;font-weight:700;font-size:17px;text-decoration:none;border:2px solid #d4a017;box-shadow:0 8px 22px rgba(122,20,38,.18)">✓ Verify a Certificate</a><img src="img/smc/smc-certificate.webp" srcset="img/smc/smc-certificate-540.webp 540w, img/smc/smc-certificate.webp 1080w" sizes="(min-width:1000px) 420px, 100vw" width="1080" height="1350" alt="Free SMC Course with Certificate | Final Exam | Qazi Forex Tips" fetchpriority="high" decoding="async"></figure></div></section>
 <div class="wrap ls-body">
   <article class="ls-art smc-art ce-art en-art" lang="en">
     <section class="ce-box ce-ver" id="ceVer" hidden><h2>Certificate verification</h2><div class="ce-msg"></div><dl></dl><p class="smc-note">Note: this is an educational certificate of completion, not a licence or regulatory qualification. Course progress is recorded in the learner's own browser.</p></section>
@@ -799,13 +797,14 @@ function s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function $(id){return document.getElementById(id)}
 function fmt(t,o){return t.replace(/\{(\w+)\}/g,function(_,k){return o[k]})}
 function h32(str,seed){var h=seed>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
-function cid(n,d,sc){var k=n.trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
+function cidOld(n,d,sc){var k=n.trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-2026';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36);return ('QFT-SMC-'+(a+b).toUpperCase()).slice(0,20)}
+function cid(n,d,sc){var k=String(n).trim().toLowerCase()+'|'+d+'|'+sc+'|qft-smc-v2';var a=h32(k,2166136261).toString(36),b=h32(k,3735928559).toString(36),p=String(d).split('-');return 'QFT-'+p[0].slice(2)+p[1]+p[2]+'-'+('00'+sc).slice(-3)+'-'+((a+b).toUpperCase()+'00000000').slice(0,8)}
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
 var Q=g('smc-quiz',{}),F=g('smc-final',{}),CERT=g('smc-cert',null);
 /* ---- verification mode ---- */
 var vp=new URLSearchParams(location.search).get('v');
-if(vp){var vb=$('ceVer');vb.hidden=false;try{var o=b64d(vp),ok=o.i===cid(o.n,o.d,o.s);
+if(vp){var vb=$('ceVer');vb.hidden=false;try{var o=b64d(vp),ok=o.i===cid(o.n,o.d,o.s)||o.i===cidOld(o.n,o.d,o.s);
  vb.querySelector('.ce-msg').className='ce-msg '+(ok?'ok':'no');vb.querySelector('.ce-msg').textContent=ok?U.ve_ok:U.ve_bad;
  vb.querySelector('dl').innerHTML='<dt>'+U.f_name+'</dt><dd></dd><dt>'+U.f_date+'</dt><dd>'+o.d+'</dd><dt>'+U.f_score+'</dt><dd>'+o.s+'%</dd><dt>'+U.f_id+'</dt><dd>'+o.i+'</dd>';
  vb.querySelector('dd').textContent=o.n;}catch(e){vb.querySelector('.ce-msg').className='ce-msg no';vb.querySelector('.ce-msg').textContent=U.ve_bad}
@@ -864,19 +863,19 @@ function draw(name,date,score,id,sample){var x=cv.getContext('2d'),W=cv.width,H=
  x.textAlign='left';x.fillStyle='#ffffff';x.font='italic 44px Georgia,serif';x.fillText('Dr. Qazi Abdul Basit',190,1060);
  x.strokeStyle='#d4af37';x.beginPath();x.moveTo(190,1080);x.lineTo(640,1080);x.stroke();x.fillStyle='#c9d3e6';x.font='26px "Source Sans 3",Arial';x.fillText('Founder, Qazi Forex Tips · Educator since 2013',190,1120);
  x.textAlign='right';x.fillStyle='#ffffff';x.font='600 30px "Source Sans 3",Arial';x.fillText('Date: '+prettyDate(date),W-190,1060);x.fillText('ID: '+id,W-190,1105);
- x.fillStyle='#8fa0c0';x.font='24px "Source Sans 3",Arial';x.fillText('Verify: qaziforextips.com/smc-certificate',W-190,1145);
+ x.fillStyle='#8fa0c0';x.font='24px "Source Sans 3",Arial';x.fillText('Verify at qaziforextips.com/verify',W-190,1145);
  x.textAlign='center';x.beginPath();x.arc(W/2,1075,92,0,7);x.fillStyle='#d4af37';x.fill();x.beginPath();x.arc(W/2,1075,74,0,7);x.strokeStyle='#0b1730';x.lineWidth=4;x.stroke();
  x.fillStyle='#0b1730';x.font='800 40px "Saira Condensed",Arial';x.fillText('SMC',W/2,1072);x.font='700 20px "Source Sans 3",Arial';x.fillText('CERTIFIED',W/2,1102);
  x.fillStyle='#6f7f9f';x.font='20px "Source Sans 3",Arial';x.fillText('Educational certificate of completion. Not a licence or regulatory qualification.',W/2,H-100);
  if(sample){x.save();x.translate(W/2,H/2);x.rotate(-0.35);x.fillStyle='rgba(229,83,95,.28)';x.font='800 220px "Saira Condensed",Arial';x.fillText('SAMPLE',0,60);x.restore()}}
-function vlink(c){return C.url+'?v='+b64e({n:c.name,d:c.date,s:c.score,i:c.id})}
+function vlink(c){return 'https://qaziforextips.com/verify-certificate.html?v='+b64e({n:c.name,d:c.date,s:c.score,i:c.id})}
 function show(c){draw(c.name,c.date,c.score,c.id,false);acts.hidden=false;nm.value=c.name;nm.disabled=true;mk.hidden=true;
  var v=vlink(c),dp=c.date.split('-');
  $('ceLi').href='https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name='+encodeURIComponent('Smart Money Concepts (SMC) Course')+'&organizationName='+encodeURIComponent('Qazi Forex Tips')+'&issueYear='+dp[0]+'&issueMonth='+(+dp[1])+'&certId='+encodeURIComponent(c.id)+'&certUrl='+encodeURIComponent(v);
  $('ceWa').href='https://wa.me/?text='+encodeURIComponent(U.ce_share+C.hub+'\n'+v);
  $('ceFb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(v);$('ceCopy').dataset.v=v}
 function certState(){var ok=passedFinal();$('ceLock').hidden=ok;$('ceForm').hidden=!ok;
- if(CERT&&ok){show(CERT)}else{document.fonts&&document.fonts.ready.then(function(){if(!(CERT&&ok))draw('Your Name',today(),'85','QFT-SMC-XXXXXXXXXX',true)})}}
+ if(CERT&&ok){show(CERT)}else{document.fonts&&document.fonts.ready.then(function(){if(!(CERT&&ok))draw('Your Name',today(),'85','QFT-YYMMDD-085-XXXXXXXX',true)})}}
 mk.addEventListener('click',function(){var n=nm.value.replace(/\s+/g,' ').trim();if(n.length<3){nm.focus();return}
  var d=today();CERT={name:n,date:d,score:F.score,id:cid(n,d,F.score)};s('smc-cert',CERT);document.fonts.ready.then(function(){show(CERT)})});
 $('cePng').addEventListener('click',function(){var a=document.createElement('a');a.download='SMC-Certificate-'+(CERT?CERT.name.replace(/\W+/g,'-'):'sample')+'.png';a.href=cv.toDataURL('image/png');a.click()});
