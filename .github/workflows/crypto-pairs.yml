@@ -1,0 +1,29 @@
+name: Crypto pairs list for the Live Market chart
+# Once a week: refreshes data/crypto-pairs.json (new Binance listings in, delisted coins out).
+on:
+  schedule:
+    - cron: "23 3 * * 1"   # Monday 08:23 PKT
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: crypto-pairs
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the list
+        run: python3 .github/scripts/build-crypto-pairs.py
+      - name: Commit if anything changed
+        run: |
+          if git diff --quiet -- data/crypto-pairs.json; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/crypto-pairs.json
+          git commit -m "Update crypto pairs list (automatic)"
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done

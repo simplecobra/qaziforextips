@@ -16,6 +16,9 @@
     { id: "XRPUSD", name: "XRP · XRP/USD", bin: "XRPUSDT", dp: 4 },
     { id: "DOGEUSD", name: "Dogecoin · DOGE/USD", bin: "DOGEUSDT", dp: 5 }
   ];
+  var NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", LINK: "Chainlink", AVAX: "Avalanche", DOT: "Polkadot", LTC: "Litecoin", BCH: "Bitcoin Cash", SHIB: "Shiba Inu", PEPE: "Pepe", TON: "Toncoin", SUI: "Sui", NEAR: "NEAR", UNI: "Uniswap", XLM: "Stellar", ATOM: "Cosmos", APT: "Aptos", ARB: "Arbitrum", OP: "Optimism", FIL: "Filecoin", ICP: "Internet Computer", ETC: "Ethereum Classic", HBAR: "Hedera", AAVE: "Aave", INJ: "Injective", TAO: "Bittensor", WLD: "Worldcoin", FET: "Fetch.ai", RENDER: "Render", HYPE: "Hyperliquid", ZEC: "Zcash", TRUMP: "Official Trump", ENA: "Ethena", SEI: "Sei", TIA: "Celestia", BONK: "Bonk", FLOKI: "Floki", WIF: "dogwifhat", ALGO: "Algorand", VET: "VeChain", SAND: "The Sandbox", MANA: "Decentraland", AXS: "Axie Infinity", GALA: "Gala", DASH: "Dash", NEO: "NEO", XTZ: "Tezos", EGLD: "MultiversX", KSM: "Kusama", QNT: "Quant", CAKE: "PancakeSwap", CRV: "Curve", LDO: "Lido DAO", MKR: "Maker", ONDO: "Ondo", JUP: "Jupiter", PENDLE: "Pendle", STX: "Stacks", IMX: "Immutable", GRT: "The Graph", RUNE: "THORChain", POL: "Polygon", CHZ: "Chiliz", ENS: "ENS", COMP: "Compound", SNX: "Synthetix", YFI: "yearn.finance", "1INCH": "1inch", LUNC: "Terra Classic", LUNA: "Terra" };
+  function mk(b, dp) { return { id: b + "USD", name: (NAMES[b] || b) + " · " + b + "/USD", bin: b + "USDT", dp: dp == null ? 4 : dp, base: b }; }
+  var listLoaded = false;
   var TFS = [["1m", 60], ["5m", 300], ["15m", 900], ["1h", 3600], ["4h", 14400], ["1d", 86400]];
   var REST = ["https://data-api.binance.vision", "https://api.binance.com"];
   var WSS = ["wss://data-stream.binance.vision/ws/", "wss://stream.binance.com:9443/ws/"];
@@ -32,7 +35,9 @@
 
   /* ---------- state ---------- */
   var qs = new URLSearchParams(location.search);
-  var sym = SYMS.filter(function (s) { return s.id === (qs.get("symbol") || store("qlc-sym") || root.getAttribute("data-symbol") || "XAUUSD").toUpperCase(); })[0] || SYMS[0];
+  var want = String(qs.get("symbol") || store("qlc-sym") || root.getAttribute("data-symbol") || "XAUUSD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function findSym(id) { return SYMS.filter(function (s) { return s.id === id; })[0]; }
+  var sym = findSym(want) || SYMS[0];
   var tf = TFS.filter(function (x) { return x[0] === (qs.get("tf") || store("qlc-tf") || "15m"); })[0] || TFS[2];
   var ind = { ema20: true, ema50: true, ema200: false, vol: true, rsi: false };
   try { var si = JSON.parse(store("qlc-ind") || "null"); if (si) for (var k in ind) if (k in si) ind[k] = !!si[k]; } catch (e) {}
@@ -56,7 +61,7 @@
   function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
     '<div class="qlc-top">' +
-      '<select class="qlc-sym" aria-label="Symbol">' + SYMS.map(function (s) { return '<option value="' + s.id + '">' + s.id + " — " + s.name + "</option>"; }).join("") + "</select>" +
+      '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + TFS.map(function (x) { return '<button type="button" data-tf="' + x[0] + '">' + x[0].toUpperCase() + "</button>"; }).join("") + "</div>" +
       '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><span data-l="ind"></span> ▾</button><div class="qlc-indm" hidden>' +
         [["ema20", "EMA 20"], ["ema50", "EMA 50"], ["ema200", "EMA 200"], ["vol", "Volume"], ["rsi", "RSI 14"]].map(function (x) { return '<label><input type="checkbox" data-ind="' + x[0] + '"> ' + x[1] + "</label>"; }).join("") +
@@ -214,7 +219,8 @@
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
     root.querySelectorAll("[data-tf]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tf") === tf[0]); });
-    $(".qlc-sym").value = sym.id;
+    $(".qlc-symb b").textContent = sym.id;
+    try { var u = new URL(location.href); if (sym.id === "XAUUSD") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[0] + "&limit=1000").then(function (rows) {
       if (my !== gen) return;
       raw = rows.map(function (x) { return { time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4], vol: +x[5] }; });
@@ -410,7 +416,34 @@
   root.querySelectorAll("[data-tool]").forEach(function (b) { b.addEventListener("click", function () { setTool(b.getAttribute("data-tool")); }); });
   root.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
   root.querySelectorAll("[data-tf]").forEach(function (b) { b.addEventListener("click", function () { tf = TFS.filter(function (x) { return x[0] === b.getAttribute("data-tf"); })[0]; store("qlc-tf", tf[0]); load(); }); });
-  $(".qlc-sym").addEventListener("change", function () { sym = SYMS.filter(function (s) { return s.id === this.value; }, this)[0]; store("qlc-sym", sym.id); load(); });
+  /* symbol picker: gold + every Binance crypto/USDT pair (list file is ~4 KB, loaded once) */
+  var symb = $(".qlc-symb"), pm = $(".qlc-pm"), q = $(".qlc-q"), list = $(".qlc-list");
+  function fmtVolRank(i) { return "#" + i; }
+  function renderList() {
+    var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), html = "", n = 0;
+    SYMS.forEach(function (s, i) {
+      if (t && s.id.indexOf(t) < 0 && s.name.toUpperCase().indexOf(t) < 0) return;
+      if (n++ > 400) return;
+      html += '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + s.id + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + (s.gold ? "Gold" : fmtVolRank(i)) + "</i></button>";
+    });
+    list.innerHTML = html || '<p class="qlc-none">No match</p>';
+  }
+  function openPick(o) { pm.hidden = !o; symb.setAttribute("aria-expanded", o); if (o) { q.value = ""; renderList(); setTimeout(function () { q.focus(); }, 0); } }
+  function choose(id) { var s2 = findSym(id); if (!s2) return; sym = s2; store("qlc-sym", sym.id); openPick(false); load(); }
+  symb.addEventListener("click", function (e) { e.stopPropagation(); openPick(pm.hidden); });
+  q.addEventListener("input", renderList);
+  q.addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = list.querySelector("[data-s]"); if (b) choose(b.getAttribute("data-s")); } if (e.key === "Escape") openPick(false); });
+  list.addEventListener("click", function (e) { var b = e.target.closest("[data-s]"); if (b) choose(b.getAttribute("data-s")); });
+  document.addEventListener("click", function (e) { if (!pm.hidden && !pm.contains(e.target) && e.target !== symb) openPick(false); });
+  function loadList() {
+    return fetch("data/crypto-pairs.json?v=" + new Date().toISOString().slice(0, 10)).then(function (r) { return r.json(); }).then(function (j) {
+      var have = {}; SYMS.forEach(function (s) { have[s.id] = 1; });
+      var top = [SYMS[0]], seen = {};
+      j.pairs.forEach(function (p) { var s2 = findSym(p[0] + "USD") || mk(p[0], p[1]); if (have[s2.id]) s2.dp = p[1]; if (!seen[s2.id]) { seen[s2.id] = 1; top.push(s2); } });
+      SYMS.forEach(function (s2) { if (!seen[s2.id] && !s2.gold) top.push(s2); });
+      SYMS = top; listLoaded = true; if (!pm.hidden) renderList();
+    }).catch(function () {});
+  }
   var indb = $(".qlc-indb"), indm = $(".qlc-indm");
   indb.addEventListener("click", function (e) { e.stopPropagation(); indm.hidden = !indm.hidden; indb.setAttribute("aria-expanded", !indm.hidden); });
   document.addEventListener("click", function (e) { if (!indm.hidden && !indm.contains(e.target)) { indm.hidden = true; indb.setAttribute("aria-expanded", "false"); } });
@@ -440,5 +473,7 @@
     requestAnimationFrame(frame);
   })();
 
-  setTool("cursor"); setLang(lang); load();
+  setTool("cursor"); setLang(lang);
+  if (findSym(want)) { load(); loadList(); }
+  else loadList().then(function () { sym = findSym(want) || SYMS[0]; load(); });
 })();
