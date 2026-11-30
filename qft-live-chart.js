@@ -34,7 +34,7 @@
     ["USDPKR", "FX_IDC:USDPKR", "US Dollar / Pakistani Rupee", "fx"], ["USDINR", "FX_IDC:USDINR", "US Dollar / Indian Rupee", "fx"],
     ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold spot (broker feed)", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
     ["USOIL", "TVC:USOIL", "WTI Crude Oil", "energy"], ["UKOIL", "TVC:UKOIL", "Brent Crude Oil", "energy"],
-    ["DXY", "TVC:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
+    ["DXY", "CAPITALCOM:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
     ["SPX500", "OANDA:SPX500USD", "S&P 500", "index"], ["GER40", "OANDA:DE30EUR", "Germany 40 (DAX)", "index"], ["UK100", "OANDA:UK100GBP", "UK 100 (FTSE)", "index"], ["JPN225", "OANDA:JP225USD", "Japan 225 (Nikkei)", "index"]
   ].map(function (x) { return { id: x[0], tv: x[1], name: x[2] + " · " + x[0], grp: x[3] }; });
   /* [id, nominal seconds, label, Binance interval, months per bar (0 = fixed length), name, group] */
