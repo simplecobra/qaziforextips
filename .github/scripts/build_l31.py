@@ -98,5 +98,8 @@ s = re.sub(r'<div class="ls-faq"><h2>Questions</h2>.*?</div>', '<div class="ls-f
 s = re.sub(r'<figure class="ls-summary".*?</figure>\n', '', s, 1, flags=re.S)
 s = re.sub(r'<div class="rel">.*?</div>', '<div class="rel"><a href="lesson-lot-size-pip-value-calculation.html"><small>Forex Basics</small><span>Lesson 2.2: Lot size and pip value</span></a><a href="guide-what-is-leverage.html"><small>Guide</small><span>Leverage and margin guide</span></a><a href="lot-size-calculator.html"><small>Free tool</small><span>Lot size calculator for forex and gold (XAUUSD)</span></a><a href="lesson-swap-commission-spread-trading-costs.html"><small>Forex Basics</small><img src="https://i.ytimg.com/vi/1Mp7pupVcmk/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>Lesson 2.4: Trade costs: spread, commission, swap and slippage</span></a></div>', s, 1, flags=re.S)
 s = re.sub(r'<nav class="pn" aria-label="Lessons">.*?</nav>', '<nav class="pn" aria-label="Lessons"><a href="lesson-swap-commission-spread-trading-costs.html"><small>‹ Previous lesson</small><b>Trade costs: spread, commission, swap and slippage (Lesson 2.4)</b></a><a class="nx" href="forex-basics-course.html"><small>Next lesson ›</small><b>Margin, free margin and equity (Lesson 3.2)</b></a></nav>', s, 1, flags=re.S)
+s = re.sub(r'(<link rel="canonical" href=")[^"]*', r'\g<1>'+URL, s, count=1)
+s = re.sub(r'(<meta property="og:url" content=")[^"]*', r'\g<1>'+URL, s, count=1)
+assert f'<link rel="canonical" href="{URL}"' in s, 'canonical mismatch'
 open(OUT, 'w', encoding='utf-8').write(s)
 print('ok', len(s), s.count(VID), s.count(old_vid))
