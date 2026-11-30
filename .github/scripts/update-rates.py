@@ -52,6 +52,18 @@ def currency_api():
     return None
 
 
+def kitco_mid(sym):
+    """Kitco spot: 'AU,USD,OUNCE,<time ET>,bid,mid,ask,...' (keyless, real time)."""
+    req = urllib.request.Request("https://proxy.kitco.com/getPM?symbol=%s&currency=USD" % sym,
+                                 headers={"User-Agent": "Mozilla/5.0 (compatible; " + UA + ")"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        f = r.read().decode("utf-8", "replace").strip().split(",")
+    v = float(f[5])
+    if not v > 0:
+        raise ValueError("bad Kitco value")
+    return v
+
+
 def ok(v, lo, hi):
     return isinstance(v, (int, float)) and lo < v < hi
 
@@ -98,12 +110,17 @@ def fetch(old):
         out["pkr_prev"] = prev[-1]["pkr"] if prev else out["pkr"]
         src.append("Binance PAXG/USDT (live gold)" if live else "Currency-API (daily reference)")
         src.append("Currency-API (USD/PKR, daily)")
-    # Silver: gold-api.com is live and keyless; Currency-API (once a day) is the fallback
+    # Silver: Kitco spot (real time), then gold-api.com (lags 20-30 min), then Currency-API (once a day)
     try:
-        out["silver"] = float(get("https://api.gold-api.com/price/XAG")["price"])
-        src.append("gold-api.com (XAG)")
-    except Exception as e:
-        print("gold-api silver failed:", e)
+        out["silver"] = kitco_mid("AG")
+        src.append("Kitco (XAG)")
+    except Exception as e0:
+        print("Kitco silver failed:", e0)
+        try:
+            out["silver"] = float(get("https://api.gold-api.com/price/XAG")["price"])
+            src.append("gold-api.com (XAG)")
+        except Exception as e:
+            print("gold-api silver failed:", e)
         if cur and cur.get("xag"):
             out["silver"] = 1 / cur["xag"]
             src.append("Currency-API (XAG, daily)")

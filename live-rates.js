@@ -1,7 +1,7 @@
 /* Live rates in the visitor's browser.
    The pages already carry the numbers written by the GitHub job (data/rates.json, for Google).
-   This script fetches the newest Gold / Silver (gold-api.com) and Bitcoin (CoinGecko) prices when the
-   page opens and every 2 minutes, and rewrites the numbers on the page. USD/PKR comes from data/rates.json
+   This script fetches the newest Gold / Silver (Kitco spot; gold-api.com fallback) and Bitcoin (CoinGecko) prices when the
+   page opens, every minute and whenever the tab is shown again, and rewrites the numbers on the page. USD/PKR comes from data/rates.json
    (Twelve Data). If a source fails, the written numbers simply stay. */
 (function () {
   var OZ = 31.1034768, TOLA = 11.6638038, KAR = [["24K", 24], ["22K", 22], ["21K", 21], ["18K", 18]];
@@ -15,9 +15,20 @@
   var cls = function (v) { return v >= 0 ? "up" : "down"; };
   var pkt = function (d) { return d.toLocaleString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", ",") + " PKT"; };
   function get(url) { return fetch(url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  /* Kitco spot (bid, mid, ask) - real-time; gold-api.com lagged the market by 20-30 minutes (30 Nov 2026). */
+  function kitco(sym) {
+    return fetch("https://proxy.kitco.com/getPM?symbol=" + sym + "&currency=USD", { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw 0; return r.text();
+    }).then(function (t) { var f = t.trim().split(","), mid = +f[5]; if (!(mid > 0)) throw 0; return { price: mid, src: "Kitco" }; });
+  }
+  function spot(sym) {   /* Kitco first, gold-api.com only as a fallback */
+    return kitco(sym === "XAU" ? "AU" : "AG").catch(function () {
+      return get("https://api.gold-api.com/price/" + sym).then(function (j) { return { price: +j.price, src: "gold-api.com" }; });
+    });
+  }
   function cached(key, url) {
-    try { var c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 90000) return Promise.resolve(c.v); } catch (e) {}
-    return get(url).then(function (v) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {} return v; });
+    try { var c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 50000) return Promise.resolve(c.v); } catch (e) {}
+    return (typeof url === "function" ? url() : get(url)).then(function (v) { try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v: v })); } catch (e) {} return v; });
   }
   function ok(v, lo, hi) { return typeof v === "number" && v > lo && v < hi; }
   function setTime(when) {
@@ -68,14 +79,14 @@
     if (s && box[1]) { box[1].textContent = rs(s * R.usdpkr / OZ * TOLA); if (sp[1]) sp[1].textContent = usd(s) + "/oz"; }
     if (b && box[3]) { box[3].textContent = cr(b.pkr); if (sp[3] && b.usd_24h_change != null) { sp[3].className = cls(b.usd_24h_change); sp[3].textContent = pct(b.usd_24h_change); } }
   }
-  function note(R, g, s, b, now) {
+  function note(R, g, s, b, now, lsrc) {
     var el = document.getElementById("ratesSrc"); if (!el || !R.updated) return;
     var hm = function (d) { return d.toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit" }) + " PKT"; };
     var fileT = new Date(R.updated), age = now - fileT, d = now.getUTCDay(), hr = now.getUTCHours();
     var closed = d === 6 || (d === 0 && hr < 22) || (d === 5 && hr >= 21);
     var live = [g && "Gold", s && "Silver", b && "Bitcoin"].filter(Boolean);
     var fileTxt = pkt(fileT) + (closed ? " (market closed)" : age > 3600000 ? ' <span class="dl">(delayed)</span>' : "");
-    el.innerHTML = (live.length ? '<span class="lv">● Live</span> ' + live.join(", ") + " at " + hm(now) + " (gold-api.com, CoinGecko) · " : "")
+    el.innerHTML = (live.length ? '<span class="lv">● Live</span> ' + live.join(", ") + " at " + hm(now) + " (" + (lsrc || "Kitco") + ", CoinGecko) · " : "")
       + (live.length === 3 ? "USD/PKR" : live.length ? "Other prices" : "Prices") + " as of " + fileTxt + " (" + (live.length === 3 ? "Twelve Data" : (R.sources || ["Twelve Data"]).map(function (x) { return x.split(" (")[0]; }).join(", ")) + ") · For information only";
   }
   function refire() { ["cW", "zW"].forEach(function (id) { var e = document.getElementById(id); if (e) e.dispatchEvent(new Event("input")); }); }
@@ -87,23 +98,26 @@
     get("data/rates.json?t=" + Math.floor(Date.now() / 120000)).then(function (R) {
       if (!R || !ok(R.usdpkr, 50, 2000)) return;
       var jobs = [
-        (isGold || isSilver || isHome) ? cached("qftXAU", "https://api.gold-api.com/price/XAU").catch(function () { return null; }) : null,
-        (isSilver || isHome) ? cached("qftXAG", "https://api.gold-api.com/price/XAG").catch(function () { return null; }) : null,
+        (isGold || isSilver || isHome) ? cached("qftXAU2", function () { return spot("XAU"); }).catch(function () { return null; }) : null,
+        (isSilver || isHome) ? cached("qftXAG2", function () { return spot("XAG"); }).catch(function () { return null; }) : null,
         (isBtc || isHome) ? cached("qftBTC", "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd,pkr&include_24hr_change=true").catch(function () { return null; }) : null
       ];
       return Promise.all(jobs).then(function (a) {
-        var g = a[0] && ok(+a[0].price, 500, 50000) ? +a[0].price : null;
-        var s = a[1] && ok(+a[1].price, 1, 1000) ? +a[1].price : null;
+        var near = function (v, ref) { return !ref || Math.abs(v / ref - 1) < 0.04; };
+        var g = a[0] && ok(+a[0].price, 500, 50000) && near(+a[0].price, R.gold && R.gold.usd_oz) ? +a[0].price : null;
+        var s = a[1] && ok(+a[1].price, 1, 1000) && near(+a[1].price, R.silver && R.silver.usd_oz) ? +a[1].price : null;
+        var lsrc = (a[0] && a[0].src) || (a[1] && a[1].src) || "Kitco";
         var b = a[2] && a[2].bitcoin && ok(a[2].bitcoin.pkr, 1e5, 1e11) ? a[2].bitcoin : null;
         var now = new Date(), done = false;
         if (isGold && g) { gold(R, g); done = true; }
         if (isSilver && s) { silver(R, s); done = true; }
         if (isBtc && b) { btc(R, b); done = true; }
-        if (isHome) { home(R, g, s, b); note(R, g, s, b, now); }
+        if (isHome) { home(R, g, s, b); note(R, g, s, b, now, lsrc); }
         if (done) { setTime(now); refire(); }
       });
     }).catch(function () {});
   }
   run();
-  setInterval(function () { if (!document.hidden) run(); }, 120000);
+  setInterval(function () { if (!document.hidden) run(); }, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) run(); });
 })();
