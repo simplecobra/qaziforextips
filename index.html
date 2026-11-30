@@ -383,6 +383,16 @@ footer a:hover{color:var(--ink)}
 :root[data-theme="light"] footer{background:#2a0a10;color:#d9b9be;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
 :root[data-theme="light"] footer a{color:#fff}
 </style>
+<style id="qft-nav-fit">
+.nav a{white-space:nowrap}
+@media (max-width:1520px) and (min-width:1181px){.nav{gap:14px;font-size:14.5px}}
+@media (max-width:1180px){
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open{display:flex}
+  .nav a{padding:14px 8px;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+  .menu{display:grid;place-items:center}
+}
+</style>
 </head>
 <body>
 <div class="ann" id="ann"><div class="wrap"><span class="ann-k" data-ann="sim-305">New</span><span class="ann-t" id="annT">Major update: QFT Replay Simulator 3.05 for MT5 &amp; MT4 – backtest up to 4 pairs at the same time (Gold + DXY, EURUSD + GBPUSD).</span><a class="ann-l" id="annL" href="simulator.html#new">See what's new</a><a class="ann-all" href="updates.html">All updates</a><button class="ann-x" id="annX" type="button" aria-label="Close this message">×</button></div></div>
@@ -392,7 +402,7 @@ footer a:hover{color:var(--ink)}
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128"><b>Qazi Forex Tips</b></a>
   <nav class="nav" id="nav" aria-label="Main">
-    <a href="#start">Start here</a><a href="youtube.html">Courses</a><a href="smc-course.html">SMC</a><a href="free-mt5-tools.html">Free Tools</a><a href="simulator.html">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="#faq">FAQ</a>
+    <a href="#start">Start here</a><a href="xauusd-live-chart.html">Live Market</a><a href="youtube.html">Courses</a><a href="smc-course.html">SMC</a><a href="free-mt5-tools.html">Free Tools</a><a href="simulator.html">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="#faq">FAQ</a>
   </nav>
   <a class="btn gold sm wa-top" id="waTop" href="#contact" target="_blank" rel="noopener">WhatsApp</a>
   <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light / dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg></button>
@@ -411,13 +421,14 @@ footer a:hover{color:var(--ink)}
       <a class="path" href="course-price-action-basic.html"><small>Know pips &amp; lot size?</small><b>Start Price Action Basic</b><i>Charts, trend, support &amp; resistance</i></a>
       <a class="path" href="forex-roadmap.html"><small>Not sure where to begin?</small><b>Follow the Forex Roadmap</b><i>6 steps, zero to your first trade</i></a>
     </div>
-    <p class="htools rise d3"><span>Free tools:</span> <a href="smc-indicator-mt5.html">SMC Indicator (Teacher Mode)</a> · <a href="tradingview-chart-for-mt5.html">TradingView Chart for MT5</a> · <a href="ict-killzones-indicator-mt5.html">Killzones</a> · <a href="fvg-indicator-mt5.html">FVG Pro</a> · <a href="free-trading-journal-mt5.html">Trading Journal</a> · <a href="lot-size-calculator.html">Lot size calculator</a> · <a href="free-mt5-tools.html">All tools →</a></p>
+    <p class="htools rise d3"><span>Free tools:</span> <a href="xauusd-live-chart.html">Gold Live Chart</a> · <a href="smc-indicator-mt5.html">SMC Indicator (Teacher Mode)</a> · <a href="tradingview-chart-for-mt5.html">TradingView Chart for MT5</a> · <a href="ict-killzones-indicator-mt5.html">Killzones</a> · <a href="fvg-indicator-mt5.html">FVG Pro</a> · <a href="free-trading-journal-mt5.html">Trading Journal</a> · <a href="lot-size-calculator.html">Lot size calculator</a> · <a href="free-mt5-tools.html">All tools →</a></p>
   </div>
   <div class="panel rise d2">
     <div class="panel-head"><span class="dot"></span><b>XAUUSD</b><span class="tf">M15</span><span class="ill" id="chartTag">Updated · <!--R:hometime-->30 Nov 2026, 19:30 PKT<!--/R:hometime--></span></div>
     <canvas id="chart" aria-label="Gold (XAUUSD) 15-minute candlestick chart" role="img"></canvas>
     <div class="lrates" id="rates"><!--R:home--><a class="lrate" href="gold-rate-pakistan.html"><i>Gold 24K / tola</i><b>Rs 374,523</b><span class="down">▼ 1.09%</span></a><a class="lrate" href="silver-rate-pakistan.html"><i>Silver / tola</i><b>Rs 4,433</b><span>$42.78/oz</span></a><a class="lrate" href="dollar-rate-pakistan.html"><i>USD / PKR</i><b>Rs 276.31</b><span class="down">▼ 0.31%</span></a><a class="lrate" href="bitcoin-price-pakistan.html"><i>Bitcoin (PKR)</i><b>Rs 1.63 Cr</b><span class="down">▼ 1.11%</span></a><!--/R:home--></div>
     <p class="lrates-src" id="ratesSrc">Prices updated <!--R:hometime2-->30 Nov 2026, 19:30 PKT<!--/R:hometime2--> · Sources: Twelve Data, gold-api.com, CoinGecko · For information only</p>
+    <a class="lrates-more" href="xauusd-live-chart.html">Open the full XAUUSD live chart (TradingView style) →</a>
     <a class="lrates-more" href="gold-rate-pakistan.html">Gold rate in Pakistan today: 24K, 22K &amp; 21K per tola →</a>
     <div class="sessions" id="sessions"></div>
     <div class="ses-note" id="sesNote">Market sessions in Pakistan time (PKT)</div>
