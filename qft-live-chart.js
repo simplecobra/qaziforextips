@@ -19,6 +19,24 @@
   var NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", LINK: "Chainlink", AVAX: "Avalanche", DOT: "Polkadot", LTC: "Litecoin", BCH: "Bitcoin Cash", SHIB: "Shiba Inu", PEPE: "Pepe", TON: "Toncoin", SUI: "Sui", NEAR: "NEAR", UNI: "Uniswap", XLM: "Stellar", ATOM: "Cosmos", APT: "Aptos", ARB: "Arbitrum", OP: "Optimism", FIL: "Filecoin", ICP: "Internet Computer", ETC: "Ethereum Classic", HBAR: "Hedera", AAVE: "Aave", INJ: "Injective", TAO: "Bittensor", WLD: "Worldcoin", FET: "Fetch.ai", RENDER: "Render", HYPE: "Hyperliquid", ZEC: "Zcash", TRUMP: "Official Trump", ENA: "Ethena", SEI: "Sei", TIA: "Celestia", BONK: "Bonk", FLOKI: "Floki", WIF: "dogwifhat", ALGO: "Algorand", VET: "VeChain", SAND: "The Sandbox", MANA: "Decentraland", AXS: "Axie Infinity", GALA: "Gala", DASH: "Dash", NEO: "NEO", XTZ: "Tezos", EGLD: "MultiversX", KSM: "Kusama", QNT: "Quant", CAKE: "PancakeSwap", CRV: "Curve", LDO: "Lido DAO", MKR: "Maker", ONDO: "Ondo", JUP: "Jupiter", PENDLE: "Pendle", STX: "Stacks", IMX: "Immutable", GRT: "The Graph", RUNE: "THORChain", POL: "Polygon", CHZ: "Chiliz", ENS: "ENS", COMP: "Compound", SNX: "Synthetix", YFI: "yearn.finance", "1INCH": "1inch", LUNC: "Terra Classic", LUNA: "Terra" };
   function mk(b, dp) { return { id: b + "USD", name: (NAMES[b] || b) + " · " + b + "/USD", bin: b + "USDT", dp: dp == null ? 4 : dp, base: b }; }
   var listLoaded = false;
+  /* Forex, metals, indices and energy: shown with TradingView's free licensed Advanced Chart widget
+     (free crypto/gold data sources cannot be shown publicly for these markets). [id, TradingView symbol, name, group] */
+  var TVSYMS = [
+    ["EURUSD", "OANDA:EURUSD", "Euro / US Dollar", "fx"], ["GBPUSD", "OANDA:GBPUSD", "British Pound / US Dollar", "fx"], ["USDJPY", "OANDA:USDJPY", "US Dollar / Japanese Yen", "fx"],
+    ["USDCHF", "OANDA:USDCHF", "US Dollar / Swiss Franc", "fx"], ["AUDUSD", "OANDA:AUDUSD", "Australian Dollar / US Dollar", "fx"], ["USDCAD", "OANDA:USDCAD", "US Dollar / Canadian Dollar", "fx"],
+    ["NZDUSD", "OANDA:NZDUSD", "New Zealand Dollar / US Dollar", "fx"], ["EURJPY", "OANDA:EURJPY", "Euro / Japanese Yen", "fx"], ["GBPJPY", "OANDA:GBPJPY", "British Pound / Japanese Yen", "fx"],
+    ["EURGBP", "OANDA:EURGBP", "Euro / British Pound", "fx"], ["AUDJPY", "OANDA:AUDJPY", "Australian Dollar / Japanese Yen", "fx"], ["EURAUD", "OANDA:EURAUD", "Euro / Australian Dollar", "fx"],
+    ["EURCHF", "OANDA:EURCHF", "Euro / Swiss Franc", "fx"], ["EURCAD", "OANDA:EURCAD", "Euro / Canadian Dollar", "fx"], ["EURNZD", "OANDA:EURNZD", "Euro / New Zealand Dollar", "fx"],
+    ["GBPAUD", "OANDA:GBPAUD", "British Pound / Australian Dollar", "fx"], ["GBPCAD", "OANDA:GBPCAD", "British Pound / Canadian Dollar", "fx"], ["GBPCHF", "OANDA:GBPCHF", "British Pound / Swiss Franc", "fx"],
+    ["GBPNZD", "OANDA:GBPNZD", "British Pound / New Zealand Dollar", "fx"], ["AUDCAD", "OANDA:AUDCAD", "Australian Dollar / Canadian Dollar", "fx"], ["AUDNZD", "OANDA:AUDNZD", "Australian Dollar / New Zealand Dollar", "fx"],
+    ["AUDCHF", "OANDA:AUDCHF", "Australian Dollar / Swiss Franc", "fx"], ["CADJPY", "OANDA:CADJPY", "Canadian Dollar / Japanese Yen", "fx"], ["CHFJPY", "OANDA:CHFJPY", "Swiss Franc / Japanese Yen", "fx"],
+    ["NZDJPY", "OANDA:NZDJPY", "New Zealand Dollar / Japanese Yen", "fx"], ["CADCHF", "OANDA:CADCHF", "Canadian Dollar / Swiss Franc", "fx"], ["USDTRY", "OANDA:USDTRY", "US Dollar / Turkish Lira", "fx"],
+    ["USDPKR", "FX_IDC:USDPKR", "US Dollar / Pakistani Rupee", "fx"], ["USDINR", "FX_IDC:USDINR", "US Dollar / Indian Rupee", "fx"],
+    ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold spot (broker feed)", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
+    ["USOIL", "TVC:USOIL", "WTI Crude Oil", "energy"], ["UKOIL", "TVC:UKOIL", "Brent Crude Oil", "energy"],
+    ["DXY", "TVC:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
+    ["SPX500", "OANDA:SPX500USD", "S&P 500", "index"], ["GER40", "OANDA:DE30EUR", "Germany 40 (DAX)", "index"], ["UK100", "OANDA:UK100GBP", "UK 100 (FTSE)", "index"], ["JPN225", "OANDA:JP225USD", "Japan 225 (Nikkei)", "index"]
+  ].map(function (x) { return { id: x[0], tv: x[1], name: x[2] + " · " + x[0], grp: x[3] }; });
   /* [id, nominal seconds, label, Binance interval, months per bar (0 = fixed length), name, group] */
   var TFS = [
     ["1m", 60, "1m", "1m", 0, "1 minute", "min"], ["3m", 180, "3m", "3m", 0, "3 minutes", "min"], ["5m", 300, "5m", "5m", 0, "5 minutes", "min"],
@@ -62,7 +80,7 @@
   /* ---------- state ---------- */
   var qs = new URLSearchParams(location.search);
   var want = String(qs.get("symbol") || store("qlc-sym") || root.getAttribute("data-symbol") || "XAUUSD").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  function findSym(id) { return SYMS.filter(function (s) { return s.id === id; })[0]; }
+  function findSym(id) { return SYMS.concat(TVSYMS).filter(function (s) { return s.id === id; })[0]; }
   var sym = findSym(want) || SYMS[0];
   function findTf(id) { return TFS.filter(function (x) { return x[0] === id; })[0]; }
   var tf = findTf(qs.get("tf") || store("qlc-tf") || "15m") || findTf("15m");
@@ -107,6 +125,7 @@
         '<span class="qlc-sep"></span><button type="button" data-act="del" data-t="del">' + svg("del") + '</button><button type="button" data-act="clear" data-t="clear">' + svg("clear") + "</button>" +
       "</div>" +
       '<div class="qlc-chart"><div class="qlc-legend"></div><canvas class="qlc-ov"></canvas><div class="qlc-note" hidden></div></div>' +
+      '<div class="qlc-tv" hidden></div>' +
     "</div>" +
     '<p class="qlc-tip"></p>';
   var $ = function (s) { return root.querySelector(s); };
@@ -150,7 +169,7 @@
     P = pal();
     chart.applyOptions({ layout: { background: { type: "solid", color: P.bg }, textColor: P.text, panes: { separatorColor: P.border } }, grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } }, rightPriceScale: { borderColor: P.border }, timeScale: { borderColor: P.border } });
     cs.applyOptions({ upColor: P.up, downColor: P.down, wickUpColor: P.up, wickDownColor: P.down });
-    setWatermark(); fullData();
+    setWatermark(); fullData(); if (sym.tv) tvEmbed();
   }
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   function setWatermark() {
@@ -224,7 +243,7 @@
   var hover = false;
   chart.subscribeCrosshairMove(function (pr) { var d = pr && pr.seriesData && pr.seriesData.get(cs); hover = !!(d && d.open !== undefined); showLegend(hover ? d : null); dirty = true; });
   var curSt = "load";
-  function status(s) { curSt = s; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? t("closed") : s === "load" ? t("load") : t("recon"); }
+  function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? t("closed") : s === "load" ? t("load") : t("recon"); }
 
   /* ---------- gold helpers ---------- */
   function goldClosed() { /* COMEX/spot gold: Friday 17:00 to Sunday 18:00 New York time (handles US daylight saving) */
@@ -257,6 +276,23 @@
   }
   function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { return getJ(REST[0] + path).catch(function () { return getJ(REST[1] + path); }); }
+  var tvBox = $(".qlc-tv");
+  function tvInterval() { var m = { "1m": "1", "3m": "3", "5m": "5", "15m": "15", "30m": "30", "1h": "60", "2h": "120", "4h": "240", "6h": "240", "8h": "240", "12h": "240", "1d": "D", "3d": "D", "1w": "W", "1M": "M", "3M": "M", "6M": "M", "1Y": "M" }; return m[tf[0]] || "15"; }
+  function tvEmbed() {
+    box.hidden = true; tvBox.hidden = false; tvBox.innerHTML = "";
+    $(".qlc-px").textContent = ""; $(".qlc-ch").textContent = ""; legend.textContent = "";
+    var st = $(".qlc-st"); st.className = "qlc-st live"; st.querySelector("em").textContent = t("live") + " · TradingView";
+    var w = document.createElement("div"); w.className = "tradingview-widget-container"; w.style.height = "100%"; w.style.width = "100%";
+    var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.height = "calc(100% - 24px)"; inner.style.width = "100%";
+    var cr = document.createElement("div"); cr.className = "tradingview-widget-copyright";
+    cr.innerHTML = '<a href="https://www.tradingview.com/symbols/' + sym.tv.replace(":", "-") + '/" rel="noopener nofollow" target="_blank"><span>' + sym.id.replace("SPOT", "") + ' chart</span></a><span> by TradingView</span>';
+    var sc = document.createElement("script"); sc.type = "text/javascript"; sc.async = true; sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+    var zone = /^(Asia\/Karachi|Asia\/Kolkata|Asia\/Dubai|Asia\/Riyadh|Europe\/London|America\/New_York|Asia\/Tokyo|Asia\/Singapore|Australia\/Sydney)$/.test(tz) ? tz : "Etc/UTC";
+    sc.text = JSON.stringify({ autosize: true, symbol: sym.tv, interval: tvInterval(), timezone: zone, theme: dark() ? "dark" : "light", style: "1", locale: "en",
+      backgroundColor: dark() ? "#0d1220" : "#ffffff", gridColor: dark() ? "rgba(154,164,186,0.08)" : "rgba(26,18,20,0.06)", hide_side_toolbar: false, allow_symbol_change: false,
+      withdateranges: true, save_image: true, calendar: false, details: false, hotlist: false, support_host: "https://www.tradingview.com" });
+    w.appendChild(inner); w.appendChild(cr); w.appendChild(sc); tvBox.appendChild(w);
+  }
   function load() {
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
@@ -264,6 +300,9 @@
     var quick = QUICK.indexOf(tf[0]) >= 0; $(".qlc-tfb span").textContent = quick ? "More" : tf[2]; $(".qlc-tfb").classList.toggle("on", !quick);
     $(".qlc-symb b").textContent = sym.id;
     try { var u = new URL(location.href); if (sym.id === "XAUUSD") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
+    root.classList.toggle("tvmode", !!sym.tv);
+    if (sym.tv) { tvEmbed(); return Promise.resolve(); }
+    tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000").then(function (rows) {
       if (my !== gen) return;
       raw = rowsToBars(rows);
@@ -307,12 +346,12 @@
   }
   function retry(my) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) catchUp().catch(function () {}).then(function () { openWs(my); }); }, Math.min(15000, 1000 * wsTry)); }
   var pending = false, fullNeeded = false;
-  setInterval(function () { if (sym.gold && !document.hidden) align(); if (!document.hidden) tick24(); }, 60000);
+  setInterval(function () { if (sym.tv) return; if (sym.gold && !document.hidden) align(); if (!document.hidden) tick24(); }, 60000);
   setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > 120000) { closeWs(); retry(gen); } }, 30000);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { hiddenAt = Date.now(); return; }
-    if (hiddenAt && Date.now() - hiddenAt > 20000) catchUp().then(align).catch(function () {});
-    if (!ws || ws.readyState > 1) openWs(gen);
+    if (!sym.tv && hiddenAt && Date.now() - hiddenAt > 20000) catchUp().then(align).catch(function () {});
+    if (!sym.tv && (!ws || ws.readyState > 1)) openWs(gen);
   });
 
   /* ---------- drawings ---------- */
@@ -470,7 +509,7 @@
     root.querySelectorAll("[data-l]").forEach(function (b) { b.textContent = t(b.getAttribute("data-l")); });
     root.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === l); });
     var tip = $(".qlc-tip"); tip.textContent = t("tip"); tip.dir = l === "ur" ? "rtl" : "ltr"; tip.classList.toggle("ur", l === "ur");
-    quote(); if (root.querySelector(".qlc-st")) status(curSt); if (sym.gold) align();
+    quote(); if (root.querySelector(".qlc-st")) status(curSt); if (sym.tv && root.querySelector(".qlc-st em")) $(".qlc-st em").textContent = t("live") + " · TradingView"; if (sym.gold) align();
   }
   root.querySelectorAll("[data-tool]").forEach(function (b) { b.addEventListener("click", function () { setTool(b.getAttribute("data-tool")); }); });
   root.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
@@ -482,13 +521,16 @@
   /* symbol picker: gold + every Binance crypto/USDT pair (list file is ~4 KB, loaded once) */
   var symb = $(".qlc-symb"), pm = $(".qlc-pm"), q = $(".qlc-q"), list = $(".qlc-list");
   function fmtVolRank(i) { return "#" + i; }
+  function row(s, tag) { return '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + s.id.replace(/SPOT$/, "") + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + tag + "</i></button>"; }
   function renderList() {
-    var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), html = "", n = 0;
-    SYMS.forEach(function (s, i) {
-      if (t && s.id.indexOf(t) < 0 && s.name.toUpperCase().indexOf(t) < 0) return;
-      if (n++ > 400) return;
-      html += '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + s.id + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + (s.gold ? "Gold" : fmtVolRank(i)) + "</i></button>";
-    });
+    var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), n = 0;
+    function ok(s) { return !t || s.id.indexOf(t) >= 0 || s.name.toUpperCase().indexOf(t) >= 0; }
+    var gold = SYMS.filter(function (s) { return s.gold && ok(s); }).map(function (s) { return row(s, "Live"); }).join("");
+    var tvh = TVSYMS.filter(ok).map(function (s) { return row(s, { fx: "Forex", metal: "Metal", energy: "Oil", index: "Index" }[s.grp]); }).join("");
+    var cr = SYMS.map(function (s, i) { if (s.gold || !ok(s) || n++ > 400) return ""; return row(s, "#" + i); }).join("");
+    var html = (gold ? '<p class="qlc-sec">Gold · live chart with our tools</p>' + gold : "") +
+      (tvh ? '<p class="qlc-sec">Forex · Metals · Indices · Oil (TradingView)</p>' + tvh : "") +
+      (cr ? '<p class="qlc-sec">Crypto · ' + (SYMS.length - 1) + " coins</p>" + cr : "");
     list.innerHTML = html || '<p class="qlc-none">No match</p>';
   }
   function openPick(o) { pm.hidden = !o; symb.setAttribute("aria-expanded", o); if (o) { q.value = ""; renderList(); setTimeout(function () { q.focus(); }, 0); } }
