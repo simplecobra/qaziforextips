@@ -213,6 +213,13 @@
   }
 
   /* ---------- data ---------- */
+  /* new symbol / timeframe: turn auto-scale back on, otherwise a price range zoomed on the old symbol
+     (e.g. gold 3,500) would hide the new candles (e.g. PEPE 0.0000034) until the scale is double-clicked */
+  function resetScales() {
+    try { chart.priceScale("right").applyOptions({ autoScale: true }); } catch (e) {}
+    try { if (rs) rs.priceScale().applyOptions({ autoScale: true }); } catch (e) {}
+    try { chart.priceScale("vol").applyOptions({ autoScale: true }); } catch (e) {}
+  }
   function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { return getJ(REST[0] + path).catch(function () { return getJ(REST[1] + path); }); }
   function load() {
@@ -224,7 +231,7 @@
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[0] + "&limit=1000").then(function (rows) {
       if (my !== gen) return;
       raw = rows.map(function (x) { return { time: x[0] / 1000, open: +x[1], high: +x[2], low: +x[3], close: +x[4], vol: +x[5] }; });
-      fullData(); chart.timeScale().scrollToRealTime(); quote();
+      resetScales(); fullData(); chart.timeScale().scrollToRealTime(); quote();
       return align();
     }).then(function () { if (my !== gen) return; openWs(my); tick24(); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
