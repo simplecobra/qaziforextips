@@ -720,7 +720,7 @@ Thank you Sir Qazi Sb &amp; Sir Irfan Sb..❤</p><button type="button" class="mo
       })(t0);
     } else { prog = 1; draw(); }
     /* Live candles: Binance PAXG/USDT 15-minute klines (tokenised gold, CORS-open, no key), shifted to the
-       spot XAU price from gold-api.com so the level matches Gold. Refreshed every 60 seconds while the tab
+       real-time Kitco spot XAU price (gold-api.com only as fallback: it lagged 20-30 min) so the level matches Gold. Refreshed every 60 seconds while the tab
        is visible. When gold's market is closed (weekend) or the APIs fail, data/rates.json is used. */
     function pktTime(ms){ return new Date(ms).toLocaleTimeString("en-GB", { timeZone:"Asia/Karachi", hour:"2-digit", minute:"2-digit" }) + " PKT"; }
     function goldClosed(){ var n = new Date(), d = n.getUTCDay(), h = n.getUTCHours(); return d === 6 || (d === 0 && h < 22) || (d === 5 && h >= 21); }
@@ -736,7 +736,9 @@ Thank you Sir Qazi Sb &amp; Sir Irfan Sb..❤</p><button type="button" class="mo
     function fromLive(){
       var kl = getJ("https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=46")
         .catch(function(){ return getJ("https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=46"); });
-      var spot = getJ("https://api.gold-api.com/price/XAU").then(function(j){ return +j.price; }).catch(function(){ return 0; });
+      var spot = fetch("https://proxy.kitco.com/getPM?symbol=AU&currency=USD", { cache:"no-store" })
+        .then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(t){ var v = +t.trim().split(",")[5]; if (!(v > 0)) throw 0; return v; })
+        .catch(function(){ return getJ("https://api.gold-api.com/price/XAU").then(function(j){ return +j.price; }); }).catch(function(){ return 0; });
       return Promise.all([kl, spot]).then(function(r){
         var rows = r[0], px = r[1];
         if (!rows || rows.length < 10) throw 0;
