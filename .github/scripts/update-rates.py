@@ -623,6 +623,18 @@ def refresh_sarafa(market):
     market["gold"] = {"date": day.isoformat(), "tola": tola, "g10": g10,
                       "source": "All Pakistan Sarafa Gems & Jewellers Association", "url": SARAFA_URL,
                       "via": "UrduPoint"}
+    ch = re.search(r"([▲▼])\s*([−+-])?\s*Rs\.?\s*([\d,]+)\s*\(([−+-]?[\d.]+)%\)\s*from the previous rate\s*\((\d{1,2}) (\w+)\)", t[m.end():m.end() + 400])
+    if ch:
+        try:
+            amt = int(ch.group(3).replace(",", "")) * (-1 if ch.group(1) == "▼" else 1)
+            pm = MONTHS_EN.index(ch.group(6).capitalize()) + 1
+            pd_ = dt.date(day.year if pm <= day.month else day.year - 1, pm, int(ch.group(5)))
+            if abs(amt) < tola * 0.1:
+                market["gold"].update({"chg": amt, "prev_date": pd_.isoformat()})
+        except Exception as e:
+            print("  sarafa change skipped:", e)
+    elif cur.get("tola") and cur.get("date"):
+        market["gold"].update({"chg": tola - cur["tola"], "prev_date": cur["date"]})
     sv = re.search(r"Silver / tola\s*(\d{1,2}) (\w{3})\w*\s*Rs\.?\s*([\d,]{3,6})", t)
     if sv:
         try:
@@ -640,6 +652,20 @@ def refresh_sarafa(market):
             print("  sarafa silver skipped:", e)
     print("  sarafa:", market["gold"], market.get("silver"))
     return True
+
+
+def home_sarafa(now):
+    """Home page line under the rate boxes: the sarafa association 24K rate, its date and the change."""
+    e = MARKET.get("gold") or {}
+    if not fresh(e, now) or not e.get("tola"):
+        return ""
+    out = f'Sarafa rate 24K ({nice_date(e["date"])}): <b>{rs(e["tola"])}</b> / tola'
+    if e.get("chg") is not None:
+        c = e["chg"]
+        since = f' vs {dt.date.fromisoformat(e["prev_date"]).strftime("%-d %b")}' if e.get("prev_date") else ""
+        out += (f' <span class="{"up" if c > 0 else "down" if c < 0 else ""}">'
+                f'{"▲" if c > 0 else "▼" if c < 0 else "="} {rs(abs(c)) if c else "no change"}{since}</span>')
+    return out + " →"
 
 
 def fresh(entry, now):
@@ -833,6 +859,7 @@ def home_page(r):
     s = put(s, "home", "".join(boxes))
     s = put(s, "hometime", esc(r["updated_pkt"]))
     s = put(s, "hometime2", esc(r["updated_pkt"]))
+    s = put(s, "homesarafa", home_sarafa(dt.datetime.now(PKT)))
     return path, s
 
 

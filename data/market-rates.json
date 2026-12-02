@@ -5,7 +5,9 @@
   "g10": 331735,
   "source": "All Pakistan Sarafa Gems & Jewellers Association",
   "url": "https://www.urdupoint.com/business/gold-rates.html",
-  "via": "UrduPoint"
+  "via": "UrduPoint",
+  "chg": -1900,
+  "prev_date": "2026-11-30"
  },
  "silver": {
   "date": "2026-12-01",
