@@ -655,22 +655,23 @@ def refresh_sarafa(market):
 
 
 def home_sarafa(now):
-    """Home page line under the rate boxes, in Urdu: the sarafa association 24K rate, its date and the change."""
+    """Home page (Urdu, one short line beside the history link): sarafa association 24K rate per tola, its date and
+    the change from the previous rate; the full wording sits in the link's title for hover / screen readers."""
     e = MARKET.get("gold") or {}
     if not fresh(e, now) or not e.get("tola"):
         return ""
     ur_m = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
     ud = lambda d: f"{d.day} {ur_m[d.month - 1]}"
     d = dt.date.fromisoformat(e["date"])
-    out = f'صرافہ ریٹ 24 قیراط ({ud(d)} {d.year}): <b>{e["tola"]:,} روپے</b> فی تولہ'
-    if e.get("chg") is not None:
-        c = e["chg"]
-        since = f' ({ud(dt.date.fromisoformat(e["prev_date"]))} سے)' if e.get("prev_date") else ""
-        if c:
-            out += f' · <span class="{"up" if c > 0 else "down"}">{"▲" if c > 0 else "▼"} {abs(c):,} روپے {"اضافہ" if c > 0 else "کمی"}{since}</span>'
-        else:
-            out += f' · <span>کوئی تبدیلی نہیں{since}</span>'
-    return out + " ←"
+    out = f'صرافہ ریٹ ({ud(d)}): <b>{e["tola"]:,}</b> روپے فی تولہ'
+    c = e.get("chg")
+    if c:
+        prev = f' ({ud(dt.date.fromisoformat(e["prev_date"]))} سے)' if e.get("prev_date") else ""
+        out += (f' <span class="{"up" if c > 0 else "down"}" title="{abs(c):,} روپے {"اضافہ" if c > 0 else "کمی"}{prev}">'
+                f'{"▲" if c > 0 else "▼"} {abs(c):,}</span>')
+    elif c == 0:
+        out += ' <span>کوئی تبدیلی نہیں</span>'
+    return out
 
 
 def fresh(entry, now):
