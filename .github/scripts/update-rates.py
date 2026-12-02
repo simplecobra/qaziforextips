@@ -595,7 +595,7 @@ def board_from_goldpk(now):
             t = page_text(resp.read())
     except Exception as e:
         print("  board: gold.pk not read:", str(e)[:80]); return None
-    m = re.search(r"Gold Rate in Pakistan\s*As on \w{3}, (\w{3}) (\d{1,2}) (\d{4}), (\d{1,2}):(\d{2}) PST\s*Rs\.?\s*([\d,]{6,9})(?:\.\d+)?\s*24 Karat Gold Rate \(1 Tola\)", t)
+    m = re.search(r"Gold Rate in Pakistan\s*As on \w{3}, (\w{3}) (\d{1,2}) (\d{4}), (\d{1,2}):(\d{2}) PST\s*Rs\.?\s*([\d,]{6,9})(?:\.\d+)?\s*24 Karat Gold Rate\s*\(1 Tola\)", t)
     if not m:
         print("  board: gold.pk pattern not found"); return None
     try:
