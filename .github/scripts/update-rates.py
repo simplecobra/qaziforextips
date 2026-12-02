@@ -591,7 +591,7 @@ def refresh_sarafa(market):
     cur = market.get("gold") or {}
     if cur.get("date") == now.strftime("%Y-%m-%d"):
         return False
-    if (now.hour < 10 or now.minute >= 30) and not os.environ.get("QFT_SARAFA_NOW"):   # from 10 am PKT, once an hour
+    if now.hour < 10 and not os.environ.get("QFT_SARAFA_NOW"):   # from 10 am PKT, on every run (every 30 minutes)
         return False
     try:
         req = urllib.request.Request(SARAFA_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; " + UA + ")"})
