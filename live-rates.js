@@ -37,6 +37,65 @@
   }
   function rows(html) { var tb = $(".gr-tbl tbody"); if (tb) tb.innerHTML = html; }
 
+
+  /* Text between <!--R:name--> and <!--/R:name--> markers (written by update-rates.py) is replaced live too,
+     so the intro, Urdu / Roman Urdu lines, FAQ answer, sarafa comparison and today's history row all show
+     the same live rate as the big number (2 Dec 2026). */
+  function markers(name) {
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_COMMENT), a = null, n;
+    while ((n = w.nextNode())) { if (n.data === "R:" + name) a = n; else if (a && n.data === "/R:" + name && n.parentNode === a.parentNode) return [a, n]; }
+    return null;
+  }
+  function getM(name) {
+    var m = markers(name); if (!m) return null; var h = "", x = m[0].nextSibling;
+    while (x && x !== m[1]) { h += x.nodeType === 1 ? x.outerHTML : x.nodeType === 3 ? x.textContent.replace(/&/g, "&amp;").replace(/</g, "&lt;") : ""; x = x.nextSibling; }
+    return h;
+  }
+  function setM(name, html) {
+    var m = markers(name); if (!m) return;
+    while (m[0].nextSibling && m[0].nextSibling !== m[1]) m[0].parentNode.removeChild(m[0].nextSibling);
+    var t = document.createElement("template"); t.innerHTML = html; m[0].parentNode.insertBefore(t.content, m[1]);
+  }
+  var UR_M = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"];
+  function pktParts(d) {
+    var o = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", weekday: "short", day: "numeric", month: "long", year: "numeric" })
+      .formatToParts(d).forEach(function (p) { o[p.type] = p.value; }); return o;
+  }
+  function num(v) { return Math.round(v).toLocaleString("en-US"); }
+  function goldText(R, g, pkr, pg) {
+    var t24 = pg * TOLA, t22 = t24 * 22 / 24, p = pktParts(new Date()), mi = ["January","February","March","April","May","June","July","August","September","October","November","December"].indexOf(p.month);
+    var dEn = p.day + " " + p.month + " " + p.year, dUr = p.day + " " + UR_M[mi] + " " + p.year;
+    setM("date", dEn);
+    setM("sent", "The gold rate in Pakistan today, " + dEn + ", is <b>" + rs(t24) + " per tola</b> for 24K gold and <b>" + rs(t22) + " per tola</b> for 22K gold, based on the international price of " + usd(g) + " per ounce and a dollar rate of " + pkr.toFixed(2) + " rupees.");
+    setM("ur", "آج " + dUr + " کو پاکستان میں 24 قیراط سونے کا ریٹ <b>" + num(t24) + " روپے فی تولہ</b> اور 22 قیراط سونا <b>" + num(t22) + " روپے فی تولہ</b> ہے۔");
+    setM("ro", "Aaj " + dEn + " ko Pakistan mein 24K sone ka rate <b>" + rs(t24) + " fi tola</b> aur 22K ka <b>" + rs(t22) + " fi tola</b> hai.");
+    var f = getM("faq1");
+    if (f != null) {
+      var tail = (/ The sarafa association rate[^<]*$/.exec(f) || [""])[0];
+      setM("faq1", "On " + dEn + " the 24K gold rate in Pakistan is " + rs(t24) + " per tola and " + rs(pg * 10) + " per 10 grams, based on the international price of " + usd(g) + " per ounce and USD/PKR " + pkr.toFixed(2) + ". 22K gold is " + rs(t22) + " per tola." + tail);
+    }
+    var sa = getM("sarafa");
+    if (sa) {
+      var st = /24K gold (?:<b>)?Rs ([\d,]+)/.exec(sa);
+      if (st) {
+        var sv = +st[1].replace(/,/g, ""), d = t24 - sv, pc = d / sv * 100;
+        setM("sarafa", sa.replace(/Our live market rate above is Rs [\d,]+, (?:higher|lower) by [\d,]+ rupees \([\d.]+%\)/,
+          "Our live market rate above is " + rs(t24) + ", " + (d >= 0 ? "higher" : "lower") + " by " + num(Math.abs(d)) + " rupees (" + Math.abs(pc).toFixed(1) + "%)"));
+      }
+    }
+    var h = getM("hist");
+    if (h) {
+      var rowsH = h.match(/<tr>[\s\S]*?<\/tr>/g) || [], today = p.weekday + " " + p.day + " " + p.month.slice(0, 3);
+      if (rowsH.length > 1 && rowsH[0].indexOf("<td>" + today + "</td>") === 0 + rowsH[0].indexOf("<td>")) {
+        var prev = /<td>[^<]*<\/td><td>Rs ([\d,]+)<\/td>/.exec(rowsH[1]);
+        if (prev) {
+          var ch = Math.round(t24) - +prev[1].replace(/,/g, "");
+          rowsH[0] = "<tr><td>" + today + "</td><td>" + rs(t24) + "</td><td>" + usd(g) + "</td><td>" + pkr.toFixed(2) + "</td><td><span class=\"" + (ch >= 0 ? "up" : "down") + "\">" + (ch >= 0 ? "+" : "−") + num(Math.abs(ch)) + "</span></td></tr>";
+          setM("hist", rowsH.join(""));
+        }
+      }
+    }
+  }
   function gold(R, g) {
     var pkr = R.usdpkr, pg = g * pkr / OZ, prevPg = (R.gold.usd_prev || g) * (R.usdpkr_prev || pkr) / OZ;
     var t24 = pg * TOLA, chg = t24 - prevPg * TOLA, chgP = R.gold.usd_prev ? (g / R.gold.usd_prev - 1) * 100 : 0;
@@ -47,6 +106,7 @@
     if (m) m.innerHTML = '<div><i>10 gram (24K)</i><b>' + rs(pg * 10) + '</b></div><div><i>1 gram (24K)</i><b>' + rs(pg) + '</b></div><div><i>Gold / ounce</i><b>' + usd(g) + '</b></div><div><i>USD / PKR</i><b>' + pkr.toFixed(2) + '</b></div>';
     rows(KAR.map(function (k) { var f = k[1] / 24; return '<tr><th scope="row">' + k[0] + ' gold</th><td>' + rs(pg * f * TOLA) + '</td><td>' + rs(pg * f * 10) + '</td><td>' + rs(pg * f) + '</td><td>' + rs(pg * f * OZ) + '</td></tr>'; }).join(""));
     if (window.QFT_D) { window.QFT_D.g1 = {}; KAR.forEach(function (k) { window.QFT_D.g1[k[0]] = Math.round(pg * k[1] / 24); }); }
+    try { goldText(R, g, pkr, pg); } catch (e) {}
   }
   function silver(R, s) {
     var pkr = R.usdpkr, sg = s * pkr / OZ, tola = sg * TOLA;

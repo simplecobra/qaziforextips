@@ -601,7 +601,7 @@ def sarafa_box(kind, market, live, now):
     return BOX.format(
         f'<b>Sarafa association rate:</b> {name} <b>{rs(e["tola"])} per tola</b>{extra}, announced {nice_date(e["date"])} by the {src}{link}.<br>'
         f'Our live market rate above is {rs(live)}, {"higher" if pct_d >= 0 else "lower"} by {rs(abs(live - e["tola"]))[3:]} rupees '
-        f'({abs(pct_d):.1f}%). The sarafa rate is set once or twice a day; the market rate moves every 30 minutes. '
+        f'({abs(pct_d):.1f}%). The sarafa rate is set once or twice a day; the market rate updates live, every minute. '
         f'<a href="#sarafa">Why they differ</a>')
 
 
