@@ -1,13 +1,20 @@
 {
  "gold": {
-  "date": "2026-11-26",
-  "tola": 378636,
-  "g10": 324619,
-  "intl_usd": 3561,
+  "date": "2026-12-01",
+  "tola": 386936,
+  "g10": 331735,
   "source": "All Pakistan Sarafa Gems & Jewellers Association",
-  "url": "https://www.pakistantimes.com/gold-price-in-pakistan-on-november-27-stands-at-rs378636-per-tola-in-latest-confirmed-update-16911/"
+  "url": "https://www.urdupoint.com/business/gold-rates.html",
+  "via": "UrduPoint"
  },
- "silver": {},
+ "silver": {
+  "date": "2026-12-01",
+  "tola": 4853,
+  "g10": 4161,
+  "source": "All Pakistan Sarafa Gems & Jewellers Association",
+  "url": "https://www.urdupoint.com/business/gold-rates.html",
+  "via": "UrduPoint"
+ },
  "usd_open": {
   "date": "2026-11-30",
   "buy": 277.25,
