@@ -1,0 +1,18 @@
+name: test sarafa (temporary)
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd .github/scripts
+          QFT_SARAFA_NOW=1 python3 -c "
+          import importlib.util,json
+          spec=importlib.util.spec_from_file_location('u','update-rates.py');u=importlib.util.module_from_spec(spec);spec.loader.exec_module(u)
+          m={'gold':{'date':'2026-11-26'}}
+          print('changed:',u.refresh_sarafa(m));print(json.dumps(m,indent=1))
+          import urllib.request
+          t=u.page_text(urllib.request.urlopen(urllib.request.Request(u.SARAFA_URL,headers={'User-Agent':'Mozilla/5.0'}),timeout=25).read())
+          i=t.find('Official association');print(repr(t[i-50:i+400]));j=t.find('Silver / tola');print(repr(t[j-20:j+80]))
+          "

@@ -497,8 +497,8 @@ def update_history(r):
 
 # ------------------------------------------------------------------ sarafa / open-market rates
 # data/market-rates.json holds the rates people hear on the news:
-#   gold / silver: the All Pakistan Sarafa Gems & Jewellers Association (APSGJA) rate. There is no free
-#     machine-readable source, so Claude adds it in the daily routine (date + source link). A rate older
+#   gold / silver: the All Pakistan Sarafa Gems & Jewellers Association (APSGJA) rate, read automatically
+#     from UrduPoint's gold-rates page (refresh_sarafa, from 10 am PKT, checked against our market rate). A rate older
 #     than MARKET_MAX_AGE days is simply not shown, so the page never shows a stale sarafa rate.
 #   usd_open: the Exchange Companies Association of Pakistan (ECAP) open-market closing rate, read
 #     automatically from the PDF the State Bank of Pakistan publishes every working day.
@@ -572,6 +572,76 @@ def refresh_ecap(market):
     return False
 
 
+SARAFA_URL = "https://www.urdupoint.com/business/gold-rates.html"
+
+
+def page_text(b):
+    t = b.decode("utf-8", "replace")
+    t = re.sub(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>", " ", t)
+    t = re.sub(r"(?s)<[^>]+>", "\n", t)
+    t = html.unescape(t).replace("\xa0", " ")
+    return re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", t))
+
+
+def refresh_sarafa(market):
+    """Daily APSGJA (sarafa association) gold + silver rate, read from UrduPoint's rates page, which prints the
+    association's official rate with its announcement date. Checked against our own market rate so a broken or
+    wrong page is never shown: the date must be within 3 days and the tola rate within -4% / +8% of the market."""
+    now = dt.datetime.now(PKT)
+    cur = market.get("gold") or {}
+    if cur.get("date") == now.strftime("%Y-%m-%d"):
+        return False
+    if (now.hour < 10 or now.minute >= 30) and not os.environ.get("QFT_SARAFA_NOW"):   # from 10 am PKT, once an hour
+        return False
+    try:
+        req = urllib.request.Request(SARAFA_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; " + UA + ")"})
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            t = page_text(resp.read())
+    except Exception as e:
+        print("  sarafa: page not read:", str(e)[:80]); return False
+    m = re.search(r"Official association rate\s*Rs\.?\s*([\d,]{6,9})\s*24K per tola\s*\W*\s*announced\s+(\d{1,2}) (\w+) (\d{4})", t)
+    if not m:
+        print("  sarafa: pattern not found"); return False
+    try:
+        tola = int(m.group(1).replace(",", ""))
+        day = dt.date(int(m.group(4)), MONTHS_EN.index(m.group(3).capitalize()) + 1, int(m.group(2)))
+    except Exception as e:
+        print("  sarafa: bad values", e); return False
+    if day.isoformat() <= cur.get("date", "") or (now.date() - day).days > 3 or day > now.date():
+        print("  sarafa: no newer rate", day); return False
+    g10 = re.search(r"24K per 10 g\s*Rs\.?\s*([\d,]{6,9})", t)
+    g10 = int(g10.group(1).replace(",", "")) if g10 else round(tola / 11.6638038 * 10)
+    try:
+        r = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
+        mk = r["gold"]["karats"]["24K"]["tola"]
+    except Exception:
+        mk = 0
+    if mk and not (-4 <= (tola / mk - 1) * 100 <= 8):
+        print("  sarafa: rejected", tola, "vs market", mk); return False
+    if abs(g10 - tola / 11.6638038 * 10) > tola * 0.01:
+        print("  sarafa: 10 g value does not match tola", g10, tola); return False
+    market["gold"] = {"date": day.isoformat(), "tola": tola, "g10": g10,
+                      "source": "All Pakistan Sarafa Gems & Jewellers Association", "url": SARAFA_URL,
+                      "via": "UrduPoint"}
+    sv = re.search(r"Silver / tola\s*(\d{1,2}) (\w{3})\w*\s*Rs\.?\s*([\d,]{3,6})", t)
+    if sv:
+        try:
+            mon = [x[:3] for x in MONTHS_EN].index(sv.group(2).capitalize())
+            sd = dt.date(day.year, mon + 1, int(sv.group(1)))
+            if sd > day + dt.timedelta(days=2):
+                sd = sd.replace(year=day.year - 1)
+            stola = int(sv.group(3).replace(",", ""))
+            smk = (r.get("silver") or {}).get("tola", 0) if mk else 0
+            if (now.date() - sd).days <= 3 and (not smk or -6 <= (stola / smk - 1) * 100 <= 12):
+                market["silver"] = {"date": sd.isoformat(), "tola": stola, "g10": round(stola / 11.6638038 * 10),
+                                    "source": "All Pakistan Sarafa Gems & Jewellers Association", "url": SARAFA_URL,
+                                    "via": "UrduPoint"}
+        except Exception as e:
+            print("  sarafa silver skipped:", e)
+    print("  sarafa:", market["gold"], market.get("silver"))
+    return True
+
+
 def fresh(entry, now):
     try:
         return (now.date() - dt.date.fromisoformat(entry["date"])).days <= MARKET_MAX_AGE
@@ -596,7 +666,8 @@ def sarafa_box(kind, market, live, now):
     name = "24K gold" if kind == "gold" else "Silver"
     pct_d = (live / e["tola"] - 1) * 100
     src = esc(e.get("source", "All Pakistan Sarafa Gems & Jewellers Association"))
-    link = f' (<a href="{esc(e["url"])}" rel="nofollow noopener" target="_blank">source</a>)' if e.get("url") else ""
+    via = f' via {esc(e["via"])}' if e.get("via") else ""
+    link = f' (<a href="{esc(e["url"])}" rel="nofollow noopener" target="_blank">source{via}</a>)' if e.get("url") else ""
     extra = f' · {rs(e["g10"])} per 10 gram' if e.get("g10") else ""
     return BOX.format(
         f'<b>Sarafa association rate:</b> {name} <b>{rs(e["tola"])} per tola</b>{extra}, announced {nice_date(e["date"])} by the {src}{link}.<br>'
@@ -824,8 +895,11 @@ def main():
     save_hist("metals-daily", mrow, keep=100000)   # full daily history for gold-rate-history-pakistan.html
     global MARKET
     MARKET = load_market()
-    if not os.environ.get("QFT_SEED") and refresh_ecap(MARKET):
-        json.dump(MARKET, open(MARKET_FILE, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    if not os.environ.get("QFT_SEED"):
+        changed = refresh_ecap(MARKET)
+        changed = refresh_sarafa(MARKET) or changed
+        if changed:
+            json.dump(MARKET, open(MARKET_FILE, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     jobs = [gold_page(r, hist), silver_page(r, shist), btc_page(r, bhist), usd_page(r, uhist), home_page(r), sitemap()]
     for job in jobs:
         if job:
