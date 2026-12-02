@@ -583,6 +583,38 @@ def page_text(b):
     return re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", t))
 
 
+def refresh_board(market, t, now):
+    """Karachi Sarafa board live 24K rate (UrduPoint 'Live market rate', updated during the day). Shown on the
+    home page until the association's rate for today is announced. Checked against our market rate (-4% / +10%)."""
+    m = re.search(r"Live market rate\s*Rs\.?\s*([\d,]{6,9})\s*24K per tola\s*\W*\s*Karachi Sarafa board,?\s*"
+                  r"(\d{1,2}:\d{2})\s*([ap])\.?m\.?\s*today", t, re.I)
+    if not m:
+        print("  board: no live rate today"); return False
+    tola = int(m.group(1).replace(",", ""))
+    hh, mm = (int(x) for x in m.group(2).split(":"))
+    hh = hh % 12 + (12 if m.group(3).lower() == "p" else 0)
+    try:
+        r = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
+        mk = r["gold"]["karats"]["24K"]["tola"]
+    except Exception:
+        mk = 0
+    if mk and not (-4 <= (tola / mk - 1) * 100 <= 10):
+        print("  board: rejected", tola, "vs market", mk); return False
+    seg = t[m.end():m.end() + 300]
+    ch = re.search(r"([▲▼])\s*[−+-]?\s*Rs\.?\s*([\d,]+)", seg)
+    g10 = re.search(r"24K per 10 g\s*Rs\.?\s*([\d,]{6,9})", seg)
+    new = {"date": now.strftime("%Y-%m-%d"), "time": f"{hh:02d}:{mm:02d}", "tola": tola,
+           "g10": int(g10.group(1).replace(",", "")) if g10 else round(tola / 11.6638038 * 10),
+           "source": "Karachi Sarafa board", "url": SARAFA_URL, "via": "UrduPoint"}
+    if ch:
+        new["chg"] = int(ch.group(2).replace(",", "")) * (-1 if ch.group(1) == "▼" else 1)
+    if market.get("board") == new:
+        return False
+    market["board"] = new
+    print("  board:", new)
+    return True
+
+
 def refresh_sarafa(market):
     """Daily APSGJA (sarafa association) gold + silver rate, read from UrduPoint's rates page, which prints the
     association's official rate with its announcement date. Checked against our own market rate so a broken or
@@ -599,16 +631,17 @@ def refresh_sarafa(market):
             t = page_text(resp.read())
     except Exception as e:
         print("  sarafa: page not read:", str(e)[:80]); return False
+    changed = refresh_board(market, t, now)
     m = re.search(r"Official association rate\s*Rs\.?\s*([\d,]{6,9})\s*24K per tola\s*\W*\s*announced\s+(\d{1,2}) (\w+) (\d{4})", t)
     if not m:
-        print("  sarafa: pattern not found"); return False
+        print("  sarafa: pattern not found"); return changed
     try:
         tola = int(m.group(1).replace(",", ""))
         day = dt.date(int(m.group(4)), MONTHS_EN.index(m.group(3).capitalize()) + 1, int(m.group(2)))
     except Exception as e:
-        print("  sarafa: bad values", e); return False
+        print("  sarafa: bad values", e); return changed
     if day.isoformat() <= cur.get("date", "") or (now.date() - day).days > 3 or day > now.date():
-        print("  sarafa: no newer rate", day); return False
+        print("  sarafa: no newer rate", day); return changed
     g10 = re.search(r"24K per 10 g\s*Rs\.?\s*([\d,]{6,9})", t)
     g10 = int(g10.group(1).replace(",", "")) if g10 else round(tola / 11.6638038 * 10)
     try:
@@ -617,9 +650,9 @@ def refresh_sarafa(market):
     except Exception:
         mk = 0
     if mk and not (-4 <= (tola / mk - 1) * 100 <= 8):
-        print("  sarafa: rejected", tola, "vs market", mk); return False
+        print("  sarafa: rejected", tola, "vs market", mk); return changed
     if abs(g10 - tola / 11.6638038 * 10) > tola * 0.01:
-        print("  sarafa: 10 g value does not match tola", g10, tola); return False
+        print("  sarafa: 10 g value does not match tola", g10, tola); return changed
     market["gold"] = {"date": day.isoformat(), "tola": tola, "g10": g10,
                       "source": "All Pakistan Sarafa Gems & Jewellers Association", "url": SARAFA_URL,
                       "via": "UrduPoint"}
@@ -655,22 +688,29 @@ def refresh_sarafa(market):
 
 
 def home_sarafa(now):
-    """Home page line under the rate boxes, in Urdu: the sarafa association 24K rate, its date and the change."""
-    e = MARKET.get("gold") or {}
-    if not fresh(e, now) or not e.get("tola"):
-        return ""
+    """Home page Urdu line: the association's 24K rate when it is announced for today; before that, today's Karachi
+    Sarafa board rate; otherwise the latest association rate (while fresh). Date + change from the previous rate."""
     ur_m = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
     ud = lambda d: f"{d.day} {ur_m[d.month - 1]}"
+    today = now.strftime("%Y-%m-%d")
+    e = MARKET.get("gold") or {}
+    b = MARKET.get("board") or {}
+    def change(c, since):
+        if c is None:
+            return ""
+        if not c:
+            return f' · <span>کوئی تبدیلی نہیں{since}</span>'
+        return f' · <span class="{"up" if c > 0 else "down"}">{"▲" if c > 0 else "▼"} {abs(c):,} روپے {"اضافہ" if c > 0 else "کمی"}{since}</span>'
+    if e.get("date") != today and b.get("date") == today and b.get("tola"):
+        d = dt.date.fromisoformat(b["date"])
+        out = f'صرافہ بورڈ کراچی 24 قیراط ({ud(d)}، {b["time"]}): <b>{b["tola"]:,} روپے</b> فی تولہ'
+        return out + change(b.get("chg"), " (پچھلے ریٹ سے)") + " ←"
+    if not fresh(e, now) or not e.get("tola"):
+        return ""
     d = dt.date.fromisoformat(e["date"])
     out = f'صرافہ ریٹ 24 قیراط ({ud(d)} {d.year}): <b>{e["tola"]:,} روپے</b> فی تولہ'
-    if e.get("chg") is not None:
-        c = e["chg"]
-        since = f' ({ud(dt.date.fromisoformat(e["prev_date"]))} سے)' if e.get("prev_date") else ""
-        if c:
-            out += f' · <span class="{"up" if c > 0 else "down"}">{"▲" if c > 0 else "▼"} {abs(c):,} روپے {"اضافہ" if c > 0 else "کمی"}{since}</span>'
-        else:
-            out += f' · <span>کوئی تبدیلی نہیں{since}</span>'
-    return out + " ←"
+    since = f' ({ud(dt.date.fromisoformat(e["prev_date"]))} سے)' if e.get("prev_date") else ""
+    return out + change(e.get("chg"), since) + " ←"
 
 
 def fresh(entry, now):
@@ -704,7 +744,18 @@ def sarafa_box(kind, market, live, now):
         f'<b>Sarafa association rate:</b> {name} <b>{rs(e["tola"])} per tola</b>{extra}, announced {nice_date(e["date"])} by the {src}{link}.<br>'
         f'Our live market rate above is {rs(live)}, {"higher" if pct_d >= 0 else "lower"} by {rs(abs(live - e["tola"]))[3:]} rupees '
         f'({abs(pct_d):.1f}%). The sarafa rate is set once or twice a day; the market rate updates live, every minute. '
-        f'<a href="#sarafa">Why they differ</a>')
+        f'<a href="#sarafa">Why they differ</a>' + board_line(kind, market, now))
+
+
+def board_line(kind, market, now):
+    b = market.get("board") or {}
+    if kind != "gold" or b.get("date") != now.strftime("%Y-%m-%d") or not b.get("tola"):
+        return ""
+    c = b.get("chg")
+    chg = f' ({"▲" if c > 0 else "▼"} {rs(abs(c))[3:]} from its previous rate)' if c else ""
+    return (f'<br><b>Karachi Sarafa board today ({b["time"]} PKT):</b> 24K <b>{rs(b["tola"])} per tola</b>{chg}, '
+            f'the live bazaar rate before the association announces its daily rate '
+            f'(<a href="{esc(b["url"])}" rel="nofollow noopener" target="_blank">source via UrduPoint</a>).')
 
 
 def open_market_box(market, interbank, now):
