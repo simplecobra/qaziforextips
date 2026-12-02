@@ -655,17 +655,22 @@ def refresh_sarafa(market):
 
 
 def home_sarafa(now):
-    """Home page line under the rate boxes: the sarafa association 24K rate, its date and the change."""
+    """Home page line under the rate boxes, in Urdu: the sarafa association 24K rate, its date and the change."""
     e = MARKET.get("gold") or {}
     if not fresh(e, now) or not e.get("tola"):
         return ""
-    out = f'Sarafa rate 24K ({nice_date(e["date"])}): <b>{rs(e["tola"])}</b> / tola'
+    ur_m = ["جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون", "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"]
+    ud = lambda d: f"{d.day} {ur_m[d.month - 1]}"
+    d = dt.date.fromisoformat(e["date"])
+    out = f'صرافہ ریٹ 24 قیراط ({ud(d)} {d.year}): <b>{e["tola"]:,} روپے</b> فی تولہ'
     if e.get("chg") is not None:
         c = e["chg"]
-        since = f' vs {dt.date.fromisoformat(e["prev_date"]).strftime("%-d %b")}' if e.get("prev_date") else ""
-        out += (f' <span class="{"up" if c > 0 else "down" if c < 0 else ""}">'
-                f'{"▲" if c > 0 else "▼" if c < 0 else "="} {rs(abs(c)) if c else "no change"}{since}</span>')
-    return out + " →"
+        since = f' ({ud(dt.date.fromisoformat(e["prev_date"]))} سے)' if e.get("prev_date") else ""
+        if c:
+            out += f' · <span class="{"up" if c > 0 else "down"}">{"▲" if c > 0 else "▼"} {abs(c):,} روپے {"اضافہ" if c > 0 else "کمی"}{since}</span>'
+        else:
+            out += f' · <span>کوئی تبدیلی نہیں{since}</span>'
+    return out + " ←"
 
 
 def fresh(entry, now):
