@@ -583,16 +583,52 @@ def page_text(b):
     return re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", t))
 
 
+GOLDPK_URL = "https://gold.pk/"
+
+
+def board_from_goldpk(now):
+    """gold.pk is where the Karachi Sarafa board rate is first published (UrduPoint copies it). Returns
+    (tola, 'HH:MM', change vs previous day's close) or None."""
+    try:
+        req = urllib.request.Request(GOLDPK_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; " + UA + ")"})
+        with urllib.request.urlopen(req, timeout=25) as resp:
+            t = page_text(resp.read())
+    except Exception as e:
+        print("  board: gold.pk not read:", str(e)[:80]); return None
+    m = re.search(r"Gold Rate in Pakistan\s*As on \w{3}, (\w{3}) (\d{1,2}) (\d{4}), (\d{1,2}):(\d{2}) PST\s*Rs\.?\s*([\d,]{6,9})(?:\.\d+)?\s*24 Karat Gold Rate \(1 Tola\)", t)
+    if not m:
+        print("  board: gold.pk pattern not found"); return None
+    try:
+        day = dt.date(int(m.group(3)), [x[:3] for x in MONTHS_EN].index(m.group(1).capitalize()) + 1, int(m.group(2)))
+    except Exception:
+        return None
+    if day != now.date():
+        print("  board: gold.pk not updated today", day); return None
+    tola = int(m.group(6).replace(",", ""))
+    closes = re.findall(r"(\d{2}) (\w{3}) (\d{4})\s*Rs\.?\s*([\d,]{6,9})\s*Rs", t)
+    chg = None
+    if len(closes) >= 2:
+        chg = tola - int(closes[1][3].replace(",", ""))
+    return tola, f"{int(m.group(4)):02d}:{m.group(5)}", chg
+
+
 def refresh_board(market, t, now):
     """Karachi Sarafa board live 24K rate (UrduPoint 'Live market rate', updated during the day). Shown on the
     home page until the association's rate for today is announced. Checked against our market rate (-4% / +10%)."""
-    m = re.search(r"Live market rate\s*Rs\.?\s*([\d,]{6,9})\s*24K per tola\s*\W*\s*Karachi Sarafa board,?\s*"
-                  r"(\d{1,2}:\d{2})\s*([ap])\.?m\.?\s*today", t, re.I)
-    if not m:
-        print("  board: no live rate today"); return False
-    tola = int(m.group(1).replace(",", ""))
-    hh, mm = (int(x) for x in m.group(2).split(":"))
-    hh = hh % 12 + (12 if m.group(3).lower() == "p" else 0)
+    gp = board_from_goldpk(now)
+    src_url, via = (GOLDPK_URL, "gold.pk") if gp else (SARAFA_URL, "UrduPoint")
+    m = None
+    if not gp:
+        m = re.search(r"Live market rate\s*Rs\.?\s*([\d,]{6,9})\s*24K per tola\s*\W*\s*Karachi Sarafa board,?\s*"
+                      r"(\d{1,2}:\d{2})\s*([ap])\.?m\.?\s*today", t, re.I)
+        if not m:
+            print("  board: no live rate today"); return False
+        tola = int(m.group(1).replace(",", ""))
+        hh, mm = (int(x) for x in m.group(2).split(":"))
+        hh = hh % 12 + (12 if m.group(3).lower() == "p" else 0)
+    else:
+        tola = gp[0]
+        hh, mm = (int(x) for x in gp[1].split(":"))
     try:
         r = json.load(open(os.path.join(ROOT, "data", "rates.json"), encoding="utf-8"))
         mk = r["gold"]["karats"]["24K"]["tola"]
@@ -600,13 +636,15 @@ def refresh_board(market, t, now):
         mk = 0
     if mk and not (-4 <= (tola / mk - 1) * 100 <= 10):
         print("  board: rejected", tola, "vs market", mk); return False
-    seg = t[m.end():m.end() + 300]
+    seg = t[m.end():m.end() + 300] if m else ""
     ch = re.search(r"([▲▼])\s*[−+-]?\s*Rs\.?\s*([\d,]+)", seg)
     g10 = re.search(r"24K per 10 g\s*Rs\.?\s*([\d,]{6,9})", seg)
     new = {"date": now.strftime("%Y-%m-%d"), "time": f"{hh:02d}:{mm:02d}", "tola": tola,
            "g10": int(g10.group(1).replace(",", "")) if g10 else round(tola / 11.6638038 * 10),
-           "source": "Karachi Sarafa board", "url": SARAFA_URL, "via": "UrduPoint"}
-    if ch:
+           "source": "Karachi Sarafa board", "url": src_url, "via": via}
+    if gp and gp[2] is not None and abs(gp[2]) < tola * 0.1:
+        new["chg"] = gp[2]
+    elif ch:
         new["chg"] = int(ch.group(2).replace(",", "")) * (-1 if ch.group(1) == "▼" else 1)
     if market.get("board") == new:
         return False
@@ -755,7 +793,7 @@ def board_line(kind, market, now):
     chg = f' ({"▲" if c > 0 else "▼"} {rs(abs(c))[3:]} from its previous rate)' if c else ""
     return (f'<br><b>Karachi Sarafa board today ({b["time"]} PKT):</b> 24K <b>{rs(b["tola"])} per tola</b>{chg}, '
             f'the live bazaar rate before the association announces its daily rate '
-            f'(<a href="{esc(b["url"])}" rel="nofollow noopener" target="_blank">source via UrduPoint</a>).')
+            f'(<a href="{esc(b["url"])}" rel="nofollow noopener" target="_blank">source: {esc(b.get("via", "UrduPoint"))}</a>).')
 
 
 def open_market_box(market, interbank, now):
