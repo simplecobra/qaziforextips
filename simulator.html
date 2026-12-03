@@ -81,6 +81,10 @@ img{max-width:100%;display:block;height:auto}
 .nav{display:flex;gap:18px;font-weight:600;font-size:15px}
 .nav a{text-decoration:none;color:var(--muted)} .nav a:hover{color:var(--text)}
 @media (max-width:820px){.nav{display:none}}
+.top .nav a{white-space:nowrap}
+@media (max-width:1440px){.top .nav{gap:14px;font-size:14.5px}}
+@media (max-width:1200px){.top .nav{gap:10px;font-size:13.5px}.top .btn.gold.sm{display:none}}
+@media (max-width:1000px){.top .nav a[href="feedback.html"],.top .nav a[href="index.html#faq"]{display:none}}
 .btn{display:inline-flex;align-items:center;gap:8px;font:700 16px/1 var(--f-body);text-decoration:none;border-radius:6px;padding:13px 20px;border:1px solid var(--line);color:var(--text);background:var(--panel);cursor:pointer}
 .btn.gold{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 .btn.gold:hover{filter:brightness(1.08)}
@@ -383,8 +387,8 @@ footer .wrap{display:grid;gap:8px}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="index.html"><img src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128"><span><b>QFT Replay Simulator</b><small>QAZI FOREX TIPS</small></span></a>
-    <nav class="nav" aria-label="Sections">
-      <a href="index.html">Home</a><a href="xauusd-live-chart.html">Live Market</a><a href="about.html">About</a><a href="free-mt5-tools.html">Free Tools</a><a href="#features">Features</a><a href="#challenge">Prop Firm</a><a href="#report">Report</a><a href="#reviews">Reviews</a><a href="#plans">Plans</a><a href="#faq">FAQ</a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html">Home</a><a href="xauusd-live-chart.html">Live Market</a><a href="youtube.html">Courses</a><a href="smc-course.html">SMC</a><a href="free-mt5-tools.html">Free Tools</a><a href="simulator.html" style="color:#ffd76a" aria-current="page">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="index.html#faq">FAQ</a>
     </nav>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light / dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg></button>
     <a class="btn gold sm" href="#download">Get the demo</a>
