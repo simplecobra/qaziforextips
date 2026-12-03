@@ -449,8 +449,8 @@ window.SITE = {
     { value: "2013", label: "Trading since" },
     { value: "75K+", label: "Facebook group members", link: "https://www.facebook.com/groups/qaziforextips" },
     { value: "65th", label: "Student batch running" },
-    { value: "15K+", label: "YouTube subscribers", link: "https://www.youtube.com/@QaziForexTips" },
-    { value: "64+",  label: "Free video lessons" }
+    { value: "16K+", label: "YouTube subscribers", link: "https://www.youtube.com/@QaziForexTips" },
+    { value: "100+",  label: "Free video lessons" }
   ],
 
   /* ---------- 8. YAHAN SE SHURU KAREIN (learning path) ---------- */
