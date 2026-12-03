@@ -228,9 +228,19 @@
   /* ---------- quote, legend, status ---------- */
   var ch24 = null;
   function fmt(p) { return (+p).toLocaleString("en-US", { minimumFractionDigits: sym.dp, maximumFractionDigits: sym.dp }); }
+  /* browser tab title like TradingView: "XAUUSD 2,650.12 ▲ +0.42% | Qazi Forex Tips" (crawlers keep the page's own SEO title) */
+  var BOT = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || ""), lastTitle = "";
+  function tabTitle(px) {
+    if (BOT) return;
+    var id = sym.id.replace("SPOT", ""), tt;
+    if (px == null) tt = id + " Live Chart · " + sym.name.split(" · ")[0] + " | Qazi Forex Tips";
+    else tt = id + " " + fmt(px) + (ch24 !== null ? " " + (ch24 >= 0 ? "▲ +" : "▼ ") + ch24.toFixed(2) + "%" : "") + " | Qazi Forex Tips";
+    if (tt !== lastTitle) { lastTitle = tt; document.title = tt; }
+  }
   function quote() {
     var b = raw[raw.length - 1]; if (!b) return;
     var px = b.close + off, el = $(".qlc-px"), prev = +el.getAttribute("data-v") || px;
+    tabTitle(px);
     el.textContent = fmt(px); el.setAttribute("data-v", px);
     el.className = "qlc-px" + (px > prev ? " up" : px < prev ? " dn" : "");
     if (ch24 !== null) { var c = $(".qlc-ch"); c.textContent = (ch24 >= 0 ? "+" : "") + ch24.toFixed(2) + "% " + t("ch24"); c.className = "qlc-ch " + (ch24 >= 0 ? "up" : "dn"); }
@@ -296,6 +306,7 @@
   function load() {
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
+    tabTitle(null);
     root.querySelectorAll("[data-tf]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tf") === tf[0]); });
     var quick = QUICK.indexOf(tf[0]) >= 0; $(".qlc-tfb span").textContent = quick ? "More" : tf[2]; $(".qlc-tfb").classList.toggle("on", !quick);
     $(".qlc-symb b").textContent = sym.id;
