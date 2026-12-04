@@ -448,7 +448,7 @@ window.SITE = {
   stats: [
     { value: "2013", label: "Trading since" },
     { value: "75K+", label: "Facebook group members", link: "https://www.facebook.com/groups/qaziforextips" },
-    { value: "65th", label: "Student batch running" },
+    { value: "66th", label: "Student batch running" },
     { value: "16K+", label: "YouTube subscribers", link: "https://www.youtube.com/@QaziForexTips" },
     { value: "100+",  label: "Free video lessons" }
   ],
@@ -470,7 +470,7 @@ window.SITE = {
     photo: "dr-qazi-2.jpg",
     story: [
       "I have been trading forex and Gold since 2013. Like every trader I went through the ups and downs, and those years taught me what keeps an account alive: clear price action, a fixed risk on every trade, and the discipline to follow a plan.",
-      "I started Qazi Forex Tips so traders in Pakistan and India can learn this in their own language. The YouTube channel has complete free courses in Urdu and Hindi, and our 65th student batch is running now.",
+      "I started Qazi Forex Tips so traders in Pakistan and India can learn this in their own language. The YouTube channel has complete free courses in Urdu and Hindi, and our 66th student batch is running now.",
       "I also build MetaTrader 5 tools for my own trading and teaching, like the QFT Replay Simulator for honest backtesting and the QFT Trade Assistant for risk-based lot sizes."
     ],
     skills: ["Price Action", "Gold (XAUUSD)", "Risk & Money Management", "Trading Psychology"]
@@ -534,7 +534,7 @@ window.SITE = {
     { q: "Are the YouTube courses free?", a: "Yes. Every course on the YouTube channel is free to watch, in Urdu and Hindi." },
     { q: "How do I join the next student batch?", a: "Send us a message on WhatsApp at +92-323-6700010 and we will share the details of the next batch." },
     { q: "How much money do I need to start trading?", a: "Learn and practise on a demo account first. When you go live, use only money you can afford to lose and keep the risk on each trade small, for example 1% of the account." },
-    { q: "Do you give signals or guaranteed profits?", a: "No. We teach you to read the market and manage risk yourself. We do not sell signals, do not manage accounts and earn nothing from any broker. Trading carries high risk and nobody can guarantee profit." }
+    { q: "Do you give signals or guaranteed profits?", a: "No. We teach you to read the market and manage risk yourself. We do not sell signals, do not manage accounts, and we only recommend top regulated brokers. Trading carries high risk and nobody can guarantee profit." }
   ],
 
   /* ---------- 11. NEECHE KI LINE (FOOTER) ---------- */
