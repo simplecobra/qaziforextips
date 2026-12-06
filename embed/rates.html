@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Live rate widget – Qazi Forex Tips</title>
+<link rel="canonical" href="https://qaziforextips.com/gold-rate-pakistan.html">
+<style>
+:root{--bg:#ffffff;--surface:#f7f4ee;--line:#e4dccd;--ink:#161a26;--muted:#5b6274;--gold:#b5841a;--up:#1a8a4a;--down:#b3263f}
+.dark{--bg:#0d1220;--surface:#151d30;--line:#26304a;--ink:#eef1f7;--muted:#9aa4ba;--gold:#e7b94f;--up:#4cc47f;--down:#f0677f}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent}
+body{font:14px/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.w{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-width:420px;margin:0 auto}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hd img{width:26px;height:26px;border-radius:50%}
+.hd h1{font-size:15px;font-weight:700;line-height:1.2}
+.hd small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.big{display:flex;align-items:baseline;justify-content:space-between;gap:8px;background:var(--surface);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+.big b{font-size:22px;color:var(--gold);letter-spacing:.2px}
+.big span{font-size:12px;color:var(--muted)}
+.chg{font-weight:700;font-size:12px}.up{color:var(--up)}.down{color:var(--down)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:4px 2px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:600}
+tr:last-child td{border-bottom:0}
+.ft{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 6px;margin-top:8px;font-size:11px;color:var(--muted)}
+.ft a{color:var(--gold);font-weight:700;text-decoration:none}
+.ft a:hover{text-decoration:underline}
+.err{color:var(--muted);font-size:13px;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="w" id="w"><p class="err">Loading live rate…</p></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var kind = (q.get('w') || 'gold').toLowerCase();
+  if (q.get('theme') === 'dark') document.documentElement.className = 'dark';
+  var SITE = 'https://qaziforextips.com/';
+  var PAGES = {gold:'gold-rate-pakistan.html', silver:'silver-rate-pakistan.html', nisab:'silver-rate-pakistan.html#nisab', dollar:'dollar-rate-pakistan.html'};
+  if (!PAGES[kind]) kind = 'gold';
+  var src = encodeURIComponent((document.referrer || '').split('/')[2] || 'direct');
+  var parts = PAGES[kind].split('#');
+  var link = SITE + parts[0] + '?utm_source=' + src + '&utm_medium=widget' + (parts[1] ? '#' + parts[1] : '');
+  function rnd(v){ var f = Math.floor(v), d = v - f; if (Math.abs(d - 0.5) < 1e-9) return (f % 2 === 0) ? f : f + 1; return Math.round(v); }
+  function rs(v){ return 'Rs ' + rnd(v).toLocaleString('en-US'); }
+  function usd(v){ return '$' + Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function chg(now, prev, fmt){
+    if (!prev) return '';
+    var d = now - prev, cls = d >= 0 ? 'up' : 'down';
+    return '<span class="chg ' + cls + '">' + (d >= 0 ? '▲ +' : '▼ ') + fmt(d) + '</span>';
+  }
+  function rows(list){ return '<table>' + list.map(function(r){ return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>'; }
+  function render(d){
+    var g = d.gold || {}, k = g.karats || {}, s = d.silver || {}, t, big, sub, body;
+    if (kind === 'gold') {
+      t = 'Gold rate in Pakistan today';
+      big = rs(k['24K'].tola); sub = '24K per tola';
+      body = rows([['22K per tola', rs(k['22K'].tola)], ['21K per tola', rs(k['21K'].tola)], ['24K per 10 gram', rs(k['24K'].g10)], ['Gold $/oz', usd(g.usd_oz)]]);
+      sub += ' ' + chg(k['24K'].tola, k['24K'].tola - (g.tola24_change || 0), function(x){ return Math.round(Math.abs(x)).toLocaleString('en-US'); });
+    } else if (kind === 'silver') {
+      t = 'Silver (chandi) rate in Pakistan today';
+      big = rs(s.tola); sub = '999 silver per tola';
+      body = rows([['Per 10 gram', rs(s.g10)], ['Per kg', rs(s.kg)], ['925 silver per tola', rs(s.tola925)], ['Silver $/oz', usd(s.usd_oz)]]);
+    } else if (kind === 'nisab') {
+      var sn = rnd(s.tola * 52.5), gn = rnd(k['24K'].tola * 7.5);
+      t = 'Zakat nisab in Pakistan today';
+      big = rs(sn); sub = 'Silver nisab · 52.5 tola';
+      body = rows([['Gold nisab · 7.5 tola 24K', rs(gn)], ['2.5% of silver nisab', rs(sn * 0.025)], ['Silver per tola', rs(s.tola)], ['24K gold per tola', rs(k['24K'].tola)]]);
+    } else {
+      t = 'Dollar rate in Pakistan today';
+      big = 'Rs ' + Number(d.usdpkr).toFixed(2); sub = '1 US dollar (USD/PKR) ' + chg(d.usdpkr, d.usdpkr_prev, function(x){ return Math.abs(x).toFixed(2); });
+      body = rows([['$100', rs(d.usdpkr * 100)], ['$500', rs(d.usdpkr * 500)], ['$1,000', rs(d.usdpkr * 1000)], ['Rs 10,000 in USD', '$' + (10000 / d.usdpkr).toFixed(2)]]);
+    }
+    document.getElementById('w').innerHTML =
+      '<div class="hd"><img src="' + SITE + 'logo.png" alt="Qazi Forex Tips logo" width="26" height="26"><h1>' + esc(t) + '<small>Market rate · updated ' + esc(d.updated_pkt || '') + '</small></h1></div>' +
+      '<div class="big"><b>' + big + '</b><span>' + sub + '</span></div>' + body +
+      '<div class="ft"><span>Live rate, every 30 min on trading days</span><a href="' + link + '" target="_blank" rel="noopener">by Qazi Forex Tips ↗</a></div>';
+  }
+  fetch(SITE + 'data/rates.json', {cache: 'no-cache'})
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(render)
+    .catch(function(){
+      document.getElementById('w').innerHTML = '<p class="err">Live rate is not available right now. <a href="' + link + '" target="_blank" rel="noopener">See it on Qazi Forex Tips</a></p>';
+    });
+})();
+</script>
+</body>
+</html>
