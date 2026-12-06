@@ -9,7 +9,7 @@ head = s[:head_end]
 hdr = s[s.index("<header class=\"top\">"):s.index("</header>") + 9]
 foot = s[s.index("<footer>"):s.index('<script src="content.js')]
 
-SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=1"></script>\n'
+SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=2"></script>\n'
 
 FOOTJS = """<script src="content.js?v=20261201"></script>
 <script>
@@ -59,7 +59,7 @@ CSS = """<style>
 .ac .link{background:none;border:0;padding:0;color:var(--gold-t,var(--gold));font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;margin-top:10px}
 .ac-board{list-style:none;margin:6px 0 0;padding:0}
 .ac-board li{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
-.ac-board li.top{font-size:17px}
+.ac-board li.podium{font-size:17px}
 .ac-board .rk{font:700 20px var(--f-mono);text-align:center}
 .ac-board .nm small,.ac-board .pt small{display:block;color:var(--muted);font-size:13px}
 .ac-board .pt{text-align:right}.ac-board .pt b{font:700 18px var(--f-mono)}
@@ -90,7 +90,7 @@ CSS = """<style>
 .ac-res h3{margin:0 0 6px;font-size:22px;text-transform:none}
 .ac-hist{width:100%;border-collapse:collapse;font-size:15px}
 .ac-hist th,.ac-hist td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-.ac-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ac-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .ac .chk{display:flex;gap:8px;align-items:center;font-weight:500}
 </style>
 """
@@ -140,7 +140,7 @@ MAIN1 = """<main id="top">
   <div class="ac-grid">
     <div>
       <div class="ac-card">
-        <div class="ac-top"><h2>Top students this month</h2><span class="ac-muted">Updated live</span></div>
+        <div class="ac-head"><h2>Top students this month</h2><span class="ac-muted">Updated live</span></div>
         <div id="boardMonth"></div>
       </div>
       <div class="ac-card">
@@ -251,13 +251,13 @@ MAIN2 = """<main id="top">
   <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
   <div id="gate" class="ac-card"><p class="ac-muted">Loading your account…</p></div>
   <div id="app" hidden>
-    <div class="ac-top"><h1 id="hello">Assalam o Alaikum</h1><button class="btn sm" type="button" id="logout">Log out</button></div>
+    <div class="ac-head"><h1 id="hello">Assalam o Alaikum</h1><button class="btn sm" type="button" id="logout">Log out</button></div>
     <div class="ac-stats" id="stats"></div>
 
     <div class="ac-grid" style="margin-top:20px">
       <div>
         <div class="ac-card">
-          <div class="ac-top"><h2>Today's chart: Gold (XAUUSD) H1</h2><span class="ac-muted" id="cday"></span></div>
+          <div class="ac-head"><h2>Today's chart: Gold (XAUUSD) H1</h2><span class="ac-muted" id="cday"></span></div>
           <p class="ur" lang="ur">چارٹ غور سے پڑھیں، پھر بائے یا سیل چنیں اور سٹاپ لاس اور ٹیک پرافٹ لگائیں۔ ایک دن میں ایک ہی جواب۔</p>
           <div class="ac-chart"><canvas id="cv"></canvas></div>
           <div id="trade">
@@ -329,7 +329,7 @@ MAIN2 = """<main id="top">
     var hi = -1e9, lo = 1e9; all.forEach(function(k){ hi = Math.max(hi, k[1]); lo = Math.min(lo, k[2]); });
     if (side && sl && tp) { var up = side === "buy"; hi = Math.max(hi, up ? e + tp : e + sl); lo = Math.min(lo, up ? e - sl : e - tp); }
     var pad = (hi - lo) * .06; hi += pad; lo -= pad;
-    var R = 62, cw = (W - R - 8) / total, y = function(p){ return 8 + (hi - p) / (hi - lo) * (H - 16); };
+    var R = 86, cw = (W - R - 8) / total, y = function(p){ return 8 + (hi - p) / (hi - lo) * (H - 16); };
     ctx.clearRect(0, 0, W, H);
     ctx.font = "11px ui-monospace,Consolas,monospace"; ctx.fillStyle = css("--muted"); ctx.strokeStyle = css("--line"); ctx.lineWidth = 1;
     for (var g = 0; g <= 5; g++) { var p = lo + (hi - lo) * g / 5, yy = Math.round(y(p)) + .5; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W - R, yy); ctx.stroke(); ctx.fillText(p.toFixed(1), W - R + 6, yy + 4); }

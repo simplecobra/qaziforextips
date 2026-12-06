@@ -34,7 +34,7 @@ window.QA = (function () {
       if (!rows.length) { el.innerHTML = '<p class="ac-muted">' + (opts.empty || "No scores yet. Be the first on the board!") + "</p>"; return; }
       var medal = ["🥇", "🥈", "🥉"];
       el.innerHTML = '<ol class="ac-board">' + rows.map(function (x) {
-        return '<li class="' + (x.rank <= 3 ? "top" : "") + '"><span class="rk">' + (medal[x.rank - 1] || x.rank) + '</span>' +
+        return '<li class="' + (x.rank <= 3 ? "podium" : "") + '"><span class="rk">' + (medal[x.rank - 1] || x.rank) + '</span>' +
           '<span class="nm"><b>' + esc(x.name) + "</b>" + (x.pam ? ' <i class="pam" title="Price Action Mastery student">PAM</i>' : "") +
           (x.city ? '<small>' + esc(x.city) + "</small>" : "") + "</span>" +
           '<span class="pt"><b>' + pts(x.points) + '</b><small>' + x.charts + " chart" + (x.charts == 1 ? "" : "s") + " · " + x.wins + " TP</small></span></li>";
