@@ -1,0 +1,255 @@
+<main id="top">
+<style>
+.ac-wide{max-width:1500px!important}
+.ac-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.ac-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ac-seg button{font:600 14px var(--f-body);padding:9px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;border-right:1px solid var(--line)}
+.ac-seg button:last-child{border-right:0}
+.ac-seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+.ac-seg button .ok{color:#1f9d55;font-weight:800}
+.ac-seg.chal button[aria-pressed=true] .ok{color:var(--gold-ink)}
+.ac-panes{display:grid;gap:10px}
+.ac-panes.one{grid-template-columns:1fr}
+.ac-panes.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1100px){.ac-panes.three{grid-template-columns:1fr}}
+.ac-pane{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.ac-panes.one .ac-pane{height:clamp(440px,72vh,760px)}
+.ac-panes.three .ac-pane{height:clamp(380px,62vh,620px)}
+@media(max-width:1100px){.ac-panes.three .ac-pane{height:340px}}
+.ac-pane .cv{position:absolute;inset:0}
+.ac-pane .tag{position:absolute;left:10px;top:8px;z-index:3;font:700 13px var(--f-mono);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 8px;pointer-events:none}
+.ac-pane .zm{position:absolute;right:70px;top:8px;z-index:3;display:flex;gap:4px}
+.ac-pane .zm button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 16px/1 var(--f-mono);cursor:pointer}
+.ac-trade{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:12px;align-items:end;margin:14px 0 0}
+@media(max-width:900px){.ac-trade{grid-template-columns:1fr 1fr}.ac-trade .ac-side{grid-column:1/-1}.ac-trade .go{grid-column:1/-1}}
+.ac-trade .ac-side{margin:0}
+.ac-trade .ac-side button{padding:12px 22px;white-space:nowrap}
+.ac-trade label{margin:0 0 5px}
+.ac-trade .go{margin:0;height:50px}
+.ac-help{font-size:14px;color:var(--muted);margin:10px 0 0}
+</style>
+<section class="ac"><div class="wrap ac-wide">
+  <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
+  <div id="gate" class="ac-card"><p class="ac-muted">Loading your account…</p></div>
+  <div id="app" hidden>
+    <div class="ac-head"><h1 id="hello">Assalam o Alaikum</h1><button class="btn sm" type="button" id="logout">Log out</button></div>
+    <div class="ac-stats" id="stats"></div>
+
+    <div class="ac-card" style="margin-top:18px">
+      <div class="ac-head" style="margin-bottom:6px"><h2>Today's 3 charts: Gold (XAUUSD)</h2><span class="ac-muted" id="cday"></span></div>
+      <p class="ur" lang="ur">روز تین چارٹ۔ ہر چارٹ کو H4، H1 اور M15 پر دیکھیں، پھر بائے یا سیل چنیں اور سٹاپ لاس اور ٹیک پرافٹ کی لائنیں چارٹ پر کھینچ کر لگائیں۔</p>
+      <div class="ac-ctl">
+        <div class="ac-seg chal" id="chalTabs" role="group" aria-label="Chart"></div>
+        <div class="ac-seg" id="layout" role="group" aria-label="Layout">
+          <button type="button" data-l="one" aria-pressed="true">1 chart</button><button type="button" data-l="three" aria-pressed="false">3 timeframes</button>
+        </div>
+        <div class="ac-seg" id="tfTabs" role="group" aria-label="Timeframe">
+          <button type="button" data-tf="h4" aria-pressed="false">H4</button><button type="button" data-tf="h1" aria-pressed="true">H1</button><button type="button" data-tf="m15" aria-pressed="false">M15</button>
+        </div>
+      </div>
+      <div class="ac-panes one" id="panes"></div>
+      <div id="trade">
+        <div class="ac-trade">
+          <div class="ac-side"><button class="buy" type="button" aria-pressed="false" data-s="buy">▲ BUY</button><button class="sell" type="button" aria-pressed="false" data-s="sell">▼ SELL</button></div>
+          <div><label for="sl">Stop Loss ($ from entry)</label><input id="sl" type="number" step="0.1" min="0" inputmode="decimal"></div>
+          <div><label for="tp">Take Profit ($ from entry)</label><input id="tp" type="number" step="0.1" min="0" inputmode="decimal"></div>
+          <button class="btn gold go" type="button" id="go">Submit this trade</button>
+        </div>
+        <div class="ac-rr"><span>Entry <b id="vEntry">-</b></span><span>SL <b id="vSl">-</b></span><span>TP <b id="vTp">-</b></span><span>Risk : Reward <b id="vRr">-</b></span></div>
+        <p class="ac-help">Zoom: mouse wheel or pinch, or the + / − buttons. Move the chart: drag it. SL and TP: choose BUY or SELL, then drag the red and green lines on the chart (or type the numbers). Times are Pakistan time. $1 in Gold = 10 pips on most brokers.</p>
+      </div>
+      <div id="res"></div>
+      <div id="cmsg" class="ac-msg" hidden></div>
+    </div>
+
+    <div class="ac-grid" style="margin-top:4px">
+      <div>
+        <div class="ac-card"><h2>My last charts</h2><div id="hist"></div></div>
+        <div class="ac-card"><h2>Points rules</h2>
+          <p class="ac-muted">Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. Neither in the next 48 hours: 0. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.</p></div>
+      </div>
+      <div>
+        <div class="ac-card">
+          <div class="ac-tabs" role="tablist" id="btabs">
+            <button type="button" aria-selected="false" data-p="today">Today</button>
+            <button type="button" aria-selected="true" data-p="month">This month</button>
+            <button type="button" aria-selected="false" data-p="all">All time</button>
+          </div>
+          <div id="board"></div>
+        </div>
+        <div class="ac-card">
+          <h2>My profile</h2>
+          <form id="fProf">
+            <label for="pName">Name on the board</label><input id="pName" type="text" maxlength="30">
+            <label for="pCity">City</label><input id="pCity" type="text" maxlength="30">
+            <label class="chk"><input id="pShow" type="checkbox"> Show me on the leaderboard</label>
+            <button class="btn gold full" type="submit">Save profile</button>
+            <div id="pmsg" class="ac-msg" hidden></div>
+          </form>
+        </div>
+        <div class="ac-card" id="resetCard" hidden>
+          <h2>Set a new password</h2>
+          <form id="fReset"><label for="np">New password (8+ characters)</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
+          <button class="btn gold full" type="submit">Save new password</button><div id="rmsg" class="ac-msg" hidden></div></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var sb = QA.sb, ALL = [], C = null, cur = 0, side = null, layout = "one", tf = "h1", panes = [], period = "month", anim = null;
+  var TFS = ["h4", "h1", "m15"], NAMES = { h4: "H4", h1: "H1", m15: "M15" }, VIEW = { h4: 60, h1: 80, m15: 110 };
+
+  function setMsg(el, t, ok){ el.hidden = false; el.className = "ac-msg " + (ok ? "ok" : "no"); el.textContent = t; }
+  function atr(c, n){ var s = 0, k = 0; for (var i = Math.max(1, c.length - n); i < c.length; i++) { s += Math.max(c[i][2] - c[i][3], Math.abs(c[i][2] - c[i-1][4]), Math.abs(c[i][3] - c[i-1][4])); k++; } return k ? s / k : 1; }
+  function lv(){ var a = C && C.attempt; return a ? { entry: +C.entry, side: a.side, sl: +a.sl, tp: +a.tp } : { entry: C ? +C.entry : null, side: side, sl: +$("sl").value || 0, tp: +$("tp").value || 0 }; }
+
+  function build(){
+    if (anim) { clearTimeout(anim); anim = null; }
+    panes.forEach(function(p){ p.chart.remove(); }); panes = [];
+    var box = $("panes"); box.className = "ac-panes " + layout; box.innerHTML = "";
+    var list = layout === "one" ? [tf] : TFS;
+    $("tfTabs").style.visibility = layout === "one" ? "visible" : "hidden";
+    list.forEach(function(t){
+      var d = document.createElement("div"); d.className = "ac-pane";
+      d.innerHTML = '<div class="cv"></div><span class="tag">XAUUSD · ' + NAMES[t] + '</span><div class="zm"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Reset view">⟲</button></div>';
+      box.appendChild(d);
+      var p = new QChart.Pane(d.querySelector(".cv"), { onDrag: onDrag, locked: function(){ return !!(C && C.attempt); } });
+      p.tf = t; panes.push(p);
+      d.querySelectorAll(".zm button").forEach(function(b){ b.addEventListener("click", function(){ var z = b.dataset.z; if (z === "fit") p.view(VIEW[t]); else p.zoom(z === "in" ? .7 : 1.4); }); });
+    });
+    draw();
+  }
+
+  function draw(){
+    if (!C) return;
+    var a = C.attempt;
+    panes.forEach(function(p){
+      var data = C[p.tf].slice(); if (a) data = data.concat(C["fut_" + p.tf] || []);
+      p.setData(data); p.view(VIEW[p.tf] + (a ? (p.tf === "m15" ? 120 : p.tf === "h1" ? 40 : 10) : 0)); p.levels(lv());
+      var last = C[p.tf][C[p.tf].length - 1], m = [{ time: p.timeOf(last), position: "aboveBar", color: "#c4911f", shape: "arrowDown", text: "Entry" }];
+      if (a && a.bars) { var hit = C.fut_m15[a.bars - 1], step = p.tf === "h4" ? 14400000 : p.tf === "h1" ? 3600000 : 900000, ht = [hit[0] - hit[0] % step];
+        m.push({ time: p.timeOf(ht), position: a.outcome === "tp" ? (a.side === "buy" ? "aboveBar" : "belowBar") : (a.side === "buy" ? "belowBar" : "aboveBar"), color: a.outcome === "tp" ? "#1f9d55" : "#d64545", shape: "circle", text: a.outcome === "tp" ? "TP ✓" : "SL ✗" }); }
+      p.markers(m);
+    });
+    numbers();
+  }
+
+  function numbers(){
+    var o = lv(); if (o.entry == null) return;
+    $("vEntry").textContent = o.entry.toFixed(2);
+    $("vSl").textContent = o.side && o.sl ? (o.side === "buy" ? o.entry - o.sl : o.entry + o.sl).toFixed(2) : "-";
+    $("vTp").textContent = o.side && o.tp ? (o.side === "buy" ? o.entry + o.tp : o.entry - o.tp).toFixed(2) : "-";
+    $("vRr").textContent = o.sl && o.tp ? "1:" + (o.tp / o.sl).toFixed(1) : "-";
+  }
+  function relines(){ var o = lv(); panes.forEach(function(p){ p.levels(o); }); numbers(); }
+
+  function onDrag(k, price){
+    if (!side || !C || C.attempt) return;
+    var e = +C.entry, d = Math.abs(price - e), wrong = (k === "sl") === (side === "buy") ? price > e : price < e;
+    d = wrong ? .1 : Math.max(.1, d);
+    $(k).value = d.toFixed(1); relines();
+  }
+
+  function tabs(){
+    $("chalTabs").innerHTML = ALL.map(function(c, i){ return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === cur) + '">Chart ' + c.slot + (c.attempt ? ' <span class="ok">' + (c.attempt.outcome === "tp" ? "✓" : c.attempt.outcome === "sl" ? "✗" : "•") + "</span>" : "") + "</button>"; }).join("");
+    $("chalTabs").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ select(+b.dataset.i); }); });
+  }
+
+  function select(i){
+    cur = i; C = ALL[i]; side = null; $("res").innerHTML = ""; $("cmsg").hidden = true;
+    document.querySelectorAll(".ac-side button").forEach(function(x){ x.setAttribute("aria-pressed", false); });
+    var a1 = atr(C.h1, 14); $("sl").value = Math.max(a1 * 1.5, C.entry * .0012).toFixed(1); $("tp").value = (+$("sl").value * 2).toFixed(1);
+    tabs(); $("trade").hidden = !!C.attempt; draw();
+    if (C.attempt) result();
+  }
+
+  function result(){
+    var a = C.attempt, head = a.outcome === "tp" ? "✅ Take Profit hit! " + QA.pts(a.points) + " points" : a.outcome === "sl" ? "❌ Stop Loss hit: −1 point" : "⏸ Neither SL nor TP hit in 48 hours: 0 points";
+    var hrs = a.bars ? Math.round(a.bars * 15 / 60 * 10) / 10 : null;
+    var body = (a.side === "buy" ? "You bought" : "You sold") + " at " + (+C.entry).toFixed(2) + " with SL $" + QA.fmt(a.sl, 1) + " and TP $" + QA.fmt(a.tp, 1) + (hrs ? ". The result came after about " + hrs + " hours." : ".") +
+      (ALL.some(function(c){ return !c.attempt; }) ? " Try your next chart above." : " All 3 charts done for today. Come back tomorrow!");
+    $("res").innerHTML = '<div class="ac-res ' + a.outcome + '"><h3>' + head + "</h3><p>" + QA.esc(body) + "</p></div>";
+  }
+
+  function reveal(){
+    var a = C.attempt, steps = (C.fut_m15 || []).length, i = 0;
+    panes.forEach(function(p){ p.setData(C[p.tf]); p.view(VIEW[p.tf] + (p.tf === "m15" ? 120 : p.tf === "h1" ? 40 : 10)); p.levels(lv()); p.cnt = 0; });
+    function step(){
+      i++;
+      panes.forEach(function(p){
+        var f = C["fut_" + p.tf] || [], per = p.tf === "m15" ? 1 : p.tf === "h1" ? 4 : 16, want = Math.min(f.length, Math.ceil(i / per));
+        while (p.cnt < want) { p.push(f[p.cnt]); p.cnt++; }
+      });
+      if (i < steps) anim = setTimeout(step, 18); else { anim = null; draw(); result(); }
+    }
+    step();
+  }
+
+  function load(){
+    return sb.rpc("get_today_challenges").then(function(r){
+      if (r.error) return setMsg($("cmsg"), QA.err(r.error));
+      ALL = r.data || [];
+      if (!ALL.length) { $("trade").hidden = true; setMsg($("cmsg"), "No charts today. Please check back tomorrow."); return; }
+      $("cday").textContent = "Charts of " + ALL[0].day;
+      var first = 0; for (var i = 0; i < ALL.length; i++) if (!ALL[i].attempt) { first = i; break; }
+      build(); select(first);
+    });
+  }
+
+  function loadStats(){
+    return sb.rpc("get_my_stats").then(function(r){
+      if (r.error) return; var me = r.data, p = me.profile || {};
+      $("hello").textContent = "Assalam o Alaikum, " + (p.display_name || "Trader");
+      $("stats").innerHTML = [["Points", QA.pts(me.points)], ["Charts", me.charts], ["TP hit", me.wins], ["SL hit", me.losses]].map(function(s){ return "<div><b>" + s[1] + "</b><span>" + s[0] + "</span></div>"; }).join("");
+      $("pName").value = p.display_name || ""; $("pCity").value = p.city || ""; $("pShow").checked = p.show_on_board !== false;
+      var h = me.history || [];
+      $("hist").innerHTML = h.length ? '<table class="ac-hist"><thead><tr><th>Chart</th><th>Trade</th><th>Result</th><th>Points</th></tr></thead><tbody>' +
+        h.map(function(x){ return "<tr><td>" + x.day + " #" + x.slot + "</td><td>" + x.side.toUpperCase() + " · 1:" + (x.tp / x.sl).toFixed(1) + "</td><td>" + ({ tp: "TP ✅", sl: "SL ❌", open: "Open" })[x.outcome] + "</td><td>" + QA.pts(x.points) + "</td></tr>"; }).join("") + "</tbody></table>"
+        : '<p class="ac-muted">No charts yet. Take today\'s charts above!</p>';
+    });
+  }
+  function loadBoard(){ QA.board($("board"), period, 10); }
+
+  document.querySelectorAll(".ac-side button").forEach(function(b){ b.addEventListener("click", function(){
+    side = b.dataset.s; document.querySelectorAll(".ac-side button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); relines(); }); });
+  $("sl").addEventListener("input", relines); $("tp").addEventListener("input", relines);
+  $("layout").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){
+    layout = b.dataset.l; $("layout").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); build(); }); });
+  $("tfTabs").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){
+    tf = b.dataset.tf; $("tfTabs").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); build(); }); });
+  $("go").addEventListener("click", function(){
+    if (!side) return setMsg($("cmsg"), "First choose BUY or SELL. پہلے بائے یا سیل چنیں۔");
+    var sl = +$("sl").value, tp = +$("tp").value;
+    if (!(sl > 0 && tp > 0)) return setMsg($("cmsg"), "Set both Stop Loss and Take Profit.");
+    if (!confirm("Chart " + C.slot + ": " + side.toUpperCase() + " with SL $" + sl + " and TP $" + tp + "? One answer per chart.")) return;
+    var b = this; b.disabled = true; $("cmsg").hidden = true;
+    sb.rpc("submit_attempt", { p_id: C.id, p_side: side, p_sl: sl, p_tp: tp }).then(function(r){
+      b.disabled = false;
+      if (r.error) return setMsg($("cmsg"), QA.err(r.error));
+      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard();
+    });
+  });
+  document.querySelectorAll("#btabs button").forEach(function(b){ b.addEventListener("click", function(){
+    period = b.dataset.p; document.querySelectorAll("#btabs button").forEach(function(x){ x.setAttribute("aria-selected", x === b); }); loadBoard(); }); });
+  $("fProf").addEventListener("submit", function(e){ e.preventDefault();
+    sb.rpc("update_profile", { p_name: $("pName").value, p_city: $("pCity").value, p_show: $("pShow").checked }).then(function(r){
+      if (r.error) return setMsg($("pmsg"), QA.err(r.error)); setMsg($("pmsg"), "Saved.", true); loadStats(); loadBoard(); }); });
+  $("fReset").addEventListener("submit", function(e){ e.preventDefault();
+    sb.auth.updateUser({ password: $("np").value }).then(function(r){ if (r.error) return setMsg($("rmsg"), QA.err(r.error)); setMsg($("rmsg"), "Password changed.", true); }); });
+  $("logout").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "academy.html"; }); });
+  window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
+
+  var started = false;
+  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); }
+  sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
+  sb.auth.getSession().then(function(r){
+    if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
+    else setTimeout(function(){ if (!started) $("gate").innerHTML = '<h2>Please log in</h2><p class="ac-muted">Your dashboard opens after you log in or sign up free.</p><a class="btn gold full" href="academy.html">Go to QFT Academy</a>'; }, 1200);
+  });
+})();
+</script>
+</main>
+
