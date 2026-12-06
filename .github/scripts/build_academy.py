@@ -11,7 +11,7 @@ hdr = hdr.replace('<a href="academy.html">Academy</a>', '<a href="academy.html" 
 assert 'aria-current="page" style="color:#ffd76a">Academy' in hdr
 foot = s[s.index("<footer>"):s.index('<script src="content.js')]
 
-SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=3"></script>\n'
+SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=4"></script>\n'
 
 FOOTJS = """<script src="content.js?v=20261201"></script>
 <script>
