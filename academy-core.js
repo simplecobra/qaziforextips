@@ -42,5 +42,5 @@ window.QA = (function () {
     });
   }
 
-  return { sb: sb, esc: esc, fmt: fmt, pts: pts, err: err, board: board };
+  return { sb: sb, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: false };
 })();
