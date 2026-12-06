@@ -419,7 +419,7 @@ footer a:hover{color:var(--ink)}
 .ac .ur{font-family:var(--f-ur);direction:rtl;font-size:19px;line-height:2.1;margin:0 0 8px;color:var(--muted)}
 .ac .lead{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:760px}
 .ac-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
-@media(max-width:860px){.ac-grid{grid-template-columns:1fr}}
+@media(max-width:860px){.ac-grid{grid-template-columns:1fr}.ac-grid>div:last-child{order:-1}}
 .ac-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 10px 30px rgba(122,20,38,.06)}
 .ac-card>p{margin:0 0 10px}
 .ac-muted{color:var(--muted);font-size:15px}
