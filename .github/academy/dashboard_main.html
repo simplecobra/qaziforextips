@@ -8,6 +8,10 @@
 .ac-seg button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
 .ac-seg button .ok{color:#1f9d55;font-weight:800}
 .ac-seg.chal button[aria-pressed=true] .ok{color:var(--gold-ink)}
+.ac-seg.chal button.tp{background:#1f9d55;color:#fff}.ac-seg.chal button.sl{background:#d64545;color:#fff}.ac-seg.chal button.open{background:#2563b8;color:#fff}
+.ac-seg.chal button.tp .ok,.ac-seg.chal button.sl .ok,.ac-seg.chal button.open .ok{color:#fff}
+.ac-seg.chal button.tp[aria-pressed=true],.ac-seg.chal button.sl[aria-pressed=true],.ac-seg.chal button.open[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--gold)}
+.ac-res.open{background:rgba(37,99,184,.10);border-color:rgba(37,99,184,.45)}
 .ac-panes{display:grid;gap:10px}
 .ac-panes.one{grid-template-columns:1fr}
 .ac-panes.three{grid-template-columns:repeat(3,1fr)}
@@ -66,7 +70,7 @@
       <div>
         <div class="ac-card"><h2>My last charts</h2><div id="hist"></div></div>
         <div class="ac-card"><h2>Points rules</h2>
-          <p class="ac-muted">Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. Neither in the next 48 hours: 0. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.</p></div>
+          <p class="ac-muted">Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. There is no time limit: the trade stays open until SL or TP is hit, and open trades are checked every hour. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.</p></div>
       </div>
       <div>
         <div class="ac-card">
@@ -128,9 +132,9 @@
     var a = C.attempt;
     panes.forEach(function(p){
       var data = C[p.tf].slice(); if (a) data = data.concat(C["fut_" + p.tf] || []);
-      p.setData(data); p.view(VIEW[p.tf] + (a ? (p.tf === "m15" ? 120 : p.tf === "h1" ? 40 : 10) : 0)); p.levels(lv());
+      p.setData(data); p.view(VIEW[p.tf] + (a ? Math.min((C["fut_" + p.tf] || []).length, 400) : 0)); p.levels(lv());
       var last = C[p.tf][C[p.tf].length - 1], m = [{ time: p.timeOf(last), position: "aboveBar", color: "#c4911f", shape: "arrowDown", text: "Entry" }];
-      if (a && a.bars) { var hit = C.fut_m15[a.bars - 1], step = p.tf === "h4" ? 14400000 : p.tf === "h1" ? 3600000 : 900000, ht = [hit[0] - hit[0] % step];
+      if (a && a.bars && a.outcome !== "open") { var hit = C.fut_m15[a.bars - 1], step = p.tf === "h4" ? 14400000 : p.tf === "h1" ? 3600000 : 900000, ht = [hit[0] - hit[0] % step];
         m.push({ time: p.timeOf(ht), position: a.outcome === "tp" ? (a.side === "buy" ? "aboveBar" : "belowBar") : (a.side === "buy" ? "belowBar" : "aboveBar"), color: a.outcome === "tp" ? "#1f9d55" : "#d64545", shape: "circle", text: a.outcome === "tp" ? "TP ✓" : "SL ✗" }); }
       p.markers(m);
     });
@@ -154,7 +158,7 @@
   }
 
   function tabs(){
-    $("chalTabs").innerHTML = ALL.map(function(c, i){ return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === cur) + '">Chart ' + c.slot + (c.attempt ? ' <span class="ok">' + (c.attempt.outcome === "tp" ? "✓" : c.attempt.outcome === "sl" ? "✗" : "•") + "</span>" : "") + "</button>"; }).join("");
+    $("chalTabs").innerHTML = ALL.map(function(c, i){ return '<button type="button" data-i="' + i + '" class="' + (c.attempt ? c.attempt.outcome : "") + '" aria-pressed="' + (i === cur) + '">Chart ' + c.slot + (c.attempt ? ' <span class="ok">' + (c.attempt.outcome === "tp" ? "✓ TP" : c.attempt.outcome === "sl" ? "✗ SL" : "⏳") + "</span>" : "") + "</button>"; }).join("");
     $("chalTabs").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ select(+b.dataset.i); }); });
   }
 
@@ -167,18 +171,20 @@
   }
 
   function result(){
-    var a = C.attempt, head = a.outcome === "tp" ? "✅ Take Profit hit! " + QA.pts(a.points) + " points" : a.outcome === "sl" ? "❌ Stop Loss hit: −1 point" : "⏸ Neither SL nor TP hit in 48 hours: 0 points";
-    var hrs = a.bars ? Math.round(a.bars * 15 / 60 * 10) / 10 : null;
-    var body = (a.side === "buy" ? "You bought" : "You sold") + " at " + (+C.entry).toFixed(2) + " with SL $" + QA.fmt(a.sl, 1) + " and TP $" + QA.fmt(a.tp, 1) + (hrs ? ". The result came after about " + hrs + " hours." : ".") +
+    var a = C.attempt, head = a.outcome === "tp" ? "✅ Take Profit hit! " + QA.pts(a.points) + " points" : a.outcome === "sl" ? "❌ Stop Loss hit: −1 point" : "⏳ Trade still running: neither SL nor TP reached yet";
+    var mins = (a.bars || 0) * 15, dur = mins >= 2880 ? Math.round(mins / 1440 * 10) / 10 + " days" : Math.round(mins / 60 * 10) / 10 + " hours";
+    var body = (a.side === "buy" ? "You bought" : "You sold") + " at " + (+C.entry).toFixed(2) + " with SL $" + QA.fmt(a.sl, 1) + " and TP $" + QA.fmt(a.tp, 1) +
+      (a.outcome === "open" ? ". The trade stays open until the market reaches your SL or TP; it is checked again every hour as new candles come. Points will be added then." : ". The result came after about " + dur + ".") +
       (ALL.some(function(c){ return !c.attempt; }) ? " Try your next chart above." : " All 3 charts done for today. Come back tomorrow!");
     $("res").innerHTML = '<div class="ac-res ' + a.outcome + '"><h3>' + head + "</h3><p>" + QA.esc(body) + "</p></div>";
   }
 
   function reveal(){
     var a = C.attempt, steps = (C.fut_m15 || []).length, i = 0;
-    panes.forEach(function(p){ p.setData(C[p.tf]); p.view(VIEW[p.tf] + (p.tf === "m15" ? 120 : p.tf === "h1" ? 40 : 10)); p.levels(lv()); p.cnt = 0; });
+    var per = Math.max(1, Math.ceil(steps / 320));
+    panes.forEach(function(p){ p.setData(C[p.tf]); p.view(VIEW[p.tf] + Math.min((C["fut_" + p.tf] || []).length, 400)); p.levels(lv()); p.cnt = 0; });
     function step(){
-      i++;
+      i = Math.min(steps, i + per);
       panes.forEach(function(p){
         var f = C["fut_" + p.tf] || [], per = p.tf === "m15" ? 1 : p.tf === "h1" ? 4 : 16, want = Math.min(f.length, Math.ceil(i / per));
         while (p.cnt < want) { p.push(f[p.cnt]); p.cnt++; }
