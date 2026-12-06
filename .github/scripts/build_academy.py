@@ -7,8 +7,9 @@ s = open(SRC, encoding="utf-8").read()
 head_end = s.index("</head>")
 head = s[:head_end]
 hdr = s[s.index("<header class=\"top\">"):s.index("</header>") + 9]
-hdr = hdr.replace('<a href="academy.html">Academy</a>', '<a href="academy.html" aria-current="page" style="color:#ffd76a">Academy</a>')
-assert 'aria-current="page" style="color:#ffd76a">Academy' in hdr
+hdr = hdr.replace('<a href="academy.html" class="nav-m">Student Portal</a>', '<a href="academy.html" class="nav-m" aria-current="page" style="color:#ffd76a">Student Portal</a>')
+hdr = hdr.replace('<a class="btn gold sm wa-top" href="academy.html">Student Portal</a>', '<a class="btn gold sm wa-top" href="academy.html" aria-current="page">Student Portal</a>')
+assert 'aria-current="page">Student Portal' in hdr
 foot = s[s.index("<footer>"):s.index('<script src="content.js')]
 
 SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=4"></script>\n'
@@ -110,7 +111,7 @@ def page_head(title, desc, url, robots, ld):
     h = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + desc, h)
     h = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url, h)
     h = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>", h, count=1, flags=re.S)
-    return h + CSS + SBJS + "</head>\n<body>\n\n" + hdr + "\n"
+    return h + CSS + '<style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>\n' + SBJS + "</head>\n<body>\n\n" + hdr + "\n"
 
 # ---------------- academy.html ----------------
 URL1 = "https://qaziforextips.com/academy.html"
