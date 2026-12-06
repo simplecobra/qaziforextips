@@ -54,7 +54,7 @@ begin
       out := out || jsonb_build_object('id', c.id, 'slot', c.slot, 'day', c.day, 'entry', c.entry, 'h4', c.h4, 'h1', c.h1, 'm15', c.m15, 'attempt', null);
     else
       n := coalesce(a.bars, 0);
-      upto := least(c.cut + (n + 16) * 900000, c.cut + 2880 * 900000, nowc + 900000);   -- up to the hit + 4 hours (max 30 days shown)
+      upto := least(c.cut + (n + 16)::bigint * 900000, c.cut + 2880::bigint * 900000, nowc + 900000);   -- up to the hit + 4 hours (max 30 days shown)
       out := out || jsonb_build_object('id', c.id, 'slot', c.slot, 'day', c.day, 'entry', c.entry, 'h4', c.h4, 'h1', c.h1, 'm15', c.m15,
         'attempt', to_jsonb(a) - 'user_id',
         'fut_m15', qa_bars(c.cut, upto, 900000, c.sh), 'fut_h1', qa_bars(c.cut, upto, 3600000, c.sh), 'fut_h4', qa_bars(c.cut, upto, 14400000, c.sh));
