@@ -121,11 +121,11 @@ T1 = "Free Forex Practice: Daily Gold Chart Challenge | QFT Academy"
 D1 = "Join QFT Academy free: answer one real Gold (XAUUSD) chart a day with Stop Loss and Take Profit, earn points, and get on the leaderboard. Urdu & Hindi."
 FAQ1 = [
     ("Is QFT Academy free?", "Yes. Signing up and the daily Gold chart challenge are free. You only need an email address."),
-    ("How does the daily chart challenge work?", "Every day one real Gold (XAUUSD) H1 chart is shown with the date hidden. You choose Buy or Sell and set your Stop Loss and Take Profit. Then the next 48 candles open and the portal shows whether your Take Profit or Stop Loss was hit first."),
-    ("How are points counted?", "If Take Profit is hit first you get points equal to your risk to reward (1:2 gives +2). If Stop Loss is hit first you lose 1 point. If neither is hit in 48 candles you get 0. Good risk management wins, not luck."),
+    ("How does the daily chart challenge work?", "Every day three real Gold (XAUUSD) charts open, each on H4, H1 and M15 with the date hidden. You zoom and scroll like TradingView, choose Buy or Sell and drag your Stop Loss and Take Profit lines. Then the next 48 hours play out and the portal shows whether your Take Profit or Stop Loss was hit first."),
+    ("How are points counted?", "If Take Profit is hit first you get points equal to your risk to reward (1:2 gives +2). If Stop Loss is hit first you lose 1 point. If neither is hit in 48 hours you get 0. Good risk management wins, not luck."),
     ("Is this real trading or signals?", "No. It is practice on past charts for learning only. No money is used, no signals are given, and points are not profit."),
     ("Who appears on the leaderboard?", "Students who choose to be shown, with the display name and city they pick. You can hide yourself any time from your profile."),
-    ("QFT Academy kya hai?", "Yeh Qazi Forex Tips ka muft practice portal hai. Roz Gold ka ek chart, Buy ya Sell, Stop Loss aur Take Profit lagayein, points kamaayein aur ranking mein aayein.")]
+    ("QFT Academy kya hai?", "Yeh Qazi Forex Tips ka muft practice portal hai. Roz Gold ke 3 charts (H4, H1, M15), Buy ya Sell, Stop Loss aur Take Profit lagayein, points kamaayein aur ranking mein aayein.")]
 LD1 = [
     {"@context": "https://schema.org", "@type": "WebPage", "@id": URL1 + "#page", "url": URL1, "name": T1, "description": D1,
      "inLanguage": "en", "isPartOf": {"@id": "https://qaziforextips.com/#website"},
@@ -141,8 +141,8 @@ MAIN1 = """<main id="top">
 <section class="ac"><div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> › QFT Academy</div>
   <h1>QFT Academy: Free Daily Gold Chart Challenge</h1>
-  <p class="ur" lang="ur">روز سونے (XAUUSD) کا ایک اصلی چارٹ، بائے یا سیل، سٹاپ لاس اور ٹیک پرافٹ لگائیں، پوائنٹس کمائیں اور رینکنگ میں آئیں۔ بالکل فری۔</p>
-  <p class="lead">One real Gold chart a day. Pick Buy or Sell, set your Stop Loss and Take Profit, then watch what the market really did next. Points reward good risk management, and the best students reach the leaderboard.</p>
+  <p class="ur" lang="ur">روز سونے (XAUUSD) کے تین اصلی چارٹ، H4، H1 اور M15 پر۔ بائے یا سیل چنیں، سٹاپ لاس اور ٹیک پرافٹ کی لائنیں لگائیں، پوائنٹس کمائیں اور رینکنگ میں آئیں۔ بالکل فری۔</p>
+  <p class="lead">Three real Gold charts a day, each on H4, H1 and M15. Pick Buy or Sell, set your Stop Loss and Take Profit, then watch what the market really did next. Points reward good risk management, and the best students reach the leaderboard.</p>
 
   <div class="ac-grid">
     <div>
@@ -158,9 +158,9 @@ MAIN1 = """<main id="top">
         <h2>How it works</h2>
         <ol class="ac-steps">
           <li><b>Sign up free</b> with your email. Choose the name and city shown on the board.</li>
-          <li><b>Read today's chart.</b> 80 candles of Gold H1, the date is hidden so nobody can look it up.</li>
-          <li><b>Take your trade:</b> Buy or Sell, Stop Loss and Take Profit (risk to reward 1:1 to 1:5).</li>
-          <li><b>See the result.</b> The next 48 candles open: Take Profit first earns your reward (1:2 = +2 points), Stop Loss first costs 1 point.</li>
+          <li><b>Read today's 3 charts.</b> Each one on H4, H1 and M15, with zoom and scroll like TradingView. The date is hidden so nobody can look it up.</li>
+          <li><b>Take your trade:</b> Buy or Sell, then drag the Stop Loss and Take Profit lines on the chart (risk to reward 1:1 to 1:5).</li>
+          <li><b>See the result.</b> The next 48 hours play out candle by candle: Take Profit first earns your reward (1:2 = +2 points), Stop Loss first costs 1 point.</li>
         </ol>
         <p class="ac-muted">Practice only: past charts, no money, no signals. Points are not profit.</p>
       </div>
@@ -194,7 +194,7 @@ MAIN1 = """<main id="top">
       <div class="ac-card">
         <h2>What you get</h2>
         <div class="ac-feat">
-          <div><b>Daily chart challenge</b><span class="ac-muted">A new Gold chart every day, scored automatically.</span></div>
+          <div><b>3 charts a day</b><span class="ac-muted">Gold on H4, H1 and M15 with a TradingView-style chart, scored automatically.</span></div>
           <div><b>Leaderboard</b><span class="ac-muted">Today, this month and all-time rankings.</span></div>
           <div><b>Your record</b><span class="ac-muted">Points, TP and SL count, and your last 30 charts.</span></div>
           <div><b>Coming next</b><span class="ac-muted">SMC and Price Action tests inside the portal.</span></div>
