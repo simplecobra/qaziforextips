@@ -31,6 +31,15 @@
 .ac-trade label{margin:0 0 5px}
 .ac-trade .go{margin:0;height:50px}
 .ac-help{font-size:14px;color:var(--muted);margin:10px 0 0}
+.qc-tb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 8px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.qc-tb button{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--f-body);padding:6px 9px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.qc-tb button:hover{border-color:var(--line)}
+.qc-tb button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+.qc-tb button:disabled{opacity:.4;cursor:default}
+.qc-tb button.sw{width:22px;height:22px;padding:0;border-radius:50%;background:var(--c);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+.qc-tb button.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.qc-tb .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+@media(max-width:700px){.qc-tb{flex-wrap:nowrap;overflow-x:auto}.qc-tb button span{display:none}.qc-tb [data-a=clear] span{display:inline}}
 </style>
 <section class="ac"><div class="wrap ac-wide">
   <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
@@ -51,6 +60,7 @@
           <button type="button" data-tf="h4" aria-pressed="false">H4</button><button type="button" data-tf="h1" aria-pressed="true">H1</button><button type="button" data-tf="m15" aria-pressed="false">M15</button>
         </div>
       </div>
+      <div id="tools"></div>
       <div class="ac-panes one" id="panes"></div>
       <div id="trade">
         <div class="ac-trade">
@@ -60,6 +70,8 @@
           <button class="btn gold go" type="button" id="go">Submit this trade</button>
         </div>
         <div class="ac-rr"><span>Entry <b id="vEntry">-</b></span><span>SL <b id="vSl">-</b></span><span>TP <b id="vTp">-</b></span><span>Risk : Reward <b id="vRr">-</b></span></div>
+        <p class="ac-help"><b>Drawing tools:</b> pick a tool, then drag on the chart (or click two points). Lines drawn on H4 also show on H1 and M15. Click a drawing to select it, drag it or its round handles to move it, and press Delete to remove it. Magnet snaps to the candle high, low, open or close. Your drawings stay saved on this device for each chart.</p>
+        <p class="ac-help ur" lang="ur">ٹول چنیں اور چارٹ پر کھینچیں۔ H4 پر بنائی گئی لائن H1 اور M15 پر بھی نظر آئے گی۔ سٹرکچر، سپورٹ، OB اور FVG مارک کر کے پھر ٹریڈ لیں۔</p>
         <p class="ac-help">Zoom: mouse wheel or pinch, or the + / − buttons. Move the chart: drag it. SL and TP: choose BUY or SELL, then drag the red and green lines on the chart (or type the numbers). Times are Pakistan time. $1 in Gold = 10 pips on most brokers.</p>
       </div>
       <div id="res"></div>
@@ -104,6 +116,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var sb = QA.sb, ALL = [], C = null, cur = 0, side = null, layout = "one", tf = "h1", panes = [], period = "month", anim = null;
+  var DR = new QChart.Store(); QChart.Toolbar($("tools"), DR);
   var TFS = ["h4", "h1", "m15"], NAMES = { h4: "H4", h1: "H1", m15: "M15" }, VIEW = { h4: 60, h1: 80, m15: 110 };
 
   function setMsg(el, t, ok){ el.hidden = false; el.className = "ac-msg " + (ok ? "ok" : "no"); el.textContent = t; }
@@ -120,7 +133,7 @@
       var d = document.createElement("div"); d.className = "ac-pane";
       d.innerHTML = '<div class="cv"></div><span class="tag">XAUUSD · ' + NAMES[t] + '</span><div class="zm"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Reset view">⟲</button></div>';
       box.appendChild(d);
-      var p = new QChart.Pane(d.querySelector(".cv"), { onDrag: onDrag, locked: function(){ return !!(C && C.attempt); } });
+      var p = new QChart.Pane(d.querySelector(".cv"), { store: DR, onDrag: onDrag, locked: function(){ return !!(C && C.attempt); } });
       p.tf = t; panes.push(p);
       d.querySelectorAll(".zm button").forEach(function(b){ b.addEventListener("click", function(){ var z = b.dataset.z; if (z === "fit") p.view(VIEW[t]); else p.zoom(z === "in" ? .7 : 1.4); }); });
     });
@@ -163,7 +176,7 @@
   }
 
   function select(i){
-    cur = i; C = ALL[i]; side = null; $("res").innerHTML = ""; $("cmsg").hidden = true;
+    cur = i; C = ALL[i]; side = null; DR.load("qa-draw-" + C.id); $("res").innerHTML = ""; $("cmsg").hidden = true;
     document.querySelectorAll(".ac-side button").forEach(function(x){ x.setAttribute("aria-pressed", false); });
     var a1 = atr(C.h1, 14); $("sl").value = Math.max(a1 * 1.5, C.entry * .0012).toFixed(1); $("tp").value = (+$("sl").value * 2).toFixed(1);
     tabs(); $("trade").hidden = !!C.attempt; draw();
