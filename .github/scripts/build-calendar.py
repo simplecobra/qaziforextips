@@ -230,6 +230,103 @@ def merge(old, feed_rows):
     return out
 
 
+# ------------------------------------------------------------------ official US actuals (FRED: BLS / BEA / DOL / Fed)
+# The free calendar feed has no "actual" numbers, so for the US releases that move gold most we read the
+# official figure from FRED's public CSV (no key) once it is published, and write it in the same style as the feed.
+FRED = [
+    (r"^non-farm employment change$", "PAYEMS", "chgK", "month"),
+    (r"^unemployment rate$", "UNRATE", "lvl1", "month"),
+    (r"^average hourly earnings m/m$", "CES0500000003", "mom", "month"),
+    (r"^cpi m/m$", "CPIAUCSL", "mom", "month"),
+    (r"^cpi y/y$", "CPIAUCNS", "yoy", "month"),
+    (r"^core cpi m/m$", "CPILFESL", "mom", "month"),
+    (r"^core cpi y/y$", "CPILFENS", "yoy", "month"),
+    (r"^core pce price index m/m$", "PCEPILFE", "mom", "month"),
+    (r"^core pce price index y/y$", "PCEPILFE", "yoy", "month"),
+    (r"^ppi m/m$", "PPIFIS", "mom", "month"),
+    (r"^unemployment claims$", "ICSA", "claims", "week"),
+    (r"^retail sales m/m$", "RSAFS", "mom", "month"),
+    (r"^core retail sales m/m$", "RSFSXMV", "mom", "month"),
+    (r"^(advance|prelim|final) gdp q/q$", "A191RL1Q225SBEA", "lvl1", "quarter"),
+    (r"^federal funds rate$", "DFEDTARU", "rate2", "day"),
+]
+FRED_RX = [(re.compile(a, re.I), b, c, d) for a, b, c, d in FRED]
+
+
+def fred_series(sid, cache):
+    if sid in cache:
+        return cache[sid]
+    start = (datetime.now(timezone.utc) - timedelta(days=500)).strftime("%Y-%m-%d")
+    url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s&cosd=%s" % (sid, start)
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    rows = []
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            for line in r.read().decode("utf-8").strip().splitlines()[1:]:
+                d, _, v = line.partition(",")
+                try:
+                    rows.append((datetime.strptime(d, "%Y-%m-%d").date(), float(v)))
+                except ValueError:
+                    pass
+    except Exception as ex:
+        print("fred failed:", sid, ex)
+    cache[sid] = rows
+    return rows
+
+
+def fred_value(rows, kind):
+    if len(rows) < 2:
+        return None
+    d, v = rows[-1]
+    if kind == "chgK":
+        return "%dK" % round(v - rows[-2][1])
+    if kind == "lvl1":
+        return "%.1f%%" % v
+    if kind == "rate2":
+        return "%.2f%%" % v
+    if kind == "claims":
+        return "%dK" % round(v / 1000.0)
+    if kind == "mom":
+        return "%.1f%%" % ((v / rows[-2][1] - 1) * 100)
+    if kind == "yoy":
+        prev = [x for x in rows if x[0].year == d.year - 1 and x[0].month == d.month]
+        return "%.1f%%" % ((v / prev[0][1] - 1) * 100) if prev else None
+    return None
+
+
+def ref_ok(obs, ev_date, ref):
+    if ref == "month":
+        m = ev_date.month - 1 or 12
+        y = ev_date.year if ev_date.month > 1 else ev_date.year - 1
+        return obs.year == y and obs.month == m
+    if ref == "week":
+        return 3 <= (ev_date - obs).days <= 9
+    if ref == "quarter":
+        return 30 <= (ev_date - obs).days <= 200
+    if ref == "day":
+        return obs >= ev_date
+    return False
+
+
+def fill_actuals(events, now):
+    cache, n = {}, 0
+    et = timezone(timedelta(hours=-5))
+    for e in events:
+        if e.get("a") or e["c"] != "USD" or e["t"] > now or now - e["t"] > 3 * 86400:
+            continue
+        for rx, sid, kind, ref in FRED_RX:
+            if not rx.search(e["n"].strip()):
+                continue
+            rows = fred_series(sid, cache)
+            if rows and ref_ok(rows[-1][0], datetime.fromtimestamp(e["t"], et).date(), ref):
+                val = fred_value(rows, kind)
+                if val:
+                    e["a"], e["src"] = val, "FRED:" + sid
+                    n += 1
+            break
+    print("official actuals filled:", n)
+
+
 # ------------------------------------------------------------------ rendering
 IMP_UR = {"H": "ہائی", "M": "میڈیم", "L": "لو", "X": "چھٹی", "N": "—"}
 IMP_EN = {"H": "High", "M": "Medium", "L": "Low", "X": "Holiday", "N": "—"}
@@ -261,9 +358,10 @@ def render_rows(events, info, lang, now):
         if lang == "ur" and inf:
             sub = '<span class="cal-ur">%s</span>' % esc(inf["ur"]["n"])
         tm = ("سارا دن" if lang == "ur" else "All day") if e.get("d") else dt.strftime("%I:%M %p").lstrip("0")
+        tmh = '<span class="cal-ad">%s</span>' % esc(tm) if e.get("d") else esc(tm)
         imp = (IMP_UR if lang == "ur" else IMP_EN)[e["i"]]
         rows.append('<tr class="imp-%s"><td class="cal-t">%s</td><td><b class="cur">%s</b></td><td><span class="imp imp-%s" title="%s">%s</span></td><td class="cal-n">%s%s</td><td class="cal-v" data-l="%s">%s</td><td class="cal-v" data-l="%s">%s</td><td class="cal-v" data-l="%s">%s</td></tr>' % (
-            e["i"], esc(tm), esc(e["c"]), e["i"], esc(imp), esc(imp), name, sub, L3[0], esc(e.get("a", "")), L3[1], esc(e["f"]), L3[2], esc(e["p"])))
+            e["i"], tmh, esc(e["c"]), e["i"], esc(imp), esc(imp), name, sub, L3[0], esc(e.get("a", "")), L3[1], esc(e["f"]), L3[2], esc(e["p"])))
     if not rows:
         rows.append('<tr><td colspan="7">%s</td></tr>' % ("اس ہفتے کا کیلنڈر ابھی لوڈ ہو رہا ہے۔" if lang == "ur" else "This week's calendar is loading."))
     return "\n".join(rows)
@@ -287,6 +385,8 @@ def main():
                 print("feed failed:", u, ex)
     events = merge(old, rows) if rows else old.get("events", [])
     now = int(time.time())
+    if "--offline" not in sys.argv:
+        fill_actuals(events, now)
     updated = now if ok else old.get("updated", 0)
     info = {}
     for e in events:

@@ -4,6 +4,9 @@ name: Forex calendar - refresh
 on:
   schedule:
     - cron: "23 * * * *"          # every hour (UTC)
+    # extra runs just after US releases (8:30 and 10:00 New York, winter + summer) to fill official actuals fast
+    - cron: "34,41,52 12,13 * * 1-5"
+    - cron: "4,11,22 14,15 * * 1-5"
   push:
     branches: [main]
     paths:
