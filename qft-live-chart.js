@@ -69,9 +69,9 @@
 
   /* ---------- language (tooltips + labels) ---------- */
   var L = {
-    en: { cursor: "Cursor", trend: "Trend line", hline: "Horizontal line", rect: "Rectangle", fib: "Fib retracement", long: "Long position", short: "Short position", del: "Delete selected (Del)", clear: "Clear all drawings", ind: "Indicators", shot: "Save chart picture", full: "Full screen", live: "LIVE", recon: "Reconnecting…", closed: "Gold closed (weekend)", load: "Loading…", ch24: "24h", tip: "Pick a tool on the left, then click on the chart. Drag a drawing to move it." },
-    ur: { cursor: "کرسر", trend: "ٹرینڈ لائن", hline: "ہوریزونٹل لائن", rect: "ریکٹینگل باکس", fib: "فبوناچی ریٹریسمنٹ", long: "لانگ (بائے) پوزیشن", short: "شارٹ (سیل) پوزیشن", del: "منتخب ڈرائنگ ڈیلیٹ کریں", clear: "تمام ڈرائنگ صاف کریں", ind: "انڈیکیٹرز", shot: "چارٹ کی تصویر محفوظ کریں", full: "فل سکرین", live: "لائیو", recon: "دوبارہ کنیکٹ ہو رہا ہے…", closed: "گولڈ مارکیٹ بند (ویک اینڈ)", load: "لوڈ ہو رہا ہے…", ch24: "24 گھنٹے", tip: "بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ڈرائنگ کو کھینچ کر ہلا سکتے ہیں۔" },
-    hi: { cursor: "कर्सर", trend: "ट्रेंड लाइन", hline: "हॉरिज़ॉन्टल लाइन", rect: "रेक्टेंगल", fib: "फिबोनाची रिट्रेसमेंट", long: "लॉन्ग (बाय) पोज़िशन", short: "शॉर्ट (सेल) पोज़िशन", del: "चुनी ड्रॉइंग डिलीट करें", clear: "सारी ड्रॉइंग हटाएँ", ind: "इंडिकेटर", shot: "चार्ट की फोटो सेव करें", full: "फुल स्क्रीन", live: "लाइव", recon: "फिर से कनेक्ट हो रहा है…", closed: "गोल्ड मार्केट बंद (वीकेंड)", load: "लोड हो रहा है…", ch24: "24 घंटे", tip: "बाईं ओर से टूल चुनें, फिर चार्ट पर क्लिक करें। ड्रॉइंग को खींचकर हिला सकते हैं।" }
+    en: { cursor: "Cursor", trend: "Trend line", hline: "Horizontal line", rect: "Rectangle", fib: "Fib retracement", long: "Long position", short: "Short position", ray: "Ray (extended trend line)", hray: "Horizontal ray", vline: "Vertical line", measure: "Price range / measure", del: "Delete selected (Del)", clear: "Clear all drawings", ind: "Indicators", shot: "Save chart picture", full: "Full screen", live: "LIVE", recon: "Reconnecting…", closed: "Gold closed (weekend)", load: "Loading…", ch24: "24h", tip: "Pick a tool on the left, then click on the chart. Drag a drawing to move it." },
+    ur: { cursor: "کرسر", trend: "ٹرینڈ لائن", hline: "ہوریزونٹل لائن", rect: "ریکٹینگل باکس", fib: "فبوناچی ریٹریسمنٹ", long: "لانگ (بائے) پوزیشن", short: "شارٹ (سیل) پوزیشن", ray: "رے (آگے تک جانے والی ٹرینڈ لائن)", hray: "ہوریزونٹل رے", vline: "ورٹیکل لائن", measure: "پرائس رینج ناپیں", del: "منتخب ڈرائنگ ڈیلیٹ کریں", clear: "تمام ڈرائنگ صاف کریں", ind: "انڈیکیٹرز", shot: "چارٹ کی تصویر محفوظ کریں", full: "فل سکرین", live: "لائیو", recon: "دوبارہ کنیکٹ ہو رہا ہے…", closed: "گولڈ مارکیٹ بند (ویک اینڈ)", load: "لوڈ ہو رہا ہے…", ch24: "24 گھنٹے", tip: "بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ڈرائنگ کو کھینچ کر ہلا سکتے ہیں۔" },
+    hi: { cursor: "कर्सर", trend: "ट्रेंड लाइन", hline: "हॉरिज़ॉन्टल लाइन", rect: "रेक्टेंगल", fib: "फिबोनाची रिट्रेसमेंट", long: "लॉन्ग (बाय) पोज़िशन", short: "शॉर्ट (सेल) पोज़िशन", ray: "रे (आगे बढ़ती ट्रेंड लाइन)", hray: "हॉरिज़ॉन्टल रे", vline: "वर्टिकल लाइन", measure: "प्राइस रेंज मापें", del: "चुनी ड्रॉइंग डिलीट करें", clear: "सारी ड्रॉइंग हटाएँ", ind: "इंडिकेटर", shot: "चार्ट की फोटो सेव करें", full: "फुल स्क्रीन", live: "लाइव", recon: "फिर से कनेक्ट हो रहा है…", closed: "गोल्ड मार्केट बंद (वीकेंड)", load: "लोड हो रहा है…", ch24: "24 घंटे", tip: "बाईं ओर से टूल चुनें, फिर चार्ट पर क्लिक करें। ड्रॉइंग को खींचकर हिला सकते हैं।" }
   };
   var lang = store("qlc-lang") || "en"; if (!L[lang]) lang = "en";
   function t(k) { return (L[lang] && L[lang][k]) || L.en[k]; }
@@ -84,7 +84,7 @@
   var sym = findSym(want) || SYMS[0];
   function findTf(id) { return TFS.filter(function (x) { return x[0] === id; })[0]; }
   var tf = findTf(qs.get("tf") || store("qlc-tf") || "15m") || findTf("15m");
-  var ind = { ema20: true, ema50: true, ema200: false, vol: true, rsi: false };
+  var ind = { ema20: true, ema50: true, ema200: false, vol: true, rsi: false, bb: false, vwap: false, macd: false, pdhl: false };
   try { var si = JSON.parse(store("qlc-ind") || "null"); if (si) for (var k in ind) if (k in si) ind[k] = !!si[k]; } catch (e) {}
   var raw = [], off = 0, ws = null, wsTry = 0, gen = 0, dirty = false, lastMsg = 0, hiddenAt = 0;
   var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null;
@@ -98,6 +98,10 @@
     fib: '<path d="M3 5h18M3 9h18M3 13h18M3 19h18"/>',
     long: '<rect x="4" y="4" width="16" height="8" fill="currentColor" opacity=".25"/><rect x="4" y="12" width="16" height="8"/><path d="M4 12h16"/>',
     short: '<rect x="4" y="4" width="16" height="8"/><rect x="4" y="12" width="16" height="8" fill="currentColor" opacity=".25"/><path d="M4 12h16"/>',
+    ray: '<path d="M4 19L21 6"/><circle cx="4" cy="19" r="2"/><circle cx="11" cy="13.7" r="2"/>',
+    hray: '<path d="M8 12h13"/><circle cx="6" cy="12" r="2"/>',
+    vline: '<path d="M12 3v18"/><circle cx="12" cy="12" r="2"/>',
+    measure: '<path d="M6 4v16M18 4v16M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/>',
     del: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
     clear: '<path d="M4 20h16M7 16l9-9 3 3-9 9H7z"/>',
     shot: '<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M9 7l1.5-3h3L15 7"/>',
@@ -113,7 +117,7 @@
           return "<p>" + g[1] + "</p><div>" + TFS.filter(function (x) { return x[6] === g[0]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") + "</div>"; }).join("") +
         "</div></div></div>" +
       '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><span data-l="ind"></span> ▾</button><div class="qlc-indm" hidden>' +
-        [["ema20", "EMA 20"], ["ema50", "EMA 50"], ["ema200", "EMA 200"], ["vol", "Volume"], ["rsi", "RSI 14"]].map(function (x) { return '<label><input type="checkbox" data-ind="' + x[0] + '"> ' + x[1] + "</label>"; }).join("") +
+        [["ema20", "EMA 20"], ["ema50", "EMA 50"], ["ema200", "EMA 200"], ["bb", "Bollinger Bands (20, 2)"], ["vwap", "VWAP (daily)"], ["pdhl", "Previous day high / low"], ["vol", "Volume"], ["rsi", "RSI 14"], ["macd", "MACD (12, 26, 9)"]].map(function (x) { return '<label><input type="checkbox" data-ind="' + x[0] + '"> ' + x[1] + "</label>"; }).join("") +
       "</div></div>" +
       '<div class="qlc-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ur">اردو</button><button type="button" data-lang="hi">हिंदी</button></div>' +
       '<div class="qlc-act"><button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full">' + svg("full") + "</button></div>" +
@@ -121,13 +125,18 @@
     '<div class="qlc-quote"><b class="qlc-name"></b><span class="qlc-px">—</span><span class="qlc-ch"></span><span class="qlc-st"><i></i><em></em></span></div>' +
     '<div class="qlc-body">' +
       '<div class="qlc-tools" role="toolbar" aria-label="Drawing tools">' +
-        ["cursor", "trend", "hline", "rect", "fib", "long", "short"].map(function (n) { return '<button type="button" data-tool="' + n + '" data-t="' + n + '">' + svg(n) + "</button>"; }).join("") +
+        ["cursor", "trend", "ray", "hline", "hray", "vline", "rect", "fib", "measure", "long", "short"].map(function (n) { return '<button type="button" data-tool="' + n + '" data-t="' + n + '">' + svg(n) + "</button>"; }).join("") +
         '<span class="qlc-sep"></span><button type="button" data-act="del" data-t="del">' + svg("del") + '</button><button type="button" data-act="clear" data-t="clear">' + svg("clear") + "</button>" +
       "</div>" +
-      '<div class="qlc-chart"><div class="qlc-legend"></div><canvas class="qlc-ov"></canvas><div class="qlc-note" hidden></div></div>' +
+      '<div class="qlc-chart"><div class="qlc-legend"></div><canvas class="qlc-ov"></canvas><div class="qlc-cd" hidden></div><canvas class="qlc-mag" hidden></canvas><div class="qlc-note" hidden></div></div>' +
       '<div class="qlc-tv" hidden></div>' +
     "</div>" +
     '<p class="qlc-tip"></p>';
+  if (!document.getElementById("qlc-x-css")) { var st0 = document.createElement("style"); st0.id = "qlc-x-css";
+    st0.textContent = ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
+      ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
+      ".qlc-tools{overflow-y:auto}";
+    document.head.appendChild(st0); }
   var $ = function (s) { return root.querySelector(s); };
   var box = $(".qlc-chart"), ov = $(".qlc-ov"), cx = ov.getContext("2d"), legend = $(".qlc-legend"), note = $(".qlc-note");
 
@@ -162,7 +171,12 @@
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
   var EMA = { ema20: [20, "#2962ff"], ema50: [50, "#f59e0b"], ema200: [200, "#9c27b0"] }, es = {};
   Object.keys(EMA).forEach(function (k) { es[k] = chart.addSeries(LC.LineSeries, { color: EMA[k][1], lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); });
-  var rs = null, rsiArr = [];
+  var bbS = { u: chart.addSeries(LC.LineSeries, { color: "rgba(33,150,243,.85)", lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+              m: chart.addSeries(LC.LineSeries, { color: "rgba(255,152,0,.8)", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }),
+              l: chart.addSeries(LC.LineSeries, { color: "rgba(33,150,243,.85)", lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }) };
+  var vwS = chart.addSeries(LC.LineSeries, { color: "#e91e63", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+  var pdL = [], pdhl = null;
+  var rs = null, rsiArr = [], mc = null;
   var wm = LC.createTextWatermark ? LC.createTextWatermark(chart.panes()[0], { horzAlign: "center", vertAlign: "center", lines: [] }) : null;
 
   function applyTheme() {
@@ -200,6 +214,48 @@
     rsiState[i] = [g, l]; return (rsiArr[i] = 100 - 100 / (1 + (l === 0 ? 100 : g / l)));
   }
 
+  function bbAt(i) { var n = 20; if (i < n - 1) return null; var sm = 0, sq = 0; for (var j = i - n + 1; j <= i; j++) { var c = raw[j].close + off; sm += c; sq += c * c; } var m = sm / n, sd = Math.sqrt(Math.max(0, sq / n - m * m)); return [m + 2 * sd, m, m - 2 * sd]; }
+  function dayOf(t) { return Math.floor(t / 86400); }
+  var vwCum = [];
+  function vwapAll() { var out = [], pv = 0, v = 0, d = null; vwCum = []; raw.forEach(function (b, i) { var dd = dayOf(b.time); if (dd !== d) { d = dd; pv = 0; v = 0; } vwCum.push([pv, v, dd]); var tp = (b.high + b.low + b.close) / 3 + off; pv += tp * (b.vol || 0); v += (b.vol || 0); out.push(v ? pv / v : tp); }); return out; }
+  function vwapLast() { var i = raw.length - 1, b = raw[i], c = vwCum[i]; if (!c) return null; var tp = (b.high + b.low + b.close) / 3 + off, pv = c[0] + tp * (b.vol || 0), v = c[1] + (b.vol || 0); return v ? pv / v : tp; }
+  var mcSt = [];
+  function macdAll() { var a12 = 2 / 13, a26 = 2 / 27, a9 = 2 / 10, e12 = null, e26 = null, sg = null, out = []; mcSt = [];
+    raw.forEach(function (b, i) { var c = b.close + off; e12 = e12 === null ? c : (c - e12) * a12 + e12; e26 = e26 === null ? c : (c - e26) * a26 + e26; var m = e12 - e26; sg = sg === null ? m : (m - sg) * a9 + sg; mcSt.push([e12, e26, sg]); out.push([m, sg, m - sg]); }); return out; }
+  function macdLast() { var i = raw.length - 1, pr = mcSt[i - 1]; if (!pr) return null; var c = raw[i].close + off, e12 = (c - pr[0]) * 2 / 13 + pr[0], e26 = (c - pr[1]) * 2 / 27 + pr[1], m = e12 - e26, sg = (m - pr[2]) * 2 / 10 + pr[2]; mcSt[i] = [e12, e26, sg]; return [m, sg, m - sg]; }
+  function histC(h, prev) { return h >= 0 ? (prev !== null && h < prev ? "rgba(38,166,154,.45)" : "#26a69a") : (prev !== null && h > prev ? "rgba(239,83,80,.45)" : "#ef5350"); }
+  var paneKey = "";
+  function setPanes() {
+    var k = (ind.rsi ? "r" : "") + (ind.macd ? "m" : ""); if (k === paneKey) return; paneKey = k;
+    if (rs) { chart.removeSeries(rs); rs = null; }
+    if (mc) { chart.removeSeries(mc.h); chart.removeSeries(mc.m); chart.removeSeries(mc.s); mc = null; }
+    try { while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1); } catch (e) {}
+    var pi = 1;
+    if (ind.rsi) {
+      rs = chart.addSeries(LC.LineSeries, { color: "#7e57c2", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 1, minMove: 0.1 } }, pi);
+      rs.createPriceLine({ price: 70, color: P.down, lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+      rs.createPriceLine({ price: 30, color: P.up, lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
+      pi++;
+    }
+    if (ind.macd) {
+      var pf = { type: "price", precision: Math.max(2, sym.dp), minMove: Math.pow(10, -Math.max(2, sym.dp)) };
+      mc = { h: chart.addSeries(LC.HistogramSeries, { priceLineVisible: false, lastValueVisible: false, priceFormat: pf }, pi),
+             m: chart.addSeries(LC.LineSeries, { color: "#2962ff", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf }, pi),
+             s: chart.addSeries(LC.LineSeries, { color: "#ff6d00", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pf }, pi) };
+    }
+    function hts() { var ps = chart.panes(), h = Math.max(90, Math.round(box.clientHeight * 0.18)); for (var i = 1; i < ps.length; i++) ps[i].setHeight(h); }
+    hts(); setTimeout(hts, 50);
+  }
+  function setPdhl() {
+    pdL.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} }); pdL = [];
+    if (!ind.pdhl || !pdhl || tf[1] >= 86400) return;
+    pdL.push(cs.createPriceLine({ price: pdhl[0] + off, color: "#00897b", lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: "PDH" }));
+    pdL.push(cs.createPriceLine({ price: pdhl[1] + off, color: "#c62828", lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: "PDL" }));
+  }
+  function loadPdhl(my) {
+    pdhl = null; if (sym.tv) return;
+    rest("/api/v3/klines?symbol=" + sym.bin + "&interval=1d&limit=2").then(function (r) { if (my !== gen || !r || r.length < 2) return; pdhl = [+r[0][2], +r[0][3]]; setPdhl(); }).catch(function () {});
+  }
   function setRsiPane() {
     if (ind.rsi && !rs) {
       rs = chart.addSeries(LC.LineSeries, { color: "#7e57c2", lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 1, minMove: 0.1 } }, 1);
@@ -214,7 +270,11 @@
     cs.setData(raw.map(disp));
     vs.setData(ind.vol ? raw.map(volBar) : []);
     Object.keys(EMA).forEach(function (k) { if (ind[k] && raw.length > EMA[k][0]) { var a = emaAll(k); es[k].setData(raw.map(function (b, i) { return { time: b.time, value: a[i] }; }).slice(Math.min(EMA[k][0], raw.length - 1))); } else { emaArr[k] = null; es[k].setData([]); } });
-    setRsiPane();
+    if (ind.bb) { var bu = [], bm = [], bl = []; raw.forEach(function (b, i) { var v = bbAt(i); if (v) { bu.push({ time: b.time, value: v[0] }); bm.push({ time: b.time, value: v[1] }); bl.push({ time: b.time, value: v[2] }); } }); bbS.u.setData(bu); bbS.m.setData(bm); bbS.l.setData(bl); }
+    else { bbS.u.setData([]); bbS.m.setData([]); bbS.l.setData([]); }
+    if (ind.vwap && tf[1] < 86400) { var vw = vwapAll(); vwS.setData(raw.map(function (b, i) { return { time: b.time, value: vw[i] }; })); } else { vwCum = []; vwS.setData([]); }
+    setPanes(); setPdhl();
+    if (mc) { var md = macdAll(), hd = [], ml = [], sl = []; md.forEach(function (v, i) { var t0 = raw[i].time; hd.push({ time: t0, value: v[2], color: histC(v[2], i ? md[i - 1][2] : null) }); ml.push({ time: t0, value: v[0] }); sl.push({ time: t0, value: v[1] }); }); mc.h.setData(hd); mc.m.setData(ml); mc.s.setData(sl); }
     if (rs) { rsiAll(); rs.setData(raw.map(function (b, i) { return rsiArr[i] === null ? { time: b.time } : { time: b.time, value: rsiArr[i] }; })); }
     showLegend(); dirty = true;
   }
@@ -223,6 +283,9 @@
     cs.update(disp(b)); if (ind.vol) vs.update(volBar(b));
     Object.keys(EMA).forEach(function (k) { if (ind[k] && emaArr[k]) es[k].update({ time: b.time, value: emaLast(k) }); });
     if (rs) { var r = rsiLast(); if (r !== null) rs.update({ time: b.time, value: r }); }
+    if (ind.bb) { var bv = bbAt(raw.length - 1); if (bv) { bbS.u.update({ time: b.time, value: bv[0] }); bbS.m.update({ time: b.time, value: bv[1] }); bbS.l.update({ time: b.time, value: bv[2] }); } }
+    if (ind.vwap && vwCum.length) { var w = vwapLast(); if (w !== null) vwS.update({ time: b.time, value: w }); }
+    if (mc && mcSt.length) { var mv = macdLast(); if (mv) { var ph = mcSt.length > 1 ? null : null; mc.h.update({ time: b.time, value: mv[2], color: mv[2] >= 0 ? "#26a69a" : "#ef5350" }); mc.m.update({ time: b.time, value: mv[0] }); mc.s.update({ time: b.time, value: mv[1] }); } }
   }
 
   /* ---------- quote, legend, status ---------- */
@@ -320,7 +383,7 @@
       resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : 12 });
       if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime(); quote();
       return align();
-    }).then(function () { if (my !== gen) return; openWs(my); tick24(); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
+    }).then(function () { if (my !== gen) return; openWs(my); tick24(); loadPdhl(my); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
   function catchUp() { /* after sleep / reconnect: refresh the last bars so no gap is left */
     if (!raw.length) return Promise.resolve();
@@ -348,15 +411,16 @@
       if (ts === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += q; }
       else if (ts > last.time) { /* keep one bar per interval (drawings use bar spacing) */
         for (var g = nextB(last.time); g < ts; g = nextB(g)) raw.push({ time: g, open: last.close, high: last.close, low: last.close, close: last.close, vol: 0 });
-        raw.push({ time: ts, open: p, high: p, low: p, close: p, vol: q }); if (raw.length - 1 > 0 && raw[raw.length - 2].time !== last.time) fullNeeded = true; }
+        raw.push({ time: ts, open: p, high: p, low: p, close: p, vol: q }); if ((raw.length - 1 > 0 && raw[raw.length - 2].time !== last.time) || ind.vwap || ind.macd) fullNeeded = true; }
       else return;
       pending = true;
+      if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p + off); } }
     };
     ws.onclose = function () { if (my === gen) retry(my); };
     ws.onerror = function () { try { ws.close(); } catch (e) {} };
   }
   function retry(my) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) catchUp().catch(function () {}).then(function () { openWs(my); }); }, Math.min(15000, 1000 * wsTry)); }
-  var pending = false, fullNeeded = false;
+  var pending = false, fullNeeded = false, bgT = 0;
   setInterval(function () { if (sym.tv) return; if (sym.gold && !document.hidden) align(); if (!document.hidden) tick24(); }, 60000);
   setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > 120000) { closeWs(); retry(gen); } }, 30000);
   document.addEventListener("visibilitychange", function () {
@@ -410,9 +474,24 @@
       cx.beginPath(); cx.moveTo(0, y1); cx.lineTo(pw, y1); cx.stroke();
       lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
     }
+    if (d.type === "hray") {
+      cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(pw, y1); cx.stroke();
+      lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
+    }
+    if (d.type === "vline") {
+      cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, paneH()); cx.stroke(); if (on) handle(x1, y1); return;
+    }
     if (x2 === null) return;
     if (y2 === null && d.type !== "long" && d.type !== "short") return;
     if (d.type === "trend") { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    if (d.type === "ray") { var re = rayEnd(x1, y1, x2, y2); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(re[0], re[1]); cx.stroke(); if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    if (d.type === "measure") {
+      var upm = d.p2 >= d.p1, cm = upm ? "rgba(41,98,255," : "rgba(242,54,69,", bars = Math.round(Math.abs(t2l(d.t2) - t2l(d.t1))), dpm = d.p2 - d.p1;
+      cx.fillStyle = cm + ".16)"; cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+      cx.strokeStyle = cm + ".9)"; cx.beginPath(); var mx = (x1 + x2) / 2; cx.moveTo(mx, y1); cx.lineTo(mx, y2); cx.moveTo(x1, (y1 + y2) / 2); cx.lineTo(x2, (y1 + y2) / 2); cx.stroke();
+      lbl((dpm >= 0 ? "+" : "") + fmt(dpm) + "  (" + (dpm / d.p1 * 100).toFixed(2) + "%)  " + bars + " bars", Math.min(x1, x2), upm ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14, cm + ".95)", "#fff");
+      if (on) { handle(x1, y1); handle(x2, y2); } return;
+    }
     if (d.type === "rect") { cx.fillStyle = hexA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); } return; }
     if (d.type === "fib") {
       var lx = Math.min(x1, x2), rx = Math.max(x1, x2), cols = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
@@ -435,6 +514,7 @@
       if (on) { handle(lx2 + w, ye); handle(lx2, ye); handle(lx2 + w / 2, yt); handle(lx2 + w / 2, ys); }
     }
   }
+  function rayEnd(x1, y1, x2, y2) { var pw = paneW(); if (Math.abs(x2 - x1) < 0.5) return [x2, y2]; var X = x2 >= x1 ? pw : 0; return [X, y1 + (y2 - y1) * (X - x1) / (x2 - x1)]; }
   function hexA(h, a) { if (h.charAt(0) !== "#") return h; var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
   function segDist(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0; return Math.hypot(px - ax - u * dx, py - ay - u * dy); }
   /* returns {i, part} part: 'p1','p2','c12','c21','body','tp','sl','edge' */
@@ -443,6 +523,8 @@
       var d = drawings[i], x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, R = 7;
       if (x1 === null || y1 === null) continue;
       if (d.type === "hline") { if (Math.abs(y - y1) < R) return { i: i, part: "body" }; continue; }
+      if (d.type === "hray") { if (x >= x1 - R && Math.abs(y - y1) < R) return { i: i, part: "body" }; continue; }
+      if (d.type === "vline") { if (Math.abs(x - x1) < R) return { i: i, part: "body" }; continue; }
       if (x2 === null) continue;
       if (d.type === "long" || d.type === "short") {
         var lx = Math.min(x1, x2), w = Math.abs(x2 - x1), yt = p2y(d.tp), ys = p2y(d.sl);
@@ -457,6 +539,8 @@
       if (y2 === null) continue;
       if (Math.hypot(x - x1, y - y1) < R) return { i: i, part: "p1" };
       if (Math.hypot(x - x2, y - y2) < R) return { i: i, part: "p2" };
+      if (d.type === "ray") { var re2 = rayEnd(x1, y1, x2, y2); if (segDist(x, y, x1, y1, re2[0], re2[1]) < R) return { i: i, part: "body" }; continue; }
+      if (d.type === "measure") { if (x >= Math.min(x1, x2) - R && x <= Math.max(x1, x2) + R && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
       if (d.type === "rect") { if (Math.hypot(x - x1, y - y2) < R) return { i: i, part: "c12" }; if (Math.hypot(x - x2, y - y1) < R) return { i: i, part: "c21" };
         if (x >= Math.min(x1, x2) - R && x <= Math.max(x1, x2) + R && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
       if (d.type === "fib") { if (x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
@@ -466,7 +550,7 @@
   }
   function pos(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   function newShape(type, tm, p) {
-    if (type === "hline") return { type: type, t1: tm, p1: p };
+    if (type === "hline" || type === "hray" || type === "vline") return { type: type, t1: tm, p1: p };
     if (type === "long" || type === "short") {
       var span = raw.slice(-50), hi = Math.max.apply(null, span.map(function (b) { return b.high; })), lo = Math.min.apply(null, span.map(function (b) { return b.low; })), r = Math.max((hi - lo) * 0.25, p * 0.002), s = type === "long" ? 1 : -1;
       return { type: type, t1: tm, t2: tm + 16 * tf[1], p1: p, tp: p + s * 2 * r, sl: p - s * r };
@@ -480,19 +564,20 @@
     var tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
     if (tool !== "cursor") {
       e.preventDefault(); e.stopPropagation();
-      if (temp) { temp.t2 = tm; temp.p2 = p; drawings.push(temp); sel = drawings.length - 1; temp = null; saveDrawings(); setTool("cursor"); lockChart(false); dirty = true; return; }
+      if (temp) { delete temp._x; delete temp._y; temp.t2 = tm; temp.p2 = p; drawings.push(temp); sel = drawings.length - 1; temp = null; saveDrawings(); setTool("cursor"); lockChart(false); dirty = true; return; }
       var s = newShape(tool, tm, p);
-      if (tool === "hline" || tool === "long" || tool === "short") { drawings.push(s); sel = drawings.length - 1; saveDrawings(); setTool("cursor"); }
-      else { temp = s; lockChart(true); }
+      if (tool === "hline" || tool === "hray" || tool === "vline" || tool === "long" || tool === "short") { drawings.push(s); sel = drawings.length - 1; saveDrawings(); setTool("cursor"); }
+      else { temp = s; temp._x = q.x; temp._y = q.y; lockChart(true); if (e.pointerType === "touch") { try { box.setPointerCapture(e.pointerId); } catch (x) {} magStart(); lastQ = q; magDraw(q); } }
       dirty = true; return;
     }
     var h = hit(q.x, q.y);
-    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])) }; lockChart(true); box.setPointerCapture(e.pointerId); }
+    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])) }; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
     dirty = true;
   }, true);
   box.addEventListener("pointermove", function (e) {
     var q = pos(e), tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
+    if (magOn) lastQ = q;
     if (temp) { temp.t2 = tm; temp.p2 = p; dirty = true; return; }
     if (drag) {
       var d = drawings[sel], o = drag.o, dt = tm - drag.t, dp = p - drag.p;
@@ -504,7 +589,13 @@
     }
     if (tool === "cursor") box.style.cursor = hit(q.x, q.y) ? "move" : "";
   }, true);
-  function endDrag() { if (drag) { drag = null; saveDrawings(); lockChart(false); } }
+  function endDrag(e) {
+    if (temp && e && e.pointerType === "touch" && temp._x !== undefined) { /* touch: drag to draw, lift the finger to finish */
+      var q = pos(e); if (Math.hypot(q.x - temp._x, q.y - temp._y) > 12) { delete temp._x; delete temp._y; drawings.push(temp); sel = drawings.length - 1; temp = null; saveDrawings(); setTool("cursor"); lockChart(false); dirty = true; }
+    }
+    magEnd(); lastQ = null;
+    if (drag) { drag = null; saveDrawings(); lockChart(false); }
+  }
   box.addEventListener("pointerup", endDrag, true); box.addEventListener("pointercancel", endDrag, true);
   document.addEventListener("keydown", function (e) {
     if (e.target && /input|select|textarea/i.test(e.target.tagName)) return;
@@ -582,10 +673,48 @@
     var a = document.createElement("a"); a.download = "qft-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = c.toDataURL("image/png"); a.click();
   }
 
+  /* ---------- candle countdown ---------- */
+  var cd = $(".qlc-cd");
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function countdown() {
+    var b = raw[raw.length - 1];
+    if (sym.tv || !b || (sym.gold && goldClosed())) { cd.hidden = true; return; }
+    var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), y = p2y(b.close + off), pw = paneW();
+    if (y === null || y < 0 || y > paneH() - 30) { cd.hidden = true; return; }
+    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
+    cd.textContent = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
+    cd.style.background = b.close >= b.open ? P.up : P.down;
+    cd.style.left = pw + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, box.clientWidth - pw) + "px"; cd.style.top = (y + 11) + "px";
+    cd.hidden = false;
+  }
+  setInterval(function () { if (!document.hidden) countdown(); }, 1000);
+
+  /* ---------- magnifier for touch drawing (zoomed view of the area under the finger) ---------- */
+  var mag = $(".qlc-mag"), mg = mag.getContext("2d"), magBase = null, magOn = false;
+  function magStart() { try { magBase = chart.takeScreenshot(); } catch (e) { magBase = null; } magOn = !!magBase; }
+  function magDraw(q) {
+    if (!magOn) return;
+    var dpr = window.devicePixelRatio || 1, S = 150, Z = 2.4, r = S / 2 / Z, s = magBase.width / box.clientWidth, so = ov.width / box.clientWidth;
+    if (mag.width !== S * dpr) { mag.width = S * dpr; mag.height = S * dpr; }
+    mg.setTransform(dpr, 0, 0, dpr, 0, 0); mg.clearRect(0, 0, S, S);
+    mg.save(); mg.beginPath(); mg.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); mg.clip();
+    mg.fillStyle = P.bg; mg.fillRect(0, 0, S, S);
+    mg.drawImage(magBase, (q.x - r) * s, (q.y - r) * s, 2 * r * s, 2 * r * s, 0, 0, S, S);
+    mg.drawImage(ov, (q.x - r) * so, (q.y - r) * so, 2 * r * so, 2 * r * so, 0, 0, S, S);
+    mg.strokeStyle = P.sel; mg.lineWidth = 1; mg.beginPath(); mg.moveTo(S / 2, 0); mg.lineTo(S / 2, S); mg.moveTo(0, S / 2); mg.lineTo(S, S / 2); mg.stroke();
+    mg.restore();
+    var W = paneW(), H = paneH(); /* keep the loupe away from the finger: opposite side, opposite half */
+    mag.style.left = (q.x < W / 2 ? Math.max(8, W - S - 8) : 8) + "px"; mag.style.top = (q.y < H / 2 ? Math.max(8, H - S - 8) : 34) + "px"; mag.hidden = false;
+  }
+  function magEnd() { magOn = false; magBase = null; mag.hidden = true; }
+
   /* ---------- frame loop ---------- */
+  var cdT = 0, lastQ = null;
   (function frame() {
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
-    if (dirty || drawings.length || temp) { dirty = false; render(); }
+    var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
+    if (dirty || drawings.length || temp) { dirty = false; render(); if (lastQ && magOn) magDraw(lastQ); }
+    if (pending === false && raw.length) { var nowS = Date.now(); if (nowS - cdT > 250) { cdT = nowS; countdown(); } }
     requestAnimationFrame(frame);
   })();
 
