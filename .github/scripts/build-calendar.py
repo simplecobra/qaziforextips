@@ -71,7 +71,7 @@ EV = [
   "انٹرسٹ ریٹ کا فیصلہ", "Interest Rate Decision",
   "سینٹرل بینک کا ریٹ کا فیصلہ۔ ریٹ بڑھے یا توقع سے کم کٹ ہو تو کرنسی مضبوط ہوتی ہے۔ اصل موومنٹ اکثر ساتھ آنے والے بیان اور پریس کانفرنس سے آتی ہے۔",
   "The central bank's interest-rate decision. A hike, or a smaller cut than expected, strengthens the currency. The bigger move often comes from the statement and press conference that follow."),
- ("fomc", r"fomc|monetary policy statement|press conference|meeting minutes|monetary policy summary|rate statement", None, None,
+ ("fomc", r"fomc|monetary policy statement|monetary policy assessment|policy assessment|press conference|meeting minutes|monetary policy summary|rate statement", None, None,
   "سینٹرل بینک کا بیان / پریس کانفرنس", "Central bank statement / press conference",
   "ریٹ کے فیصلے کے بعد بینک بتاتا ہے کہ آگے کیا کرے گا۔ اس میں کوئی نمبر نہیں ہوتا، اس لیے مارکیٹ الفاظ پر دونوں طرف تیز موومنٹ کر سکتی ہے۔",
   "After the rate decision the bank explains what it plans next. There is no number, so the market can whip both ways on the wording."),
