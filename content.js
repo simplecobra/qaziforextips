@@ -87,9 +87,9 @@ window.SITE = {
     {
       name: "QFT Replay Simulator",
       type: "Software",
-      badge: "v3.06",
-      text: "MT5 & MT4 market replay and manual backtesting: practise SMC & ICT on the replay, backtest up to 4 pairs at once, Prop Firm Challenge mode and a professional backtest report.",
-      points: ["NEW: SMC / ICT drawn live on the replay", "Risk in $ – lot follows your SL", "Money management plan from your results"],
+      badge: "v3.07",
+      text: "MT5 & MT4 market replay and manual backtesting: replay crypto (393 Binance coins, 24/7), practise SMC & ICT on the replay, backtest up to 4 pairs at once, Prop Firm Challenge mode and a professional backtest report.",
+      points: ["NEW: crypto replay – 393 Binance coins, 24/7", "SMC / ICT drawn live on the replay", "Risk in $ – lot follows your SL", "Money management plan from your results"],
       image: "simulator.jpg",
       link: "simulator.html",
       button: "See the simulator"
@@ -124,13 +124,17 @@ window.SITE = {
                Nayi khabar par "id" zaroor badlein (warna jis ne band ki thi usay nazar nahi aayegi).
      versions: Simulator / Trade Assistant pages par "Version history". Naya version = list mein sab se upar 1 line. */
   announce: {
-    id: "sim-306",
-    text: "New: QFT Replay Simulator 3.06 for MT5 & MT4 – practise SMC & ICT inside the replay (structure, order blocks, FVG, killzones, Silver Bullet).",
-    link: "smc-ict-replay-simulator.html", linkText: "See what's new",
+    id: "sim-307",
+    text: "New: QFT Replay Simulator 3.07 – replay crypto in MT5 (393 Binance coins, 24/7 incl. weekends) and search any pair by typing.",
+    link: "crypto-replay-simulator-mt5.html", linkText: "See what's new",
     until: "2027-01-31"
   },
 
   updates: [
+    { date: "2026-12-08", type: "new", products: ["simulator"],
+      title: "Replay Simulator 3.07 – crypto replay with 393 Binance coins and type-to-search (MT5 & MT4)",
+      text: "MT5: Data Center now has a Crypto part – free 1-minute candles of 393 Binance coin/USDT pairs (Bitcoin, Ethereum, XRP, Solana, Pepe, Tether Gold …), every day including weekends, even if your broker has no crypto. Replay them like any pair with 4 pairs at once, SMC / ICT and Prop Firm mode. MT5 & MT4: search a pair by typing in the symbol list (Data Center, New Simulation, Extra symbols); forex and crypto in separate parts of every list. Fixed: Next Bar crash after changing timeframes. Installed simulators update from Main Menu → Updates.",
+      link: "crypto-replay-simulator-mt5.html", linkText: "Read the 3.07 post" },
     { date: "2026-12-01", type: "new", products: ["simulator"],
       title: "Replay Simulator 3.06 – practise SMC & ICT inside the replay (MT5 & MT4)",
       text: "A new SMC / ICT button opens the SMC / ICT Concepts window: structure (BOS / CHoCH, internal structure), liquidity (equal highs / lows, sweeps, Asian and previous day / week levels), zones (order blocks with a score, breakers, FVG, premium / discount, OTE) and ICT times (killzones, Midnight Open, NY 08:30, Silver Bullet) are drawn live on every replay chart. ICT setup markers with auto-pause stop the replay on every new sweep + CHoCH / BOS + FVG in a killzone. Also new: Blind mode. Fixed: replay freezes on weak internet or busy charts. Installed simulators update from Main Menu → Updates.",
@@ -214,7 +218,8 @@ window.SITE = {
 
   versions: {
     simulator: [
-      { v: "3.06", current: true, items: ["NEW SMC / ICT Concepts window (button on the main panel): Sessions, Structure, Liquidity, Zones, ICT Times, Options", "Structure: swings, BOS / CHoCH on candle close, internal structure; FVG", "Liquidity: equal highs / lows, sweeps, Asian, PDH / PDL, PWH / PWL", "Zones: order blocks with score, breakers, premium / discount, OTE, strong / weak high-low", "ICT times: killzones, Midnight Open, NY 08:30, Silver Bullet; ICT setup markers with auto-pause", "Blind mode: random day, dates hidden", "Fixed: replay freezes on weak internet or busy charts"] },
+      { v: "3.07", current: true, items: ["NEW Crypto replay (MT5): 393 Binance coin/USDT pairs with free 1-minute data, 24/7 including weekends – no broker crypto needed", "NEW Search a pair by typing in the symbol list: Data Center, New Simulation and Extra symbols (MT5 & MT4)", "Forex / Gold / Indices and Crypto in separate parts of every symbol list", "Fast crypto download: about one year of a coin in under three minutes", "Cheap coins get a bigger lot (1 lot = 1 coin above 10 USD)", "Fixed: Next Bar crash after changing timeframes"] },
+      { v: "3.06", items: ["NEW SMC / ICT Concepts window (button on the main panel): Sessions, Structure, Liquidity, Zones, ICT Times, Options", "Structure: swings, BOS / CHoCH on candle close, internal structure; FVG", "Liquidity: equal highs / lows, sweeps, Asian, PDH / PDL, PWH / PWL", "Zones: order blocks with score, breakers, premium / discount, OTE, strong / weak high-low", "ICT times: killzones, Midnight Open, NY 08:30, Silver Bullet; ICT setup markers with auto-pause", "Blind mode: random day, dates hidden", "Fixed: replay freezes on weak internet or busy charts"] },
       { v: "3.05", items: ["Backtest up to 4 pairs at once: main symbol + 3 extra pairs on the same second (correlation, SMT, DXY) – MT5 & MT4", "Trade every replayed pair from one panel; Result per symbol table in the report", "New Simulation: data status of each pair with start and end date, full reason on mouse hover", "One Download missing data button for all extra pairs, with progress and Stop", "Smooth Prev Bar (no jump on the chart)", "Clear message when Allow DLL imports is off; only one simulator per terminal; warning when a pair is chosen twice", "New PDFs in the zip: What's New 3.05 and the full Features list"] },
       { v: "3.04", items: ["Now also for MetaTrader 4: the MT4 version gets every 3.04 feature except indicator sync", "MT4: New Simulation warns when a symbol has very little M1 history and moves the start date so enough candles load", "Prop Firm Challenge from the simulator window: start, hide, stop or restart a challenge at any moment of the replay", "Ready challenge types: 2-Step Phase 1 and 2, 1-Step, Instant funding, or Custom rules", "Indicators added on one replay chart appear on all replay charts (MT5)", "Save Simulation: choose your own folder and name; Load: open a .qsim file from any folder", "New BUY / SELL buttons with the price, compact Smart Panel and Prop Firm buttons", "Taller footer and a shorter New Simulation window"] },
       { v: "3.03", items: ["Now also available for MetaTrader 4 (separate download, own licence key per MT4 account)", "Fix: the simulator window could be empty after the simulator was attached again, the chart timeframe was changed or a template was applied", "Includes everything from 3.02: Smart Panel, clean start, zoomed-out replay charts, website links"] },
@@ -243,8 +248,8 @@ window.SITE = {
      1) nayi zip ISI NAAM se downloads folder mein upload karein (purani replace ho jayegi),
      2) yahan version aur size badal dein. Link kabhi nahi badalta.            */
   downloads: {
-    simulator:      { file: "downloads/QFT-Replay-Simulator.zip", version: "3.06", size: "2.6 MB" },
-    simulatorMT4:   { file: "downloads/QFT-Replay-Simulator-MT4.zip", version: "3.06", size: "3.1 MB" },
+    simulator:      { file: "downloads/QFT-Replay-Simulator.zip", version: "3.07", size: "3.0 MB" },
+    simulatorMT4:   { file: "downloads/QFT-Replay-Simulator-MT4.zip", version: "3.07", size: "3.4 MB" },
     tradeAssistant: { file: "downloads/QFT-Trade-Assistant.zip",  version: "3.13", size: "3.9 MB" },
     tradeAssistantMT4: { file: "downloads/QFT-Trade-Assistant-MT4.zip", version: "3.13", size: "3.8 MB" }
   },
