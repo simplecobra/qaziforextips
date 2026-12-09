@@ -536,6 +536,7 @@ function oldKind(c){return /^QFT-SMC-[A-Z0-9]+$/.test(c)?'old':/^QFT-\d{6}-\d{3}
 IN.addEventListener('input',function(){OLD.hidden=!oldKind(IN.value.replace(/\s+/g,'').toUpperCase())});
 function findOld(c,n){var start=Date.UTC(2026,10,1),end=Date.now()+2*864e5;for(var t=start;t<=end;t+=864e5){var d=new Date(t).toISOString().slice(0,10);for(var sc=0;sc<=100;sc++){if(cidOld(n,d,sc)===c)return {n:n,d:d,s:sc,i:c}}}return null}
 function verify(){var raw=IN.value.trim();if(!raw){show(false,null,'Type the certificate number or paste the verification link.');return}
+ var qa=raw.toUpperCase().match(/QFTA-[0-9A-F]{4}-[0-9A-F]{4}/);if(qa){location.href='academy-certificate.html?id='+qa[0];return}
  var m=raw.match(/[?&]v=([A-Za-z0-9_\-]+)/);if(m){checkToken(m[1]);return}
  var c=raw.replace(/\s+/g,'').toUpperCase(),k=oldKind(c);
  if(k){var n=NM.value.replace(/\s+/g,' ').trim();if(n.length<2){OLD.hidden=false;NM.focus();show(false,null,'This is an older certificate number. Please also type the name exactly as written on the certificate.');return}

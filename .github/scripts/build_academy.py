@@ -125,12 +125,14 @@ FAQ1 = [
     ("How are points counted?", "If Take Profit is hit first you get points equal to your risk to reward (1:2 gives +2). If Stop Loss is hit first you lose 1 point. There is no time limit: the trade stays open until one of them is hit. Good risk management wins, not luck."),
     ("Is this real trading or signals?", "No. It is practice on past charts for learning only. No money is used, no signals are given, and points are not profit."),
     ("Who appears on the leaderboard?", "Students who choose to be shown, with the display name and city they pick. You can hide yourself any time from your profile."),
+    ("What are the Daily 5 questions and weekly leagues?", "Every day you also get 5 short Smart Money Concepts questions from the free SMC course. Wrong answers come back the next day and right ones after 3, 7, 14, 30 and 60 days, so you remember them. Charts and questions give XP, and each week you compete with up to 30 students in your league: the top 7 move up on Monday. XP is never money."),
+    ("Do I get a certificate?", "Yes, free. Reach Level 10 (2,250 XP) and practise at least 40 charts to claim the QFT Academy Chart Practice Certificate with your name and a link anyone can use to verify it. It records practice, not a licence or profit."),
     ("QFT Academy kya hai?", "Yeh Qazi Forex Tips ka muft practice portal hai. Roz Gold ke 3 charts (H4, H1, M15), Buy ya Sell, Stop Loss aur Take Profit lagayein, points kamaayein aur ranking mein aayein.")]
 LD1 = [
     {"@context": "https://schema.org", "@type": "WebPage", "@id": URL1 + "#page", "url": URL1, "name": T1, "description": D1,
      "inLanguage": "en", "isPartOf": {"@id": "https://qaziforextips.com/#website"},
      "publisher": {"@type": "Organization", "@id": "https://qaziforextips.com/#org", "name": "Qazi Forex Tips", "url": "https://qaziforextips.com/"},
-     "author": {"@type": "Person", "name": "Dr. Qazi Abdul Basit"}, "dateModified": "2026-12-06"},
+     "author": {"@type": "Person", "name": "Dr. Qazi Abdul Basit"}, "dateModified": "2026-12-09"},
     {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://qaziforextips.com/"},
         {"@type": "ListItem", "position": 2, "name": "QFT Academy", "item": URL1}]},
@@ -264,4 +266,56 @@ MAIN2 = open(".github/academy/dashboard_main.html", encoding="utf-8").read()
 
 open("academy.html", "w", encoding="utf-8").write(page_head(T1, D1, URL1, "index, follow, max-image-preview:large", LD1) + MAIN1 + foot + FOOTJS)
 open("academy-dashboard.html", "w", encoding="utf-8").write(page_head(T2, D2, URL2, "noindex, nofollow", LD2).replace(SBJS, SBJS + LWJS) + MAIN2 + foot + FOOTJS)
+# ---------------- academy-certificate.html ----------------
+URL3 = "https://qaziforextips.com/academy-certificate.html"
+T3 = "QFT Academy Certificate | Verify Chart Practice Certificate"
+D3 = "View and verify a QFT Academy Chart Practice Certificate by its QFTA number: name, date, level and charts practised."
+LD3 = {"@context": "https://schema.org", "@type": "WebPage", "@id": URL3 + "#page", "url": URL3, "name": T3, "description": D3}
+MAIN3 = """<main id="top">
+<style>
+.qc-wrap{max-width:980px;margin:0 auto}
+.qc-cert{position:relative;background:#fffdf6;color:#1b1b1b;border:10px solid #7a1426;outline:3px solid #c4911f;outline-offset:-22px;border-radius:6px;padding:56px 48px 40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.qc-cert img{width:84px;height:84px;display:block;margin:0 auto}
+.qc-cert .k{font:700 13px/1 var(--f-body);letter-spacing:.08em;color:#7a1426;margin:14px 0 6px}
+.qc-cert h1{font:800 clamp(26px,4.4vw,44px)/1.1 var(--f-display);color:#1b1b1b;margin:0 0 18px;text-transform:none}
+.qc-cert .to{font:400 17px var(--f-body);color:#555;margin:0}
+.qc-cert .nm{font:700 clamp(28px,5vw,48px)/1.2 Georgia,"Times New Roman",serif;color:#7a1426;margin:10px auto 12px;border-bottom:2px solid #c4911f;display:inline-block;padding:0 24px 6px}
+.qc-cert .tx{font:400 17px/1.6 var(--f-body);max-width:640px;margin:0 auto 22px;color:#333}
+.qc-meta{display:flex;justify-content:center;gap:34px;flex-wrap:wrap;font:600 15px var(--f-body);color:#333;margin:0 0 26px}.qc-meta b{display:block;font:800 22px var(--f-mono);color:#1b1b1b}
+.qc-sign{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;text-align:left;font-size:14px;color:#444}
+.qc-sign .s{font:italic 700 24px Georgia,serif;color:#1b1b1b;border-bottom:1px solid #999;padding:0 10px 2px}
+.qc-note{font-size:12px;color:#666;margin:22px 0 0}
+.qc-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
+@media print{header.top,footer,.crumb,.qc-bar,.qc-faq,#wam,.wa-float{display:none!important}body{background:#fff!important}.ac{padding:0!important}.qc-cert{box-shadow:none}@page{size:A4 landscape;margin:10mm}}
+@media(max-width:600px){.qc-cert{padding:40px 20px 28px;border-width:6px}.qc-meta{gap:18px}}
+</style>
+<section class="ac"><div class="wrap qc-wrap">
+  <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › Certificate</div>
+  <div id="qcBox"><div class="ac-card"><p class="ac-muted">Checking the certificate…</p></div></div>
+  <div class="ac-card qc-faq" style="margin-top:18px"><h2>About this certificate</h2>
+    <p class="ac-muted">The QFT Academy Chart Practice Certificate is given free to students who reach Level 10 in the QFT Academy and practise at least 40 real Gold (XAUUSD) charts with Stop Loss and Take Profit. It records practice and learning effort. It is not a trading licence, not a degree, and not a claim of profit or trading skill.</p>
+    <p class="ac-muted">Any certificate can be checked here by its number, for example <code>academy-certificate.html?id=QFTA-1A2B-3C4D</code>. <a href="academy.html">Join QFT Academy free</a> to earn your own.</p></div>
+</div></section>
+<script>
+(function(){
+  var box = document.getElementById("qcBox"), id = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase();
+  function fail(t){ box.innerHTML = '<div class="ac-card"><h2>Certificate not found</h2><p class="ac-muted">' + t + '</p><form id="qf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="qi" placeholder="QFTA-XXXX-XXXX" style="flex:1;min-width:200px" value="' + QA.esc(id) + '"><button class="btn gold">Check</button></form></div>';
+    document.getElementById("qf").addEventListener("submit", function(e){ e.preventDefault(); location.search = "?id=" + encodeURIComponent(document.getElementById("qi").value.trim()); }); }
+  if (!/^QFTA-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id)) return fail(id ? "This number is not in the right format. It looks like QFTA-1A2B-3C4D." : "Type the certificate number to check it.");
+  QA.sb.rpc("get_academy_cert", { p_id: id }).then(function(r){
+    if (r.error || !r.data) return fail("No certificate has the number " + QA.esc(id) + ". Check it was typed correctly.");
+    var c = r.data, d = new Date(c.issued + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), link = "https://qaziforextips.com/academy-certificate.html?id=" + c.id;
+    document.title = c.name + " | QFT Academy Certificate " + c.id;
+    box.innerHTML = '<p class="ac-msg ok" style="text-align:center">✅ Genuine certificate, issued by Qazi Forex Tips.</p><div class="qc-cert"><img src="logo.png" alt="Qazi Forex Tips logo" width="84" height="84"><p class="k">QFT ACADEMY · QAZI FOREX TIPS</p><h1>Certificate of Chart Practice</h1><p class="to">This is to certify that</p><div class="nm">' + QA.esc(c.name) +
+      '</div><p class="tx">has reached <b>Level ' + c.level + ' (Certified Chart Analyst)</b> in the QFT Academy by practising real Gold (XAUUSD) charts on H4, H1 and M15 with a planned Stop Loss and Take Profit, and by completing the daily Smart Money Concepts review questions.</p><div class="qc-meta"><span><b>' + c.level + '</b>Level</span><span><b>' + c.charts + '</b>Charts practised</span><span><b>' + d + '</b>Date</span></div><div class="qc-sign"><div><span class="s">Dr. Qazi Abdul Basit</span><br>Founder, Qazi Forex Tips</div><div>Certificate no. <b>' + c.id + '</b><br>Verify: qaziforextips.com/academy-certificate.html</div></div><p class="qc-note">Educational practice certificate. Not a licence, degree or proof of trading profit.</p></div>' +
+      '<div class="qc-bar"><button class="btn gold" type="button" id="pr">🖨️ Print or save as PDF</button><button class="btn" type="button" id="cp">🔗 Copy verify link</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">Add to LinkedIn</a></div>';
+    document.getElementById("pr").addEventListener("click", function(){ print(); });
+    document.getElementById("cp").addEventListener("click", function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = "✅ Link copied"; }).catch(function(){ prompt("Copy this link:", link); }); });
+  });
+})();
+</script>
+</main>
+
+"""
+open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3) + MAIN3 + foot + FOOTJS)
 print("ok")

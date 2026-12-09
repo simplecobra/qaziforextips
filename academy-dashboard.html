@@ -546,6 +546,18 @@ footer a:hover{color:var(--ink)}
 .qs-act{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.qs-note{margin:8px 0 0;font-size:13px}
 .qs-rules{margin:10px 0 0;font-size:14px}.qs-rules summary{cursor:pointer;font-weight:600}.qs-rules ul{margin:8px 0 0 18px;padding:0}
 .qs-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--surface);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:14px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:700 16px var(--f-body);max-width:calc(100% - 32px);text-align:center}
+.qz-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.qz-dots{display:flex;gap:5px}.qz-dots i{width:22px;height:8px;border-radius:5px;background:var(--line)}.qz-dots i.ok{background:#1f9d55}.qz-dots i.no{background:#d64545}.qz-dots i.cur{background:var(--gold)}
+.qz-q{font:600 17px/1.5 var(--f-body);margin:6px 0 10px}.qz-q[lang=ur],.qz-o[lang=ur] button,.qz-e[lang=ur]{font-family:var(--f-ur,inherit);direction:rtl;text-align:right;line-height:2}
+.qz-o{display:grid;gap:8px}.qz-o button{text-align:left;font:500 15px/1.4 var(--f-body);padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}
+.qz-o button:hover:not(:disabled){border-color:var(--gold)}.qz-o button:disabled{cursor:default}.qz-o button.ok{background:rgba(31,157,85,.14);border-color:#1f9d55}.qz-o button.no{background:rgba(214,69,69,.12);border-color:#d64545}
+.qz-e{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:rgba(196,145,31,.08);border-radius:6px;font-size:15px}
+.qz-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 0;font-size:14px}
+.lv-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.lv-row b{font:800 28px/1 var(--f-mono)}.lv-t{font-weight:700;color:var(--gold)}
+.lv-bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0 4px}.lv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e8c25a);border-radius:7px}
+.lg-t{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 0}.lg-t td{padding:6px 4px;border-bottom:1px solid var(--line)}.lg-t td:last-child{text-align:right;font-family:var(--f-mono)}
+.lg-t tr.me td{background:rgba(196,145,31,.14);font-weight:700}.lg-t tr.up td:first-child{color:#1f9d55}.lg-t tr.dn td:first-child{color:#d64545}.lg-t tr.cut td{border-bottom:2px dashed var(--line)}
+.lg-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 </style>
 <section class="ac"><div class="wrap ac-wide">
   <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
@@ -574,6 +586,15 @@ footer a:hover{color:var(--ink)}
       </ul></details>
     </div>
     <div class="qs-toast" id="toast" role="status" hidden></div>
+
+    <div class="ac-card" id="quiz">
+      <div class="qz-top"><h2 style="margin:0">🧠 Daily 5: SMC questions</h2>
+        <div class="ac-seg" id="qzLang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false">اردو</button></div></div>
+      <div class="qz-dots" id="qzDots"></div>
+      <div id="qzBody"><p class="ac-muted">Loading today's questions…</p></div>
+      <div class="qz-foot"><span class="ac-muted" id="qzInfo"></span><button class="btn sm gold" type="button" id="qzNext" hidden>Next question →</button></div>
+      <p class="ac-muted" style="font-size:13px;margin:8px 0 0">Questions from the free SMC course. Wrong answers come back tomorrow, right ones after 3, 7, 14, 30 and 60 days, so you remember them for good. Finishing all 5 also counts for your 🔥 streak.</p>
+    </div>
 
     <div class="ac-card" style="margin-top:18px">
       <div class="ac-head" style="margin-bottom:6px"><h2>Today's 3 charts: Gold (XAUUSD)</h2><span class="ac-muted" id="cday"></span></div>
@@ -612,6 +633,11 @@ footer a:hover{color:var(--ink)}
           <p class="ac-muted">Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. There is no time limit: the trade stays open until SL or TP is hit, and open trades are checked every hour. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.</p></div>
       </div>
       <div>
+        <div class="ac-card" id="lvCard"><div class="lv-row"><span>Level <b id="lvNum">1</b> <span class="lv-t" id="lvTitle"></span></span><span class="ac-muted"><b id="lvXp" style="font-size:16px">0</b> XP</span></div>
+          <div class="lv-bar"><i id="lvBar" style="width:0"></i></div><p class="ac-muted" id="lvNext" style="margin:0;font-size:14px"></p>
+          <div id="lvCert" style="margin-top:10px"></div>
+          <details class="qs-rules"><summary>How to earn XP</summary><ul><li>Take a chart: <b>+10</b>. Chart hits Take Profit: <b>+10</b> more.</li><li>Daily 5 quiz: <b>+2</b> per right answer, <b>+1</b> for trying, <b>+5</b> for finishing all 5.</li><li>Level 10 + 40 charts = the free <b>QFT Academy Chart Practice Certificate</b> with your name and a verify link.</li></ul></details></div>
+        <div class="ac-card" id="lgCard"><div class="lg-hd"><h2 style="margin:0" id="lgName">Weekly league</h2><span class="ac-muted" id="lgEnd"></span></div><div id="lgBody"><p class="ac-muted">Loading…</p></div></div>
         <div class="ac-card">
           <div class="ac-tabs" role="tablist" id="btabs">
             <button type="button" aria-selected="false" data-p="today">Today</button>
@@ -879,7 +905,7 @@ footer a:hover{color:var(--ink)}
     sb.rpc("submit_attempt", { p_id: C.id, p_side: side, p_sl: sl, p_tp: tp }).then(function(r){
       b.disabled = false;
       if (r.error) return setMsg($("cmsg"), QA.err(r.error));
-      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard(); afterTrade();
+      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard(); afterTrade(); loadLevel(); loadLeague();
     });
   });
   document.querySelectorAll("#btabs button").forEach(function(b){ b.addEventListener("click", function(){
@@ -892,8 +918,87 @@ footer a:hover{color:var(--ink)}
   $("logout").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "academy.html"; }); });
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
 
+  /* ---------- XP, level, certificate ---------- */
+  var TITLES = ["Beginner", "Beginner", "Learner", "Learner", "Chart Reader", "Chart Reader", "Analyst", "Analyst", "Senior Analyst", "Senior Analyst", "Expert"], LV = null;
+  function lvTitle(n){ return TITLES[Math.min(n, 10)] || TITLES[10]; }
+  function loadLevel(){ return sb.rpc("get_level").then(function(r){ if (r.error) return; var old = LV; LV = r.data; paintLevel();
+    if (old && LV.level > old.level) toast("⭐ Level " + LV.level + "! You are now a " + lvTitle(LV.level) + ".", 6500); }); }
+  function paintLevel(){
+    var L = LV; if (!L) return;
+    $("lvNum").textContent = L.level; $("lvTitle").textContent = lvTitle(L.level); $("lvXp").textContent = L.xp.toLocaleString();
+    var pc = Math.max(0, Math.min(100, (L.xp - L.cur) / Math.max(1, L.next - L.cur) * 100));
+    $("lvBar").style.width = pc.toFixed(1) + "%";
+    $("lvNext").textContent = (L.next - L.xp) + " XP to Level " + (L.level + 1);
+    var c = $("lvCert");
+    if (L.cert) c.innerHTML = '🎓 Certificate earned: <a href="academy-certificate.html?id=' + encodeURIComponent(L.cert) + '"><b>' + QA.esc(L.cert) + "</b></a>";
+    else if (L.eligible) c.innerHTML = '<p style="margin:0 0 6px;font-weight:600">🎓 You can claim your certificate now.</p><label for="cName">Full name for the certificate</label><input id="cName" type="text" maxlength="60" value="' + QA.esc(L.name || "") + '"><button class="btn gold full" type="button" id="cClaim" style="margin-top:8px">Claim my certificate</button><div id="cmsg2" class="ac-msg" hidden></div>';
+    else { var need = []; if (L.level < 10) need.push("Level 10 (now " + L.level + ")"); if (L.charts < 40) need.push("40 charts (now " + L.charts + ")");
+      c.innerHTML = '<p class="ac-muted" style="margin:0;font-size:14px">🎓 Certificate: reach ' + need.join(" and ") + ".</p>"; }
+    var b = $("cClaim"); if (b) b.addEventListener("click", function(){
+      var n = $("cName").value.trim(); if (!confirm('Your certificate will say "' + n + '". The name cannot be changed later. Continue?')) return;
+      b.disabled = true; sb.rpc("claim_certificate", { p_name: n }).then(function(r){ b.disabled = false;
+        if (r.error) return setMsg($("cmsg2"), QA.err(r.error)); location.href = "academy-certificate.html?id=" + encodeURIComponent(r.data); }); });
+  }
+
+  /* ---------- daily 5 quiz ---------- */
+  var QB = {}, QL = "en", QZ = null, qi = 0, QA_LOCK = false;
+  try { QL = localStorage.getItem("qa-qlang") || "en"; } catch (e) {}
+  function bank(l){ return QB[l] ? Promise.resolve(QB[l]) : fetch("data/smc-exam-" + l + ".json").then(function(r){ return r.json(); }).then(function(d){ QB[l] = d; return d; }); }
+  function qget(l, qid){ var L = QB[l][Math.floor(qid / 100)]; return L && { les: L, q: L.qs[qid % 100] }; }
+  function order(qid){ var a = [0, 1, 2, 3], x = qid * 9301 + 49297; for (var i = 3; i > 0; i--) { x = (x * 9301 + 49297) % 233280; var j = x % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function loadQuiz(){ return Promise.all([sb.rpc("get_quiz"), bank(QL)]).then(function(r){
+    if (r[0].error) { $("qzBody").innerHTML = '<p class="ac-muted">' + QA.esc(QA.err(r[0].error)) + "</p>"; return; }
+    QZ = r[0].data; qi = 0; while (qi < QZ.qids.length - 1 && QZ.ans[QZ.qids[qi]]) qi++; if (QZ.done) qi = -1; paintQuiz(); }); }
+  function paintQuiz(){
+    if (!QZ) return;
+    document.querySelectorAll("#qzLang button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.l === QL); });
+    $("qzDots").innerHTML = QZ.qids.map(function(id, i){ var a = QZ.ans[id]; return "<i class='" + (a ? (a.ok ? "ok" : "no") : (i === qi ? "cur" : "")) + "'></i>"; }).join("");
+    var right = QZ.qids.filter(function(id){ return QZ.ans[id] && QZ.ans[id].ok; }).length;
+    $("qzInfo").textContent = "Learned for good: " + QZ.learned + " of " + QZ.total + " questions";
+    $("qzNext").hidden = true;
+    if (qi < 0) {
+      $("qzBody").innerHTML = '<p class="qs-msg">✅ Today\'s 5 are done: ' + right + " of 5 right. New questions tomorrow.</p>" +
+        '<p class="qs-ur" lang="ur">آج کے پانچ سوال مکمل۔ غلط والے سوال کل دوبارہ آئیں گے۔</p>' +
+        QZ.qids.map(function(id){ var x = qget(QL, id); return x ? '<p style="margin:4px 0;font-size:14px"' + (QL === "ur" ? ' lang="ur" dir="rtl"' : "") + ">" + (QZ.ans[id].ok ? "✅ " : "❌ ") + '<a href="' + x.les.h + '">' + x.les.n + " " + x.les.t + "</a></p>" : ""; }).join("");
+      return;
+    }
+    var id = QZ.qids[qi], x = qget(QL, id); if (!x) return;
+    var ur = QL === "ur" ? ' lang="ur"' : "", ans = QZ.ans[id];
+    $("qzBody").innerHTML = '<p class="ac-muted" style="margin:6px 0 0;font-size:13px">Question ' + (qi + 1) + " of 5 · Lesson " + x.les.n + "</p>" +
+      '<p class="qz-q"' + ur + ">" + x.q.q + '</p><div class="qz-o"' + ur + ">" + order(id).map(function(k){ return '<button type="button" data-k="' + k + '">' + x.q.o[k] + "</button>"; }).join("") + "</div>";
+    var btns = $("qzBody").querySelectorAll(".qz-o button");
+    function show(ch, ok){ btns.forEach(function(b){ b.disabled = true; var k = +b.dataset.k; if (k === x.q.c) b.classList.add("ok"); else if (k === ch) b.classList.add("no"); });
+      $("qzBody").insertAdjacentHTML("beforeend", '<div class="qz-e"' + ur + "><b>" + (ok ? (QL === "ur" ? "درست! " : "Right! ") : (QL === "ur" ? "غلط۔ " : "Not quite. ")) + "</b>" + x.q.e + ' <a href="' + x.les.h + '">' + (QL === "ur" ? "سبق پڑھیں" : "Read the lesson") + " →</a></div>");
+      $("qzNext").hidden = false; $("qzNext").textContent = qi === QZ.qids.length - 1 || QZ.qids.every(function(q){ return QZ.ans[q]; }) ? "See today's score" : "Next question →"; }
+    if (ans) return show(ans.ch, ans.ok);
+    btns.forEach(function(b){ b.addEventListener("click", function(){ if (QA_LOCK) return; QA_LOCK = true; var ch = +b.dataset.k; btns.forEach(function(z){ z.disabled = true; });
+      sb.rpc("answer_quiz", { p_qid: id, p_choice: ch }).then(function(r){ QA_LOCK = false;
+        if (r.error) { btns.forEach(function(z){ z.disabled = false; }); return toast(QA.err(r.error)); }
+        QZ.ans[id] = { ch: ch, ok: r.data.ok }; show(ch, r.data.ok);
+        $("qzDots").children[qi].className = r.data.ok ? "ok" : "no";
+        if (r.data.done) { QZ.done = true; afterTrade(); toast("🧠 Daily 5 done: " + r.data.right + " of 5 right. +" + (r.data.right * 2 + (5 - r.data.right) + 5) + " XP", 5000); }
+        loadLevel(); loadLeague(); }); }); });
+  }
+  $("qzNext").addEventListener("click", function(){ var n = -1; for (var i = 0; i < QZ.qids.length; i++) if (!QZ.ans[QZ.qids[i]]) { n = i; break; } qi = n; paintQuiz(); });
+  document.querySelectorAll("#qzLang button").forEach(function(b){ b.addEventListener("click", function(){ QL = b.dataset.l; try { localStorage.setItem("qa-qlang", QL); } catch (e) {} bank(QL).then(paintQuiz); }); });
+
+  /* ---------- weekly league ---------- */
+  var TIERS = ["🥉 Bronze", "🥈 Silver", "🥇 Gold", "💠 Platinum", "💎 Diamond"];
+  function left(ms){ var d = ms - Date.now(); if (d <= 0) return "ending now"; var h = Math.floor(d / 36e5); return h >= 24 ? Math.floor(h / 24) + "d " + (h % 24) + "h left" : h + "h " + Math.floor(d % 36e5 / 6e4) + "m left"; }
+  function loadLeague(){ return sb.rpc("get_league").then(function(r){
+    if (r.error) return; var g = r.data, b = $("lgBody");
+    $("lgName").textContent = TIERS[g.tier] + " league"; $("lgEnd").textContent = left(+g.ends);
+    var nt = g.note && g.note.split(":"), nm = "";
+    if (nt) nm = '<p class="qs-msg" style="margin:0 0 6px">' + (nt[0] === "up" ? "🎉 Promoted to " + TIERS[+nt[1]] + "! Last week you finished #" + nt[2] + "." : nt[0] === "down" ? "Last week you finished #" + nt[2] + ", so you moved to " + TIERS[+nt[1]] + ". Win it back this week!" : "Last week you finished #" + nt[2] + ".") + "</p>";
+    if (!g.joined) { b.innerHTML = nm + '<p class="ac-muted">Earn any XP this week (take a chart or do the Daily 5) to join a group of up to 30 traders. Top 7 move up a league on Monday.</p>'; return; }
+    var n = g.rows.length;
+    b.innerHTML = nm + '<table class="lg-t"><tbody>' + g.rows.map(function(x){ var up = x.rank <= g.up, dn = g.down && x.rank > n - g.down;
+      return '<tr class="' + (x.me ? "me " : "") + (up ? "up " : dn ? "dn " : "") + (x.rank === g.up && n > g.up ? "cut" : "") + '"><td>' + x.rank + (up ? " ▲" : dn ? " ▼" : "") + "</td><td>" + QA.esc(x.name) + (x.me ? " (you)" : "") + "</td><td>" + x.xp + " XP</td></tr>"; }).join("") + "</tbody></table>" +
+      '<p class="ac-muted" style="font-size:13px;margin:8px 0 0">Week runs Monday to Sunday (Pakistan time). ' + (g.up ? "Top " + g.up + " move up" : "Diamond is the top league") + (g.down ? ", bottom " + g.down + " move down." : ".") + " Only XP counts, never money.</p>";
+  }); }
+
   var started = false;
-  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); }
+  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadLeague(); }
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
