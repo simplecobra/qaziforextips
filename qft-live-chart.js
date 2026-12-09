@@ -1778,8 +1778,8 @@
   var SYNC = { sb: null, on: false, busy: 0, LT: {}, timers: {}, last: 0 };
   var SB_URL = "https://ndnusskcokveqemgtlml.supabase.co", SB_KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", SB_TOK = "sb-ndnusskcokveqemgtlml-auth-token";
   try { SYNC.LT = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; } catch (e) { SYNC.LT = {}; }
-  function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty" }[k] || null; }
-  function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty" }[sk]; }
+  function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty", "qlc-wl": "wl" }[k] || null; }
+  function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty", wl: "qlc-wl" }[sk]; }
   function ltSave() { try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
   var store0 = store;
   store = function (k, v) { var r = store0(k, v); if (v !== undefined) { var sk = syncKey(k); if (sk) { SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
@@ -1800,7 +1800,7 @@
     try { var ni = JSON.parse(store0("qlc-ind") || "null"); if (ni) Object.keys(ind).forEach(function (k) { ind[k] = !!ni[k]; }); } catch (e) {}
     try { var ns = JSON.parse(store0("qlc-std") || "[]") || []; STD.length = 0; ns.filter(function (s) { return SDEF[s.t]; }).forEach(function (s) { STD.push(s); stUid = Math.max(stUid, s.u || 0); }); } catch (e) {}
     root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; });
-    favRender(); stOverlays(); paneKey = ""; if (raw.length) fullData(); dirty = true; ftbFor = -2; }
+    try { var nw = JSON.parse(store0("qlc-wl") || "null"); if (Array.isArray(nw)) { WL = nw; wlRender(); wlStart(); } } catch (e) {} favRender(); stOverlays(); paneKey = ""; if (raw.length) fullData(); dirty = true; ftbFor = -2; }
   function syncPull() { if (!SYNC.on) return; SYNC.last = Date.now();
     return SYNC.sb.rpc("get_chart_state").then(function (r) { if (r.error || !r.data) { syBadge("err"); return; } var srv = r.data; syncApply(srv);
       /* upload what this device has and the account does not (or this device changed later) */

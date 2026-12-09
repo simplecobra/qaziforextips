@@ -23,7 +23,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); cur jsonb; nd jsonb;
 begin
   if u is null then raise exception 'login required'; end if;
-  if p_key is null or length(p_key) > 40 or p_key !~ '^(d:[A-Za-z0-9._-]{1,30}|std|ind|fav|ifav|dsty)$' then raise exception 'bad key'; end if;
+  if p_key is null or length(p_key) > 40 or p_key !~ '^(d:[A-Za-z0-9._-]{1,30}|std|ind|fav|ifav|dsty|wl)$' then raise exception 'bad key'; end if;
   if p_val is not null and length(p_val::text) > 200000 then raise exception 'too big'; end if;
   select data into cur from chart_state where user_id = u for update;
   cur := coalesce(cur, '{}'::jsonb);
