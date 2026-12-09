@@ -228,7 +228,7 @@ MAIN1 = """<main id="top">
           <p class="ac-muted" style="margin-top:10px">⟦By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.‖سائن اپ کر کے آپ ہماری <a href="terms.html">شرائط</a> اور <a href="privacy.html">پرائیویسی پالیسی</a> سے اتفاق کرتے ہیں۔⟧</p>
         </form>
         <form id="fIn" hidden autocomplete="on">
-          <label for="inEmail">⟦Email‖ای میل⟧</label><input id="inEmail" type="email" autocomplete="email" required>
+          <label for="inEmail">⟦Email (PAM students: broker account number)‖ای میل (پی اے ایم سٹوڈنٹس: بروکر اکاؤنٹ نمبر)⟧</label><input id="inEmail" type="text" inputmode="email" autocomplete="username" required>
           <label for="inPass">⟦Password‖پاس ورڈ⟧</label><input id="inPass" type="password" autocomplete="current-password" required>
           <button class="btn gold full" type="submit">⟦Log in‖لاگ ان⟧</button>
           <button class="link" type="button" id="forgot">⟦Forgot password?‖پاس ورڈ بھول گئے؟⟧</button>
@@ -295,7 +295,8 @@ MAIN1 = """<main id="top">
   });
   $("fIn").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
-    sb.auth.signInWithPassword({ email: $("inEmail").value.trim(), password: $("inPass").value })
+    var em = $("inEmail").value.trim(); if (em.indexOf("@") < 0) em = em.replace(/\\s/g, "").toLowerCase() + "@pam.qaziforextips.com";
+    sb.auth.signInWithPassword({ email: em, password: $("inPass").value })
     .then(function(r){ busy(f, false); if (r.error) return msg(QA.err(r.error)); location.href = NX || DASH; });
   });
   $("forgot").addEventListener("click", function(){
@@ -380,4 +381,54 @@ MAIN3 = """<main id="top">
 
 """
 open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3).replace(SBJS, SBJS + '<script src="qrcode.js"></script>\n<script src="qft-certificate.js?v=1"></script>\n') + L(MAIN3) + foot + FOOTJS)
+
+# ---------------- academy-lectures.html (PAM lecture quizzes) + academy-admin.html (teacher) ----------------
+LQCSS = """<style>
+.lq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.lq-tile{display:flex;flex-direction:column;gap:4px;text-align:start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card,transparent);color:var(--ink);font:inherit;cursor:pointer;min-height:96px}
+.lq-tile .no{font:700 12px var(--f-mono,monospace);letter-spacing:.5px;color:var(--muted)}.lq-tile .tt{font-weight:700;line-height:1.35}.lq-tile .sb{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px;margin-top:auto}
+.lq-tile.open{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 35%,transparent)}.lq-tile.open .no{color:var(--gold)}
+.lq-tile.off{opacity:.55;filter:grayscale(1);cursor:default}.lq-tile.off.done[data-code]{cursor:pointer}
+.lq-tile b.ok,.lq-ok{color:#1f9d55}.lq-tile b.no,b.no,.lq-warn{color:#d23c3c}.lq-warn{font-weight:600;margin-top:8px}
+.lq-rules{margin-top:8px}.lq-rules summary{cursor:pointer;font-weight:600}.lq-rules li{margin:6px 0}
+.lq-note{font-size:13px;color:#b36b00;margin:8px 0}
+.lq-dots{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.lq-dots .d{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px inherit;cursor:pointer}
+.lq-dots .d.g{background:#1f9d55;color:#fff;border-color:#1f9d55}.lq-dots .d.h{background:#d9a400;color:#111;border-color:#d9a400}.lq-dots .d.z{background:#888;color:#fff}.lq-dots .d.r{border-color:#d23c3c;color:#d23c3c}.lq-dots .d.cur{outline:2px solid var(--gold);outline-offset:1px}
+.lq-qn{color:var(--muted);font-size:13px;margin:6px 0 2px}.lq-q{font-size:20px;line-height:1.6;margin:0 0 12px}
+.lq-opts{display:grid;gap:8px}.lq-o{display:flex;gap:10px;align-items:flex-start;text-align:start;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.55;cursor:pointer}
+.lq-o span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px sans-serif;border:1px solid var(--line)}
+.lq-o:hover:not([disabled]){border-color:var(--gold)}.lq-o.x{border-color:#d23c3c;opacity:.6;text-decoration:line-through}.lq-o[disabled]{cursor:default}
+.lq-hint{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid #d23c3c;background:color-mix(in srgb,#d23c3c 8%,transparent);display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.7}
+.lq-hint.ok{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 10%,transparent);font-weight:600}.lq-hint small{width:100%;color:var(--muted)}
+.lq-nav{display:flex;justify-content:space-between;gap:8px;margin:12px 0}
+.lq-score{text-align:end}.lq-score b{font-size:28px}.lq-score small{display:block;color:var(--muted)}
+.lq-res{text-align:center}.lq-big{font:800 64px/1 var(--f-display,inherit);margin:6px 0}.lq-big small{font-size:28px;color:var(--muted)}.lq-big.ok{color:#1f9d55}.lq-big.no{color:#d23c3c}.lq-wa{margin-top:12px;background:#25d366!important;border-color:#25d366!important;color:#06311a!important}
+.ad-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ad-row input,.ad-row select{padding:7px 10px}
+.ad-scroll{overflow-x:auto}.ad-t{border-collapse:collapse;width:100%;font-size:14px}.ad-t th,.ad-t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;white-space:nowrap}
+.ad-t td.c{text-align:center;font-weight:700}.ad-t td.pass{background:color-mix(in srgb,#1f9d55 18%,transparent)}.ad-t td.fail,.ad-t td.missed{background:color-mix(in srgb,#d23c3c 18%,transparent);color:#d23c3c}.ad-t td.working{color:#b36b00}
+.ad-t tr.blk{opacity:.45}.ad-pend{color:#b36b00}.ad-open{background:color-mix(in srgb,var(--gold) 14%,transparent);padding:8px 12px;border-radius:8px}
+.ad-att{margin:8px 0}.ad-att li{margin:4px 0}.ad-att li.ok{color:#1f9d55}.ad-att li.no{color:#d23c3c}.ad-att li.half{color:#b36b00}.ad-x{float:right}
+</style>
+"""
+URL4 = "https://qaziforextips.com/academy-lectures.html"
+T4 = "PAM Lecture Quizzes | QFT Academy"
+D4 = "Price Action Mastery students: take each lecture's quiz, see where the answer is in the video, and send your result to your teacher."
+LD4 = {"@context": "https://schema.org", "@type": "WebPage", "@id": URL4 + "#page", "url": URL4, "name": T4, "description": D4}
+MAIN4 = """<main id="top"><section class="wrap ac">
+  <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › <a href="academy.html">⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</a> › ⟦PAM lecture quizzes‖پی اے ایم لیکچر کوئز⟧</div><div class="qa-lang" role="group" aria-label="Language / زبان"></div></div>
+  <h1>⟦PAM Lecture Quizzes‖پی اے ایم لیکچر کوئز⟧</h1>
+  <div id="lqApp"><div class="ac-card"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
+</section></main>
+"""
+open("academy-lectures.html", "w", encoding="utf-8").write(page_head(T4, D4, URL4, "noindex, nofollow", LD4).replace(SBJS, SBJS + LQCSS + '<script src="academy-lectures.js?v=1" defer></script>\n') + L(MAIN4) + foot + FOOTJS)
+URL5 = "https://qaziforextips.com/academy-admin.html"
+T5 = "Teacher Panel | QFT Academy"
+D5 = "Teacher panel for PAM lecture quizzes."
+LD5 = {"@context": "https://schema.org", "@type": "WebPage", "@id": URL5 + "#page", "url": URL5, "name": T5, "description": D5}
+MAIN5 = """<main id="top"><section class="wrap ac" style="max-width:1400px" dir="ltr" lang="en">
+  <div id="adApp"><div class="ac-card"><p class="ac-muted">Loading…</p></div></div>
+</section></main>
+"""
+open("academy-admin.html", "w", encoding="utf-8").write(page_head(T5, D5, URL5, "noindex, nofollow", LD5).replace(SBJS, SBJS + LQCSS + '<script src="academy-admin.js?v=1" defer></script>\n') + MAIN5 + foot + FOOTJS)
+
 print("ok")

@@ -1,0 +1,203 @@
+/* QFT Academy: PAM lecture quizzes (student side). Needs academy-core.js (window.QA). Dec 2026 */
+(function () {
+  var sb = QA.sb, T = QA.t, esc = QA.esc, $ = function (id) { return document.getElementById(id); };
+  var TEACHER_WA = "923236700010", ACC_DOMAIN = "@pam.qaziforextips.com", FN = "https://ndnusskcokveqemgtlml.supabase.co/functions/v1/pam-auth";
+  var root = $("lqApp"), OV = null, QZ = null, cur = 0, busy = false;
+
+  function fmtWhen(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    return d.toLocaleDateString(QA.lang() === "ur" ? "ur-PK" : "en-GB", { day: "numeric", month: "short" }) + "، " +
+      d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  }
+  function mmss(s) { s = Math.max(0, s | 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  function n1(x) { x = Number(x) || 0; return Math.round(x * 10) / 10; }
+  function msgBox(el, t, ok) { el.hidden = false; el.className = "ac-msg " + (ok ? "ok" : "no"); el.textContent = t; }
+  function err(e) {
+    var m = (e && (e.message || e.error)) || String(e || "");
+    if (/not open yet/i.test(m)) return T("This quiz is not open yet.", "یہ کوئز ابھی نہیں کھلا۔");
+    if (/closed/i.test(m)) return T("This quiz is closed (48 hours are over).", "یہ کوئز بند ہو چکا ہے (48 گھنٹے پورے ہو گئے)۔");
+    if (/already submitted/i.test(m)) return T("You have already submitted this quiz.", "آپ یہ کوئز پہلے ہی جمع کروا چکے ہیں۔");
+    if (/already registered/i.test(m)) return T("This account number is already registered. Log in, or ask your teacher to reset your password.", "یہ اکاؤنٹ نمبر پہلے سے رجسٹرڈ ہے۔ لاگ ان کریں، یا پاس ورڈ ری سیٹ کے لیے ٹیچر سے رابطہ کریں۔");
+    if (/broker account number/i.test(m)) return T("Enter your broker account number.", "اپنا بروکر اکاؤنٹ نمبر لکھیں۔");
+    if (/as on your broker/i.test(m)) return T("Enter your full name exactly as on your broker account.", "اپنا پورا نام بالکل ویسا لکھیں جیسا بروکر اکاؤنٹ پر ہے۔");
+    if (/at least 6/i.test(m)) return T("Password should be at least 6 characters.", "پاس ورڈ کم از کم 6 حروف کا ہو۔");
+    if (/paused/i.test(m)) return T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔");
+    if (/invalid login/i.test(m)) return T("Account number or password is wrong.", "اکاؤنٹ نمبر یا پاس ورڈ غلط ہے۔");
+    return QA.err(e);
+  }
+
+  /* ---------- not logged in: account-number login / sign up ---------- */
+  function authView() {
+    root.innerHTML =
+      '<div class="ac-card lq-auth"><h2>' + T("PAM student login", "پی اے ایم سٹوڈنٹ لاگ ان") + '</h2>' +
+      '<p class="ac-muted">' + T("Log in with your broker account number. New student? Make your login once with the batch code from your WhatsApp group.", "اپنے بروکر اکاؤنٹ نمبر سے لاگ ان کریں۔ نئے سٹوڈنٹ ہیں؟ واٹس ایپ گروپ والے بیچ کوڈ سے ایک بار اپنا لاگ ان بنائیں۔") + '</p>' +
+      '<div class="ac-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="in">' + T("Log in", "لاگ ان") + '</button><button type="button" role="tab" aria-selected="false" data-t="up">' + T("New student", "نیا سٹوڈنٹ") + '</button></div>' +
+      '<form id="lqIn"><label for="lqAcc">' + T("Broker account number (or your email)", "بروکر اکاؤنٹ نمبر (یا اپنی ای میل)") + '</label><input id="lqAcc" inputmode="text" autocomplete="username" required>' +
+      '<label for="lqPw">' + T("Password", "پاس ورڈ") + '</label><input id="lqPw" type="password" autocomplete="current-password" required>' +
+      '<button class="btn gold full" type="submit">' + T("Log in", "لاگ ان") + '</button>' +
+      '<p class="ac-muted" style="margin-top:8px">' + T("Forgot your password? Message your teacher on WhatsApp; he will set a new one for you.", "پاس ورڈ بھول گئے؟ ٹیچر کو واٹس ایپ کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") + '</p></form>' +
+      '<form id="lqUp" hidden>' +
+      '<label for="uName">' + T("Full name exactly as on your broker account", "پورا نام، بالکل ویسا جیسا بروکر اکاؤنٹ پر ہے") + '</label><input id="uName" maxlength="60" required>' +
+      '<div class="g2"><div><label for="uAcc">' + T("Broker account number", "بروکر اکاؤنٹ نمبر") + '</label><input id="uAcc" inputmode="numeric" maxlength="20" required></div>' +
+      '<div><label for="uBroker">' + T("Broker", "بروکر") + '</label><input id="uBroker" maxlength="40" placeholder="FP Markets"></div></div>' +
+      '<div class="g2"><div><label for="uPhone">' + T("WhatsApp number", "واٹس ایپ نمبر") + '</label><input id="uPhone" inputmode="tel" maxlength="20" placeholder="03xx xxxxxxx"></div>' +
+      '<div><label for="uCode">' + T("Batch code", "بیچ کوڈ") + '</label><input id="uCode" maxlength="20" placeholder="PAM66-XXXX" dir="ltr" required></div></div>' +
+      '<label for="uPw">' + T("Make a password (6+ characters)", "پاس ورڈ بنائیں (کم از کم 6 حروف)") + '</label><input id="uPw" type="password" minlength="6" autocomplete="new-password" required>' +
+      '<p class="lq-note">⚠️ ' + T("Never type your MT4/MT5 or broker password here. Make a new password only for this portal.", "یہاں اپنا MT4/MT5 یا بروکر کا پاس ورڈ کبھی نہ لکھیں۔ صرف اس پورٹل کے لیے نیا پاس ورڈ بنائیں۔") + '</p>' +
+      '<button class="btn gold full" type="submit">' + T("Make my login", "میرا لاگ ان بنائیں") + '</button></form>' +
+      '<div id="lqMsg" class="ac-msg" hidden aria-live="polite"></div>' +
+      '<p class="ac-muted" style="margin-top:12px">' + T('Already use the Student Portal with Google or email? <a href="academy.html?next=/academy-lectures.html">Log in there</a> and come back, then join your batch.', 'کیا آپ سٹوڈنٹ پورٹل گوگل یا ای میل سے استعمال کرتے ہیں؟ <a href="academy.html?next=/academy-lectures.html">وہاں لاگ ان کریں</a> اور واپس آ کر اپنا بیچ جوائن کریں۔') + '</p></div>';
+    var tabs = root.querySelectorAll(".ac-tabs button");
+    tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); }); $("lqIn").hidden = b.dataset.t !== "in"; $("lqUp").hidden = b.dataset.t !== "up"; $("lqMsg").hidden = true; }; });
+    $("lqIn").onsubmit = function (e) {
+      e.preventDefault(); var v = $("lqAcc").value.trim(), em = v.indexOf("@") > 0 ? v : v.replace(/\s/g, "").toLowerCase() + ACC_DOMAIN;
+      sb.auth.signInWithPassword({ email: em, password: $("lqPw").value }).then(function (r) { if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
+    };
+    $("lqUp").onsubmit = function (e) {
+      e.preventDefault(); var f = this, bt = f.querySelector("button[type=submit]"); bt.disabled = true;
+      var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: $("uCode").value.trim(), password: $("uPw").value };
+      fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.error) { bt.disabled = false; return msgBox($("lqMsg"), err(d)); }
+        return sb.auth.signInWithPassword({ email: d.email, password: body.password }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
+      }).catch(function (x) { bt.disabled = false; msgBox($("lqMsg"), err(x)); });
+    };
+  }
+
+  /* ---------- logged in but not in a batch: join form ---------- */
+  function joinView() {
+    root.innerHTML = '<div class="ac-card lq-auth"><h2>' + T("Join your PAM batch", "اپنا پی اے ایم بیچ جوائن کریں") + '</h2>' +
+      '<p class="ac-muted">' + T("Your name here must be exactly the name on your broker account (not your Google name). Your teacher matches it with the broker.", "یہاں نام بالکل وہی لکھیں جو بروکر اکاؤنٹ پر ہے (گوگل والا نام نہیں)۔ ٹیچر اسے بروکر سے ملاتے ہیں۔") + '</p>' +
+      '<form id="lqJoin"><label for="jName">' + T("Full name as on your broker account", "پورا نام جیسا بروکر اکاؤنٹ پر ہے") + '</label><input id="jName" maxlength="60" required>' +
+      '<div class="g2"><div><label for="jAcc">' + T("Broker account number", "بروکر اکاؤنٹ نمبر") + '</label><input id="jAcc" maxlength="20" required></div>' +
+      '<div><label for="jBroker">' + T("Broker", "بروکر") + '</label><input id="jBroker" maxlength="40" placeholder="FP Markets"></div></div>' +
+      '<div class="g2"><div><label for="jPhone">' + T("WhatsApp number", "واٹس ایپ نمبر") + '</label><input id="jPhone" maxlength="20"></div>' +
+      '<div><label for="jCode">' + T("Batch code", "بیچ کوڈ") + '</label><input id="jCode" maxlength="20" placeholder="PAM66-XXXX" dir="ltr" required></div></div>' +
+      '<button class="btn gold full" type="submit">' + T("Join batch", "بیچ جوائن کریں") + '</button></form><div id="lqMsg" class="ac-msg" hidden></div>' +
+      '<p class="ac-muted" style="margin-top:10px"><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + '</button></p></div>';
+    $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
+    $("lqJoin").onsubmit = function (e) {
+      e.preventDefault();
+      sb.rpc("pam_link", { p_code: $("jCode").value, p_account: $("jAcc").value, p_name: $("jName").value, p_broker: $("jBroker").value, p_phone: $("jPhone").value })
+        .then(function (r) { if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
+    };
+  }
+
+  /* ---------- lecture tabs ---------- */
+  function tile(l) {
+    var title = QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en, no = (l.stage === "basic" ? T("Lecture ", "لیکچر ") : T("Advance ", "ایڈوانس ")) + l.ord;
+    var sub = "", cls = "lq-tile", click = false, pass = OV.pass;
+    var res = l.score != null ? n1(l.score) + "/" + l.total : "";
+    var passed = l.score != null && l.score * 100 >= pass * l.total;
+    if (l.state === "open") {
+      click = true; cls += " open";
+      sub = l.submitted_at ? '<b class="' + (passed ? "ok" : "no") + '">' + res + " · " + (passed ? T("Pass", "پاس") : T("Fail", "فیل")) + "</b>" :
+        (l.started ? T("Continue · ", "جاری رکھیں · ") + res : T("Open now", "ابھی کھلا ہے")) + "<small>" + T("Closes ", "بند ہو گا ") + fmtWhen(l.closes_at) + "</small>";
+    } else if (l.state === "upcoming") { cls += " off"; sub = T("Opens ", "کھلے گا ") + fmtWhen(l.opens_at); }
+    else if (l.state === "closed") {
+      cls += " off done"; click = !!l.started;
+      sub = l.started ? '<b class="' + (passed ? "ok" : "no") + '">' + res + " · " + (passed ? T("Pass", "پاس") : T("Fail", "فیل")) + "</b>" : '<b class="no">' + T("Missed (Fail)", "مس ہو گیا (فیل)") + "</b>";
+    } else { cls += " off"; sub = T("Date not set yet", "تاریخ ابھی طے نہیں"); }
+    return '<button type="button" class="' + cls + '"' + (click ? ' data-code="' + esc(l.code) + '"' : " disabled") + '><span class="no">' + esc(no) + '</span><span class="tt">' + esc(title) + '</span><span class="sb">' + sub + "</span></button>";
+  }
+  function homeView() {
+    var L = OV.lectures || [], basic = L.filter(function (l) { return l.stage === "basic"; }), adv = L.filter(function (l) { return l.stage === "advance"; });
+    var fails = basic.filter(function (l) { return l.state === "closed" && (!l.started || l.score * 100 < OV.pass * l.total); }).length;
+    root.innerHTML = '<div class="ac-card lq-me"><div class="ac-head"><div><h2>' + esc(OV.name) + '</h2><p class="ac-muted">' + T("Batch ", "بیچ ") + OV.batch + " · " + T("Account ", "اکاؤنٹ ") + esc(OV.account) + (OV.broker ? " · " + esc(OV.broker) : "") +
+      (OV.verified ? ' · <span class="lq-ok">✓ ' + T("Verified", "تصدیق شدہ") + "</span>" : "") + '</p></div><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + "</button></div>" +
+      '<details class="lq-rules"><summary>' + T("How the lecture quiz works", "لیکچر کوئز کیسے کام کرتا ہے") + "</summary><ul>" +
+      "<li>" + T("Each lecture's quiz opens on its day and stays open for 48 hours. Only the open lecture can be clicked.", "ہر لیکچر کا کوئز اسی دن کھلتا ہے اور 48 گھنٹے کھلا رہتا ہے۔ صرف کھلا ہوا لیکچر کلک ہوتا ہے۔") + "</li>" +
+      "<li>" + T("You get 20 random questions (every student gets different ones). 1 mark each, total 20.", "آپ کو 20 رینڈم سوال ملتے ہیں (ہر سٹوڈنٹ کے الگ)۔ ہر سوال 1 نمبر، کل 20 نمبر۔") + "</li>" +
+      "<li>" + T("Wrong answer? We show where the answer is in the video (a 2-minute window). Watch that part and try again: right on the 1st or 2nd try = full mark, 3rd try = half mark, 4th try = 0.", "غلط جواب؟ ہم بتاتے ہیں کہ جواب ویڈیو میں کہاں ہے (2 منٹ کا حصہ)۔ وہ حصہ دیکھ کر دوبارہ کوشش کریں: پہلی یا دوسری کوشش میں درست = پورا نمبر، تیسری میں = آدھا نمبر، چوتھی میں = 0۔") + "</li>" +
+      "<li>" + T("Pass = 10 out of 20. A missed quiz counts as fail. Two failed basic quizzes = no admission to the Advance course.", "پاس = 20 میں سے 10۔ مس ہونے والا کوئز فیل گنا جائے گا۔ بیسک کے 2 کوئز فیل = ایڈوانس کورس میں داخلہ نہیں۔") + "</li>" +
+      "<li>" + T("No time limit. When done, press Submit to Teacher, then share your result on WhatsApp.", "کوئی ٹائم لمٹ نہیں۔ مکمل کر کے سبمٹ ٹو ٹیچر دبائیں، پھر اپنا رزلٹ واٹس ایپ پر شیئر کریں۔") + "</li></ul></details>" +
+      (fails ? '<p class="lq-warn">' + T("Failed / missed basic quizzes: ", "بیسک کے فیل / مس کوئز: ") + fails + " / " + 2 + (fails >= 2 ? " — " + T("not eligible for Advance", "ایڈوانس کے لیے اہل نہیں") : "") + "</p>" : "") + "</div>" +
+      '<div class="ac-card"><h2>' + T("Price Action Basic", "پرائس ایکشن بیسک") + '</h2><div class="lq-grid">' + basic.map(tile).join("") + "</div></div>" +
+      '<div class="ac-card"><h2>' + T("Price Action Advance", "پرائس ایکشن ایڈوانس") + '</h2><div class="lq-grid">' + adv.map(tile).join("") + "</div></div>";
+    $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
+    root.querySelectorAll(".lq-tile[data-code]").forEach(function (b) { b.onclick = function () { openQuiz(b.dataset.code); }; });
+    if (OV.blocked) root.insertAdjacentHTML("afterbegin", '<div class="ac-msg no">' + T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔") + "</div>");
+  }
+
+  /* ---------- quiz ---------- */
+  function openQuiz(code) {
+    root.innerHTML = '<div class="ac-card"><p class="ac-muted">' + T("Loading…", "لوڈ ہو رہا ہے…") + "</p></div>";
+    sb.rpc("lq_start", { p_code: code }).then(function (r) {
+      if (r.error) { root.innerHTML = '<div class="ac-card"><div class="ac-msg no">' + esc(err(r.error)) + '</div><button class="btn" type="button" id="lqBack">' + T("Back", "واپس") + "</button></div>"; $("lqBack").onclick = load; return; }
+      QZ = r.data; QZ.wrong = {}; cur = 0;
+      for (var i = 0; i < QZ.questions.length; i++) if (QZ.questions[i].pts == null) { cur = i; break; }
+      if (QZ.submitted_at) return resultView(null);
+      quizView();
+    });
+  }
+  function counts() {
+    var a = 0, sc = 0; QZ.questions.forEach(function (q) { if (q.pts != null) { a++; sc += Number(q.pts); } });
+    return { a: a, sc: sc, n: QZ.questions.length };
+  }
+  function quizView() {
+    var q = QZ.questions[cur], ur = QA.lang() === "ur", c = counts(), title = ur && QZ.title_ur ? QZ.title_ur : QZ.title_en;
+    var opts = ur ? q.o_ur : q.o_en, wr = QZ.wrong[q.id] || [];
+    var dots = QZ.questions.map(function (x, i) { var cl = x.pts != null ? (Number(x.pts) >= 1 ? "g" : Number(x.pts) > 0 ? "h" : "z") : x.tries > 0 ? "r" : ""; return '<button type="button" class="d ' + cl + (i === cur ? " cur" : "") + '" data-i="' + i + '" aria-label="' + (i + 1) + '">' + (i + 1) + "</button>"; }).join("");
+    var hint = "";
+    if (q.tries > 0 && q.pts == null) hint = '<div class="lq-hint"><b>' + T("Not right. ", "درست نہیں۔ ") + "</b>" + T("The answer is in the video between ", "اس کا جواب ویڈیو میں ") + "<b dir=\"ltr\">" + mmss(q.s) + " – " + mmss(q.e) + "</b>" + T(". Watch that part and try again.", " کے درمیان ہے۔ وہ حصہ دیکھ کر دوبارہ جواب دیں۔") +
+      '<a class="btn sm" href="https://youtu.be/' + esc(QZ.video) + '" target="_blank" rel="noopener">▶ ' + T("Open the video", "ویڈیو کھولیں") + "</a><small>" + T("Try ", "کوشش ") + (q.tries + 1) + ": " + (q.tries + 1 <= 2 ? T("full mark", "پورا نمبر") : q.tries + 1 === 3 ? T("half mark", "آدھا نمبر") : T("0 marks", "0 نمبر")) + "</small></div>";
+    if (q.pts != null) hint = '<div class="lq-hint ok">' + (Number(q.pts) >= 1 ? T("Correct! +1 mark", "درست! +1 نمبر") : Number(q.pts) > 0 ? T("Correct. +½ mark (3rd try)", "درست۔ +½ نمبر (تیسری کوشش)") : T("Correct, but 0 marks (4th try)", "درست، لیکن 0 نمبر (چوتھی کوشش)")) + "</div>";
+    root.innerHTML = '<div class="ac-card lq-quiz"><div class="ac-head"><div><button class="link" type="button" id="lqBack">← ' + T("All lectures", "تمام لیکچر") + "</button><h2>" + esc(title) + '</h2></div><div class="lq-score"><b>' + n1(c.sc) + "</b>/" + c.n + "<small>" + T("Answered ", "جواب دیے ") + c.a + "/" + c.n + "</small></div></div>" +
+      '<div class="lq-dots">' + dots + "</div>" +
+      '<p class="lq-qn">' + T("Question ", "سوال ") + (cur + 1) + "/" + c.n + "</p><h3 class=\"lq-q\">" + esc(ur ? q.q_ur : q.q_en) + "</h3>" +
+      '<div class="lq-opts">' + opts.map(function (o, i) { var dis = q.pts != null || wr.indexOf(i) >= 0; return '<button type="button" class="lq-o' + (wr.indexOf(i) >= 0 ? " x" : "") + '" data-i="' + i + '"' + (dis ? " disabled" : "") + "><span>" + "ABCD"[i] + "</span>" + esc(o) + "</button>"; }).join("") + "</div>" + hint +
+      '<div class="lq-nav"><button class="btn" type="button" id="lqPrev"' + (cur ? "" : " disabled") + ">" + T("Previous", "پچھلا") + '</button><button class="btn" type="button" id="lqNext"' + (cur < c.n - 1 ? "" : " disabled") + ">" + T("Next", "اگلا") + "</button></div>" +
+      '<button class="btn gold full" type="button" id="lqSubmit">' + T("Submit to Teacher", "ٹیچر کو جمع کروائیں") + " (" + n1(c.sc) + "/" + c.n + ")</button>" +
+      '<p class="ac-muted" style="margin-top:8px">' + T("Closes ", "بند ہو گا ") + fmtWhen(QZ.closes_at) + T(". Your answers are saved; you can come back any time before that.", "۔ آپ کے جواب محفوظ ہیں، اس سے پہلے کسی بھی وقت واپس آ سکتے ہیں۔") + "</p></div>";
+    $("lqBack").onclick = load;
+    root.querySelectorAll(".lq-dots .d").forEach(function (b) { b.onclick = function () { cur = +b.dataset.i; quizView(); }; });
+    $("lqPrev").onclick = function () { cur--; quizView(); };
+    $("lqNext").onclick = function () { cur++; quizView(); };
+    root.querySelectorAll(".lq-o").forEach(function (b) { b.onclick = function () { answer(+b.dataset.i); }; });
+    $("lqSubmit").onclick = submit;
+  }
+  function answer(i) {
+    if (busy) return; busy = true; var q = QZ.questions[cur];
+    sb.rpc("lq_answer", { p_code: QZ.code, p_qid: q.id, p_choice: i }).then(function (r) {
+      busy = false;
+      if (r.error) { alertMsg(err(r.error)); return; }
+      var d = r.data; q.tries = d.tries; q.s = d.s; q.e = d.e;
+      if (d.ok) { q.pts = d.pts; quizView(); setTimeout(function () { var nx = nextOpen(); if (nx != null && nx !== cur) { cur = nx; quizView(); } }, 900); }
+      else { (QZ.wrong[q.id] = QZ.wrong[q.id] || []).push(i); quizView(); }
+    });
+  }
+  function nextOpen() { for (var k = 1; k <= QZ.questions.length; k++) { var j = (cur + k) % QZ.questions.length; if (QZ.questions[j].pts == null) return j; } return null; }
+  function alertMsg(t) { var h = root.querySelector(".lq-quiz"); if (h) { var m = document.createElement("div"); m.className = "ac-msg no"; m.textContent = t; h.prepend(m); } }
+  function submit() {
+    var c = counts();
+    if (c.a < c.n && !confirm(T((c.n - c.a) + " questions are not answered yet and will get 0. Submit anyway?", (c.n - c.a) + " سوالوں کا جواب ابھی نہیں دیا، ان کے 0 نمبر ہوں گے۔ پھر بھی جمع کروائیں؟"))) return;
+    sb.rpc("lq_submit", { p_code: QZ.code }).then(function (r) { if (r.error) return alertMsg(err(r.error)); resultView(r.data); });
+  }
+  function resultView(d) {
+    var go = function (d) {
+      var ur = QA.lang() === "ur", title = ur && d.title_ur ? d.title_ur : d.title_en, sc = n1(d.score);
+      var lec = (d.stage === "basic" ? "Lecture " : "Advance ") + d.ord;
+      var txt = "Assalam o Alaikum Sir,\nPAM Batch " + d.batch + " – " + lec + " quiz result\nTopic: " + d.title_en + "\nName: " + d.name + "\nAccount: " + d.account +
+        "\nMarks: " + sc + "/" + d.total + " – " + (d.passed ? "PASS" : "FAIL") + "\nRight on first try: " + d.first_try + "/" + d.total + "\n(QFT Student Portal)";
+      root.innerHTML = '<div class="ac-card lq-res"><p class="lq-big ' + (d.passed ? "ok" : "no") + '">' + sc + "<small>/" + d.total + "</small></p><h2>" + (d.passed ? T("Passed ✓", "پاس ✓") : T("Not passed", "پاس نہیں ہوئے")) + "</h2>" +
+        '<p class="ac-muted">' + esc(title) + " · " + T("right on first try: ", "پہلی کوشش میں درست: ") + d.first_try + "/" + d.total + "</p>" +
+        '<div class="ac-msg ok">' + T("Your result has reached your teacher's panel. Also share it on WhatsApp as your submission:", "آپ کا رزلٹ ٹیچر کے پینل میں پہنچ گیا ہے۔ اپنی اسائنمنٹ کے طور پر واٹس ایپ پر بھی شیئر کریں:") + "</div>" +
+        '<a class="btn gold full lq-wa" href="https://wa.me/' + TEACHER_WA + "?text=" + encodeURIComponent(txt) + '" target="_blank" rel="noopener">' + T("Share result on WhatsApp", "رزلٹ واٹس ایپ پر شیئر کریں") + "</a>" +
+        '<button class="btn full" type="button" id="lqBack" style="margin-top:8px">' + T("All lectures", "تمام لیکچر") + "</button></div>";
+      $("lqBack").onclick = load;
+    };
+    if (d) go(d); else sb.rpc("lq_submit", { p_code: QZ.code }).then(function (r) { if (r.data) go(r.data); });
+  }
+
+  function load() {
+    sb.auth.getSession().then(function (s) {
+      if (!s.data || !s.data.session) return authView();
+      sb.rpc("lq_overview").then(function (r) {
+        if (r.error) { root.innerHTML = '<div class="ac-card"><div class="ac-msg no">' + esc(err(r.error)) + "</div></div>"; return; }
+        OV = r.data; if (!OV.joined) return joinView(); homeView();
+      });
+    });
+  }
+  window.addEventListener("qa-lang", function () { if (QZ && root.querySelector(".lq-quiz")) quizView(); else load(); });
+  load();
+})();

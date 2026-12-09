@@ -565,7 +565,7 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
           <p class="ac-muted" style="margin-top:10px"><span class="L-en">By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span><span class="L-ur" lang="ur">سائن اپ کر کے آپ ہماری <a href="terms.html">شرائط</a> اور <a href="privacy.html">پرائیویسی پالیسی</a> سے اتفاق کرتے ہیں۔</span></p>
         </form>
         <form id="fIn" hidden autocomplete="on">
-          <label for="inEmail"><span class="L-en">Email</span><span class="L-ur" lang="ur">ای میل</span></label><input id="inEmail" type="email" autocomplete="email" required>
+          <label for="inEmail"><span class="L-en">Email (PAM students: broker account number)</span><span class="L-ur" lang="ur">ای میل (پی اے ایم سٹوڈنٹس: بروکر اکاؤنٹ نمبر)</span></label><input id="inEmail" type="text" inputmode="email" autocomplete="username" required>
           <label for="inPass"><span class="L-en">Password</span><span class="L-ur" lang="ur">پاس ورڈ</span></label><input id="inPass" type="password" autocomplete="current-password" required>
           <button class="btn gold full" type="submit"><span class="L-en">Log in</span><span class="L-ur" lang="ur">لاگ ان</span></button>
           <button class="link" type="button" id="forgot"><span class="L-en">Forgot password?</span><span class="L-ur" lang="ur">پاس ورڈ بھول گئے؟</span></button>
@@ -647,7 +647,8 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
   });
   $("fIn").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
-    sb.auth.signInWithPassword({ email: $("inEmail").value.trim(), password: $("inPass").value })
+    var em = $("inEmail").value.trim(); if (em.indexOf("@") < 0) em = em.replace(/\s/g, "").toLowerCase() + "@pam.qaziforextips.com";
+    sb.auth.signInWithPassword({ email: em, password: $("inPass").value })
     .then(function(r){ busy(f, false); if (r.error) return msg(QA.err(r.error)); location.href = NX || DASH; });
   });
   $("forgot").addEventListener("click", function(){
