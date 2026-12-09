@@ -850,10 +850,10 @@
   }
   function lbl(text, x, y, bg, fg) { cx.font = "600 11px 'IBM Plex Mono',monospace"; var w = cx.measureText(text).width + 10; x = Math.max(2, Math.min(x, paneW() - w - 2)); cx.fillStyle = bg; cx.fillRect(x, y - 9, w, 18); cx.fillStyle = fg; cx.fillText(text, x + 5, y + 4); }
   function handle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
-  var CURF = null, CURFO, TCOL = null, TFS = null;
+  var CURF = null, CURFO, TCOL = null, TFSZ = null;
   function fillA(col, a) { return hexA(CURF || col, CURFO === undefined ? a : CURFO); }
   function paint(d, on) {
-    CURF = d.fill || null; CURFO = d.fo; TCOL = d.tc || null; TFS = d.fs || null;
+    CURF = d.fill || null; CURFO = d.fo; TCOL = d.tc || null; TFSZ = d.fs || null;
     if (NEWT[d.type]) return paintN(d, on);
     if (d.pts || EXTRA[d.type]) return paintX(d, on);
     var col = d.color || (dark() ? "#e7b94f" : "#2962ff"), x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, pw = paneW();
@@ -1883,7 +1883,7 @@
   function rayP(a, b) { var e = rayEnd(a.x, a.y, b.x, b.y); return { x: e[0], y: e[1] }; }
   function txt(s, x, y, c, f, al) { cx.font = f || "600 11px 'IBM Plex Mono',monospace"; cx.fillStyle = c; cx.textAlign = al || "left"; cx.fillText(s, x, y); cx.textAlign = "left"; }
   function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-  function tbox(lines, x, y, bg, fg, bd) { var fz = TFS || 13, lh = Math.round(fz * 1.3); fg = TCOL || fg; cx.font = "500 " + fz + "px 'Source Sans 3',Arial,sans-serif"; var w = 0; lines.forEach(function (s) { w = Math.max(w, cx.measureText(s).width); }); var W = w + 16, H = lines.length * lh + 10; rrect(x, y, W, H, 5); cx.fillStyle = bg; cx.fill(); if (bd) { cx.strokeStyle = bd; cx.lineWidth = 1; cx.stroke(); } cx.fillStyle = fg; lines.forEach(function (s, i) { cx.fillText(s, x + 8, y + 5 + fz + i * lh); }); return { w: W, h: H }; }
+  function tbox(lines, x, y, bg, fg, bd) { var fz = TFSZ || 13, lh = Math.round(fz * 1.3); fg = TCOL || fg; cx.font = "500 " + fz + "px 'Source Sans 3',Arial,sans-serif"; var w = 0; lines.forEach(function (s) { w = Math.max(w, cx.measureText(s).width); }); var W = w + 16, H = lines.length * lh + 10; rrect(x, y, W, H, 5); cx.fillStyle = bg; cx.fill(); if (bd) { cx.strokeStyle = bd; cx.lineWidth = 1; cx.stroke(); } cx.fillStyle = fg; lines.forEach(function (s, i) { cx.fillText(s, x + 8, y + 5 + fz + i * lh); }); return { w: W, h: H }; }
   function TL(d) { return (d.text || "Text").split("\n"); }
   function lgx(l) { return chart.timeScale().logicalToCoordinate(l); }
   function barsIn(t1, t2) { var a = t2l(t1), b = t2l(t2); if (a === null || b === null) return null; var i0 = Math.max(0, Math.round(Math.min(a, b))), i1 = Math.min(raw.length - 1, Math.round(Math.max(a, b))); return i1 >= i0 ? [i0, i1] : null; }
