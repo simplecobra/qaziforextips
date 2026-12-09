@@ -85,7 +85,7 @@
 
   /* ---------- lecture tabs ---------- */
   function tile(l) {
-    var title = QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en, no = (l.stage === "basic" ? T("Lecture ", "لیکچر ") : T("Advance ", "ایڈوانس ")) + l.ord;
+    var title = QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en, no = l.stage === "final" ? T("Final Exam · " + l.total + " questions · 3 days", "فائنل امتحان · " + l.total + " سوال · 3 دن") : ({ basic: T("Lecture ", "لیکچر "), advance: T("Advance ", "ایڈوانس "), strategy: T("Strategy ", "سٹریٹیجی ") }[l.stage] || "") + l.ord;
     var sub = "", cls = "lq-tile", click = false, pass = OV.pass;
     var res = l.score != null ? n1(l.score) + "/" + l.total : "";
     var passed = l.score != null && l.score * 100 >= pass * l.total;
@@ -101,7 +101,8 @@
     return '<button type="button" class="' + cls + '"' + (click ? ' data-code="' + esc(l.code) + '"' : " disabled") + '><span class="no">' + esc(no) + '</span><span class="tt">' + esc(title) + '</span><span class="sb">' + sub + "</span></button>";
   }
   function homeView() {
-    var L = OV.lectures || [], basic = L.filter(function (l) { return l.stage === "basic"; }), adv = L.filter(function (l) { return l.stage === "advance"; });
+    var L = OV.lectures || [], basic = L.filter(function (l) { return l.stage === "basic"; }), adv = L.filter(function (l) { return l.stage === "advance"; }),
+      strat = L.filter(function (l) { return l.stage === "strategy"; }), fin = L.filter(function (l) { return l.stage === "final"; });
     var fails = basic.filter(function (l) { return l.state === "closed" && (!l.started || l.score * 100 < OV.pass * l.total); }).length;
     root.innerHTML = '<div class="ac-card lq-me"><div class="ac-head"><div><h2>' + esc(OV.name) + '</h2><p class="ac-muted">' + T("Batch ", "بیچ ") + OV.batch + " · " + T("Account ", "اکاؤنٹ ") + esc(OV.account) + (OV.broker ? " · " + esc(OV.broker) : "") +
       (OV.verified ? ' · <span class="lq-ok">✓ ' + T("Verified", "تصدیق شدہ") + "</span>" : "") + '</p></div><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + "</button></div>" +
@@ -109,11 +110,15 @@
       "<li>" + T("Each lecture's quiz opens on its day and stays open for 48 hours. Only the open lecture can be clicked.", "ہر لیکچر کا کوئز اسی دن کھلتا ہے اور 48 گھنٹے کھلا رہتا ہے۔ صرف کھلا ہوا لیکچر کلک ہوتا ہے۔") + "</li>" +
       "<li>" + T("You get 20 random questions (every student gets different ones). 1 mark each, total 20.", "آپ کو 20 رینڈم سوال ملتے ہیں (ہر سٹوڈنٹ کے الگ)۔ ہر سوال 1 نمبر، کل 20 نمبر۔") + "</li>" +
       "<li>" + T("Wrong answer? We show where the answer is in the video (a 2-minute window). Watch that part and try again: right on the 1st or 2nd try = full mark, 3rd try = half mark, 4th try = 0.", "غلط جواب؟ ہم بتاتے ہیں کہ جواب ویڈیو میں کہاں ہے (2 منٹ کا حصہ)۔ وہ حصہ دیکھ کر دوبارہ کوشش کریں: پہلی یا دوسری کوشش میں درست = پورا نمبر، تیسری میں = آدھا نمبر، چوتھی میں = 0۔") + "</li>" +
+      "<li>" + T("Final Exam: at least 100 random questions from the course, open for 3 days; pass it to get your certificate.", "فائنل امتحان: کورس میں سے کم از کم 100 رینڈم سوال، 3 دن کے لیے کھلا؛ پاس کرنے پر سرٹیفکیٹ ملے گا۔") + "</li>" +
       "<li>" + T("Pass = 10 out of 20. A missed quiz counts as fail. Two failed basic quizzes = no admission to the Advance course.", "پاس = 20 میں سے 10۔ مس ہونے والا کوئز فیل گنا جائے گا۔ بیسک کے 2 کوئز فیل = ایڈوانس کورس میں داخلہ نہیں۔") + "</li>" +
       "<li>" + T("No time limit. When done, press Submit to Teacher, then share your result on WhatsApp.", "کوئی ٹائم لمٹ نہیں۔ مکمل کر کے سبمٹ ٹو ٹیچر دبائیں، پھر اپنا رزلٹ واٹس ایپ پر شیئر کریں۔") + "</li></ul></details>" +
       (fails ? '<p class="lq-warn">' + T("Failed / missed basic quizzes: ", "بیسک کے فیل / مس کوئز: ") + fails + " / " + 2 + (fails >= 2 ? " — " + T("not eligible for Advance", "ایڈوانس کے لیے اہل نہیں") : "") + "</p>" : "") + "</div>" +
       '<div class="ac-card"><h2>' + T("Price Action Basic", "پرائس ایکشن بیسک") + '</h2><div class="lq-grid">' + basic.map(tile).join("") + "</div></div>" +
-      '<div class="ac-card"><h2>' + T("Price Action Advance", "پرائس ایکشن ایڈوانس") + '</h2><div class="lq-grid">' + adv.map(tile).join("") + "</div></div>";
+      '<div class="ac-card"><h2>' + T("Price Action Advance", "پرائس ایکشن ایڈوانس") + '</h2><div class="lq-grid">' + adv.map(tile).join("") + "</div></div>" +
+      (strat.length ? '<div class="ac-card"><h2>' + T("Profitable Strategies", "پرافٹ ایبل سٹریٹیجیز") + '</h2><div class="lq-grid">' + strat.map(tile).join("") + "</div></div>" : "") +
+      (fin.length ? '<div class="ac-card lq-final"><h2>🎓 ' + T("Final Exam & Certificate", "فائنل امتحان اور سرٹیفکیٹ") + '</h2><p class="ac-muted">' + T("At least 100 random questions from the course, open for 3 days. Pass with 50% or more to get your free PAM certificate with your name and a verify link.", "کورس میں سے کم از کم 100 رینڈم سوال، 3 دن کے لیے کھلا۔ 50% یا زیادہ نمبر لیں اور اپنے نام کا فری پی اے ایم سرٹیفکیٹ حاصل کریں، ویریفائی لنک کے ساتھ۔") + "</p>" +
+        (OV.cert ? '<a class="btn gold" href="academy-certificate.html?id=' + esc(OV.cert) + '">🎓 ' + T("Open my certificate", "میرا سرٹیفکیٹ کھولیں") + "</a>" : "") + '<div class="lq-grid">' + fin.map(tile).join("") + "</div></div>" : "");
     $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
     root.querySelectorAll(".lq-tile[data-code]").forEach(function (b) { b.onclick = function () { openQuiz(b.dataset.code); }; });
     if (OV.blocked) root.insertAdjacentHTML("afterbegin", '<div class="ac-msg no">' + T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔") + "</div>");
@@ -140,7 +145,7 @@
     var dots = QZ.questions.map(function (x, i) { var cl = x.pts != null ? (Number(x.pts) >= 1 ? "g" : Number(x.pts) > 0 ? "h" : "z") : x.tries > 0 ? "r" : ""; return '<button type="button" class="d ' + cl + (i === cur ? " cur" : "") + '" data-i="' + i + '" aria-label="' + (i + 1) + '">' + (i + 1) + "</button>"; }).join("");
     var hint = "";
     if (q.tries > 0 && q.pts == null) hint = '<div class="lq-hint"><b>' + T("Not right. ", "درست نہیں۔ ") + "</b>" + T("The answer is in the video between ", "اس کا جواب ویڈیو میں ") + "<b dir=\"ltr\">" + mmss(q.s) + " – " + mmss(q.e) + "</b>" + T(". Watch that part and try again.", " کے درمیان ہے۔ وہ حصہ دیکھ کر دوبارہ جواب دیں۔") +
-      '<a class="btn sm" href="https://youtu.be/' + esc(QZ.video) + '" target="_blank" rel="noopener">▶ ' + T("Open the video", "ویڈیو کھولیں") + "</a><small>" + T("Try ", "کوشش ") + (q.tries + 1) + ": " + (q.tries + 1 <= 2 ? T("full mark", "پورا نمبر") : q.tries + 1 === 3 ? T("half mark", "آدھا نمبر") : T("0 marks", "0 نمبر")) + "</small></div>";
+      '<a class="btn sm" href="https://youtu.be/' + esc(q.v || QZ.video) + '" target="_blank" rel="noopener">▶ ' + T("Open the video", "ویڈیو کھولیں") + "</a><small>" + T("Try ", "کوشش ") + (q.tries + 1) + ": " + (q.tries + 1 <= 2 ? T("full mark", "پورا نمبر") : q.tries + 1 === 3 ? T("half mark", "آدھا نمبر") : T("0 marks", "0 نمبر")) + "</small></div>";
     if (q.pts != null) hint = '<div class="lq-hint ok">' + (Number(q.pts) >= 1 ? T("Correct! +1 mark", "درست! +1 نمبر") : Number(q.pts) > 0 ? T("Correct. +½ mark (3rd try)", "درست۔ +½ نمبر (تیسری کوشش)") : T("Correct, but 0 marks (4th try)", "درست، لیکن 0 نمبر (چوتھی کوشش)")) + "</div>";
     root.innerHTML = '<div class="ac-card lq-quiz"><div class="ac-head"><div><button class="link" type="button" id="lqBack">← ' + T("All lectures", "تمام لیکچر") + "</button><h2>" + esc(title) + '</h2></div><div class="lq-score"><b>' + n1(c.sc) + "</b>/" + c.n + "<small>" + T("Answered ", "جواب دیے ") + c.a + "/" + c.n + "</small></div></div>" +
       '<div class="lq-dots">' + dots + "</div>" +
@@ -161,7 +166,7 @@
     sb.rpc("lq_answer", { p_code: QZ.code, p_qid: q.id, p_choice: i }).then(function (r) {
       busy = false;
       if (r.error) { alertMsg(err(r.error)); return; }
-      var d = r.data; q.tries = d.tries; q.s = d.s; q.e = d.e;
+      var d = r.data; q.tries = d.tries; q.s = d.s; q.e = d.e; if (d.v) q.v = d.v;
       if (d.ok) { q.pts = d.pts; quizView(); setTimeout(function () { var nx = nextOpen(); if (nx != null && nx !== cur) { cur = nx; quizView(); } }, 900); }
       else { (QZ.wrong[q.id] = QZ.wrong[q.id] || []).push(i); quizView(); }
     });
@@ -176,12 +181,13 @@
   function resultView(d) {
     var go = function (d) {
       var ur = QA.lang() === "ur", title = ur && d.title_ur ? d.title_ur : d.title_en, sc = n1(d.score);
-      var lec = (d.stage === "basic" ? "Lecture " : "Advance ") + d.ord;
+      var lec = d.stage === "final" ? "FINAL EXAM" : ({ basic: "Lecture ", advance: "Advance ", strategy: "Strategy " }[d.stage] || "") + (d.stage === "final" ? "" : d.ord);
       var txt = "Assalam o Alaikum Sir,\nPAM Batch " + d.batch + " – " + lec + " quiz result\nTopic: " + d.title_en + "\nName: " + d.name + "\nAccount: " + d.account +
-        "\nMarks: " + sc + "/" + d.total + " – " + (d.passed ? "PASS" : "FAIL") + "\nRight on first try: " + d.first_try + "/" + d.total + "\n(QFT Student Portal)";
+        "\nMarks: " + sc + "/" + d.total + " – " + (d.passed ? "PASS" : "FAIL") + "\nRight on first try: " + d.first_try + "/" + d.total + (d.cert ? "\nCertificate: https://qaziforextips.com/academy-certificate.html?id=" + d.cert : "") + "\n(QFT Student Portal)";
       root.innerHTML = '<div class="ac-card lq-res"><p class="lq-big ' + (d.passed ? "ok" : "no") + '">' + sc + "<small>/" + d.total + "</small></p><h2>" + (d.passed ? T("Passed ✓", "پاس ✓") : T("Not passed", "پاس نہیں ہوئے")) + "</h2>" +
         '<p class="ac-muted">' + esc(title) + " · " + T("right on first try: ", "پہلی کوشش میں درست: ") + d.first_try + "/" + d.total + "</p>" +
         '<div class="ac-msg ok">' + T("Your result has reached your teacher's panel. Also share it on WhatsApp as your submission:", "آپ کا رزلٹ ٹیچر کے پینل میں پہنچ گیا ہے۔ اپنی اسائنمنٹ کے طور پر واٹس ایپ پر بھی شیئر کریں:") + "</div>" +
+        (d.cert ? '<a class="btn gold full" href="academy-certificate.html?id=' + esc(d.cert) + '" style="margin-bottom:8px">🎓 ' + T("Open my PAM certificate", "میرا پی اے ایم سرٹیفکیٹ کھولیں") + "</a>" : "") +
         '<a class="btn gold full lq-wa" href="https://wa.me/' + TEACHER_WA + "?text=" + encodeURIComponent(txt) + '" target="_blank" rel="noopener">' + T("Share result on WhatsApp", "رزلٹ واٹس ایپ پر شیئر کریں") + "</a>" +
         '<button class="btn full" type="button" id="lqBack" style="margin-top:8px">' + T("All lectures", "تمام لیکچر") + "</button></div>";
       $("lqBack").onclick = load;

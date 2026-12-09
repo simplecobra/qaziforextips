@@ -364,13 +364,13 @@ MAIN3 = """<main id="top">
     document.title = c.name + " | " + T("QFT Academy Certificate ", "کیو ایف ٹی اکیڈمی سرٹیفکیٹ ") + c.id;
     box.innerHTML = '<p class="ac-msg ok" style="text-align:center">' + T("✅ Genuine certificate, issued by Qazi Forex Tips.", "✅ یہ اصلی سرٹیفکیٹ ہے، قاضی فاریکس ٹپس کی طرف سے جاری کیا گیا۔") + '</p><canvas class="qc-canvas" id="qcCv" width="2000" height="1414" role="img" aria-label="QFT Academy certificate of ' + QA.esc(c.name) + '"></canvas>' +
       '<div class="qc-bar"><button class="btn gold" type="button" id="png">⬇️ ' + T("Download image (PNG)", "تصویر ڈاؤن لوڈ کریں (PNG)") + '</button><button class="btn" type="button" id="pr">🖨️ ' + T("Print or save as PDF", "پرنٹ کریں یا PDF بنائیں") + '</button><button class="btn" type="button" id="cp">🔗 ' + T("Copy verify link", "ویریفائی لنک کاپی کریں") + '</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">' + T("Add to LinkedIn", "لنکڈ اِن پر لگائیں") + "</a></div>";
-    var cv = document.getElementById("qcCv"), done = QCERT.render(cv, { title: "Certificate of Achievement", name: c.name, text: "has reached Level " + c.level + " in the QFT Academy by practising " + c.charts + " real Gold (XAUUSD) charts with a planned Stop Loss and Take Profit, and is recognised as a", program: "Certified Chart Analyst", detail: "QFT Academy \u00b7 Chart Practice Program \u00b7 Level " + c.level + " \u00b7 " + c.charts + " charts practised", date: c.issued, id: c.id, url: link, note: "Educational practice certificate. Not a licence, degree or proof of trading profit." });
+    var cv = document.getElementById("qcCv"), done = QCERT.render(cv, c.type === "pam" ? { title: "Certificate of Completion", name: c.name, text: "has completed the Price Action Mastery course (Batch " + c.batch + ") at Qazi Forex Tips and passed the Final Exam with " + (Math.round(c.score * 10) / 10) + " out of " + c.total + " marks, and is recognised as a", program: "Price Action Mastery Graduate", detail: "Price Action Mastery \u00b7 Basic, Advance & Profitable Strategies \u00b7 Final Exam " + (Math.round(c.score * 10) / 10) + "/" + c.total, date: c.issued, id: c.id, url: link, note: "Educational course certificate. Not a licence, degree or proof of trading profit." } : { title: "Certificate of Achievement", name: c.name, text: "has reached Level " + c.level + " in the QFT Academy by practising " + c.charts + " real Gold (XAUUSD) charts with a planned Stop Loss and Take Profit, and is recognised as a", program: "Certified Chart Analyst", detail: "QFT Academy \u00b7 Chart Practice Program \u00b7 Level " + c.level + " \u00b7 " + c.charts + " charts practised", date: c.issued, id: c.id, url: link, note: "Educational practice certificate. Not a licence, degree or proof of trading profit." });
     document.getElementById("png").addEventListener("click", function(){ done.then(function(){ var a = document.createElement("a"); a.download = "QFT-Academy-Certificate-" + c.name.replace(/\\W+/g, "-") + ".png"; a.href = cv.toDataURL("image/png"); a.click(); }); });
     document.getElementById("pr").addEventListener("click", function(){ done.then(function(){ document.getElementById("qcPrint").innerHTML = '<img src="' + cv.toDataURL("image/png") + '" alt="">'; setTimeout(function(){ print(); }, 150); }); });
     document.getElementById("cp").addEventListener("click", function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = T("✅ Link copied", "✅ لنک کاپی ہو گیا"); }).catch(function(){ prompt(T("Copy this link:", "یہ لنک کاپی کریں:"), link); }); });
   }
   window.addEventListener("qa-lang", function(){ if (DATA) show(); else if (ERR) fail(ERR); });
-  if (!/^QFTA-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id)) return fail(function(){ return id ? T("This number is not in the right format. It looks like QFTA-1A2B-3C4D.", "یہ نمبر درست شکل میں نہیں۔ صحیح نمبر QFTA-1A2B-3C4D جیسا ہوتا ہے۔") : T("Type the certificate number to check it.", "چیک کرنے کے لیے سرٹیفکیٹ نمبر لکھیں۔"); });
+  if (!/^QF(TA|PA)-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id)) return fail(function(){ return id ? T("This number is not in the right format. It looks like QFTA-1A2B-3C4D.", "یہ نمبر درست شکل میں نہیں۔ صحیح نمبر QFTA-1A2B-3C4D جیسا ہوتا ہے۔") : T("Type the certificate number to check it.", "چیک کرنے کے لیے سرٹیفکیٹ نمبر لکھیں۔"); });
   QA.sb.rpc("get_academy_cert", { p_id: id }).then(function(r){
     if (r.error || !r.data) return fail(function(){ return T("No certificate has the number " + QA.esc(id) + ". Check it was typed correctly.", "نمبر " + QA.esc(id) + " کا کوئی سرٹیفکیٹ نہیں ملا۔ دیکھیں کہ نمبر صحیح لکھا ہے۔"); });
     DATA = r.data; show();
@@ -420,7 +420,7 @@ MAIN4 = """<main id="top"><section class="wrap ac">
   <div id="lqApp"><div class="ac-card"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
 </section></main>
 """
-open("academy-lectures.html", "w", encoding="utf-8").write(page_head(T4, D4, URL4, "noindex, nofollow", LD4).replace(SBJS, SBJS + LQCSS + '<script src="academy-lectures.js?v=1" defer></script>\n') + L(MAIN4) + foot + FOOTJS)
+open("academy-lectures.html", "w", encoding="utf-8").write(page_head(T4, D4, URL4, "noindex, nofollow", LD4).replace(SBJS, SBJS + LQCSS + '<script src="academy-lectures.js?v=2" defer></script>\n') + L(MAIN4) + foot + FOOTJS)
 URL5 = "https://qaziforextips.com/academy-admin.html"
 T5 = "Teacher Panel | QFT Academy"
 D5 = "Teacher panel for PAM lecture quizzes."
@@ -429,6 +429,6 @@ MAIN5 = """<main id="top"><section class="wrap ac" style="max-width:1400px" dir=
   <div id="adApp"><div class="ac-card"><p class="ac-muted">Loading…</p></div></div>
 </section></main>
 """
-open("academy-admin.html", "w", encoding="utf-8").write(page_head(T5, D5, URL5, "noindex, nofollow", LD5).replace(SBJS, SBJS + LQCSS + '<script src="academy-admin.js?v=1" defer></script>\n') + MAIN5 + foot + FOOTJS)
+open("academy-admin.html", "w", encoding="utf-8").write(page_head(T5, D5, URL5, "noindex, nofollow", LD5).replace(SBJS, SBJS + LQCSS + '<script src="academy-admin.js?v=2" defer></script>\n') + MAIN5 + foot + FOOTJS)
 
 print("ok")

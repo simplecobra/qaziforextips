@@ -10,7 +10,7 @@
   function when(iso) { if (!iso) return "—"; var d = new Date(iso); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
   function local(iso) { if (!iso) return ""; var d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
   function note(t, ok) { var m = $("adMsg"); m.hidden = false; m.className = "ac-msg " + (ok ? "ok" : "no"); m.textContent = t; clearTimeout(note.t); note.t = setTimeout(function () { m.hidden = true; }, 5000); }
-  function lecName(l) { return (l.stage === "basic" ? "L" : "A") + l.ord; }
+  function lecName(l) { return l.stage === "final" ? "FINAL" : ({ basic: "L", advance: "A", strategy: "S" }[l.stage] || "") + l.ord; }
 
   function gate() {
     sb.auth.getSession().then(function (s) {
@@ -48,17 +48,17 @@
         (notDone.length ? ' <button class="link" type="button" id="adNotDone">show list</button>' : "") + "</p>" : "") +
       '<div id="adMsg" class="ac-msg" hidden></div></div>' +
       '<div class="ac-card"><div class="ac-head"><h2>Students</h2><div class="ad-row"><input id="adFind" placeholder="Search name / account / phone" value="' + esc(FILTER) + '"><button class="btn sm" type="button" id="adCsv">Download CSV</button></div></div>' +
-      '<div class="ad-scroll"><table class="ad-t"><thead><tr><th>Name (as on broker)</th><th>Account</th>' + L.map(function (l) { return '<th title="' + esc(l.title_en) + '">' + lecName(l) + "</th>"; }).join("") + "<th>Basic fails</th><th>Advance</th></tr></thead><tbody>" +
+      '<div class="ad-scroll"><table class="ad-t"><thead><tr><th>Name (as on broker)</th><th>Account</th>' + L.map(function (l) { return '<th title="' + esc(l.title_en) + '">' + lecName(l) + "</th>"; }).join("") + "<th>Basic fails</th><th>Advance</th><th>Certificate</th></tr></thead><tbody>" +
       S.map(function (s) {
         return '<tr data-u="' + s.user_id + '"' + (s.blocked ? ' class="blk"' : "") + '><td><button class="link" type="button" data-u="' + s.user_id + '">' + esc(s.name) + "</button>" + (s.verified ? ' <span class="lq-ok" title="verified">✓</span>' : ' <small class="ad-pend">verify</small>') + "</td><td dir=\"ltr\">" + esc(s.account) + "</td>" +
-          L.map(function (l) { return cell(s.cells && s.cells[l.code], l); }).join("") + '<td class="' + (s.basic_fails ? "no" : "") + '">' + s.basic_fails + "</td><td>" + (s.eligible ? '<span class="lq-ok">Eligible</span>' : '<b class="no">Not eligible</b>') + "</td></tr>";
+          L.map(function (l) { return cell(s.cells && s.cells[l.code], l); }).join("") + '<td class="' + (s.basic_fails ? "no" : "") + '">' + s.basic_fails + "</td><td>" + (s.eligible ? '<span class="lq-ok">Eligible</span>' : '<b class="no">Not eligible</b>') + "</td><td>" + (s.cert ? '<a href="academy-certificate.html?id=' + esc(s.cert) + '" target="_blank" rel="noopener">' + esc(s.cert) + "</a>" : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
       '<p class="ac-muted">Green = pass, red = fail, ✗ = missed (counts as fail), … = still answering, · = open but not started.</p></div>' +
       '<div class="ac-card" id="adDetail" hidden></div>' +
       '<div class="ac-card"><h2>Quiz schedule for batch ' + BATCH + '</h2><p class="ac-muted">Set when each lecture quiz opens (your local time). It stays open for the hours shown (48 by default). Leave empty = not scheduled.</p>' +
-      '<div class="ad-row" style="margin:8px 0 12px"><b>Quick fill:</b> one lecture a day from <input type="date" id="qfDate"> at <input type="time" id="qfTime" value="17:30"> for <select id="qfStage"><option value="basic">Basic</option><option value="advance">Advance</option></select> <label><input type="checkbox" id="qfSun"> skip Sundays</label> <button class="btn sm" type="button" id="qfGo">Fill dates</button></div><div class="ad-scroll"><table class="ad-t ad-sch"><thead><tr><th>#</th><th>Lecture</th><th>Questions</th><th>Opens</th><th>Hours</th><th></th><th>Report</th></tr></thead><tbody>' +
+      '<div class="ad-row" style="margin:8px 0 12px"><b>Quick fill:</b> one lecture a day from <input type="date" id="qfDate"> at <input type="time" id="qfTime" value="17:30"> for <select id="qfStage"><option value="basic">Basic</option><option value="advance">Advance</option><option value="strategy">Strategies</option></select> <label><input type="checkbox" id="qfSun"> skip Sundays</label> <button class="btn sm" type="button" id="qfGo">Fill dates</button></div><div class="ad-scroll"><table class="ad-t ad-sch"><thead><tr><th>#</th><th>Lecture</th><th>Questions</th><th>Opens</th><th>Hours</th><th></th><th>Report</th></tr></thead><tbody>' +
       L.map(function (l) {
-        return '<tr data-code="' + esc(l.code) + '"><td>' + lecName(l) + "</td><td>" + esc(l.title_en) + ' <a href="https://youtu.be/' + esc(l.video) + '" target="_blank" rel="noopener">▶</a></td><td>' + l.nq + '</td><td><input type="datetime-local" value="' + local(l.opens_at) + '"></td><td><input type="number" min="1" max="720" value="' + (l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : 48) + '" style="width:70px"></td>' +
+        return '<tr data-code="' + esc(l.code) + '"><td>' + lecName(l) + "</td><td>" + esc(l.title_en) + ' <a href="https://youtu.be/' + esc(l.video) + '" target="_blank" rel="noopener">▶</a></td><td>' + (l.stage === "final" ? l.gives + " of " + l.nq : l.nq) + '</td><td><input type="datetime-local" value="' + local(l.opens_at) + '"></td><td><input type="number" min="1" max="720" value="' + (l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48)) + '" style="width:70px"></td>' +
           '<td><button class="btn sm" type="button" data-act="save">Save</button> <button class="link" type="button" data-act="clear">clear</button></td><td><button class="link" type="button" data-act="stats">hard questions</button></td></tr>';
       }).join("") + "</tbody></table></div></div>";
 
