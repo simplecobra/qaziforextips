@@ -47,6 +47,7 @@
   ].map(function (x) { var d = DER[x[0]]; return { id: x[0], tv: d ? null : x[1], tvAlt: x[1], der: d || null, dp: d ? derDp(x[0]) : 2, name: x[2] + " · " + x[0], grp: x[3] }; });
   /* [id, nominal seconds, label, Binance interval, months per bar (0 = fixed length), name, group] */
   var TFS = [
+    ["1s", 1, "1s", "1s", 0, "1 second", "sec"], ["5s", 5, "5s", "1s", 0, "5 seconds", "sec", true], ["15s", 15, "15s", "1s", 0, "15 seconds", "sec", true], ["30s", 30, "30s", "1s", 0, "30 seconds", "sec", true],
     ["1m", 60, "1m", "1m", 0, "1 minute", "min"], ["3m", 180, "3m", "3m", 0, "3 minutes", "min"], ["5m", 300, "5m", "5m", 0, "5 minutes", "min"],
     ["15m", 900, "15m", "15m", 0, "15 minutes", "min"], ["30m", 1800, "30m", "30m", 0, "30 minutes", "min"],
     ["1h", 3600, "1H", "1h", 0, "1 hour", "hr"], ["2h", 7200, "2H", "2h", 0, "2 hours", "hr"], ["4h", 14400, "4H", "4h", 0, "4 hours", "hr"],
@@ -57,7 +58,7 @@
   ];
   var QUICK = ["1m", "5m", "15m", "1h", "4h"];
   /* custom intervals (TradingView paid feature): built by joining smaller candles; [.., group "cust", custom = true] */
-  var BIV = [["1m", 60], ["3m", 180], ["5m", 300], ["15m", 900], ["30m", 1800], ["1h", 3600], ["2h", 7200], ["4h", 14400], ["6h", 21600], ["8h", 28800], ["12h", 43200], ["1d", 86400]];
+  var BIV = [["1s", 1], ["1m", 60], ["3m", 180], ["5m", 300], ["15m", 900], ["30m", 1800], ["1h", 3600], ["2h", 7200], ["4h", 14400], ["6h", 21600], ["8h", 28800], ["12h", 43200], ["1d", 86400]];
   function ctfMake(n, u) { var secs = n * (u === "m" ? 60 : u === "h" ? 3600 : 86400), id = n + u; if (TFS.some(function (x) { return x[0] === id || (x[1] === secs && !x[4]); })) return null;
     var base = BIV.filter(function (b) { return secs % b[1] === 0 && b[1] < secs; }).pop(); if (!base || secs > 30 * 86400) return null;
     return [id, secs, n + (u === "m" ? "m" : u === "h" ? "H" : "D"), base[0], 0, n + " " + (u === "m" ? "minutes" : u === "h" ? "hours" : "days"), "cust", true]; }
@@ -308,7 +309,7 @@
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + TFS.filter(function (x) { return QUICK.indexOf(x[0]) >= 0; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") +
         '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="All timeframes"><span>More</span> ▾</button><div class="qlc-tfm" hidden>' +
-        [["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
+        [["sec", "Seconds"], ["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
           return "<p>" + g[1] + "</p><div>" + TFS.filter(function (x) { return x[6] === g[0]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") + "</div>"; }).join("") +
         '<div class="qlc-ctfbox"></div></div></div></div>' +
       '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><i class="qlc-fx">ƒx</i> <span data-l="ind"></span></button><div class="qlc-indm" hidden>' +
@@ -464,6 +465,7 @@
       if (tf[4] >= 12) return new Date(ts * 1000).getUTCFullYear() + "";
       if (tf[4]) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", month: "short", year: "numeric" });
       if (tf[1] >= 86400) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "short", year: "2-digit" });
+      if (tf[1] < 60) return fmtT(ts, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
       return fmtT(ts, { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }); } },
     crosshair: { mode: LC.CrosshairMode.Normal }
   });
@@ -737,12 +739,15 @@
     var quick = QUICK.indexOf(tf[0]) >= 0; $(".qlc-tfb span").textContent = quick ? "More" : tf[2]; $(".qlc-tfb").classList.toggle("on", !quick);
     $(".qlc-symb b").textContent = sym.id;
     try { var u = new URL(location.href); if (sym.id === "XAUUSD") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
+    if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
+    if (tf[1] < 60 && sym.tv) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
+    try { chart.timeScale().applyOptions({ secondsVisible: tf[1] < 60 }); } catch (e) {}
     root.classList.toggle("tvmode", !!sym.tv);
     if (sym.tv) { tvEmbed(); return Promise.resolve(); }
     tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
     if (sym.der) { derLoad(my); return Promise.resolve(); }
     var bsec = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1];
-    return klinesN(sym.bin, tf[3], tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
+    return klinesN(sym.bin, tf[3], tf[1] < 60 ? ({ 1: 3, 5: 4, 15: 6, 30: 6 }[tf[1]] || 4) : tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
       if (my !== gen) return;
       raw = rowsToBars(rows);
       resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff });
@@ -761,7 +766,40 @@
     return out;
   }
   function derFresh() { var b = dBase[dBase.length - 1]; return b && Date.now() / 1000 - b.time < 1800 + derGran(); }
+  function derTicks(my) { /* seconds charts on the Deriv feed: build 1s/5s/15s/30s candles from ticks (history pages + live ticks) */
+    closeWs(); dBase = []; var sock, got = false, ticks = [], pages = 0, maxPages = { 1: 2, 5: 3, 15: 4, 30: 5 }[tf[1]] || 3;
+    try { sock = ws = new WebSocket(DWS); } catch (e) { return derFail(my); }
+    var guard = setTimeout(function () { if (!got && my === gen) derFail(my); }, 12000);
+    function hist(end) { sock.send(JSON.stringify({ ticks_history: sym.der, style: "ticks", count: 5000, end: end || "latest", req_id: 10 + pages })); }
+    function build() { var out = [];
+      ticks.forEach(function (x) { var k = bucket(x[0]), o = out[out.length - 1];
+        if (o && o.time === k) { o.high = Math.max(o.high, x[1]); o.low = Math.min(o.low, x[1]); o.close = x[1]; }
+        else { if (o && k - o.time > tf[1] && k - o.time <= tf[1] * 120) for (var g = o.time + tf[1]; g < k; g += tf[1]) out.push({ time: g, open: o.close, high: o.close, low: o.close, close: o.close, vol: 0 }); out.push({ time: k, open: x[1], high: x[1], low: x[1], close: x[1], vol: 0 }); } });
+      return out; }
+    function start() { raw = build(); if (!raw.length) return derFail(my); var first = true; resetScales(); fullData();
+      chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime();
+      quote(); status(Date.now() / 1000 - ticks[ticks.length - 1][0] < 600 ? "live" : "closed");
+      sock.send(JSON.stringify({ ticks: sym.der, subscribe: 1, req_id: 2 }));
+      sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: 86400, count: 3, end: "latest", req_id: 3 })); }
+    sock.onopen = function () { hist(); };
+    sock.onmessage = function (e) {
+      if (my !== gen) return; var d = JSON.parse(e.data); lastMsg = Date.now();
+      if (d.error) { if (!got) { if (ticks.length) { got = true; clearTimeout(guard); start(); } else { clearTimeout(guard); derFail(my); } } return; }
+      if (d.msg_type === "history" && d.history) { var h = d.history, part = (h.times || []).map(function (t2, i) { return [+t2, +h.prices[i]]; }); ticks = part.concat(ticks.filter(function (x) { return !part.length || x[0] > part[part.length - 1][0]; })); pages++;
+        if (!got && pages < maxPages && part.length >= 1000) { hist(part[0][0] - 1); return; } if (!got) { got = true; clearTimeout(guard); start(); } return; }
+      if (d.msg_type === "candles" && d.req_id === 3 && d.candles && d.candles.length > 1) { var c = d.candles, pc = +c[c.length - 2].close; ch24 = raw.length ? (raw[raw.length - 1].close / pc - 1) * 100 : null; pdhl = [+c[c.length - 2].high, +c[c.length - 2].low, pc]; try { setPdhl(); } catch (x) {} quote(); return; }
+      if (d.msg_type === "tick" && d.tick && raw.length) { var p = +d.tick.quote, k = bucket(+d.tick.epoch), last = raw[raw.length - 1]; ticks.push([+d.tick.epoch, p]); if (ticks.length > 30000) ticks = ticks.slice(-20000);
+        if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; }
+        else if (k > last.time) { var n = 0; for (var g = last.time + tf[1]; g < k && n < 300; g += tf[1], n++) raw.push({ time: g, open: last.close, high: last.close, low: last.close, close: last.close, vol: 0 }); raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 0 }); fullNeeded = true; if (raw.length > 6000) raw = raw.slice(-4000); }
+        else return;
+        if (curSt !== "live") status("live"); pending = true;
+        if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } } }
+    };
+    sock.onclose = function () { if (my === gen && ws === sock) { if (!got) derFail(my); else retry(my); } };
+    sock.onerror = function () { try { sock.close(); } catch (e) {} };
+  }
   function derLoad(my) {
+    if (tf[1] < 60) return derTicks(my);
     closeWs();
     var g = derGran(), cnt = Math.min(5000, Math.ceil(1100 * (tf[4] ? 31 * tf[4] : tf[1] / g))), got = false, sock;
     try { sock = ws = new WebSocket(DWS); } catch (e) { return derFail(my); }
@@ -796,7 +834,7 @@
   function derFail(my) { /* feed blocked or down: show the TradingView widget for this symbol instead */
     if (my !== gen || !sym.der) return; closeWs(); sym.tv = sym.tvAlt; sym.der = null; load();
   }
-  function derCh24() {
+  function derCh24() { if (tf[1] < 60) return;
     var last = raw[raw.length - 1]; if (!last || !dBase.length) return; var t0 = dBase[dBase.length - 1].time - 86400, ref = null;
     for (var i = dBase.length - 1; i >= 0; i--) if (dBase[i].time <= t0) { ref = dBase[i].close; break; }
     ch24 = ref ? (last.close / ref - 1) * 100 : null; quote();
@@ -1947,7 +1985,7 @@
   setInterval(function () { if (wlOpen && !document.hidden) { if (sym.gold) goldOff = off; if (raw.length && !sym.tv) { var lb = raw[raw.length - 1]; WQ[sym.id] = WQ[sym.id] || {}; WQ[sym.id].p = lb.close + off; if (ch24 != null) WQ[sym.id].ch = +ch24; } wlRender(); } }, 2000);
   /* ---------- custom timeframes UI, saved chart layouts, indicator templates, multi-chart grid (TradingView paid features, free here) ---------- */
   var ctfBox = $(".qlc-ctfbox");
-  function ctfRender() { if (!ctfBox) return; var L = TFS.filter(function (x) { return x[7]; });
+  function ctfRender() { if (!ctfBox) return; var L = TFS.filter(function (x) { return x[7] && x[6] === "cust"; });
     ctfBox.innerHTML = "<p>Custom</p><div>" + L.map(function (x) { return '<span class="qlc-ctf"><button type="button" data-tfc="' + x[0] + '" title="' + x[5] + '"' + (tf[0] === x[0] ? ' class="on"' : "") + ">" + x[2] + '</button><button type="button" data-ctfrm="' + x[0] + '" aria-label="Remove ' + x[5] + '">×</button></span>'; }).join("") + "</div>" +
       '<div class="qlc-ctfadd"><input type="number" min="1" max="999" value="7" aria-label="Interval number"><select aria-label="Interval unit"><option value="m">minutes</option><option value="h">hours</option><option value="d">days</option></select><button type="button" data-ctfadd>+ Add</button></div>'; }
   if (ctfBox) { ctfRender();
