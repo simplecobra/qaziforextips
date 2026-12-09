@@ -1317,7 +1317,7 @@ const LIVE=Object.assign({sym:"XAUUSD",tf:"15m"},store.get("live",{}));
 function liveView(){ const p=S.plan;
  return `<div class="chips" role="group">${LV_SYMS.map(([v,l])=>`<button type="button" class="chip" data-lsym="${v}" aria-pressed="${LIVE.sym===v}">${l}</button>`).join("")}</div>
   <div class="chips" role="group">${LV_TFS.map(([v,l])=>`<button type="button" class="chip" data-ltf="${v}" aria-pressed="${LIVE.tf===v}">${l}</button>`).join("")}</div>
-  <div id="tvBox" style="height:62vh;min-height:360px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);position:relative"></div>
+  <div id="tvBox" style="height:78vh;min-height:520px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);position:relative"></div>
   ${LIVE.sym==="XAUUSD"&&p?`<div class="lvls" dir="ltr">${(p.levels||[]).map(l=>`<div class="lv ${/^R/.test(l.n)?"r":/^S/.test(l.n)?"s":"p"}"><span>${esc(l.n)}</span><b>${esc(l.p)}</b></div>`).join("")}</div>`:""}
   <p class="small muted" style="margin:0">${t("lv_note")}</p>`; }
 function mountLive(){ const box=$("#tvBox"); if(!box) return; box.innerHTML="";
