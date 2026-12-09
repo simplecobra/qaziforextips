@@ -4,7 +4,7 @@
 // action=reset  : an admin sets a new password for a student who forgot it.
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
-const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const admin = createClient(URL_, SRK, { auth: { persistSession: false } });
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const out = (o: unknown, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, "content-type": "application/json" } });
@@ -28,20 +28,19 @@ Deno.serve(async (req) => {
     const email = acc.toLowerCase() + "@pam.qaziforextips.com";
     const cu = await admin.auth.admin.createUser({ email, password: pw, email_confirm: true, user_metadata: { display_name: name } });
     if (cu.error) return out({ error: /already/i.test(cu.error.message) ? "This account number is already registered. Log in, or ask your teacher to reset the password." : cu.error.message });
-    // link as the new user (so pam_link runs with auth.uid() = new user)
-    const user = createClient(URL_, ANON, { auth: { persistSession: false } });
-    const si = await user.auth.signInWithPassword({ email, password: pw });
-    if (si.error) return out({ error: si.error.message });
-    const ln = await user.rpc("pam_link", { p_code: code, p_account: acc, p_name: name, p_broker: String(b.broker || ""), p_phone: String(b.phone || "") });
-    if (ln.error) { await admin.auth.admin.deleteUser(cu.data.user!.id); return out({ error: ln.error.message }); }
-    await admin.from("pam_students").update({ via: "account" }).eq("user_id", cu.data.user!.id);
-    return out({ ok: true, email, batch: (ln.data as Record<string, number>).batch });
+    const uid = cu.data.user!.id, bt = (bc.data as { batch: number }).batch;
+    await admin.from("profiles").upsert({ id: uid, display_name: name.slice(0, 30), is_pam: true, batch: bt }, { onConflict: "id" });
+    const ins = await admin.from("pam_students").insert({ user_id: uid, broker_name: name.slice(0, 60), broker: String(b.broker || "").slice(0, 40), account: acc,
+      phone: String(b.phone || "").slice(0, 20), batch: bt, via: "account" });
+    if (ins.error) { await admin.auth.admin.deleteUser(uid); return out({ error: ins.error.message }); }
+    return out({ ok: true, email, batch: bt });
   }
   if (action === "reset") {
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    const caller = createClient(URL_, ANON, { global: { headers: { Authorization: "Bearer " + jwt } }, auth: { persistSession: false } });
-    const isA = await caller.rpc("lq_is_admin");
-    if (isA.error || isA.data !== true) return out({ error: "admin only" }, 403);
+    const who = await admin.auth.getUser(jwt);
+    if (who.error || !who.data.user) return out({ error: "login required" }, 401);
+    const isA = await admin.from("lq_admins").select("user_id").eq("user_id", who.data.user.id).maybeSingle();
+    if (!isA.data) return out({ error: "admin only" }, 403);
     const pw = String(b.password || "");
     if (pw.length < 6) return out({ error: "Password should be at least 6 characters" });
     const up = await admin.auth.admin.updateUserById(String(b.user_id || ""), { password: pw });
