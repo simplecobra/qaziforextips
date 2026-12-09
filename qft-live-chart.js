@@ -104,7 +104,7 @@
   function eLen(k) { return Math.max(1, Math.round(+IS[k].len || 1)); }
   try { GSEL = JSON.parse(store("qlc-gsel") || "{}") || {}; } catch (e) { GSEL = {}; }
   var raw = [], off = 0, ws = null, wsTry = 0, gen = 0, dirty = false, lastMsg = 0, hiddenAt = 0;
-  var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null;
+  var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null, mq = null;
   /* chart settings (like TradingView's Chart settings dialog); "" = follow the site's light / dark theme */
   var DEF = { ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
     slTitle: true, slOhlc: true, slChg: true, slVol: false,
@@ -178,23 +178,95 @@
     stay: '<path d="M6 21l3-9 9-9 3 3-9 9z"/><path d="M15 6l3 3"/><path d="M3 21h6" />',
     magnet2: '<path d="M6 3v8a6 6 0 0012 0V3M6 7h4M14 7h4"/><path d="M12 15v6" />'
   };
+
+  Object.assign(ICON, {
+    demo: '<path d="M6 3l12 7-5 1.5L11 17z"/><circle cx="16" cy="17" r="4" fill="currentColor" opacity=".3"/>',
+    trendangle: '<path d="M4 18L18 6M4 18h16"/><path d="M11 18a7 7 0 00-1.6-4.5"/>',
+    regression: '<path d="M3 11L21 3M3 21L21 13"/><path d="M3 16L21 8" stroke-dasharray="2 2"/>',
+    flattop: '<path d="M3 6h18M3 20L21 11"/>',
+    disjoint: '<path d="M3 5l18 5M3 20l18-6"/>',
+    schiff: '<path d="M3 16L12 11"/><path d="M12 11L21 4M7 6l14 3M15 17l6-8"/><circle cx="3" cy="16" r="1.6" fill="currentColor"/>',
+    mschiff: '<path d="M5 13L12 11"/><path d="M12 11L21 4M7 6l14 3M15 17l6-8"/><path d="M3 20L7 6" stroke-dasharray="2 2"/>',
+    inside: '<path d="M3 20L12 11"/><path d="M12 11L21 4M8 8l13 1M15 17l6-8"/><path d="M12 7l9 0M13 15l8-4" stroke-dasharray="2 2"/>',
+    fibchannel: '<path d="M3 15L15 3M5 19L19 5M9 21L21 9"/>',
+    fibfan: '<path d="M3 20L21 4M3 20L21 9M3 20L21 14M3 20h18"/>',
+    fibtbtime: '<path d="M5 3v18M9 3v18M15 3v18M21 3v18"/><path d="M3 17l4-8 4 5" stroke-dasharray="2 2"/>',
+    fibcircles: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="9.5"/>',
+    fibspiral: '<path d="M12 12a2 2 0 012 2 4 4 0 01-4 4 6 6 0 01-6-6 8 8 0 018-8 9 9 0 019 9"/>',
+    fibarcs: '<path d="M4 20a16 16 0 0116-16M8 20a12 12 0 0112-12M13 20a7 7 0 017-7"/>',
+    fibwedge: '<path d="M3 20L21 6M3 20h18M10 20a7 7 0 00-1.4-4.3M16 20a13 13 0 00-2.6-8"/>',
+    pitchfan: '<path d="M3 20L21 3M3 20L21 9M3 20L21 15M21 3v12"/>',
+    gannbox: '<rect x="3" y="4" width="18" height="16"/><path d="M3 9h18M3 15h18M8 4v16M16 4v16" opacity=".6"/>',
+    gannsqfixed: '<rect x="4" y="4" width="16" height="16"/><path d="M4 20L20 4M4 4l16 16"/>',
+    gannsq: '<rect x="3" y="5" width="18" height="14"/><path d="M3 19L21 5M3 5l18 14M12 5v14"/>',
+    gannfan: '<path d="M3 21L9 3M3 21L15 3M3 21L21 3M3 21l18-6M3 21l18-12"/>',
+    cypher: '<path d="M2 17L7 5l4 9 4-7 7 13"/>',
+    tripattern: '<path d="M3 5l5 13 5-9 5 6"/><path d="M3 5l15 8M8 18l10-5" stroke-dasharray="2 2"/>',
+    threedrives: '<path d="M2 20l3-6 2 2 4-8 2 2 4-8 2 2"/>',
+    etriangle: '<path d="M2 6l4 12 4-9 4 7 4-5 4 4"/>',
+    edouble: '<path d="M3 20l6-13 4 6 8-10"/>',
+    etriple: '<path d="M2 20l4-10 3 4 4-8 3 4 6-8"/>',
+    cyclic: '<path d="M4 3v18M10 3v18M16 3v18M22 3v18"/>',
+    timecycles: '<path d="M2 17a5 5 0 0110 0 5 5 0 0110 0"/><path d="M2 17h20"/>',
+    sine: '<path d="M2 12c3-8 5-8 7 0s4 8 7 0 4-8 6 0"/>',
+    forecast: '<path d="M3 17l7-7 4 4"/><path d="M14 14l7-7" stroke-dasharray="2 2"/><circle cx="21" cy="7" r="1.6"/>',
+    barspattern: '<path d="M6 4v16M18 4v16" stroke-dasharray="2 2"/><rect x="9" y="7" width="3" height="8"/><rect x="13" y="10" width="3" height="7" fill="currentColor" opacity=".4"/>',
+    ghostfeed: '<rect x="4" y="9" width="3" height="7"/><rect x="10" y="6" width="3" height="7" opacity=".5"/><rect x="16" y="4" width="3" height="7" opacity=".35"/><path d="M5.5 6v3M11.5 3v3M5.5 16v3M11.5 13v3"/>',
+    projection: '<path d="M3 19l6-12 4 6"/><rect x="13" y="5" width="8" height="8" stroke-dasharray="2 2"/>',
+    avwap: '<path d="M4 4v16"/><path d="M4 15c4-1 6-6 9-6s5 3 8 2"/><circle cx="4" cy="15" r="2" fill="currentColor"/>',
+    fixedvp: '<path d="M4 3v18M20 3v18"/><path d="M4 6h8M4 10h12M4 14h6M4 18h9" stroke-width="2.5"/>',
+    anchoredvp: '<path d="M4 3v18"/><path d="M4 6h8M4 10h13M4 14h6M4 18h9" stroke-width="2.5"/>',
+    highlighter: '<path d="M4 17c3-1 4-7 7-7s3 6 6 5 3-6 5-7" stroke-width="5" opacity=".45"/>',
+    arrowmarker: '<path d="M3 17l10-10-2-2h8v8l-2-2L7 21z"/>',
+    rotrect: '<path d="M4 15l9-11 7 6-9 11z"/>',
+    path: '<path d="M3 18l5-9 5 6 6-10"/><path d="M15 5h4v4"/>',
+    polyline: '<path d="M3 17l4-12 9 3 5 10-11 3z"/>',
+    arc: '<path d="M3 19a10 10 0 0118 0"/>',
+    curve: '<path d="M3 19Q6 3 21 7"/>',
+    dcurve: '<path d="M3 18C7 0 11 24 21 5"/>',
+    anchoredtext: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M12 8v9"/>',
+    note: '<path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4M8 9h8M8 13h5"/>',
+    pricenote: '<path d="M4 20L13 11"/><circle cx="4" cy="20" r="1.6" fill="currentColor"/><path d="M12 5h9v6h-9l-2-3z"/>',
+    pin: '<path d="M12 21s-6-6.5-6-11a6 6 0 0112 0c0 4.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+    table: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 10h18M3 14.5h18M9 5v14M15 5v14"/>',
+    callout: '<rect x="8" y="3" width="13" height="9" rx="1"/><path d="M11 12l-7 8"/><circle cx="4" cy="20" r="1.3" fill="currentColor"/>',
+    comment: '<path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2 0-3-.4L4 20l1.5-4C4 14.7 3 13 3 11c0-4 4-7 9-7z"/>',
+    signpost: '<path d="M12 21V4"/><path d="M5 5h12l3 3-3 3H5z"/>',
+    tree: '<path d="M4 5h6M4 12h6M4 19h6M14 5h6M14 12h6M14 19h6"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+  });
+  var ICH = ["😀", "😂", "😎", "🤔", "😱", "🚀", "🔥", "💰", "💎", "📈", "📉", "🎯", "⭐", "❤️", "👍", "👎", "✅", "❌", "⚠️", "⏰", "🔔", "📌", "🐂", "🐻"];
+  ICH.forEach(function (c, i) { ICON["ic" + i] = ""; });
   /* drawing tools in TradingView-style groups: [group, [[tool, name, shortcut], ...]] */
   var GROUPS = [
-    ["cursor", [["cross", "Cross"], ["dot", "Dot"], ["arrowc", "Arrow"], ["eraser", "Eraser"]]],
-    ["lines", [["trend", "Trend line", "Alt+T"], ["ray", "Ray"], ["info", "Info line"], ["extline", "Extended line"], ["arrow", "Arrow"], ["hline", "Horizontal line", "Alt+H"], ["hray", "Horizontal ray", "Alt+J"], ["vline", "Vertical line", "Alt+V"], ["crossline", "Cross line", "Alt+C"], ["channel", "Parallel channel"]]],
-    ["fibs", [["fib", "Fib retracement", "Alt+F"], ["fibext", "Trend-based fib extension"], ["fibtz", "Fib time zone"], ["pitchfork", "Pitchfork"]]],
-    ["patterns", [["xabcd", "XABCD pattern"], ["abcd", "ABCD pattern"], ["hs", "Head and shoulders"], ["elliott", "Elliott impulse wave (12345)"], ["eabc", "Elliott correction wave (ABC)"]]],
-    ["predict", [["long", "Long position"], ["short", "Short position"], ["pricerange", "Price range"], ["daterange", "Date range"], ["measure", "Date and price range"]]],
-    ["shapes", [["brush", "Brush"], ["rect", "Rectangle"], ["circle", "Circle"], ["ellipse", "Ellipse"], ["triangle", "Triangle"]]],
-    ["notes", [["text", "Text"], ["pricelabel", "Price label"], ["arrowup", "Arrow mark up"], ["arrowdown", "Arrow mark down"], ["flag", "Flag mark"]]]
+    ["cursor", [["cross", "Cross"], ["dot", "Dot"], ["arrowc", "Arrow"], ["demo", "Demonstration"], ["eraser", "Eraser"]]],
+    ["lines", [["#", "Lines"], ["trend", "Trend line", "Alt+T"], ["ray", "Ray"], ["info", "Info line"], ["extline", "Extended line"], ["trendangle", "Trend angle"], ["hline", "Horizontal line", "Alt+H"], ["hray", "Horizontal ray", "Alt+J"], ["vline", "Vertical line", "Alt+V"], ["crossline", "Cross line", "Alt+C"],
+      ["#", "Channels"], ["channel", "Parallel channel"], ["regression", "Regression trend"], ["flattop", "Flat top/bottom"], ["disjoint", "Disjoint channel"],
+      ["#", "Pitchforks"], ["pitchfork", "Pitchfork"], ["schiff", "Schiff pitchfork"], ["mschiff", "Modified Schiff pitchfork"], ["inside", "Inside pitchfork"]]],
+    ["fibs", [["#", "Fibonacci"], ["fib", "Fib retracement", "Alt+F"], ["fibext", "Trend-based fib extension"], ["fibchannel", "Fib channel"], ["fibtz", "Fib time zone"], ["fibfan", "Fib speed resistance fan"], ["fibtbtime", "Trend-based fib time"], ["fibcircles", "Fib circles"], ["fibspiral", "Fib spiral"], ["fibarcs", "Fib speed resistance arcs"], ["fibwedge", "Fib wedge"], ["pitchfan", "Pitchfan"],
+      ["#", "Gann"], ["gannbox", "Gann box"], ["gannsqfixed", "Gann square fixed"], ["gannsq", "Gann square"], ["gannfan", "Gann fan"]]],
+    ["patterns", [["#", "Chart patterns"], ["xabcd", "XABCD pattern"], ["cypher", "Cypher pattern"], ["hs", "Head and shoulders"], ["abcd", "ABCD pattern"], ["tripattern", "Triangle pattern"], ["threedrives", "Three drives pattern"],
+      ["#", "Elliott waves"], ["elliott", "Elliott impulse wave (12345)"], ["eabc", "Elliott correction wave (ABC)"], ["etriangle", "Elliott triangle wave (ABCDE)"], ["edouble", "Elliott double combo wave (WXY)"], ["etriple", "Elliott triple combo wave (WXYXZ)"],
+      ["#", "Cycles"], ["cyclic", "Cyclic lines"], ["timecycles", "Time cycles"], ["sine", "Sine line"]]],
+    ["predict", [["#", "Forecasting"], ["long", "Long position"], ["short", "Short position"], ["forecast", "Forecast"], ["barspattern", "Bars pattern"], ["ghostfeed", "Ghost feed"], ["projection", "Projection"],
+      ["#", "Volume-based"], ["avwap", "Anchored VWAP"], ["fixedvp", "Fixed range volume profile"], ["anchoredvp", "Anchored volume profile"],
+      ["#", "Measurers"], ["pricerange", "Price range"], ["daterange", "Date range"], ["measure", "Date and price range"]]],
+    ["shapes", [["#", "Brushes"], ["brush", "Brush"], ["highlighter", "Highlighter"],
+      ["#", "Arrows"], ["arrowmarker", "Arrow marker"], ["arrow", "Arrow"], ["arrowup", "Arrow mark up"], ["arrowdown", "Arrow mark down"],
+      ["#", "Shapes"], ["rect", "Rectangle"], ["rotrect", "Rotated rectangle"], ["path", "Path"], ["circle", "Circle"], ["ellipse", "Ellipse"], ["polyline", "Polyline"], ["triangle", "Triangle"], ["arc", "Arc"], ["curve", "Curve"], ["dcurve", "Double curve"]]],
+    ["notes", [["#", "Text and notes"], ["text", "Text"], ["anchoredtext", "Anchored text"], ["note", "Note"], ["pricenote", "Price note"], ["pin", "Pin"], ["table", "Table"], ["callout", "Callout"], ["comment", "Comment"], ["pricelabel", "Price label"], ["signpost", "Signpost"], ["flag", "Flag mark"]]],
+    ["icons", ICH.map(function (c, i) { return ["ic" + i, "Icon " + c]; })]
   ];
   var TNAME = {}, TSC = {}, TGRP = {};
-  GROUPS.forEach(function (g) { g[1].forEach(function (x) { TNAME[x[0]] = x[1]; if (x[2]) TSC[x[0]] = x[2]; TGRP[x[0]] = g[0]; }); });
-  var NPTS = { channel: 3, fibext: 3, pitchfork: 3, triangle: 3, abcd: 4, xabcd: 5, hs: 7, elliott: 6, eabc: 4 };
-  var SINGLE = { hline: 1, hray: 1, vline: 1, crossline: 1, pricelabel: 1, arrowup: 1, arrowdown: 1, flag: 1 };
+  GROUPS.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === "#") return; TNAME[x[0]] = x[1]; if (x[2]) TSC[x[0]] = x[2]; TGRP[x[0]] = g[0]; }); });
+  var NPTS = { trendangle: 2, regression: 2, flattop: 3, disjoint: 3, schiff: 3, mschiff: 3, inside: 3, fibchannel: 3, fibfan: 2, fibtbtime: 3, fibcircles: 2, fibspiral: 2, fibarcs: 2, fibwedge: 3, pitchfan: 3, gannbox: 2, gannsqfixed: 2, gannsq: 2, gannfan: 2, cypher: 5, tripattern: 4, threedrives: 7, etriangle: 6, edouble: 4, etriple: 6, cyclic: 2, timecycles: 2, sine: 2, forecast: 2, barspattern: 2, ghostfeed: 60, projection: 3, fixedvp: 2, arrowmarker: 2, rotrect: 3, path: 60, polyline: 60, arc: 3, curve: 3, dcurve: 4, pricenote: 2, callout: 2, channel: 3, fibext: 3, pitchfork: 3, triangle: 3, abcd: 4, xabcd: 5, hs: 7, elliott: 6, eabc: 4 };
+  var SINGLE = { avwap: 1, anchoredvp: 1, anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, emoji: 1, hline: 1, hray: 1, vline: 1, crossline: 1, pricelabel: 1, arrowup: 1, arrowdown: 1, flag: 1 };
   var EXTRA = { extline: 1, info: 1, arrow: 1, circle: 1, ellipse: 1, fibtz: 1, pricerange: 1, daterange: 1, zoom: 1, crossline: 1, pricelabel: 1, arrowup: 1, arrowdown: 1, flag: 1, text: 1 };
+  var NEWT = {}, MULTI = { ghostfeed: 1, path: 1, polyline: 1 }, TXT = { anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, callout: 1 };
+  "trendangle regression flattop disjoint schiff mschiff inside fibchannel fibfan fibtbtime fibcircles fibspiral fibarcs fibwedge pitchfan gannbox gannsqfixed gannsq gannfan cypher cyclic timecycles sine forecast barspattern ghostfeed projection avwap fixedvp anchoredvp highlighter arrowmarker rotrect path polyline arc curve dcurve anchoredtext note pricenote pin table callout comment signpost emoji".split(" ").forEach(function (k) { NEWT[k] = 1; EXTRA[k] = 1; });
+  ICH.forEach(function (c, i) { SINGLE["ic" + i] = 1; });
   var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["area", "Area"], ["baseline", "Baseline"]];
-  function svg(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
+  function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
     '<div class="qlc-top">' +
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
@@ -223,12 +295,15 @@
         '<div class="qlc-g"><button type="button" class="qlc-gb" data-act="hideall" data-t="hideall">' + svg("eye") + '</button><button type="button" class="qlc-ga" data-ga="hide" aria-label="Hide options" title="Hide options">›</button></div>' +
         '<div class="qlc-g"><button type="button" class="qlc-gb" data-act="rmd" title="Remove drawings / indicators" aria-label="Remove drawings or indicators">' + svg("del") + '</button><button type="button" class="qlc-ga" data-ga="rm" aria-label="Remove options" title="Remove options">›</button></div>' +
       "</div>" +
-      '<div class="qlc-chart"><div class="qlc-lw"><div class="qlc-legend"></div><div class="qlc-ileg"></div></div><canvas class="qlc-ov"></canvas><div class="qlc-cd" hidden></div><canvas class="qlc-mag" hidden></canvas><div class="qlc-note" hidden></div><div class="qlc-ftb" hidden></div><div class="qlc-cm" hidden role="menu"></div></div>' +
+      '<div class="qlc-chart"><div class="qlc-lw"><div class="qlc-legend"></div><div class="qlc-ileg"></div></div><canvas class="qlc-ov"></canvas><div class="qlc-cd" hidden></div><canvas class="qlc-mag" hidden></canvas><div class="qlc-note" hidden></div><div class="qlc-ftb" hidden></div><div class="qlc-favb" hidden role="toolbar" aria-label="Favorite drawing tools"></div><div class="qlc-cm" hidden role="menu"></div></div>' +
       '<div class="qlc-tv" hidden></div><div class="qlc-fly" hidden role="menu"></div>' +
     "</div>" +
     '<p class="qlc-tip"></p><div class="qlc-dlg" hidden role="dialog" aria-modal="true" aria-label="Chart settings"></div><div class="qlc-dlg qlc-idlg" hidden role="dialog" aria-modal="true" aria-label="Indicator settings"></div><div class="qlc-dlg qlc-odlg" hidden role="dialog" aria-modal="true" aria-label="Object tree"></div>';
   if (!document.getElementById("qlc-x-css")) { var st0 = document.createElement("style"); st0.id = "qlc-x-css";
-    st0.textContent = ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
+    st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:18px;height:18px}.qlc-grip{cursor:grab;color:var(--muted);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}" +
+      ".qlc-fly .qlc-star{display:grid;place-items:center;width:20px;height:20px;margin-left:6px;opacity:0;color:var(--muted);font-style:normal}.qlc-fly button:hover .qlc-star{opacity:.7}.qlc-fly .qlc-star:hover{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on svg{fill:#f5a623}#qlc .qlc-fly .qlc-star svg{width:15px;height:15px}" +
+      ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
+      ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
       ".qlc-ctw{position:relative}.qlc-ctb svg,.qlc-act svg{width:18px;height:18px;display:block}.qlc-ctb{padding:6px 8px!important}" +
@@ -721,11 +796,13 @@
     if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid) paint(d, i === sel); });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
+    if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore();
   }
   function lbl(text, x, y, bg, fg) { cx.font = "600 11px 'IBM Plex Mono',monospace"; var w = cx.measureText(text).width + 10; x = Math.max(2, Math.min(x, paneW() - w - 2)); cx.fillStyle = bg; cx.fillRect(x, y - 9, w, 18); cx.fillStyle = fg; cx.fillText(text, x + 5, y + 4); }
   function handle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
   function paint(d, on) {
+    if (NEWT[d.type]) return paintN(d, on);
     if (d.pts || EXTRA[d.type]) return paintX(d, on);
     var col = d.color || (dark() ? "#e7b94f" : "#2962ff"), x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, pw = paneW();
     if (x1 === null || y1 === null) return;
@@ -813,6 +890,7 @@
   }
   function pos(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left - XO(), y: e.clientY - r.top }; }
   function newShape(type, tm, p) {
+    if (/^ic\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, ch: ICH[+type.slice(2)] };
     if (SINGLE[type]) { var sd = { type: type, t1: tm, p1: p }; if (type === "arrowup") sd.color = "#089981"; if (type === "arrowdown") sd.color = "#f23645"; if (type === "flag") sd.color = "#f23645"; return sd; }
     if (type === "long" || type === "short") {
       var span = raw.slice(-50), hi = Math.max.apply(null, span.map(function (b) { return b.high; })), lo = Math.min.apply(null, span.map(function (b) { return b.low; })), r = Math.max((hi - lo) * 0.25, p * 0.002), s = type === "long" ? 1 : -1;
@@ -823,7 +901,7 @@
   function lockChart(on) { chart.applyOptions({ handleScroll: !on, handleScale: !on }); }
   box.addEventListener("pointerdown", function (e) {
     if (e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-cm")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-cm,.qlc-favb")) return;
     cmClose();
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     var tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
@@ -831,14 +909,14 @@
       e.preventDefault(); e.stopPropagation(); if (magnet) p = snapP(q.x, q.y, p);
       if (NPTS[tool]) {
         if (temp && temp.pts) { temp.pts[temp.pts.length - 1] = { t: tm, p: p }; if (temp.pts.length >= NPTS[tool]) finT(); else temp.pts.push({ t: tm, p: p }); }
-        else { temp = { type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }; lockChart(true); }
+        else { temp = { type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }; lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
         dirty = true; return;
       }
-      if (tool === "brush") { temp = { type: "brush", pts: [{ t: tm, p: y2p(q.y) }], w: 2 }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
+      if (tool === "brush" || tool === "highlighter") { temp = { type: tool, pts: [{ t: tm, p: y2p(q.y) }], w: 2 }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
       if (tool === "text") { textIn(q, tm, p, -1); return; }
       if (temp) { temp.t2 = tm; temp.p2 = p; finT(); return; }
       var s = newShape(tool, tm, p);
-      if (SINGLE[tool] || tool === "long" || tool === "short") { snap(); drawings.push(s); sel = drawings.length - 1; saveDrawings(); afterDraw(); }
+      if (SINGLE[tool] || tool === "long" || tool === "short") { snap(); drawings.push(s); sel = drawings.length - 1; saveDrawings(); if (TXT[tool]) textIn(q, 0, 0, sel, true); else afterDraw(); }
       else { temp = s; temp._x = q.x; temp._y = q.y; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
       dirty = true; return;
     }
@@ -851,10 +929,11 @@
   }, true);
   box.addEventListener("pointermove", function (e) {
     var q = pos(e), tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
-    if (magnet && ((temp && temp.type !== "brush" && temp.type !== "zoom") || (drag && drag.part !== "body"))) p = snapP(q.x, q.y, p);
+    mq = q; if (cmode === "demo" && tool === "cursor") dirty = true;
+    if (magnet && ((temp && temp.type !== "brush" && temp.type !== "highlighter" && temp.type !== "zoom") || (drag && drag.part !== "body"))) p = snapP(q.x, q.y, p);
     if (magOn) lastQ = q;
     if (temp) {
-      if (temp.type === "brush") { var lp = temp.pts[temp.pts.length - 1], lx = t2x(lp.t), ly = p2y(lp.p); if (lx === null || ly === null || Math.hypot(q.x - lx, q.y - ly) > 3) temp.pts.push({ t: tm, p: y2p(q.y) }); }
+      if (temp.type === "brush" || temp.type === "highlighter") { var lp = temp.pts[temp.pts.length - 1], lx = t2x(lp.t), ly = p2y(lp.p); if (lx === null || ly === null || Math.hypot(q.x - lx, q.y - ly) > 3) temp.pts.push({ t: tm, p: y2p(q.y) }); }
       else if (temp.pts) temp.pts[temp.pts.length - 1] = { t: tm, p: p };
       else { temp.t2 = tm; temp.p2 = p; }
       dirty = true; return;
@@ -872,7 +951,7 @@
     if (tool === "cursor") box.style.cursor = hit(q.x, q.y) ? (cmode === "eraser" ? "pointer" : "move") : "";
   }, true);
   function endDrag(e) {
-    if (temp && temp.type === "brush") { if (temp.pts.length > 1) finT(); else { temp = null; lockChart(false); } magEnd(); lastQ = null; return; }
+    if (temp && (temp.type === "brush" || temp.type === "highlighter")) { if (temp.pts.length > 1) finT(); else { temp = null; lockChart(false); } magEnd(); lastQ = null; return; }
     if (temp && e && temp._x !== undefined) { /* drag to draw (mouse or finger): release to finish; a plain click waits for a 2nd click */
       var q = pos(e); if (Math.hypot(q.x - temp._x, q.y - temp._y) > 12) finT();
     }
@@ -1298,7 +1377,9 @@
   function finT() {
     var tt = temp; temp = null; if (!tt) return; delete tt._x; delete tt._y; lockChart(false);
     if (tt.type === "zoom") { doZoom(tt); setTool("cursor"); dirty = true; return; }
-    snap(); drawings.push(tt); sel = drawings.length - 1; saveDrawings(); afterDraw(); dirty = true;
+    if (tt.pts && tt.pts.length === 2 && NPTS[tt.type] > 2 && !MULTI[tt.type]) { dirty = true; return; }
+    snap(); drawings.push(tt); sel = drawings.length - 1; saveDrawings();
+    if (TXT[tt.type]) { var lp2 = tt.pts[tt.pts.length - 1]; textIn({ x: t2x(lp2.t), y: p2y(lp2.p) }, 0, 0, sel, true); } else afterDraw(); dirty = true;
   }
   function doZoom(z) {
     var a = t2l(z.t1), b = t2l(z.t2); if (a === null || b === null || Math.abs(b - a) < 2) return;
@@ -1309,24 +1390,27 @@
     var hideL = cmode !== "cross", lab = cmode === "dot";
     chart.applyOptions({ crosshair: { vertLine: { visible: !hideL, labelVisible: !hideL || lab }, horzLine: { visible: !hideL, labelVisible: !hideL || lab } } });
   }
-  function textIn(q, tm, p, idx) {
+  function textIn(q, tm, p, idx, fresh) {
     var old = box.querySelector(".qlc-txt"); if (old) old.remove();
-    var inp = document.createElement("input"), done = false; inp.className = "qlc-txt"; inp.type = "text"; inp.maxLength = 60; inp.placeholder = "Type, then Enter"; inp.setAttribute("aria-label", "Text on chart");
-    if (idx >= 0) inp.value = drawings[idx].text || "";
+    var inp = document.createElement("input"), done = false; inp.className = "qlc-txt"; inp.type = "text"; inp.maxLength = idx >= 0 && drawings[idx] && drawings[idx].type === "table" ? 400 : 160; inp.placeholder = "Type, then Enter"; inp.setAttribute("aria-label", "Text on chart");
+    if (idx >= 0) inp.value = drawings[idx].text || ""; if (idx >= 0 && drawings[idx].type === "table") inp.placeholder = "Cell|Cell ; Cell|Cell";
     inp.style.left = Math.max(4, Math.min(q.x + XO(), box.clientWidth - 200)) + "px"; inp.style.top = Math.max(4, q.y - 16) + "px";
     box.appendChild(inp); inp.focus(); setTimeout(function () { inp.focus(); }, 0);
     function commit(ok) {
       if (done) return; done = true; var v = inp.value.trim(); inp.remove();
-      if (ok && v) { snap(); if (idx >= 0) drawings[idx].text = v; else { drawings.push({ type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
-      if (idx < 0) afterDraw(); dirty = true;
+      if (ok && v) { if (!fresh) snap(); if (idx >= 0) drawings[idx].text = v; else { drawings.push({ type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
+      else if (fresh && idx >= 0 && drawings[idx] && drawings[idx].type !== "callout" && drawings[idx].type !== "note" && drawings[idx].type !== "pin") { drawings.splice(idx, 1); sel = -1; undoS.pop(); saveDrawings(); }
+      if (idx < 0 || fresh) afterDraw(); dirty = true;
     }
     inp.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") commit(true); if (e.key === "Escape") commit(false); });
     inp.addEventListener("blur", function () { commit(true); });
     inp.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
   }
-  box.addEventListener("dblclick", function (e) { var q = pos(e), h = hit(q.x, q.y); if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); } }, true);
+  box.addEventListener("dblclick", function (e) { if (temp && temp.pts && MULTI[temp.type]) { e.preventDefault(); e.stopPropagation(); temp.pts.pop(); while (temp.pts.length > 2 && Math.hypot(t2x(temp.pts[temp.pts.length - 1].t) - t2x(temp.pts[temp.pts.length - 2].t), p2y(temp.pts[temp.pts.length - 1].p) - p2y(temp.pts[temp.pts.length - 2].p)) < 4) temp.pts.pop(); if (temp.pts.length >= 2) finT(); return; }
+    var q = pos(e), h = hit(q.x, q.y); if (h && TXT[drawings[h.i].type]) { e.preventDefault(); e.stopPropagation(); var dq = drawings[h.i], ap = dq.pts ? dq.pts[dq.pts.length - 1] : { t: dq.t1, p: dq.p1 }; textIn({ x: t2x(ap.t), y: p2y(ap.p) }, 0, 0, h.i); return; }
+    if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); } }, true);
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
-  var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"] };
+  var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
   function poly(S, close) { cx.beginPath(); S.forEach(function (v, i) { if (i) cx.lineTo(v.x, v.y); else cx.moveTo(v.x, v.y); }); if (close) cx.closePath(); }
   function tag(text, x, y, up, col) { cx.font = "700 12px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.fillStyle = col; cx.fillText(text, x, up ? y - 8 : y + 17); cx.textAlign = "left"; }
   function ratio(a, b, c) { var r = Math.abs(b - a) ? Math.abs(c - b) / Math.abs(b - a) : 0; return r.toFixed(3); }
@@ -1397,6 +1481,7 @@
     if (on) { handle(a.x, a.y); handle(b.x, b.y); }
   }
   function hitX(d, x, y) {
+    if (NEWT[d.type]) return hitGen(d, x, y);
     var R = 7, T = d.type, pw = paneW();
     if (d.pts) {
       var S = d.pts.map(function (v) { return SP(v.t, v.p); }); if (S.some(function (v) { return !v; })) return null;
@@ -1420,9 +1505,182 @@
     if (T === "fibtz") { var l1 = t2l(d.t1), unit = (t2l(d.t2) || l1) - l1; if (Math.abs(unit) < 0.5) unit = unit < 0 ? -1 : 1; return [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144].some(function (k2) { var xx = chart.timeScale().logicalToCoordinate(l1 + k2 * unit); return xx !== null && Math.abs(x - xx) < R; }) ? "body" : null; }
     return x >= Math.min(a.x, b.x) - R && x <= Math.max(a.x, b.x) + R && y >= Math.min(a.y, b.y) - R && y <= Math.max(a.y, b.y) + R ? "body" : null;
   }
+  /* ---------- TradingView-style extra drawing tools (paintN + generic hit test) ---------- */
+  var FL = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1], FC = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86", "#2962ff", "#9c27b0", "#e91e63"];
+  function ln(a, b) { cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+  function rayP(a, b) { var e = rayEnd(a.x, a.y, b.x, b.y); return { x: e[0], y: e[1] }; }
+  function txt(s, x, y, c, f, al) { cx.font = f || "600 11px 'IBM Plex Mono',monospace"; cx.fillStyle = c; cx.textAlign = al || "left"; cx.fillText(s, x, y); cx.textAlign = "left"; }
+  function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function tbox(lines, x, y, bg, fg, bd) { cx.font = "500 13px 'Source Sans 3',Arial,sans-serif"; var w = 0; lines.forEach(function (s) { w = Math.max(w, cx.measureText(s).width); }); var W = w + 16, H = lines.length * 17 + 10; rrect(x, y, W, H, 5); cx.fillStyle = bg; cx.fill(); if (bd) { cx.strokeStyle = bd; cx.lineWidth = 1; cx.stroke(); } cx.fillStyle = fg; lines.forEach(function (s, i) { cx.fillText(s, x + 8, y + 18 + i * 17); }); return { w: W, h: H }; }
+  function TL(d) { return (d.text || "Text").split("\n"); }
+  function lgx(l) { return chart.timeScale().logicalToCoordinate(l); }
+  function barsIn(t1, t2) { var a = t2l(t1), b = t2l(t2); if (a === null || b === null) return null; var i0 = Math.max(0, Math.round(Math.min(a, b))), i1 = Math.min(raw.length - 1, Math.round(Math.max(a, b))); return i1 >= i0 ? [i0, i1] : null; }
+  function pfork(O, B, C, inner) {
+    var M = mid(B, C), e0 = rayP(O, M), dx = M.x - O.x, dy = M.y - O.y, e1 = rayP(B, { x: B.x + dx, y: B.y + dy }), e2 = rayP(C, { x: C.x + dx, y: C.y + dy });
+    cx.fillStyle = hexA(cx.strokeStyle, 0.08); poly([B, e1, e2, C], true); cx.fill(); ln(O, e0); ln(B, e1); ln(C, e2); ln(B, C);
+    if (inner) [0.25, 0.75].forEach(function (f) { var P0 = { x: B.x + (C.x - B.x) * f, y: B.y + (C.y - B.y) * f }; cx.setLineDash([4, 4]); ln(P0, rayP(P0, { x: P0.x + dx, y: P0.y + dy })); cx.setLineDash([]); });
+  }
+  function vprof(i0, i1, xL, xR, col) {
+    if (i1 <= i0) return; var lo = Infinity, hi = -Infinity, k; for (k = i0; k <= i1; k++) { lo = Math.min(lo, raw[k].low); hi = Math.max(hi, raw[k].high); }
+    var N = 24, bu = new Array(N).fill(0), bd = new Array(N).fill(0), st = (hi - lo) / N || 1;
+    for (k = i0; k <= i1; k++) { var b = raw[k], v = b.vol || 1, a0 = Math.floor((b.low - lo) / st), a1 = Math.min(N - 1, Math.floor((b.high - lo) / st)), n = a1 - a0 + 1; for (var j = a0; j <= a1; j++) { if (b.close >= b.open) bu[j] += v / n; else bd[j] += v / n; } }
+    var tot = bu.map(function (u, j) { return u + bd[j]; }), mx = Math.max.apply(null, tot) || 1, poc = tot.indexOf(mx), W = Math.max(40, (xR - xL) * 0.35);
+    var sum = tot.reduce(function (s, x) { return s + x; }, 0), va = { lo: poc, hi: poc }, acc = tot[poc];
+    while (acc < sum * 0.7 && (va.lo > 0 || va.hi < N - 1)) { var dn = va.lo > 0 ? tot[va.lo - 1] : -1, up = va.hi < N - 1 ? tot[va.hi + 1] : -1; if (up >= dn) { va.hi++; acc += up; } else { va.lo--; acc += dn; } }
+    for (var r = 0; r < N; r++) { var y0 = p2y(lo + off + r * st), y1 = p2y(lo + off + (r + 1) * st); if (y0 === null || y1 === null) continue; var hgt = Math.max(1, Math.abs(y0 - y1) - 1), inV = r >= va.lo && r <= va.hi, wu = bu[r] / mx * W, wd = bd[r] / mx * W;
+      cx.fillStyle = hexA("#2962ff", inV ? 0.55 : 0.25); cx.fillRect(xL, Math.min(y0, y1), wu, hgt); cx.fillStyle = hexA("#fbc02d", inV ? 0.6 : 0.28); cx.fillRect(xL + wu, Math.min(y0, y1), wd, hgt); }
+    var yp = p2y(lo + off + (poc + 0.5) * st); if (yp !== null) { cx.strokeStyle = "#f23645"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); }
+    cx.strokeStyle = hexA(col, 0.5); cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(xL, 0); cx.lineTo(xL, paneH()); if (xR > xL + 2) { cx.moveTo(xR, 0); cx.lineTo(xR, paneH()); } cx.stroke(); cx.setLineDash([]);
+  }
+  function ghostBar(x, o, c, h, l, bw, up) { var yo = p2y(o), yc = p2y(c), yh = p2y(h), yl = p2y(l); if ([yo, yc, yh, yl].some(function (v) { return v === null; })) return; var colr = hexA(up ? "#089981" : "#f23645", 0.45); cx.strokeStyle = colr; cx.fillStyle = colr; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, yh); cx.lineTo(x, yl); cx.stroke(); cx.fillRect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yc - yo))); }
+  function paintN(d, on) {
+    var col = d.color || (dark() ? "#e7b94f" : "#2962ff"), pw = paneW(), ph = paneH(), T = d.type, S = null, a = null, b = null, C = null, i, f;
+    cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.fillStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
+    if (d.pts) { S = d.pts.map(function (v) { return SP(v.t, v.p); }); if (S.some(function (v) { return !v; })) return; a = S[0]; b = S[1]; C = S[2]; }
+    else { a = SP(d.t1, d.p1); if (!a) return; }
+    if (T === "cypher") { var dd = Object.assign({}, d, { type: "xabcd" }); delete dd.color; dd.color = col; return paintX(dd, on); }
+    if (S && S.length < 2) return;
+    if (T === "trendangle") { ln(a, b); var ang = Math.atan2(a.y - b.y, b.x - a.x); cx.setLineDash([3, 3]); cx.lineWidth = 1; ln(a, { x: a.x + Math.max(50, Math.abs(b.x - a.x) * 0.6), y: a.y }); cx.setLineDash([]); cx.beginPath(); cx.arc(a.x, a.y, 30, -ang, 0, ang < 0); cx.stroke(); txt((ang * 180 / Math.PI).toFixed(2) + "°", a.x + 36, a.y + (ang > 0 ? -6 : 14), col); }
+    else if (T === "regression") {
+      var R = barsIn(d.pts[0].t, d.pts[1].t); if (!R || R[1] - R[0] < 2) { ln(a, b); } else {
+        var n = R[1] - R[0] + 1, sx = 0, sy = 0, sxy = 0, sxx = 0; for (i = 0; i < n; i++) { var yv = raw[R[0] + i].close + off; sx += i; sy += yv; sxy += i * yv; sxx += i * i; }
+        var sl = (n * sxy - sx * sy) / (n * sxx - sx * sx || 1), ic = (sy - sl * sx) / n, sd = 0; for (i = 0; i < n; i++) { var e = raw[R[0] + i].close + off - (ic + sl * i); sd += e * e; } sd = Math.sqrt(sd / n);
+        var xl = lgx(R[0]), xr = lgx(R[1]); if (xl === null || xr === null) return;
+        var L = function (k) { return [{ x: xl, y: p2y(ic + k * sd) }, { x: xr, y: p2y(ic + sl * (n - 1) + k * sd) }]; }, U = L(2), Dn = L(-2), Md = L(0);
+        if ([U, Dn, Md].some(function (z) { return z[0].y === null || z[1].y === null; })) return;
+        cx.fillStyle = hexA(col, 0.1); poly([U[0], U[1], Dn[1], Dn[0]], true); cx.fill(); ln(U[0], U[1]); ln(Dn[0], Dn[1]); cx.setLineDash([5, 4]); ln(Md[0], Md[1]); cx.setLineDash([]); a = Md[0]; b = Md[1]; S = [a, b];
+      }
+    }
+    else if (T === "flattop" || T === "disjoint") {
+      ln(a, b); if (C) { var P1 = SP(d.pts[0].t, d.pts[2].p), P2 = T === "flattop" ? SP(d.pts[1].t, d.pts[2].p) : SP(d.pts[1].t, d.pts[2].p - (d.pts[1].p - d.pts[0].p)); if (P1 && P2) { cx.fillStyle = hexA(col, 0.12); poly([a, b, P2, P1], true); cx.fill(); ln(P1, P2); } }
+    }
+    else if (T === "schiff" || T === "mschiff" || T === "inside") {
+      if (!C) { poly(S); cx.stroke(); } else { var O = T === "schiff" ? SP(d.pts[0].t, (d.pts[0].p + d.pts[1].p) / 2) : mid(a, b); if (!O) return; if (T === "inside") O = mid(a, C); cx.setLineDash([3, 3]); cx.lineWidth = 1; poly(S); cx.stroke(); cx.setLineDash([]); cx.lineWidth = (d.w || 1.5); pfork(O, b, C, T === "inside"); }
+    }
+    else if (T === "fibchannel") {
+      ln(a, b); if (C) { var A0 = d.pts[0], B0 = d.pts[1], C0 = d.pts[2], k0 = B0.t !== A0.t ? (C0.t - A0.t) / (B0.t - A0.t) : 0, dp = C0.p - (A0.p + (B0.p - A0.p) * k0);
+        [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618].forEach(function (f2, j) { var p1 = SP(A0.t, A0.p + dp * f2), p2 = SP(B0.t, B0.p + dp * f2); if (!p1 || !p2) return; cx.strokeStyle = FC[j % FC.length]; cx.lineWidth = 1; ln(p1, rayP(p1, p2)); txt(String(f2), p1.x - 4, p1.y - 4, FC[j % FC.length], null, "right"); }); }
+    }
+    else if (T === "fibfan" || T === "pitchfan") {
+      var FF = T === "fibfan" ? [0, 0.25, 0.382, 0.5, 0.618, 0.75, 1] : [0, 0.382, 0.5, 0.618, 1];
+      if (T === "fibfan") { cx.lineWidth = 1; cx.setLineDash([2, 3]); cx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); cx.setLineDash([]);
+        FF.forEach(function (f2, j) { var c = FC[j % FC.length]; cx.strokeStyle = c; var q1 = { x: b.x, y: a.y + (b.y - a.y) * f2 }, q2 = { x: a.x + (b.x - a.x) * f2, y: b.y }; ln(a, rayP(a, q1)); if (f2 > 0 && f2 < 1) ln(a, rayP(a, q2)); txt(String(f2), b.x + 4, q1.y - 3, c); }); }
+      else if (C) { ln(b, C); FF.forEach(function (f2, j) { var c = FC[j % FC.length], q = { x: b.x + (C.x - b.x) * f2, y: b.y + (C.y - b.y) * f2 }; cx.strokeStyle = c; cx.lineWidth = 1; ln(a, rayP(a, q)); txt(String(f2), q.x + 4, q.y - 3, c); }); }
+      else ln(a, b);
+    }
+    else if (T === "fibtbtime") {
+      cx.setLineDash([4, 4]); cx.lineWidth = 1; poly(S); cx.stroke(); cx.setLineDash([]);
+      if (C) { var la = t2l(d.pts[0].t), lb = t2l(d.pts[1].t), lc = t2l(d.pts[2].t); [0, 0.382, 0.5, 0.618, 1, 1.382, 1.618, 2, 2.618, 3].forEach(function (f2, j) { var x = lgx(lc + (lb - la) * f2); if (x === null) return; var c = FC[j % FC.length]; cx.strokeStyle = c; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, ph); cx.stroke(); txt(String(f2), x + 3, ph - 6, c); }); }
+    }
+    else if (T === "fibcircles" || T === "fibarcs" || T === "fibspiral") {
+      var r0 = Math.hypot(b.x - a.x, b.y - a.y); cx.setLineDash([3, 3]); cx.lineWidth = 1; ln(a, b); cx.setLineDash([]);
+      if (T === "fibspiral") { var g = Math.log(1.618034) / (Math.PI / 2), th0 = Math.atan2(b.y - a.y, b.x - a.x); cx.beginPath(); for (var th = -6 * Math.PI; th <= 2 * Math.PI; th += 0.05) { var rr = r0 * Math.exp(g * th), px = a.x + rr * Math.cos(th0 + th), py = a.y + rr * Math.sin(th0 + th); if (th === -6 * Math.PI) cx.moveTo(px, py); else cx.lineTo(px, py); } cx.stroke(); }
+      else { var cen = T === "fibcircles" ? mid(a, b) : b, rb = T === "fibcircles" ? r0 / 2 : r0, dir = Math.atan2(a.y - b.y, a.x - b.x);
+        [0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618, 2.618].forEach(function (f2, j) { var c = FC[(j + 1) % FC.length]; cx.strokeStyle = c; cx.beginPath(); if (T === "fibcircles") cx.arc(cen.x, cen.y, rb * f2, 0, Math.PI * 2); else cx.arc(cen.x, cen.y, rb * f2, dir - Math.PI / 2, dir + Math.PI / 2); cx.stroke(); txt(String(f2), cen.x + 3, cen.y - rb * f2 - 3, c); }); }
+    }
+    else if (T === "fibwedge") {
+      ln(a, b); if (C) { ln(a, C); var R1 = Math.hypot(b.x - a.x, b.y - a.y), t1 = Math.atan2(b.y - a.y, b.x - a.x), t2 = Math.atan2(C.y - a.y, C.x - a.x);
+        FL.slice(1).forEach(function (f2, j) { var c = FC[(j + 1) % FC.length]; cx.strokeStyle = c; cx.lineWidth = 1; cx.beginPath(); cx.arc(a.x, a.y, R1 * f2, t1, t2, ((t2 - t1 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI < 0); cx.stroke(); txt(String(f2), a.x + R1 * f2 * Math.cos(t1) + 3, a.y + R1 * f2 * Math.sin(t1), c); }); }
+    }
+    else if (T === "gannbox" || T === "gannsq" || T === "gannsqfixed") {
+      if (T === "gannsqfixed") { var sd2 = Math.max(Math.abs(b.x - a.x), 10); b = { x: a.x + (b.x >= a.x ? sd2 : -sd2), y: a.y + (b.y >= a.y ? sd2 : -sd2) }; }
+      var X0 = Math.min(a.x, b.x), Y0 = Math.min(a.y, b.y), W = Math.abs(b.x - a.x), H = Math.abs(b.y - a.y), GL = T === "gannbox" ? [0, 0.25, 0.382, 0.5, 0.618, 0.75, 1] : [0, 0.25, 0.5, 0.75, 1];
+      cx.fillStyle = hexA(col, 0.06); cx.fillRect(X0, Y0, W, H); cx.lineWidth = 1;
+      GL.forEach(function (f2, j) { var c = FC[j % FC.length]; cx.strokeStyle = c; cx.beginPath(); cx.moveTo(X0 + W * f2, Y0); cx.lineTo(X0 + W * f2, Y0 + H); cx.moveTo(X0, Y0 + H * f2); cx.lineTo(X0 + W, Y0 + H * f2); cx.stroke(); if (T === "gannbox") { txt(String(f2), X0 + W * f2, Y0 - 4, c, null, "center"); txt(String(f2), X0 - 4, Y0 + H * f2 + 4, c, null, "right"); } });
+      if (T !== "gannbox") { cx.strokeStyle = col; ln({ x: X0, y: Y0 }, { x: X0 + W, y: Y0 + H }); ln({ x: X0, y: Y0 + H }, { x: X0 + W, y: Y0 }); [0.25, 0.5, 0.75].forEach(function (f2) { cx.globalAlpha = 0.6; ln({ x: X0, y: Y0 + H }, { x: X0 + W, y: Y0 + H * f2 }); ln({ x: X0, y: Y0 + H }, { x: X0 + W * f2, y: Y0 }); cx.globalAlpha = 1; }); }
+      S = [a, b];
+    }
+    else if (T === "gannfan") {
+      [[8, "1/8"], [4, "1/4"], [3, "1/3"], [2, "1/2"], [1, "1/1"], [0.5, "2/1"], [1 / 3, "3/1"], [0.25, "4/1"], [0.125, "8/1"]].forEach(function (g2, j) { var r = g2[0], q = r >= 1 ? { x: a.x + (b.x - a.x) / r, y: b.y } : { x: b.x, y: a.y + (b.y - a.y) * r }, c = FC[j % FC.length]; cx.strokeStyle = c; cx.lineWidth = r === 1 ? 1.6 : 1; var e = rayP(a, q); ln(a, e); txt(g2[1], q.x + 3, q.y - 3, c); });
+    }
+    else if (T === "cyclic" || T === "timecycles") {
+      var l1 = t2l(d.pts[0].t), u = t2l(d.pts[1].t) - l1; if (Math.abs(u) < 0.5) u = u < 0 ? -1 : 1;
+      for (var kk = 0; kk < 200; kk++) { var x1 = lgx(l1 + kk * u), x2 = lgx(l1 + (kk + 1) * u); if (x1 === null) break; if ((u > 0 && x1 > pw + 2) || (u < 0 && x1 < -2)) break;
+        if (T === "cyclic") { cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, ph); cx.stroke(); }
+        else if (x2 !== null) { var rx = Math.abs(x2 - x1) / 2; cx.beginPath(); cx.ellipse((x1 + x2) / 2, a.y, rx, rx, 0, Math.PI, 2 * Math.PI); cx.stroke(); } }
+    }
+    else if (T === "sine") {
+      var hp = b.x - a.x || 1, amp = (b.y - a.y) / 2, my = (a.y + b.y) / 2; cx.beginPath(); for (var sx2 = 0; sx2 <= pw; sx2 += 2) { var sy2 = my - amp * Math.cos(Math.PI * (sx2 - a.x) / hp); if (sx2) cx.lineTo(sx2, sy2); else cx.moveTo(sx2, sy2); } cx.stroke();
+    }
+    else if (T === "forecast") {
+      cx.setLineDash([5, 4]); ln(a, b); cx.setLineDash([]); cx.beginPath(); cx.arc(b.x, b.y, 4, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.arc(a.x, a.y, 4, 0, Math.PI * 2); cx.fill();
+      var dv = d.pts[1].p - d.pts[0].p, up2 = dv >= 0; lbl("Forecast " + (up2 ? "+" : "") + fmt(dv) + " (" + (dv / d.pts[0].p * 100).toFixed(2) + "%)", b.x + 8, b.y + (up2 ? -14 : 14), up2 ? "#089981" : "#f23645", "#fff");
+    }
+    else if (T === "barspattern" || T === "ghostfeed") {
+      var bs = chart.timeScale().options().barSpacing || 6, bw = Math.max(1, bs * 0.7);
+      if (T === "barspattern") { var R2 = barsIn(d.pts[0].t, d.pts[1].t); cx.setLineDash([3, 3]); cx.lineWidth = 1; ln(a, b); cx.setLineDash([]); if (R2) { var lB = t2l(d.pts[1].t), sh = d.pts[1].p - (raw[R2[0]].open + off); for (i = R2[0]; i <= R2[1]; i++) { var br = raw[i], x = lgx(Math.round(lB) + 1 + i - R2[0]); if (x === null || x > pw + bw) continue; ghostBar(x, br.open + off + sh, br.close + off + sh, br.high + off + sh, br.low + off + sh, bw, br.close >= br.open); } } }
+      else { var prev = null; for (var s = 1; s < d.pts.length; s++) { var q0 = d.pts[s - 1], q1 = d.pts[s], la2 = Math.round(t2l(q0.t)), lb2 = Math.round(t2l(q1.t)); if (lb2 <= la2) continue; for (var li = la2 + 1; li <= lb2; li++) { var fr = (li - la2) / (lb2 - la2), cl = q0.p + (q1.p - q0.p) * fr, op = prev === null ? q0.p : prev, wk = Math.abs(cl - op) * 0.3 + Math.abs(q1.p - q0.p) * 0.02, xx = lgx(li); if (xx !== null) ghostBar(xx, op, cl, Math.max(op, cl) + wk, Math.min(op, cl) - wk, bw, cl >= op); prev = cl; } }
+        cx.setLineDash([2, 3]); cx.lineWidth = 1; cx.strokeStyle = hexA(col, 0.6); poly(S); cx.stroke(); cx.setLineDash([]); }
+    }
+    else if (T === "projection") {
+      poly(S); cx.stroke(); if (C) { var pr = d.pts, E = SP(pr[2].t + (pr[1].t - pr[0].t), pr[2].p + (pr[1].p - pr[0].p)); if (E) { cx.fillStyle = hexA(col, 0.1); cx.fillRect(Math.min(C.x, E.x), Math.min(C.y, E.y), Math.abs(E.x - C.x), Math.abs(E.y - C.y)); cx.setLineDash([4, 4]); cx.strokeRect(Math.min(C.x, E.x), Math.min(C.y, E.y), Math.abs(E.x - C.x), Math.abs(E.y - C.y)); cx.setLineDash([]);
+        lbl("Projection " + fmt(pr[2].p + pr[1].p - pr[0].p) + "  BC/AB " + ratio(pr[0].p, pr[1].p, pr[2].p), Math.min(C.x, E.x), E.y + (E.y < C.y ? -12 : 12), hexA(col, 0.92), "#fff"); } }
+    }
+    else if (T === "avwap") {
+      var st0 = t2l(d.t1); if (st0 === null) return; var i0 = Math.max(0, Math.round(st0)), pv = 0, vv = 0; cx.strokeStyle = d.color || "#ff9800"; cx.lineWidth = d.w || 2; cx.beginPath(); var mv = false;
+      for (i = i0; i < raw.length; i++) { var rb = raw[i], v2 = rb.vol || 1, tp = (rb.high + rb.low + rb.close) / 3 + off; pv += tp * v2; vv += v2; var xx2 = lgx(i), yy2 = p2y(pv / vv); if (xx2 === null || yy2 === null) continue; if (mv) cx.lineTo(xx2, yy2); else { cx.moveTo(xx2, yy2); mv = true; } } cx.stroke();
+      var xa = lgx(i0), ya = p2y(raw[i0] ? raw[i0].low + off : d.p1); if (xa !== null && ya !== null) { cx.beginPath(); cx.arc(xa, ya + 8, 4, 0, Math.PI * 2); cx.fill(); txt("VWAP", xa + 6, ya + 20, cx.strokeStyle); a = { x: xa, y: ya + 8 }; }
+    }
+    else if (T === "fixedvp" || T === "anchoredvp") {
+      var R3 = T === "fixedvp" ? barsIn(d.pts[0].t, d.pts[1].t) : (function () { var z = t2l(d.t1); return z === null ? null : [Math.max(0, Math.round(z)), raw.length - 1]; })(); if (!R3) return;
+      var xL = lgx(R3[0]), xR = lgx(R3[1]); if (xL === null || xR === null) return; vprof(R3[0], R3[1], xL, xR, col); if (!S) a = { x: xL, y: a.y };
+    }
+    else if (T === "highlighter") { cx.lineJoin = "round"; cx.lineCap = "round"; cx.lineWidth = 14; cx.strokeStyle = hexA(d.color || "#fbc02d", 0.35); poly(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; return; }
+    else if (T === "arrowmarker") {
+      var an = Math.atan2(b.y - a.y, b.x - a.x), L2 = Math.hypot(b.x - a.x, b.y - a.y), hw = 5, hh = Math.min(22, L2 * 0.4), hwid = 12, cs2 = Math.cos(an), sn = Math.sin(an), pt = function (u2, v3) { return { x: a.x + u2 * cs2 - v3 * sn, y: a.y + u2 * sn + v3 * cs2 }; };
+      cx.fillStyle = hexA(col, 0.9); poly([pt(0, -hw), pt(L2 - hh, -hw), pt(L2 - hh, -hwid), pt(L2, 0), pt(L2 - hh, hwid), pt(L2 - hh, hw), pt(0, hw)], true); cx.fill();
+    }
+    else if (T === "rotrect") {
+      if (!C) { ln(a, b); } else { var vx = b.x - a.x, vy = b.y - a.y, vl = Math.hypot(vx, vy) || 1, nx = -vy / vl, ny = vx / vl, dist = (C.x - b.x) * nx + (C.y - b.y) * ny, B2 = { x: b.x + nx * dist, y: b.y + ny * dist }, A2 = { x: a.x + nx * dist, y: a.y + ny * dist };
+        cx.fillStyle = hexA(col, 0.14); poly([a, b, B2, A2], true); cx.fill(); cx.stroke(); }
+    }
+    else if (T === "path" || T === "polyline") {
+      if (T === "polyline") { cx.fillStyle = hexA(col, 0.14); poly(S, S.length > 2); if (S.length > 2) cx.fill(); cx.stroke(); }
+      else { poly(S); cx.stroke(); var z1 = S[S.length - 2], z2 = S[S.length - 1], an2 = Math.atan2(z2.y - z1.y, z2.x - z1.x); cx.beginPath(); cx.moveTo(z2.x, z2.y); cx.lineTo(z2.x - 11 * Math.cos(an2 - 0.45), z2.y - 11 * Math.sin(an2 - 0.45)); cx.moveTo(z2.x, z2.y); cx.lineTo(z2.x - 11 * Math.cos(an2 + 0.45), z2.y - 11 * Math.sin(an2 + 0.45)); cx.stroke(); }
+    }
+    else if (T === "arc") {
+      if (!C) { ln(a, b); } else { var ax = a.x, ay = a.y, bx = b.x, by = b.y, cx2 = C.x, cy2 = C.y, D = 2 * (ax * (by - cy2) + bx * (cy2 - ay) + cx2 * (ay - by));
+        if (Math.abs(D) < 1e-6) { ln(a, b); } else { var ux = ((ax * ax + ay * ay) * (by - cy2) + (bx * bx + by * by) * (cy2 - ay) + (cx2 * cx2 + cy2 * cy2) * (ay - by)) / D, uy = ((ax * ax + ay * ay) * (cx2 - bx) + (bx * bx + by * by) * (ax - cx2) + (cx2 * cx2 + cy2 * cy2) * (bx - ax)) / D, rad = Math.hypot(ax - ux, ay - uy), sa = Math.atan2(ay - uy, ax - ux), ea = Math.atan2(by - uy, bx - ux), ca = Math.atan2(cy2 - uy, cx2 - ux);
+          var norm = function (z) { while (z < 0) z += 2 * Math.PI; return z % (2 * Math.PI); }, ccw = !(norm(ca - sa) < norm(ea - sa)); cx.fillStyle = hexA(col, 0.12); cx.beginPath(); cx.arc(ux, uy, rad, sa, ea, ccw); cx.closePath(); cx.fill(); cx.beginPath(); cx.arc(ux, uy, rad, sa, ea, ccw); cx.stroke(); } }
+    }
+    else if (T === "curve") { cx.beginPath(); cx.moveTo(a.x, a.y); if (C) cx.quadraticCurveTo(C.x, C.y, b.x, b.y); else cx.lineTo(b.x, b.y); cx.stroke(); if (on && C) { cx.setLineDash([2, 3]); cx.lineWidth = 1; poly([a, C, b]); cx.stroke(); cx.setLineDash([]); } }
+    else if (T === "dcurve") { cx.beginPath(); cx.moveTo(a.x, a.y); if (S.length > 3) cx.bezierCurveTo(C.x, C.y, S[3].x, S[3].y, b.x, b.y); else if (C) cx.quadraticCurveTo(C.x, C.y, b.x, b.y); else cx.lineTo(b.x, b.y); cx.stroke(); }
+    else if (T === "pricenote") { ln(a, b); cx.beginPath(); cx.arc(a.x, a.y, 3.5, 0, Math.PI * 2); cx.fill(); cx.font = "600 12px 'IBM Plex Mono',monospace"; var tx = fmt(d.pts[0].p), tw = cx.measureText(tx).width + 14; rrect(b.x, b.y - 11, tw, 22, 4); cx.fillStyle = col; cx.fill(); cx.fillStyle = "#fff"; cx.fillText(tx, b.x + 7, b.y + 4); }
+    else if (T === "callout") { cx.lineWidth = 1.5; var bxx = tbox(TL(d), b.x, b.y - 12, hexA(col, 0.95), "#fff"); cx.strokeStyle = col; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x + Math.min(20, bxx.w / 2), b.y + bxx.h - 12); cx.lineTo(b.x + Math.min(36, bxx.w - 4), b.y + bxx.h - 12); cx.closePath(); cx.fillStyle = hexA(col, 0.95); cx.fill(); }
+    else if (T === "anchoredtext") { tbox(TL(d), a.x, a.y - 14, dark() ? "rgba(30,34,45,.92)" : "rgba(255,255,255,.95)", col, col); }
+    else if (T === "comment") { var cb = tbox(TL(d), a.x - 14, a.y - 46 - (TL(d).length - 1) * 17, hexA(col, 0.95), "#fff"); cx.fillStyle = hexA(col, 0.95); cx.beginPath(); cx.moveTo(a.x - 4, a.y - 46 - (TL(d).length - 1) * 17 + cb.h - 1); cx.lineTo(a.x, a.y); cx.lineTo(a.x + 8, a.y - 46 - (TL(d).length - 1) * 17 + cb.h - 1); cx.fill(); }
+    else if (T === "note") { rrect(a.x - 9, a.y - 9, 18, 18, 3); cx.fillStyle = col; cx.fill(); cx.strokeStyle = "#fff"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(a.x - 4, a.y - 3); cx.lineTo(a.x + 4, a.y - 3); cx.moveTo(a.x - 4, a.y + 1); cx.lineTo(a.x + 4, a.y + 1); cx.moveTo(a.x - 4, a.y + 5); cx.lineTo(a.x + 1, a.y + 5); cx.stroke(); if (d.text || on) tbox(TL(d), a.x + 14, a.y - 12, dark() ? "rgba(30,34,45,.95)" : "rgba(255,255,255,.97)", P.ink, P.border); }
+    else if (T === "pin") { cx.fillStyle = col; cx.beginPath(); cx.moveTo(a.x, a.y); cx.bezierCurveTo(a.x - 12, a.y - 14, a.x - 10, a.y - 30, a.x, a.y - 30); cx.bezierCurveTo(a.x + 10, a.y - 30, a.x + 12, a.y - 14, a.x, a.y); cx.fill(); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(a.x, a.y - 20, 4, 0, Math.PI * 2); cx.fill(); if (d.text) tbox(TL(d), a.x + 12, a.y - 44, dark() ? "rgba(30,34,45,.95)" : "rgba(255,255,255,.97)", P.ink, col); }
+    else if (T === "signpost") { cx.lineWidth = 2; ln(a, { x: a.x, y: a.y - 44 }); var sb = tbox(TL(d), a.x - 4, a.y - 70 - (TL(d).length - 1) * 17, col, "#fff"); cx.beginPath(); cx.arc(a.x, a.y, 3, 0, Math.PI * 2); cx.fillStyle = col; cx.fill(); }
+    else if (T === "table") {
+      var rows = (d.text || "Text|Text;Text|Text").split(/;|\n/).map(function (r) { return r.split("|"); }), nc = Math.max.apply(null, rows.map(function (r) { return r.length; })), cw = [];
+      cx.font = "500 13px 'Source Sans 3',Arial,sans-serif"; for (var c3 = 0; c3 < nc; c3++) cw[c3] = Math.max.apply(null, rows.map(function (r) { return cx.measureText((r[c3] || "").trim()).width; })) + 16;
+      var tw2 = cw.reduce(function (s3, x) { return s3 + x; }, 0), th2 = rows.length * 24; cx.fillStyle = dark() ? "rgba(30,34,45,.95)" : "rgba(255,255,255,.97)"; cx.fillRect(a.x, a.y, tw2, th2); cx.strokeStyle = col; cx.lineWidth = 1; cx.strokeRect(a.x, a.y, tw2, th2);
+      rows.forEach(function (r, ri) { var xo = a.x; if (ri) { cx.beginPath(); cx.moveTo(a.x, a.y + ri * 24); cx.lineTo(a.x + tw2, a.y + ri * 24); cx.stroke(); } for (var c4 = 0; c4 < nc; c4++) { if (c4) { cx.beginPath(); cx.moveTo(xo, a.y); cx.lineTo(xo, a.y + th2); cx.stroke(); } cx.fillStyle = ri ? P.ink : col; cx.font = (ri ? "500" : "700") + " 13px 'Source Sans 3',Arial,sans-serif"; cx.fillText((r[c4] || "").trim(), xo + 8, a.y + ri * 24 + 17); xo += cw[c4]; } });
+    }
+    else if (T === "emoji") { cx.font = "28px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "center"; cx.fillStyle = "#000"; cx.fillText(d.ch || "⭐", a.x, a.y + 10); cx.textAlign = "left"; if (on) { cx.lineWidth = 1; cx.setLineDash([3, 2]); cx.strokeStyle = P.sel; cx.strokeRect(a.x - 19, a.y - 19, 38, 38); cx.setLineDash([]); } return; }
+    if (on) { if (S) S.forEach(function (v) { handle(v.x, v.y); }); else handle(a.x, a.y); }
+  }
+  /* generic hit test: replay the drawing on a hidden canvas and ask the canvas if (x,y) is on a stroke, a fill, a label or a box */
+  var HC = document.createElement("canvas").getContext("2d"), HX = 0, HY = 0, HHIT = false, CP = CanvasRenderingContext2D.prototype;
+  Object.getOwnPropertyDescriptor(CP, "lineWidth").set.call(HC, 12); Object.defineProperty(HC, "lineWidth", { get: function () { return 12; }, set: function () {} });
+  HC.setLineDash = function () {}; HC.stroke = function () { if (CP.isPointInStroke.call(this, HX, HY)) HHIT = true; }; HC.fill = function () { if (CP.isPointInPath.call(this, HX, HY)) HHIT = true; };
+  HC.fillRect = HC.strokeRect = function (x, y, w, h) { if (HX >= Math.min(x, x + w) - 4 && HX <= Math.max(x, x + w) + 4 && HY >= Math.min(y, y + h) - 4 && HY <= Math.max(y, y + h) + 4) HHIT = true; };
+  HC.fillText = function (s, x, y) { var w = CP.measureText.call(this, s).width, x0 = this.textAlign === "center" ? x - w / 2 : this.textAlign === "right" ? x - w : x; if (HX >= x0 - 3 && HX <= x0 + w + 3 && HY >= y - 14 && HY <= y + 5) HHIT = true; };
+  function hitGen(d, x, y) {
+    if (d.pts && d.type !== "highlighter") { for (var i = 0; i < d.pts.length; i++) { var v = SP(d.pts[i].t, d.pts[i].p); if (v && Math.hypot(x - v.x, y - v.y) < 7) return "v" + i; } }
+    HX = x; HY = y; HHIT = false; var keep = cx; cx = HC; try { HC.beginPath(); paintN(d, false); } catch (e) {} finally { cx = keep; }
+    return HHIT ? "body" : null;
+  }
   /* toolbar groups and flyout menus */
   var fly = $(".qlc-fly"), flyFor = null, tbar = $(".qlc-tools");
-  function grpTool(g) { var G = GROUPS.filter(function (x) { return x[0] === g; })[0]; var cur = g === "cursor" ? cmode : GSEL[g]; return G[1].some(function (x) { return x[0] === cur; }) ? cur : G[1][0][0]; }
+  function grpTool(g) { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], L = G[1].filter(function (x) { return x[0] !== "#"; }); var cur = g === "cursor" ? cmode : GSEL[g]; return L.some(function (x) { return x[0] === cur; }) ? cur : L[0][0]; }
+  var FAV = []; try { FAV = JSON.parse(store("qlc-fav") || "[]") || []; } catch (e) { FAV = []; }
+  function favRender() {
+    var fb = $(".qlc-favb"); if (!fb) return; FAV = FAV.filter(function (k) { return TNAME[k]; }); fb.hidden = !FAV.length || !!sym.tv;
+    fb.innerHTML = '<span class="qlc-grip" title="Drag">⋮⋮</span>' + FAV.map(function (k) { return '<button type="button" data-favt="' + k + '" title="' + TNAME[k] + '"' + (tool === k || (TGRP[k] === "cursor" && tool === "cursor" && cmode === k) ? ' class="on"' : "") + ">" + svg(k) + "</button>"; }).join("");
+  }
+  function favToggle(k) { var i = FAV.indexOf(k); if (i >= 0) FAV.splice(i, 1); else FAV.push(k); store("qlc-fav", JSON.stringify(FAV)); favRender(); }
   function paintTools() {
     GROUPS.forEach(function (g) {
       var b = root.querySelector('[data-gb="' + g[0] + '"]'); if (!b) return; var tl = grpTool(g[0]);
@@ -1430,7 +1688,7 @@
       b.classList.toggle("on", g[0] === "cursor" ? tool === "cursor" : TGRP[tool] === g[0]);
     });
     root.querySelectorAll("[data-tool1]").forEach(function (b) { b.classList.toggle("on", tool === b.getAttribute("data-tool1")); });
-    toggles();
+    toggles(); favRender();
   }
   function flyClose() { if (!fly.hidden) fly.hidden = true; flyFor = null; }
   function flyOpen(g, btn) {
@@ -1438,17 +1696,27 @@
     if (g === "magnet") html = '<button type="button" data-fm="1"' + (magnet === 1 ? ' class="on"' : "") + ">" + svg("magnet") + "<span>Weak magnet</span></button>" + '<button type="button" data-fm="2"' + (magnet === 2 ? ' class="on"' : "") + ">" + svg("magnet2") + "<span>Strong magnet</span></button>";
     else if (g === "hide") html = '<button type="button" data-fx="hd">' + svg("eye") + "<span>" + (hideAll ? "Show" : "Hide") + " drawings</span></button>" + '<button type="button" data-fx="hi">' + svg("eye") + "<span>Hide / show indicators</span></button>" + '<button type="button" data-fx="ha">' + svg("eye") + "<span>Hide / show all</span></button>";
     else if (g === "rm") html = '<button type="button" data-fx="rd">' + svg("del") + "<span>Remove all drawings (" + drawings.length + ")</span></button>" + '<button type="button" data-fx="ri">' + svg("del") + "<span>Remove all indicators (" + nInd() + ")</span></button>" + '<button type="button" data-fx="ra">' + svg("del") + "<span>Remove drawings and indicators</span></button>";
+    else if (g === "icons") html = '<p>Emojis</p><div class="qlc-icg">' + ICH.map(function (c, i) { return '<button type="button" data-ft="ic' + i + '" title="' + c + '">' + c + "</button>"; }).join("") + "</div>";
     else { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], cur = grpTool(g);
-      html = G[1].map(function (x) { return '<button type="button" data-ft="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + svg(x[0]) + "<span>" + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + "</button>"; }).join(""); }
+      html = G[1].map(function (x) { if (x[0] === "#") return "<p>" + x[1] + "</p>"; var fv = FAV.indexOf(x[0]) >= 0; return '<button type="button" data-ft="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + svg(x[0]) + "<span>" + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + '<i class="qlc-star' + (fv ? " on" : "") + '" data-fav="' + x[0] + '" title="' + (fv ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + "</i></button>"; }).join(""); }
     fly.innerHTML = html; fly.hidden = false;
     var body = $(".qlc-body"), r = btn.getBoundingClientRect(), br = body.getBoundingClientRect(), vert = tbar.offsetHeight > tbar.offsetWidth;
     var L0 = vert ? r.right - br.left + 6 : r.left - br.left, T0 = vert ? r.top - br.top : r.bottom - br.top + 4;
     fly.style.left = Math.max(4, Math.min(L0, br.width - fly.offsetWidth - 4)) + "px"; fly.style.top = Math.max(4, Math.min(T0, br.height - fly.offsetHeight - 4)) + "px";
   }
+  (function () { var fb = $(".qlc-favb"), dg = null;
+    fb.addEventListener("click", function (e) { var b = e.target.closest("[data-favt]"); if (!b) return; e.stopPropagation(); var k = b.getAttribute("data-favt"); setTool(TGRP[k] === "cursor" ? k : (tool === k ? "cursor" : k)); });
+    fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); if (!e.target.closest(".qlc-grip")) return; var r = fb.getBoundingClientRect(), pr = box.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, pr: pr }; try { fb.setPointerCapture(e.pointerId); } catch (x) {} });
+    fb.addEventListener("pointermove", function (e) { if (!dg) return; var L = Math.max(0, Math.min(e.clientX - dg.pr.left - dg.dx, dg.pr.width - fb.offsetWidth)), T = Math.max(0, Math.min(e.clientY - dg.pr.top - dg.dy, dg.pr.height - fb.offsetHeight)); fb.style.left = L + "px"; fb.style.top = T + "px"; fb.style.transform = "none"; });
+    fb.addEventListener("pointerup", function () { if (dg) { dg = null; store("qlc-favpos", fb.style.left + "," + fb.style.top); } });
+    var fp = (store("qlc-favpos") || "").split(","); if (fp.length === 2 && fp[0]) { fb.style.left = fp[0]; fb.style.top = fp[1]; fb.style.transform = "none"; }
+    box.addEventListener("pointerleave", function () { if (mq) { mq = null; dirty = true; } });
+  })();
   root.querySelectorAll("[data-gb]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var g = b.getAttribute("data-gb"), tl = grpTool(g); if (g === "cursor") { setTool(tl); } else setTool(tool === tl ? "cursor" : tl); }); });
   root.querySelectorAll("[data-tool1]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var tl = b.getAttribute("data-tool1"); setTool(tool === tl ? "cursor" : tl); }); });
   root.querySelectorAll("[data-ga]").forEach(function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); flyOpen(b.getAttribute("data-ga"), b.parentNode); }); });
   fly.addEventListener("click", function (e) {
+    var fs = e.target.closest("[data-fav]"); if (fs) { e.stopPropagation(); favToggle(fs.getAttribute("data-fav")); var on = FAV.indexOf(fs.getAttribute("data-fav")) >= 0; fs.classList.toggle("on", on); fs.title = on ? "Remove from favorites" : "Add to favorites"; return; }
     var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
     if (b.hasAttribute("data-ft")) setTool(b.getAttribute("data-ft"));
     else if (b.hasAttribute("data-fm")) { magnet = magLast = +b.getAttribute("data-fm"); store("qlc-mag", magnet); toggles(); }
