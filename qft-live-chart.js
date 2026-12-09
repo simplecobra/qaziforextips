@@ -77,9 +77,9 @@
 
   /* ---------- language (tooltips + labels) ---------- */
   var L = {
-    en: { cursor: "Cursor", trend: "Trend line", hline: "Horizontal line", rect: "Rectangle", fib: "Fib retracement", long: "Long position", short: "Short position", ray: "Ray (extended trend line)", hray: "Horizontal ray", vline: "Vertical line", measure: "Price range / measure", del: "Delete selected (Del)", clear: "Clear all drawings", ind: "Indicators", shot: "Save chart picture", full: "Full screen", live: "LIVE", recon: "Reconnecting…", closed: "Gold closed (weekend)", load: "Loading…", ch24: "24h", tip: "Pick a tool on the left, then click on the chart. Drag a drawing to move it. Right-click the chart for more options.", set: "Chart settings", ctype: "Chart type", undo: "Undo (Ctrl+Z)", redo: "Redo (Ctrl+Y)", magnet: "Magnet: snap to candle open / high / low / close", lockall: "Lock all drawings", hideall: "Hide all drawings" },
-    ur: { cursor: "کرسر", trend: "ٹرینڈ لائن", hline: "ہوریزونٹل لائن", rect: "ریکٹینگل باکس", fib: "فبوناچی ریٹریسمنٹ", long: "لانگ (بائے) پوزیشن", short: "شارٹ (سیل) پوزیشن", ray: "رے (آگے تک جانے والی ٹرینڈ لائن)", hray: "ہوریزونٹل رے", vline: "ورٹیکل لائن", measure: "پرائس رینج ناپیں", del: "منتخب ڈرائنگ ڈیلیٹ کریں", clear: "تمام ڈرائنگ صاف کریں", ind: "انڈیکیٹرز", shot: "چارٹ کی تصویر محفوظ کریں", full: "فل سکرین", live: "لائیو", recon: "دوبارہ کنیکٹ ہو رہا ہے…", closed: "گولڈ مارکیٹ بند (ویک اینڈ)", load: "لوڈ ہو رہا ہے…", ch24: "24 گھنٹے", tip: "بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ڈرائنگ کو کھینچ کر ہلا سکتے ہیں۔" , set: "چارٹ سیٹنگز", ctype: "چارٹ ٹائپ", undo: "واپس (Ctrl+Z)", redo: "دوبارہ (Ctrl+Y)", magnet: "میگنیٹ: کینڈل کے اوپن، ہائی، لو، کلوز پر چپکائیں", lockall: "ساری ڈرائنگ لاک کریں", hideall: "ساری ڈرائنگ چھپائیں" },
-    hi: { cursor: "कर्सर", trend: "ट्रेंड लाइन", hline: "हॉरिज़ॉन्टल लाइन", rect: "रेक्टेंगल", fib: "फिबोनाची रिट्रेसमेंट", long: "लॉन्ग (बाय) पोज़िशन", short: "शॉर्ट (सेल) पोज़िशन", ray: "रे (आगे बढ़ती ट्रेंड लाइन)", hray: "हॉरिज़ॉन्टल रे", vline: "वर्टिकल लाइन", measure: "प्राइस रेंज मापें", del: "चुनी ड्रॉइंग डिलीट करें", clear: "सारी ड्रॉइंग हटाएँ", ind: "इंडिकेटर", shot: "चार्ट की फोटो सेव करें", full: "फुल स्क्रीन", live: "लाइव", recon: "फिर से कनेक्ट हो रहा है…", closed: "गोल्ड मार्केट बंद (वीकेंड)", load: "लोड हो रहा है…", ch24: "24 घंटे", tip: "बाईं ओर से टूल चुनें, फिर चार्ट पर क्लिक करें। ड्रॉइंग को खींचकर हिला सकते हैं।" }
+    en: { cursor: "Cursor", trend: "Trend line", hline: "Horizontal line", rect: "Rectangle", fib: "Fib retracement", long: "Long position", short: "Short position", ray: "Ray (extended trend line)", hray: "Horizontal ray", vline: "Vertical line", measure: "Price range / measure", del: "Delete selected (Del)", clear: "Clear all drawings", ind: "Indicators", shot: "Save chart picture", full: "Full screen", exitfull: "Exit full screen", live: "LIVE", recon: "Reconnecting…", closed: "Gold closed (weekend)", load: "Loading…", ch24: "24h", tip: "Pick a tool on the left, then click on the chart. Drag a drawing to move it. Right-click the chart for more options.", set: "Chart settings", ctype: "Chart type", undo: "Undo (Ctrl+Z)", redo: "Redo (Ctrl+Y)", magnet: "Magnet: snap to candle open / high / low / close", lockall: "Lock all drawings", hideall: "Hide all drawings" },
+    ur: { cursor: "کرسر", trend: "ٹرینڈ لائن", hline: "ہوریزونٹل لائن", rect: "ریکٹینگل باکس", fib: "فبوناچی ریٹریسمنٹ", long: "لانگ (بائے) پوزیشن", short: "شارٹ (سیل) پوزیشن", ray: "رے (آگے تک جانے والی ٹرینڈ لائن)", hray: "ہوریزونٹل رے", vline: "ورٹیکل لائن", measure: "پرائس رینج ناپیں", del: "منتخب ڈرائنگ ڈیلیٹ کریں", clear: "تمام ڈرائنگ صاف کریں", ind: "انڈیکیٹرز", shot: "چارٹ کی تصویر محفوظ کریں", full: "فل سکرین", exitfull: "فل سکرین بند کریں", live: "لائیو", recon: "دوبارہ کنیکٹ ہو رہا ہے…", closed: "گولڈ مارکیٹ بند (ویک اینڈ)", load: "لوڈ ہو رہا ہے…", ch24: "24 گھنٹے", tip: "بائیں طرف سے ٹول چنیں، پھر چارٹ پر کلک کریں۔ ڈرائنگ کو کھینچ کر ہلا سکتے ہیں۔" , set: "چارٹ سیٹنگز", ctype: "چارٹ ٹائپ", undo: "واپس (Ctrl+Z)", redo: "دوبارہ (Ctrl+Y)", magnet: "میگنیٹ: کینڈل کے اوپن، ہائی، لو، کلوز پر چپکائیں", lockall: "ساری ڈرائنگ لاک کریں", hideall: "ساری ڈرائنگ چھپائیں" },
+    hi: { cursor: "कर्सर", trend: "ट्रेंड लाइन", hline: "हॉरिज़ॉन्टल लाइन", rect: "रेक्टेंगल", fib: "फिबोनाची रिट्रेसमेंट", long: "लॉन्ग (बाय) पोज़िशन", short: "शॉर्ट (सेल) पोज़िशन", ray: "रे (आगे बढ़ती ट्रेंड लाइन)", hray: "हॉरिज़ॉन्टल रे", vline: "वर्टिकल लाइन", measure: "प्राइस रेंज मापें", del: "चुनी ड्रॉइंग डिलीट करें", clear: "सारी ड्रॉइंग हटाएँ", ind: "इंडिकेटर", shot: "चार्ट की फोटो सेव करें", full: "फुल स्क्रीन", exitfull: "फुल स्क्रीन बंद करें", live: "लाइव", recon: "फिर से कनेक्ट हो रहा है…", closed: "गोल्ड मार्केट बंद (वीकेंड)", load: "लोड हो रहा है…", ch24: "24 घंटे", tip: "बाईं ओर से टूल चुनें, फिर चार्ट पर क्लिक करें। ड्रॉइंग को खींचकर हिला सकते हैं।" }
   };
   var lang = store("qlc-lang") || "en"; if (!L[lang]) lang = "en";
   function t(k) { return (L[lang] && L[lang][k]) || L.en[k]; }
@@ -307,7 +307,7 @@
       '<div class="qlc-ctw"><button type="button" class="qlc-ctb" data-t="ctype" aria-expanded="false"></button><div class="qlc-ctm" hidden>' +
         CTYPES.map(function (c) { return '<button type="button" data-ct="' + c[0] + '">' + svg(c[0]) + "<span>" + c[1] + "</span></button>"; }).join("") + "</div></div>" +
       '<div class="qlc-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ur">اردو</button><button type="button" data-lang="hi">हिंदी</button></div>' +
-      '<div class="qlc-act"><button type="button" data-act="undo" data-t="undo">' + svg("undo") + '</button><button type="button" data-act="redo" data-t="redo">' + svg("redo") + '</button><button type="button" data-act="set" data-t="set">' + svg("set") + '</button><button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full">' + svg("full") + "</button></div>" +
+      '<div class="qlc-act"><button type="button" data-act="undo" data-t="undo">' + svg("undo") + '</button><button type="button" data-act="redo" data-t="redo">' + svg("redo") + '</button><button type="button" data-act="set" data-t="set">' + svg("set") + '</button><button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full" class="qlc-fsb"><span class="qlc-fst"></span></button></div>' +
     "</div>" +
     '<div class="qlc-quote"><b class="qlc-name"></b><span class="qlc-px">—</span><span class="qlc-ch"></span><span class="qlc-st"><i></i><em></em></span></div>' +
     '<div class="qlc-body">' +
@@ -348,6 +348,7 @@
       ".qlc-ftp.list{display:grid;min-width:170px;padding:4px}.qlc-ftp .row{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:500 13px var(--f-body);padding:8px 10px;border-radius:6px;cursor:pointer;text-align:left}.qlc-ftp .row:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.qlc-ftp .row.on{background:color-mix(in srgb,#2962ff 12%,transparent)}.qlc-ftp .row svg{width:28px;height:14px}.qlc-ftp .row[disabled]{opacity:.4}" +
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:500 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
       ".qlc-edlg textarea{width:100%;box-sizing:border-box;margin-top:10px;font:500 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}" +
+      "#qlc{position:relative}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:600 12.5px/1 var(--f-body);white-space:nowrap}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
@@ -1038,7 +1039,7 @@
   function setLang(l) {
     lang = l; store("qlc-lang", l);
     var SC = { trend: "Alt+T", hline: "Alt+H", hray: "Alt+J", vline: "Alt+V", fib: "Alt+F" };
-    root.querySelectorAll("[data-t]").forEach(function (b) { var k = b.getAttribute("data-t"); b.title = t(k) + (SC[k] ? " (" + SC[k] + ")" : ""); b.setAttribute("aria-label", t(k)); });
+    root.querySelectorAll("[data-t]").forEach(function (b) { var k = b.getAttribute("data-t"); b.title = t(k) + (SC[k] ? " (" + SC[k] + ")" : ""); b.setAttribute("aria-label", t(k)); }); fsLabel();
     root.querySelectorAll("[data-l]").forEach(function (b) { b.textContent = t(b.getAttribute("data-l")); });
     root.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === l); });
     var tip = $(".qlc-tip"); tip.textContent = t("tip"); tip.dir = l === "ur" ? "rtl" : "ltr"; tip.classList.toggle("ur", l === "ur");
@@ -1255,11 +1256,7 @@
     if (el.hasAttribute("data-pcc")) setD(function (x) { if (k === "col") x.color = el.value; else if (k === "fill") { x.fill = el.value; if (x.fo === undefined) x.fo = 0.2; } else x.tc = el.value; });
     else if (el.hasAttribute("data-pop")) setD(function (x) { x.fo = +el.value / 100; if (!x.fill) x.fill = dcol(x); }); });
   document.addEventListener("pointerdown", function (e) { if (!ftp.hidden && !ftp.contains(e.target) && !ftb.contains(e.target)) ftpClose(); });
-  (function () { var dg = null; /* drag the floating toolbar by its grip */
-    ftb.addEventListener("pointerdown", function (e) { if (!e.target.closest(".qlc-fgrip")) return; e.stopPropagation(); var r = ftb.getBoundingClientRect(), br = box.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, br: br }; try { ftb.setPointerCapture(e.pointerId); } catch (x) {} ftpClose(); });
-    ftb.addEventListener("pointermove", function (e) { if (!dg) return; ftb.style.left = Math.max(0, Math.min(e.clientX - dg.br.left - dg.dx, dg.br.width - ftb.offsetWidth)) + "px"; ftb.style.top = Math.max(0, Math.min(e.clientY - dg.br.top - dg.dy, dg.br.height - ftb.offsetHeight)) + "px"; ftb.style.transform = "none"; });
-    ftb.addEventListener("pointerup", function () { if (dg) { dg = null; store("qlc-ftbpos", ftb.style.left + "," + ftb.style.top); } });
-    var fp = (store("qlc-ftbpos") || "").split(","); if (fp.length === 2 && fp[0]) { ftb.style.left = fp[0]; ftb.style.top = fp[1]; ftb.style.transform = "none"; } })();
+  floatBar(ftb, box, "qlc-ftbpos2", ".qlc-fgrip", 0.5, 0.02);
   /* price alerts on line drawings (checked on every price update while the page is open) */
   function lineAt(d, t) { if (d.type === "hline" || d.type === "hray" || d.type === "crossline") return d.p1; if (d.t2 === undefined || d.t2 === d.t1) return d.p1; return d.p1 + (d.p2 - d.p1) * (t - d.t1) / (d.t2 - d.t1); }
   var beepCx = null;
@@ -1446,6 +1443,8 @@
   function iname(k) { var x = IS[k];
     if (EMA[k]) return "EMA " + eLen(k); if (k === "bb") return "BB " + eLen("bb") + " " + x.mult; if (k === "vwap") return "VWAP"; if (k === "pdhl") return "PDH / PDL";
     if (k === "vol") return "Volume"; if (k === "rsi") return "RSI " + eLen("rsi"); return "MACD " + x.fast + " " + x.slow + " " + x.sig; }
+  function fsLabel() { var fs = !!(document.fullscreenElement || document.webkitFullscreenElement), sp = root.querySelector(".qlc-fst"); if (sp) sp.textContent = t(fs ? "exitfull" : "full"); var b = root.querySelector('[data-act="full"]'); if (b) { b.title = t(fs ? "exitfull" : "full"); b.setAttribute("aria-label", b.title); } }
+  document.addEventListener("fullscreenchange", fsLabel); document.addEventListener("webkitfullscreenchange", fsLabel);
   function inames() { root.querySelectorAll("[data-iname]").forEach(function (e) { e.textContent = iname(e.getAttribute("data-iname")); }); }
   function iOn(k) { return ind[k] && !(k === "vwap" && tf[1] >= 86400) && !(k === "pdhl" && tf[1] >= 86400); }
   function ilegUpd(i) {
@@ -2076,12 +2075,24 @@
     var L0 = vert ? r.right - br.left + 6 : r.left - br.left, T0 = vert ? r.top - br.top : r.bottom - br.top + 4;
     fly.style.left = Math.max(4, Math.min(L0, br.width - fly.offsetWidth - 4)) + "px"; fly.style.top = Math.max(4, Math.min(T0, br.height - fly.offsetHeight - 4)) + "px";
   }
-  (function () { var fb = $(".qlc-favb"), dg = null;
+  /* floating bars: drag anywhere inside their area; position kept as a fraction so they stay visible after full screen / resize */
+  function floatBar(el, area, key, grip, fx, fy) {
+    var dg = null, pos = null; try { pos = JSON.parse(store(key) || "null"); } catch (e) { pos = null; } if (!pos || typeof pos.x !== "number") pos = { x: fx, y: fy };
+    function place() { if (el.hidden) return; var aw = area.clientWidth - el.offsetWidth, ah = area.clientHeight - el.offsetHeight; el.style.transform = "none"; el.style.left = Math.max(0, Math.round(Math.max(0, aw) * Math.min(1, Math.max(0, pos.x)))) + "px"; el.style.top = Math.max(0, Math.round(Math.max(0, ah) * Math.min(1, Math.max(0, pos.y)))) + "px"; }
+    el.addEventListener("pointerdown", function (e) { if (!e.target.closest(grip)) return; e.stopPropagation(); e.preventDefault(); var r = el.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top }; try { el.setPointerCapture(e.pointerId); } catch (x) {} if (typeof ftpClose === "function") ftpClose(); });
+    el.addEventListener("pointermove", function (e) { if (!dg) return; var ar = area.getBoundingClientRect(), aw = Math.max(1, area.clientWidth - el.offsetWidth), ah = Math.max(1, area.clientHeight - el.offsetHeight); pos.x = Math.min(1, Math.max(0, (e.clientX - ar.left - dg.dx) / aw)); pos.y = Math.min(1, Math.max(0, (e.clientY - ar.top - dg.dy) / ah)); place(); });
+    function up() { if (dg) { dg = null; store(key, JSON.stringify(pos)); } }
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    try { new ResizeObserver(place).observe(area); new ResizeObserver(place).observe(el); } catch (e) { window.addEventListener("resize", place); }
+    document.addEventListener("fullscreenchange", function () { setTimeout(place, 60); setTimeout(place, 400); });
+    var mo = new MutationObserver(function () { if (!el.hidden) place(); }); mo.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    return place;
+  }
+  (function () { var fb = $(".qlc-favb"); root.appendChild(fb);
     fb.addEventListener("click", function (e) { var b = e.target.closest("[data-favt]"); if (!b) return; e.stopPropagation(); var k = b.getAttribute("data-favt"); setTool(TGRP[k] === "cursor" ? k : (tool === k ? "cursor" : k)); });
-    fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); if (!e.target.closest(".qlc-grip")) return; var r = fb.getBoundingClientRect(), pr = box.getBoundingClientRect(); dg = { dx: e.clientX - r.left, dy: e.clientY - r.top, pr: pr }; try { fb.setPointerCapture(e.pointerId); } catch (x) {} });
-    fb.addEventListener("pointermove", function (e) { if (!dg) return; var L = Math.max(0, Math.min(e.clientX - dg.pr.left - dg.dx, dg.pr.width - fb.offsetWidth)), T = Math.max(0, Math.min(e.clientY - dg.pr.top - dg.dy, dg.pr.height - fb.offsetHeight)); fb.style.left = L + "px"; fb.style.top = T + "px"; fb.style.transform = "none"; });
-    fb.addEventListener("pointerup", function () { if (dg) { dg = null; store("qlc-favpos", fb.style.left + "," + fb.style.top); } });
-    var fp = (store("qlc-favpos") || "").split(","); if (fp.length === 2 && fp[0]) { fb.style.left = fp[0]; fb.style.top = fp[1]; fb.style.transform = "none"; }
+    fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    try { localStorage.removeItem("qlc-favpos"); localStorage.removeItem("qlc-ftbpos"); } catch (e) {}
+    floatBar(fb, root, "qlc-favpos2", ".qlc-grip", 0.5, 0.12);
     box.addEventListener("pointerleave", function () { if (mq) { mq = null; dirty = true; } });
   })();
   root.querySelectorAll("[data-gb]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var g = b.getAttribute("data-gb"), tl = grpTool(g); if (g === "cursor") { setTool(tl); } else setTool(tool === tl ? "cursor" : tl); }); });
