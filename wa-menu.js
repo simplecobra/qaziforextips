@@ -2,7 +2,7 @@
 (function () {
   if (document.getElementById("qftBotLoader")) return;
   var s = document.createElement("script");
-  s.id = "qftBotLoader"; s.src = "qft-bot.js?v=5"; s.defer = true;
+  s.id = "qftBotLoader"; s.src = "qft-bot.js?v=6"; s.defer = true;
   (document.body || document.head).appendChild(s);
   if (!document.getElementById("qftSearchLoader")) {   /* site search button (search.js) */
     var q = document.createElement("script"); q.id = "qftSearchLoader"; q.src = "/search.js?v=1"; q.defer = true;
@@ -28,7 +28,7 @@
   ];
   var css = document.createElement("style");
   css.textContent =
-    ".wam{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:31;width:min(320px,calc(100vw - 36px));" +
+    ".wam{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:31;width:min(320px,calc(100vw - 36px));" +
     "background:var(--surface,#151d30);color:var(--ink,#eef1f7);border:1px solid var(--line,#26304a);border-radius:14px;" +
     "box-shadow:0 18px 50px rgba(0,0,0,.45);padding:14px;font-family:var(--f-body,sans-serif)}" +
     ".wam[hidden]{display:none}" +
@@ -58,4 +58,12 @@
   box.querySelector(".wx").addEventListener("click", function () { close(); btn.focus(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !box.hidden) { close(); btn.focus(); } });
   document.addEventListener("click", function (e) { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) close(); });
+})();
+
+/* WhatsApp button size = AI button size (9 Dec 2026): 52px on desktop, 42px on phones, on every page */
+(function () {
+  var st = document.createElement("style");
+  st.textContent = "a.wa-float#waFloat{width:52px;height:52px;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}a.wa-float#waFloat svg{width:27px;height:27px}" +
+    "@media (max-width:600px){a.wa-float#waFloat{width:42px;height:42px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}a.wa-float#waFloat svg{width:22px;height:22px}#waMenu{bottom:calc(64px + env(safe-area-inset-bottom,0px));right:12px}}";
+  document.head.appendChild(st);
 })();
