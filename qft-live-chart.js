@@ -1522,7 +1522,7 @@
   function stData() { if (!raw.length || sym.tv) return; var D = stData0(); D_last = D; STD.forEach(function (s) { stSet(s, D); }); stLegRender(); stLeg(-1); }
   function stTick() { var now = Date.now(); if (!STD.length || now - stLast < 300 || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
     STD.forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; try { ser.update((pl[4] || "l") === "h" ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
-  function stRebuild() { stSave(); stOverlays(); paneKey = ""; setPanes(); stData(); dirty = true; }
+  function stRebuild() { stSave(); stOverlays(); paneKey = ""; if (raw.length) fullData(); else setPanes(); dirty = true; }
   /* legends: overlay studies under the main legend; pane studies at the top-left of their own pane */
   var sleg = document.createElement("div"); sleg.className = "qlc-ileg qlc-sleg"; lw.appendChild(sleg);
   var pleg = document.createElement("div"); pleg.className = "qlc-plegs"; box.appendChild(pleg);
@@ -1532,7 +1532,7 @@
     sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && s.vis[tfB()] !== false; }).map(legRow).join("");
     pleg.innerHTML = STD.filter(function (s) { return SDEF[s.t].p && stShow(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg" data-pu="' + s.u + '">' + legRow(s) + "</div>"; }).join("") +
       STD.filter(function (s) { return SDEF[s.t].p && s.hid && s.vis[tfB()] !== false; }).map(function (s) { return '<div class="qlc-pl qlc-ileg qlc-plh">' + legRow(s) + "</div>"; }).join("");
-    stLegPos(); }
+    stLegPos(); setTimeout(stLegPos, 80); setTimeout(stLegPos, 480); }
   function stLegPos() { var br = box.getBoundingClientRect(), hid = 0; pleg.querySelectorAll(".qlc-pl").forEach(function (el) { var u = el.getAttribute("data-pu"), o = u && STSER[u]; if (!o) { el.style.top = (paneH() - 24 - 22 * hid++) + "px"; return; } var pn = chart.panes()[o.pane]; if (!pn) return; var he = pn.getHTMLElement && pn.getHTMLElement(); if (!he) return; var r = he.getBoundingClientRect(); el.style.top = (r.top - br.top + 3) + "px"; }); }
   function stLeg(i) { if (i < 0) i = raw.length - 1; root.querySelectorAll("[data-su]").forEach(function (r) { var s = STD.filter(function (x) { return String(x.u) === r.getAttribute("data-su"); })[0], res = s && stRes[s.u]; if (!s || !res) return;
     var v = SDEF[s.t].o.map(function (pl) { var a = res[pl[0]], x = a ? nz(a[i]) : null; if (x === null || !s.pl[pl[0]].on) return ""; var dp = SDEF[s.t].p ? (Math.abs(x) >= 1e5 ? 0 : 2) : DP(); return '<i style="color:' + s.pl[pl[0]].c + '">' + (SDEF[s.t].p && Math.abs(x) >= 1e5 ? fmtV(x) : (+x).toFixed(dp)) + "</i> "; }).join(""), sp = r.querySelector(".v"); if (sp && sp.innerHTML !== v) sp.innerHTML = v; }); }
