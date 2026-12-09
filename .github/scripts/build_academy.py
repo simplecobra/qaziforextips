@@ -113,7 +113,7 @@ def page_head(title, desc, url, robots, ld):
     h = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m.group(1) + desc, h)
     h = re.sub(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url, h)
     h = re.sub(r'<script type="application/ld\+json">.*?</script>', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + "</script>", h, count=1, flags=re.S)
-    return h + CSS + '<style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>\n' + SBJS + "</head>\n<body>\n\n" + hdr + "\n"
+    return h + CSS + '<style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>\n<link rel="manifest" href="academy.webmanifest">\n<link rel="apple-touch-icon" href="img/pwa-192.png">\n' + SBJS + "</head>\n<body>\n\n" + hdr + "\n"
 
 # ---------------- academy.html ----------------
 URL1 = "https://qaziforextips.com/academy.html"

@@ -40,6 +40,18 @@
 .qc-tb button.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .qc-tb .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 @media(max-width:700px){.qc-tb{flex-wrap:nowrap;overflow-x:auto}.qc-tb button span{display:none}.qc-tb [data-a=clear] span{display:inline}}
+.qa-streak{margin:0 0 16px;padding:16px 18px}
+.qs-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.qs-fire{display:flex;align-items:baseline;gap:8px}.qs-fire .qs-ic{font-size:30px;line-height:1}.qs-fire b{font:800 34px/1 var(--f-mono)}.qs-fire span:last-child{font:600 15px var(--f-body);color:var(--muted)}
+.qs-meta{display:flex;gap:14px;font:600 14px var(--f-body);color:var(--muted)}.qs-meta b{color:var(--ink);font-family:var(--f-mono)}
+.qs-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0 8px}
+.qd{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font:600 12px var(--f-body);color:var(--muted)}
+.qd i{display:block;font-style:normal;font-size:18px;min-height:24px;line-height:24px}
+.qd.on{background:rgba(196,145,31,.16);border-color:var(--gold);color:var(--ink)}.qd.today{box-shadow:inset 0 0 0 2px var(--gold)}.qd.we{opacity:.7}
+.qs-msg{margin:4px 0 2px;font-weight:600}.qs-ur{margin:0 0 8px;font-family:var(--f-ur,inherit);direction:rtl;text-align:right;color:var(--muted)}
+.qs-act{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}.qs-note{margin:8px 0 0;font-size:13px}
+.qs-rules{margin:10px 0 0;font-size:14px}.qs-rules summary{cursor:pointer;font-weight:600}.qs-rules ul{margin:8px 0 0 18px;padding:0}
+.qs-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:var(--surface);color:var(--ink);border:2px solid var(--gold);border-radius:14px;padding:14px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:700 16px var(--f-body);max-width:calc(100% - 32px);text-align:center}
 </style>
 <section class="ac"><div class="wrap ac-wide">
   <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
@@ -47,6 +59,27 @@
   <div id="app" hidden>
     <div class="ac-head"><h1 id="hello">Assalam o Alaikum</h1><button class="btn sm" type="button" id="logout">Log out</button></div>
     <div class="ac-stats" id="stats"></div>
+    <div class="ac-card qa-streak" id="streak">
+      <div class="qs-top">
+        <div class="qs-fire"><span class="qs-ic" aria-hidden="true">🔥</span><b id="sNum">0</b><span>day streak</span></div>
+        <div class="qs-meta"><span>Best <b id="sBest">0</b></span><span title="Streak shields: each one saves one missed weekday">🛡️ Shields <b id="sShield">0</b></span></div>
+      </div>
+      <div class="qs-week" id="sWeek" aria-label="This week"></div>
+      <p class="qs-msg" id="sMsg"></p><p class="qs-ur" id="sUr" lang="ur"></p>
+      <div class="qs-act">
+        <button class="btn sm gold" type="button" id="bAlert">🔔 Turn on result alerts</button>
+        <button class="btn sm" type="button" id="bInstall" hidden>📲 Install the app</button>
+        <button class="btn sm" type="button" id="bShare" hidden>📤 Share today's result</button>
+      </div>
+      <p class="ac-muted qs-note" id="sNote" hidden></p>
+      <details class="qs-rules"><summary>How the streak works</summary><ul>
+        <li>Take at least <b>1 chart</b> on a day to keep your streak going.</li>
+        <li><b>Saturday and Sunday never break it</b>, because the market is closed.</li>
+        <li>Every <b>7 days</b> you earn a free 🛡️ shield (keep up to 2). A shield saves your streak if you miss one weekday.</li>
+        <li>Badges at 3, 7, 14, 30, 50 and 100 days. Shields and streaks can never be bought.</li>
+      </ul></details>
+    </div>
+    <div class="qs-toast" id="toast" role="status" hidden></div>
 
     <div class="ac-card" style="margin-top:18px">
       <div class="ac-head" style="margin-bottom:6px"><h2>Today's 3 charts: Gold (XAUUSD)</h2><span class="ac-muted" id="cday"></span></div>
@@ -214,7 +247,7 @@
       if (!ALL.length) { $("trade").hidden = true; setMsg($("cmsg"), "No charts today. Please check back tomorrow."); return; }
       $("cday").textContent = "Charts of " + ALL[0].day;
       var first = 0; for (var i = 0; i < ALL.length; i++) if (!ALL[i].attempt) { first = i; break; }
-      build(); select(first);
+      build(); select(first); paintStreak();
     });
   }
 
@@ -232,6 +265,110 @@
   }
   function loadBoard(){ QA.board($("board"), period, 10); }
 
+  /* ---------- streak, alerts, install, share ---------- */
+  var ST = null, toastT = null, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  function toast(t, ms){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ e.hidden = true; }, ms || 4500); }
+  function note(t){ var e = $("sNote"); e.hidden = !t; e.textContent = t || ""; }
+  function loadStreak(){ return sb.rpc("get_streak").then(function(r){ if (r.error) return null; var old = ST; ST = r.data; paintStreak(); return old; }); }
+  function paintStreak(){
+    var s = ST; if (!s) return;
+    $("sNum").textContent = s.streak; $("sBest").textContent = s.best; $("sShield").textContent = s.shields;
+    $("sWeek").innerHTML = (s.week || []).map(function(w, i){ var t = w.d === s.today;
+      return '<div class="qd' + (w.on ? " on" : "") + (t ? " today" : "") + (i > 4 ? " we" : "") + '"><span>' + DN[i] + '</span><i>' + (w.on ? "🔥" : (i > 4 ? "·" : "")) + "</i></div>"; }).join("");
+    var m, u;
+    if (s.today_done) { m = "✅ Today is done. Come back tomorrow for day " + (s.streak + 1) + "."; u = "آج کا کام ہو گیا۔ کل پھر آئیں اور اسٹریک بڑھائیں۔"; }
+    else if (!s.weekday) { m = "Weekend: the market is closed, so your streak is safe. A chart today still counts."; u = "ویک اینڈ پر اسٹریک نہیں ٹوٹتی۔"; }
+    else if (s.streak > 0) { m = "Take 1 chart today to keep your 🔥 " + s.streak + "-day streak." + (s.shield_needed ? " A shield is covering a missed day." : ""); u = "آج ایک چارٹ لیں اور اپنی اسٹریک بچائیں۔"; }
+    else { m = "Take 1 chart today to start your streak 🔥"; u = "آج ایک چارٹ لیں اور اسٹریک شروع کریں۔"; }
+    $("sMsg").textContent = m; $("sUr").textContent = u;
+    $("bShare").hidden = !ALL.some(function(c){ return c.attempt; });
+  }
+  function afterTrade(){
+    var before = ST; loadStreak().then(function(){
+      if (!before || !ST || before.today_done || !ST.today_done) return;
+      var n = ST.streak, big = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365].indexOf(n) > -1;
+      if (ST.shields > before.shields) toast("🔥 " + n + "-day streak! You earned a free 🛡️ shield.", 6500);
+      else if (big) toast("🎉 " + n + "-day streak! Badge unlocked. Keep going!", 6500);
+      else toast("🔥 Streak " + n + ". See you tomorrow!");
+    });
+  }
+  /* web push */
+  function b64u(x){ var p = "=".repeat((4 - x.length % 4) % 4), b = atob((x + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  var REG = null, isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  function alertBtn(on){ var b = $("bAlert"); b.textContent = on ? "🔔 Alerts are on (tap to turn off)" : "🔔 Turn on result alerts"; b.classList.toggle("gold", !on); b.dataset.on = on ? "1" : ""; }
+  function saveSub(sub){ var j = sub.toJSON(); return sb.rpc("save_push_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); }
+  function pushInit(){
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      $("bAlert").hidden = true;
+      note(isIOS && !standalone ? "iPhone: tap Share → “Add to Home Screen”, open QFT Academy from that icon, then turn on alerts here." : "This browser cannot show alerts. Try Chrome.");
+      return;
+    }
+    navigator.serviceWorker.register("/sw.js").then(function(reg){ REG = reg; return reg.pushManager.getSubscription(); }).then(function(sub){
+      var on = !!sub && Notification.permission === "granted"; alertBtn(on); if (on) saveSub(sub);
+      if (Notification.permission === "denied") note("Alerts are blocked for this site. Allow notifications in your browser settings to turn them on.");
+    }).catch(function(){});
+  }
+  $("bAlert").addEventListener("click", function(){
+    var b = this; if (!REG) return;
+    if (b.dataset.on) { REG.pushManager.getSubscription().then(function(sub){ if (!sub) return alertBtn(false); var ep = sub.endpoint; return sub.unsubscribe().then(function(){ sb.rpc("del_push_sub", { p_endpoint: ep }); alertBtn(false); toast("Alerts turned off."); }); }); return; }
+    b.disabled = true;
+    Notification.requestPermission().then(function(p){
+      if (p !== "granted") { b.disabled = false; note("Alerts were not allowed. You can allow them later in your browser settings."); return; }
+      return sb.rpc("get_push_key").then(function(r){
+        if (r.error || !r.data) throw new Error("no key");
+        return REG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data) });
+      }).then(function(sub){ return saveSub(sub); }).then(function(r){
+        b.disabled = false; if (r && r.error) throw r.error; alertBtn(true); note("");
+        toast("🔔 Alerts on. We will tell you when your trades hit TP or SL, and remind you to keep your streak.", 6500);
+      });
+    }).catch(function(){ b.disabled = false; note("Could not turn on alerts right now. Please try again in a minute."); });
+  });
+  /* install as an app */
+  var DEF = null;
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); DEF = e; $("bInstall").hidden = false; });
+  window.addEventListener("appinstalled", function(){ $("bInstall").hidden = true; toast("📲 QFT Academy is on your home screen."); });
+  if (isIOS && !standalone) $("bInstall").hidden = false;
+  $("bInstall").addEventListener("click", function(){
+    if (DEF) { DEF.prompt(); DEF.userChoice.then(function(){ DEF = null; $("bInstall").hidden = true; }); }
+    else note("iPhone: tap the Share button in Safari, then “Add to Home Screen”.");
+  });
+  /* share card (results in R only, never money) */
+  function shareCard(){
+    var cv = document.createElement("canvas"), W = 1080; cv.width = W; cv.height = W; var g = cv.getContext("2d");
+    var bg = g.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, "#14182a"); bg.addColorStop(1, "#0b0d16"); g.fillStyle = bg; g.fillRect(0, 0, W, W);
+    g.fillStyle = "#c4911f"; g.fillRect(0, 0, W, 10);
+    var day = ALL[0] ? ALL[0].day : "", d = new Date(day + "T00:00:00Z"), dl = isNaN(d) ? day : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    g.textAlign = "center"; g.fillStyle = "#e7b94f"; g.font = "800 64px Arial, sans-serif"; g.fillText("QFT Daily Chart Challenge", W / 2, 230);
+    g.fillStyle = "#c9cede"; g.font = "600 40px Arial, sans-serif"; g.fillText("Gold (XAUUSD) · " + dl, W / 2, 292);
+    var tot = 0, emo = "", tw = 290, gap = 35, x0 = (W - 3 * tw - 2 * gap) / 2;
+    for (var i = 0; i < 3; i++) {
+      var c = ALL[i], a = c && c.attempt, o = a ? a.outcome : "none", col = { tp: "#1f9d55", sl: "#d64545", open: "#2563b8", none: "#3a3f4b" }[o];
+      var x = x0 + i * (tw + gap), y = 360; g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, tw, 330, 28); else g.rect(x, y, tw, 330); g.fill();
+      g.fillStyle = "#fff"; g.font = "700 38px Arial, sans-serif"; g.fillText("Chart " + (i + 1), x + tw / 2, y + 70);
+      g.font = "800 62px Arial, sans-serif"; g.fillText(o === "tp" ? "TP ✓" : o === "sl" ? "SL ✗" : o === "open" ? "Running" : "—", x + tw / 2, y + 175);
+      g.font = "700 40px Arial, sans-serif";
+      if (a) { var p = o === "tp" ? +a.points : o === "sl" ? -1 : 0; tot += p; g.fillText(o === "open" ? a.side.toUpperCase() + " 1:" + (a.tp / a.sl).toFixed(1) : (p >= 0 ? "+" : "") + p.toFixed(1) + "R", x + tw / 2, y + 260); }
+      else g.fillText("Not taken", x + tw / 2, y + 260);
+      emo += { tp: "🟩", sl: "🟥", open: "🟦", none: "⬜" }[o];
+    }
+    g.fillStyle = "#fff"; g.font = "800 58px Arial, sans-serif"; g.fillText((tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  ·  🔥 " + (ST ? ST.streak : 0) + "-day streak", W / 2, 810);
+    g.fillStyle = "#c9cede"; g.font = "600 36px Arial, sans-serif"; g.fillText("Can you read Gold better? 3 free charts every day", W / 2, 900);
+    g.fillStyle = "#e7b94f"; g.font = "700 40px Arial, sans-serif"; g.fillText("qaziforextips.com/academy", W / 2, 965);
+    var text = "QFT Daily Chart · " + dl + "\n" + emo + "  " + (tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  🔥" + (ST ? ST.streak : 0) + "\nCan you read Gold better? 3 free charts every day: https://qaziforextips.com/academy.html";
+    var logo = new Image(); logo.onload = done; logo.onerror = done; logo.src = "/logo.png";
+    function done(){
+      try { if (logo.naturalWidth) g.drawImage(logo, W / 2 - 65, 40, 130, 130); } catch (e) {}
+      cv.toBlob(function(blob){
+        var f = new File([blob], "qft-daily-" + day + ".png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: text }).catch(function(){}); return; }
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+        try { navigator.clipboard.writeText(text); } catch (e) {}
+        toast("Image saved and text copied. Paste it in WhatsApp or Facebook.", 6000);
+      }, "image/png");
+    }
+  }
+  $("bShare").addEventListener("click", shareCard);
+
   document.querySelectorAll(".ac-side button").forEach(function(b){ b.addEventListener("click", function(){
     side = b.dataset.s; document.querySelectorAll(".ac-side button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); relines(); }); });
   $("sl").addEventListener("input", relines); $("tp").addEventListener("input", relines);
@@ -248,7 +385,7 @@
     sb.rpc("submit_attempt", { p_id: C.id, p_side: side, p_sl: sl, p_tp: tp }).then(function(r){
       b.disabled = false;
       if (r.error) return setMsg($("cmsg"), QA.err(r.error));
-      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard();
+      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard(); afterTrade();
     });
   });
   document.querySelectorAll("#btabs button").forEach(function(b){ b.addEventListener("click", function(){
@@ -262,7 +399,7 @@
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
 
   var started = false;
-  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); }
+  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); }
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
