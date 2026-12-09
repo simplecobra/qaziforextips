@@ -155,6 +155,11 @@ def main():
     dj = json.dumps([[r["d"], round(r["t"])] for r in days], separators=(",", ":"))
 
     body = hx.CSS + hx.YR_CSS + f'''<div class="qa"><b class="k">Quick answer</b><p>One tola of pure (999) silver in Pakistan was about <b>{rs(first['t'])}</b> on {fd(fdt)}{f", averaged <b>{rs(y24['t'])}</b> in 2024" if y24 else ""}{f" and <b>{rs(y25['t'])}</b> in 2025" if y25 else ""}, reached a high of <b>{rs(top['t'])}</b> on {fdi(top['d'])} and was <b>{rs(cur)}</b> on {fd(ld)} ({rs(last['g10'])} per 10 gram, {rs(last['kg'])} per kg). Daily rates, month tables and a date lookup are below.</p></div>
+<h2 id="by-year">Silver rate in Pakistan by year and month: quick list</h2>
+<p>Pure (999) silver, average price per tola. Tap a year or month to open its row in the full table.</p>
+<div class="gy-grid">''' + ''.join(f'<a href="#y{y}" class="gy"><b>{y}</b><span>{rs(Y[y]["t"])}</span><span>{rs(Y[y]["lo"]["t"])}–{rs(Y[y]["hi"]["t"])}</span></a>' for y in sorted(Y, reverse=True)) + ''.join(f'<a href="#y{k[:4]}" class="gy"><b>{MON[int(k[5:]) - 1][:3]} {k[:4]}</b><span>{rs(mon[k]["t"])}</span></a>' for k in sorted(dmon, reverse=True)[:12]) + f'''</div>
+<style>.gy-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0 24px}}.gy{{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink)}}.gy b{{font-size:15px}}.gy span{{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}}.gy:hover{{border-color:var(--gold)}}</style>
+<script>(function(){{function go(){{var m=/^#y(\\d{{4}})$/.exec(location.hash);if(!m)return;var b=document.querySelector('button[aria-controls="yr-'+m[1]+'"]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()}}window.addEventListener('hashchange',go);window.addEventListener('load',go)}})();</script>
 <h2 id="lookup">Silver rate on any date</h2>
 <div class="gr-calc" style="border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)"><label for="shD" style="font-weight:600">Pick a date</label>
 <input type="date" id="shD" min="{first['d']}" max="{last['d']}" value="{last['d']}" style="display:block;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
