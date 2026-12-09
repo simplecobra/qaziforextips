@@ -1307,31 +1307,27 @@ function viewLab(){ return `<div><h2>${t("lab_title")}</h2></div>
 window.addEventListener("resize",()=>{ if($("#rpCv")) drawReplay(); });
 
 
-/* ============ LIVE CHART (TradingView Advanced Chart widget) ============ */
-Object.assign(T.en,{lv_tab:"Live chart",lv_fail:"The live chart loads in the installed app. This preview can't load TradingView's chart.",lv_note:"Chart and data by TradingView. Gold Plan levels are shown below the chart."});
-Object.assign(T.ur,{lv_tab:"لائیو چارٹ",lv_fail:"لائیو چارٹ انسٹال شدہ ایپ میں چلے گا۔ یہ پریویو TradingView کا چارٹ لوڈ نہیں کر سکتا۔",lv_note:"چارٹ اور ڈیٹا TradingView کا۔ گولڈ پلان کے لیولز چارٹ کے نیچے ہیں۔"});
-const LV_SYMS=[["OANDA:XAUUSD","Gold"],["OANDA:XAGUSD","Silver"],["TVC:DXY","DXY"],["OANDA:EURUSD","EURUSD"],["OANDA:GBPUSD","GBPUSD"],["OANDA:USDJPY","USDJPY"],["BITSTAMP:BTCUSD","BTC"]];
-const LV_TFS=[["5","M5"],["15","M15"],["60","H1"],["240","H4"],["D","D1"]];
-const LIVE=Object.assign({sym:"OANDA:XAUUSD",tf:"15"},store.get("live",{}));
+/* ============ LIVE CHART (our own chart: unlimited drawings + indicators; live-chart-embed.html) ============ */
+Object.assign(T.en,{lv_tab:"Live chart",lv_fail:"The live chart could not load. Check your internet connection and try again.",lv_note:"Qazi Forex Tips chart: unlimited drawings and all indicators together. Data: Binance (gold, crypto) and Deriv (forex, metals, indices) public feeds; DXY by TradingView. Gold Plan levels are shown below the chart."});
+Object.assign(T.ur,{lv_tab:"لائیو چارٹ",lv_fail:"لائیو چارٹ لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔",lv_note:"قاضی فاریکس ٹپس کا چارٹ: ڈرائنگ کی کوئی حد نہیں اور تمام انڈیکیٹرز ایک ساتھ۔ ڈیٹا: گولڈ اور کرپٹو کے لیے Binance، فاریکس، میٹلز اور انڈیکس کے لیے Deriv؛ DXY کا چارٹ TradingView کا۔ گولڈ پلان کے لیولز چارٹ کے نیچے ہیں۔"});
+const LV_SYMS=[["XAUUSD","Gold"],["XAGUSD","Silver"],["DXY","DXY"],["EURUSD","EURUSD"],["GBPUSD","GBPUSD"],["USDJPY","USDJPY"],["BTCUSD","BTC"]];
+const LV_TFS=[["5m","M5"],["15m","M15"],["1h","H1"],["4h","H4"],["1d","D1"]];
+const LIVE=Object.assign({sym:"XAUUSD",tf:"15m"},store.get("live",{}));
+{ const OLD={"OANDA:XAUUSD":"XAUUSD","OANDA:XAGUSD":"XAGUSD","TVC:DXY":"DXY","OANDA:EURUSD":"EURUSD","OANDA:GBPUSD":"GBPUSD","OANDA:USDJPY":"USDJPY","BITSTAMP:BTCUSD":"BTCUSD"}, OTF={"5":"5m","15":"15m","60":"1h","240":"4h","D":"1d"}; if(OLD[LIVE.sym]) LIVE.sym=OLD[LIVE.sym]; if(OTF[LIVE.tf]) LIVE.tf=OTF[LIVE.tf]; }
 function liveView(){ const p=S.plan;
  return `<div class="chips" role="group">${LV_SYMS.map(([v,l])=>`<button type="button" class="chip" data-lsym="${v}" aria-pressed="${LIVE.sym===v}">${l}</button>`).join("")}</div>
   <div class="chips" role="group">${LV_TFS.map(([v,l])=>`<button type="button" class="chip" data-ltf="${v}" aria-pressed="${LIVE.tf===v}">${l}</button>`).join("")}</div>
   <div id="tvBox" style="height:62vh;min-height:360px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);position:relative"></div>
-  ${LIVE.sym==="OANDA:XAUUSD"&&p?`<div class="lvls" dir="ltr">${(p.levels||[]).map(l=>`<div class="lv ${/^R/.test(l.n)?"r":/^S/.test(l.n)?"s":"p"}"><span>${esc(l.n)}</span><b>${esc(l.p)}</b></div>`).join("")}</div>`:""}
+  ${LIVE.sym==="XAUUSD"&&p?`<div class="lvls" dir="ltr">${(p.levels||[]).map(l=>`<div class="lv ${/^R/.test(l.n)?"r":/^S/.test(l.n)?"s":"p"}"><span>${esc(l.n)}</span><b>${esc(l.p)}</b></div>`).join("")}</div>`:""}
   <p class="small muted" style="margin:0">${t("lv_note")}</p>`; }
 function mountLive(){ const box=$("#tvBox"); if(!box) return; box.innerHTML="";
  const dark=document.documentElement.getAttribute("data-theme")!=="light" && !(S.theme==="system"&&matchMedia("(prefers-color-scheme: light)").matches);
- const c=document.createElement("div"); c.className="tradingview-widget-container"; c.style.cssText="height:100%;width:100%";
- const w=document.createElement("div"); w.className="tradingview-widget-container__widget"; w.style.cssText="height:calc(100% - 32px);width:100%";
- const cr=document.createElement("div"); cr.className="tradingview-widget-copyright small"; cr.style.cssText="line-height:32px;text-align:center";
- const nm=(LV_SYMS.find(x=>x[0]===LIVE.sym)||[0,LIVE.sym])[1];
- cr.innerHTML=`<a href="https://www.tradingview.com/symbols/${LIVE.sym.replace(":","-")}/" rel="noopener nofollow" target="_blank">${esc(nm)} chart</a> by TradingView`;
- const sc=document.createElement("script"); sc.async=true; sc.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
- sc.innerHTML=JSON.stringify({autosize:true,symbol:LIVE.sym,interval:LIVE.tf,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"Etc/UTC",theme:dark?"dark":"light",style:"1",locale:"en",
-  backgroundColor:dark?"rgba(21,29,48,1)":"rgba(255,255,255,1)",withdateranges:true,hide_side_toolbar:false,allow_symbol_change:true,save_image:false,calendar:false,
-  studies:["MAExp@tv-basicstudies","RSI@tv-basicstudies"],support_host:"https://www.tradingview.com"});
+ const lg=(typeof S!=="undefined"&&S.lang==="ur")?"ur":"en";
+ const f=document.createElement("iframe"); f.title="Live chart"; f.loading="eager"; f.allow="fullscreen; clipboard-write"; f.allowFullscreen=true;
+ f.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--surface)";
+ f.src="live-chart-embed.html?symbol="+encodeURIComponent(LIVE.sym)+"&tf="+encodeURIComponent(LIVE.tf)+"&theme="+(dark?"dark":"light")+"&lang="+lg;
  const fail=()=>{ if(box.querySelector(".lv-fail")) return; const d=document.createElement("div"); d.className="empty lv-fail"; d.style.cssText="position:absolute;inset:0;display:grid;place-items:center;padding:20px"; d.textContent=t("lv_fail"); box.appendChild(d); };
- sc.onerror=fail; c.append(w,cr,sc); box.appendChild(c); setTimeout(()=>{ if($("#tvBox")===box && !box.querySelector("iframe")) fail(); },8000); }
+ f.onerror=fail; box.appendChild(f); }
 function bindLive(m){ m.querySelectorAll("[data-lsym]").forEach(b=>b.onclick=()=>{ LIVE.sym=b.dataset.lsym; store.set("live",LIVE); render(); });
  m.querySelectorAll("[data-ltf]").forEach(b=>b.onclick=()=>{ LIVE.tf=b.dataset.ltf; store.set("live",LIVE); render(); }); if($("#tvBox")) mountLive(); }
 /* ============ RENDER & EVENTS ============ */
