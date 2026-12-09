@@ -969,13 +969,23 @@
       else if (a === "shot") { shot(); }
     });
   });
-  function shot() {
+  var LOGO = new Image(); LOGO.src = "/logo-128.webp";
+  function shot() { /* chart + drawings + a branded footer: logo, name, website, symbol, time */
     sel = -1; render();
-    var c = chart.takeScreenshot(true, false), g = c.getContext("2d"), s = c.width / box.clientWidth;
-    g.drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
-    g.font = "700 " + Math.round(14 * s) + "px 'Source Sans 3',Arial"; g.fillStyle = dark() ? "rgba(231,185,79,.9)" : "rgba(122,20,38,.9)";
-    g.fillText(sym.id + " " + tf[2] + " · " + new Date().toLocaleString("en-GB", { timeZone: tz }) + " · qaziforextips.com", 10 * s, (paneH() - 10) * s);
-    var a = document.createElement("a"); a.download = "qft-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = c.toDataURL("image/png"); a.click();
+    var c = chart.takeScreenshot(true, false), s = c.width / box.clientWidth;
+    c.getContext("2d").drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
+    var fh = Math.round(58 * s), o = document.createElement("canvas"); o.width = c.width; o.height = c.height + fh;
+    var g = o.getContext("2d"); g.drawImage(c, 0, 0);
+    var y0 = c.height, gr = g.createLinearGradient(0, y0, o.width, y0); gr.addColorStop(0, "#5a0e1c"); gr.addColorStop(1, "#8e1a30");
+    g.fillStyle = gr; g.fillRect(0, y0, o.width, fh); g.fillStyle = "#d8b45a"; g.fillRect(0, y0, o.width, Math.max(2, Math.round(2 * s)));
+    var ls = Math.round(42 * s), lx = Math.round(10 * s), ly = y0 + Math.round((fh - ls) / 2) + Math.round(1 * s);
+    if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(lx + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, lx, ly, ls, ls); g.restore(); }
+    var tx = lx + ls + Math.round(10 * s); g.textBaseline = "middle"; g.textAlign = "left";
+    g.fillStyle = "#ffffff"; g.font = "800 " + Math.round(18 * s) + "px 'Saira Condensed','Source Sans 3',Arial"; g.fillText("QAZI FOREX TIPS", tx, y0 + fh * 0.36);
+    g.fillStyle = "#f3dc8a"; g.font = "600 " + Math.round(13 * s) + "px 'Source Sans 3',Arial"; g.fillText("qaziforextips.com · Free live charts, courses & tools", tx, y0 + fh * 0.7);
+    g.textAlign = "right"; g.fillStyle = "#ffffff"; g.font = "700 " + Math.round(15 * s) + "px 'Source Sans 3',Arial"; g.fillText(sym.id.replace("SPOT", "") + " · " + tf[2], o.width - Math.round(12 * s), y0 + fh * 0.36);
+    g.fillStyle = "#f3dc8a"; g.font = "600 " + Math.round(12 * s) + "px 'Source Sans 3',Arial"; g.fillText(new Date().toLocaleString("en-GB", { timeZone: tz }) + (tz === "Asia/Karachi" ? " PKT" : ""), o.width - Math.round(12 * s), y0 + fh * 0.7);
+    var a = document.createElement("a"); a.download = "qaziforextips-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = o.toDataURL("image/png"); a.click();
   }
 
   /* ---------- candle countdown ---------- */
