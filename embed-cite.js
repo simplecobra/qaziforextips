@@ -8,12 +8,13 @@
   var url = box.getAttribute('data-url') || location.href.split('#')[0].split('?')[0];
   var SITE = 'https://qaziforextips.com/';
   var heights = { gold: 290, silver: 290, nisab: 290, dollar: 290 };
+  var ANCHOR = { gold: 'gold rate in Pakistan', silver: 'silver rate in Pakistan', nisab: 'zakat nisab rate in Pakistan', dollar: 'dollar rate in Pakistan' };
   var $ = function (id) { return document.getElementById(id); };
 
   function code(theme) {
     var src = SITE + 'embed/rates.html?w=' + w + (theme === 'dark' ? '&theme=dark' : '');
     return '<iframe src="' + src + '" width="100%" height="' + heights[w] + '" style="border:0;max-width:420px" loading="lazy" title="' + title + '"></iframe>\n' +
-      '<p style="font:12px Arial,sans-serif;margin:4px 0 0">Live rate by <a href="' + url + '">Qazi Forex Tips</a></p>';
+      '<p style="font:12px Arial,sans-serif;margin:4px 0 0">Live <a href="' + url + '">' + ANCHOR[w] + '</a> by Qazi Forex Tips</p>';
   }
   function update() {
     var th = $('qsTheme').value;
