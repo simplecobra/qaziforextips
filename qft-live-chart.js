@@ -275,7 +275,7 @@
         [["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
           return "<p>" + g[1] + "</p><div>" + TFS.filter(function (x) { return x[6] === g[0]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") + "</div>"; }).join("") +
         "</div></div></div>" +
-      '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><span data-l="ind"></span> ▾</button><div class="qlc-indm" hidden>' +
+      '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><i class="qlc-fx">ƒx</i> <span data-l="ind"></span></button><div class="qlc-indm" hidden>' +
         ["ema20", "ema50", "ema200", "bb", "vwap", "pdhl", "vol", "rsi", "macd"].map(function (x) { return '<div class="qlc-ir"><label><input type="checkbox" data-ind="' + x + '"> <span data-iname="' + x + '"></span></label><button type="button" data-iset="' + x + '" title="Settings" aria-label="Indicator settings">⚙</button></div>'; }).join("") +
       "</div></div>" +
       '<div class="qlc-ctw"><button type="button" class="qlc-ctb" data-t="ctype" aria-expanded="false"></button><div class="qlc-ctm" hidden>' +
@@ -303,6 +303,15 @@
     st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:18px;height:18px}.qlc-grip{cursor:grab;color:var(--muted);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}" +
       ".qlc-fly .qlc-star{display:grid;place-items:center;width:20px;height:20px;margin-left:6px;opacity:0;color:var(--muted);font-style:normal}.qlc-fly button:hover .qlc-star{opacity:.7}.qlc-fly .qlc-star:hover{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on svg{fill:#f5a623}#qlc .qlc-fly .qlc-star svg{width:15px;height:15px}" +
       ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
+      ".qlc-sbox{width:min(780px,100%);height:min(86vh,600px);grid-template-rows:auto auto 1fr}.qlc-ssearch{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}.qlc-ssearch svg{width:18px;height:18px;color:var(--muted);flex:none}.qlc-ssearch input{flex:1;border:0;background:transparent;color:var(--ink);font:500 15px var(--f-body);outline:0;padding:4px 0}" +
+      ".qlc-smain{display:grid;grid-template-columns:190px 1fr;min-height:0}.qlc-snav{border-right:1px solid var(--line);padding:8px;overflow-y:auto;display:grid;align-content:start;gap:1px}.qlc-snav p{margin:10px 8px 4px;font:600 10.5px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted)}" +
+      ".qlc-snav button{display:flex;align-items:center;gap:8px;text-align:left;font:500 14px/1 var(--f-body);color:var(--ink);background:none;border:0;border-radius:7px;padding:9px 10px;cursor:pointer}.qlc-snav button:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.qlc-snav button.on{background:color-mix(in srgb,var(--gold) 20%,transparent);font-weight:600}.qlc-snav svg{width:16px;height:16px}.qlc-snav button span{flex:1}" +
+      ".qlc-slist{display:grid;grid-template-rows:auto 1fr;min-height:0}.qlc-shead{padding:8px 16px 6px 46px;font:600 10.5px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}.qlc-srows{overflow-y:auto;padding:4px 6px}" +
+      ".qlc-srow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;font:500 14px/1.2 var(--f-body);color:var(--ink)}.qlc-srow:hover,.qlc-srow:focus{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:0}.qlc-srow span{flex:1}.qlc-srow b{font:600 11px var(--f-mono);color:var(--gold-t,var(--gold));border:1px solid var(--gold);border-radius:9px;padding:1px 7px}.qlc-srow.added{background:color-mix(in srgb,#089981 22%,transparent)}" +
+      ".qlc-sstar{display:grid;place-items:center;width:20px;height:20px;color:var(--muted);opacity:.35;font-style:normal}.qlc-srow:hover .qlc-sstar{opacity:.8}.qlc-sstar.on{opacity:1;color:#f5a623}.qlc-sstar.on svg{fill:#f5a623}.qlc-sstar svg{width:16px;height:16px}.qlc-snone{padding:18px;color:var(--muted);font-size:14px}" +
+      ".qlc-ebox{width:min(460px,100%);grid-template-rows:auto auto 1fr auto}.qlc-htabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}.qlc-htabs button{font:600 14px var(--f-body);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:11px 10px;cursor:pointer}.qlc-htabs button.on{color:var(--ink);border-bottom-color:var(--ink)}.qlc-ebox .qlc-dpane{min-height:220px}" +
+      ".qlc-plegs{position:absolute;left:0;top:0;width:0;height:0;z-index:4}.qlc-pl{position:absolute;left:10px;white-space:nowrap}.qlc-sleg{margin-top:1px}.qlc-ileg .r button[data-sa=more]{font-size:15px}" +
+      "@media(max-width:600px){.qlc-smain{grid-template-columns:1fr}.qlc-snav{grid-auto-flow:column;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.qlc-snav p{display:none}.qlc-snav button{white-space:nowrap}}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
@@ -491,7 +500,8 @@
   function histC(h, prev) { var M = IS.macd; return h >= 0 ? (prev !== null && h < prev ? hexA(M.hup, .45) : M.hup) : (prev !== null && h > prev ? hexA(M.hdn, .45) : M.hdn); }
   var paneKey = "";
   function setPanes() {
-    var k = (ind.rsi ? "r" : "") + (ind.macd ? "m" : "") + JSON.stringify([IS.rsi, IS.macd, SID()]); if (k === paneKey) return; paneKey = k;
+    var k = (ind.rsi ? "r" : "") + (ind.macd ? "m" : "") + JSON.stringify([IS.rsi, IS.macd, SID()]) + stPaneKey(); if (k === paneKey) return; paneKey = k;
+    stDropSeries(true);
     if (rs) { chart.removeSeries(rs); rs = null; }
     if (mc) { chart.removeSeries(mc.h); chart.removeSeries(mc.m); chart.removeSeries(mc.s); mc = null; }
     try { while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1); } catch (e) {}
@@ -508,7 +518,9 @@
       mc = { h: chart.addSeries(LC.HistogramSeries, mv0, pi),
              m: chart.addSeries(LC.LineSeries, Object.assign({ color: IS.macd.mcol, lineWidth: 1.5, crosshairMarkerVisible: false }, mv0), pi),
              s: chart.addSeries(LC.LineSeries, Object.assign({ color: IS.macd.scol, lineWidth: 1.5, crosshairMarkerVisible: false }, mv0), pi) };
+      pi++;
     }
+    pi = stMakePanes(pi);
     function hts() { var ps = chart.panes(), n = ps.length - 1; if (!n) return; try { ps[0].setStretchFactor(Math.max(1.5, (1 - 0.2 * n) / 0.2)); for (var i = 1; i < ps.length; i++) ps[i].setStretchFactor(1); } catch (e) { var h = Math.max(90, Math.round(box.clientHeight * 0.18)); for (var j = 1; j < ps.length; j++) ps[j].setHeight(h); } }
     hts(); setTimeout(hts, 50); setTimeout(hts, 400);
   }
@@ -544,7 +556,7 @@
     setPanes(); setPdhl();
     if (mc) { var md = macdAll(); mdArr = md; var hd = [], ml = [], sl = []; md.forEach(function (v, i) { var t0 = raw[i].time; hd.push({ time: t0, value: v[2], color: histC(v[2], i ? md[i - 1][2] : null) }); ml.push({ time: t0, value: v[0] }); sl.push({ time: t0, value: v[1] }); }); mc.h.setData(hd); mc.m.setData(ml); mc.s.setData(sl); }
     if (rs) { rsiAll(); rs.setData(raw.map(function (b, i) { return rsiArr[i] === null ? { time: b.time } : { time: b.time, value: rsiArr[i] }; })); }
-    showLegend(); dirty = true;
+    stData(); showLegend(); dirty = true;
   }
   function lastUpdate() {
     var b = raw[raw.length - 1]; if (!b) return;
@@ -554,6 +566,7 @@
     if (ind.bb) { var bv = bbAt(raw.length - 1); if (bv) { bbS.u.update({ time: b.time, value: bv[0] }); bbS.m.update({ time: b.time, value: bv[1] }); bbS.l.update({ time: b.time, value: bv[2] }); } }
     if (ind.vwap && vwCum.length) { var w = vwapLast(); if (w !== null) { vwS.update({ time: b.time, value: w }); vwArr[raw.length - 1] = w; } }
     if (mc && mcSt.length) { var mv = macdLast(); if (mv) { var ph = mcSt.length > 1 ? null : null; mc.h.update({ time: b.time, value: mv[2], color: histC(mv[2], mdArr[raw.length - 2] ? mdArr[raw.length - 2][2] : null) }); mdArr[raw.length - 1] = mv; mc.m.update({ time: b.time, value: mv[0] }); mc.s.update({ time: b.time, value: mv[1] }); } }
+    stTick();
   }
 
   /* ---------- quote, legend, status ---------- */
@@ -584,7 +597,7 @@
       (SET.slOhlc ? "O <i>" + fmt(o) + "</i> H <i>" + fmt(h) + "</i> L <i>" + fmt(l) + "</i> C <i class=\"" + cl + "\">" + fmt(c) + "</i> " : "") +
       (SET.slChg ? "<i class=\"" + cl + "\">" + (d >= 0 ? "+" : "") + fmt(d) + " (" + (o ? (d / o * 100).toFixed(2) : "0.00") + "%)</i> " : "") +
       (SET.slVol && vb ? "Vol <i>" + fmtV(vb.vol || 0) + "</i>" : "");
-    legend.innerHTML = html; legend.hidden = !html; ilegUpd(rb ? raw.indexOf(rb) : raw.length - 1);
+    legend.innerHTML = html; legend.hidden = !html; var li0 = rb ? raw.indexOf(rb) : raw.length - 1; ilegUpd(li0); stLeg(li0);
   }
 
   var hover = false;
@@ -1031,7 +1044,7 @@
     }).catch(function () {});
   }
   var indb = $(".qlc-indb"), indm = $(".qlc-indm");
-  indb.addEventListener("click", function (e) { e.stopPropagation(); indm.hidden = !indm.hidden; indb.setAttribute("aria-expanded", !indm.hidden); });
+  indb.addEventListener("click", function (e) { e.stopPropagation(); indm.hidden = true; sdOpenList(); });
   document.addEventListener("click", function (e) { if (!indm.hidden && !indm.contains(e.target)) { indm.hidden = true; indb.setAttribute("aria-expanded", "false"); } });
   root.querySelectorAll("[data-ind]").forEach(function (c) { var k = c.getAttribute("data-ind"); c.checked = ind[k]; c.addEventListener("change", function () { ind[k] = c.checked; store("qlc-ind", JSON.stringify(ind)); fullData(); }); });
   root.querySelectorAll("[data-act]").forEach(function (b) {
@@ -1158,9 +1171,9 @@
   /* right-click menus like TradingView: chart, drawing, price scale and time scale */
   var cm = $(".qlc-cm"), cmPrice = null, cmHit = null, cmT = null, clip = null, vlock = null;
   function cmClose() { if (!cm.hidden) cm.hidden = true; }
-  function nInd() { return Object.keys(ind).filter(function (k) { return ind[k]; }).length; }
+  function nInd() { return Object.keys(ind).filter(function (k) { return ind[k]; }).length + STD.length; }
   function rmDrawings() { if (drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); dirty = true; } }
-  function rmIndicators() { Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
+  function rmIndicators() { STD.length = 0; stRebuild(); Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
   function paste() { if (!clip) return; snap(); var c2 = JSON.parse(clip), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); drawings.push(c2); sel = drawings.length - 1; clip = JSON.stringify(c2); saveDrawings(); dirty = true; }
   function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); }
   function cmShow(it, q) {
@@ -1198,6 +1211,7 @@
   });
   cm.addEventListener("click", function (e) {
     var b = e.target.closest("[data-cm]"); if (!b) return; var a = b.getAttribute("data-cm"); cmClose();
+    if (a.indexOf("st_") === 0 && stMenuFor) { stAct(a.slice(3), stMenuFor); stMenuFor = null; return; }
     if (a === "reset") resetView();
     else if (a === "ps_reset") resetScales();
     else if (a === "ps_auto") { var ps = chart.priceScale(SID()); ps.applyOptions({ autoScale: !ps.options().autoScale }); }
@@ -1371,6 +1385,233 @@
     else if (el.hasAttribute("data-ivis")) { x.hid = !el.checked; iApply(); } });
   document.addEventListener("keydown", function (e) { if (!idlg.hidden && e.key === "Escape") iClose(false); });
   inames();
+  /* ---------- Indicators, metrics & strategies (TradingView-style): unlimited indicators, many copies of each ---------- */
+  var SRC = [["close", "close"], ["open", "open"], ["high", "high"], ["low", "low"], ["hl2", "hl2"], ["hlc3", "hlc3"], ["ohlc4", "ohlc4"]];
+  function nz(v) { return v === null || v === undefined || isNaN(v) ? null : v; }
+  function A_sma(a, n) { var o = [], s = 0, c = 0, q = []; for (var i = 0; i < a.length; i++) { var v = a[i]; q.push(v); if (v !== null) { s += v; c++; } if (q.length > n) { var r = q.shift(); if (r !== null) { s -= r; c--; } } o.push(q.length === n && c === n ? s / n : null); } return o; }
+  function A_ema(a, n, k) { var o = [], e = null, al = k || 2 / (n + 1), seed = [], i; for (i = 0; i < a.length; i++) { var v = a[i]; if (v === null) { o.push(e === null ? null : e); continue; } if (e === null) { seed.push(v); if (seed.length === n) { e = seed.reduce(function (x, y) { return x + y; }, 0) / n; o.push(e); } else o.push(null); } else { e = (v - e) * al + e; o.push(e); } } return o; }
+  function A_rma(a, n) { return A_ema(a, n, 1 / n); }
+  function A_wma(a, n) { var o = [], d = n * (n + 1) / 2; for (var i = 0; i < a.length; i++) { if (i < n - 1) { o.push(null); continue; } var s = 0, ok = true; for (var j = 0; j < n; j++) { var v = a[i - n + 1 + j]; if (v === null) { ok = false; break; } s += v * (j + 1); } o.push(ok ? s / d : null); } return o; }
+  function A_std(a, n) { var m = A_sma(a, n); return a.map(function (v, i) { if (m[i] === null) return null; var s = 0; for (var j = i - n + 1; j <= i; j++) s += (a[j] - m[i]) * (a[j] - m[i]); return Math.sqrt(s / n); }); }
+  function A_hi(a, n) { return a.map(function (v, i) { if (i < n - 1) return null; var m = -Infinity; for (var j = i - n + 1; j <= i; j++) m = Math.max(m, a[j]); return m; }); }
+  function A_lo(a, n) { return a.map(function (v, i) { if (i < n - 1) return null; var m = Infinity; for (var j = i - n + 1; j <= i; j++) m = Math.min(m, a[j]); return m; }); }
+  function A_op(a, b, f) { return a.map(function (v, i) { return v === null || b[i] === null || b[i] === undefined ? null : f(v, b[i]); }); }
+  function A_sum(a, n) { return A_sma(a, n).map(function (v) { return v === null ? null : v * n; }); }
+  function A_shift(a, k) { return a.map(function (v, i) { var j = i - k; return j >= 0 && j < a.length ? a[j] : null; }); }
+  function A_linreg(a, n) { return a.map(function (v, i) { if (i < n - 1) return null; var sx = 0, sy = 0, sxy = 0, sxx = 0; for (var j = 0; j < n; j++) { var y = a[i - n + 1 + j]; if (y === null) return null; sx += j; sy += y; sxy += j * y; sxx += j * j; } var sl = (n * sxy - sx * sy) / (n * sxx - sx * sx), ic = (sy - sl * sx) / n; return ic + sl * (n - 1); }); }
+  function A_rsi(a, n) { var up = [null], dn = [null]; for (var i = 1; i < a.length; i++) { var d = a[i] - a[i - 1]; up.push(Math.max(d, 0)); dn.push(Math.max(-d, 0)); } var u = A_rma(up.slice(1), n), w = A_rma(dn.slice(1), n); return [null].concat(u.map(function (x, i) { return x === null ? null : w[i] === 0 ? 100 : x === 0 ? 0 : 100 - 100 / (1 + x / w[i]); })); }
+  function A_tr(D) { return D.H.map(function (h, i) { return i ? Math.max(h - D.L[i], Math.abs(h - D.C[i - 1]), Math.abs(D.L[i] - D.C[i - 1])) : h - D.L[i]; }); }
+  function A_stoch(c, h, l, n) { var hh = A_hi(h, n), ll = A_lo(l, n); return c.map(function (v, i) { return hh[i] === null ? null : hh[i] === ll[i] ? 50 : 100 * (v - ll[i]) / (hh[i] - ll[i]); }); }
+  function A_dmi(D, n, m) { var pd = [0], md = [0]; for (var i = 1; i < D.H.length; i++) { var u = D.H[i] - D.H[i - 1], d = D.L[i - 1] - D.L[i]; pd.push(u > d && u > 0 ? u : 0); md.push(d > u && d > 0 ? d : 0); } var tr = A_rma(A_tr(D), n), p = A_rma(pd, n), q = A_rma(md, n), P1 = p.map(function (v, i) { return v === null || !tr[i] ? null : 100 * v / tr[i]; }), M1 = q.map(function (v, i) { return v === null || !tr[i] ? null : 100 * v / tr[i]; }), dx = P1.map(function (v, i) { return v === null || M1[i] === null ? null : (v + M1[i] ? 100 * Math.abs(v - M1[i]) / (v + M1[i]) : 0); }); return { p: P1, m: M1, adx: A_rma(dx, m || n) }; }
+  function MA(t, a, n) { return t === "SMA" ? A_sma(a, n) : t === "WMA" ? A_wma(a, n) : t === "RMA" ? A_rma(a, n) : A_ema(a, n); }
+  var MAT = [["EMA", "EMA"], ["SMA", "SMA"], ["WMA", "WMA"], ["RMA", "RMA"]];
+  /* def: n name, c category, p 0 = on the chart / 1 = own pane, i inputs [key, label, default, [min,max,step] | options], o plots [key, label, colour, width, kind l|h|d|s], lv levels [label, value, colour] */
+  var SDEF = {
+    sma: { n: "Moving Average Simple", sh: "MA", c: "ma", p: 0, i: [["len", "Length", 9, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "MA", "#2962ff", 1.5]], f: function (I, D) { return { ma: A_sma(D.S(I.src), I.len) }; } },
+    ema: { n: "Moving Average Exponential", sh: "EMA", c: "ma", p: 0, i: [["len", "Length", 9, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "EMA", "#2962ff", 1.5]], f: function (I, D) { return { ma: A_ema(D.S(I.src), I.len) }; } },
+    wma: { n: "Moving Average Weighted", sh: "WMA", c: "ma", p: 0, i: [["len", "Length", 9, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "WMA", "#2962ff", 1.5]], f: function (I, D) { return { ma: A_wma(D.S(I.src), I.len) }; } },
+    hma: { n: "Hull Moving Average", sh: "HMA", c: "ma", p: 0, i: [["len", "Length", 9, [2, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "HMA", "#00bcd4", 1.5]], f: function (I, D) { var s = D.S(I.src), h = Math.max(1, Math.round(I.len / 2)); return { ma: A_wma(A_op(A_wma(s, h), A_wma(s, I.len), function (x, y) { return 2 * x - y; }), Math.max(1, Math.round(Math.sqrt(I.len)))) }; } },
+    vwma: { n: "Volume Weighted Moving Average", sh: "VWMA", c: "ma", p: 0, i: [["len", "Length", 20, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "VWMA", "#2962ff", 1.5]], f: function (I, D) { var s = D.S(I.src), a = A_sum(s.map(function (v, i) { return v * D.V[i]; }), I.len), b = A_sum(D.V, I.len); return { ma: a.map(function (v, i) { return v === null || !b[i] ? null : v / b[i]; }) }; } },
+    dema: { n: "Double EMA", sh: "DEMA", c: "ma", p: 0, i: [["len", "Length", 9, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "DEMA", "#43a047", 1.5]], f: function (I, D) { var e = A_ema(D.S(I.src), I.len), e2 = A_ema(e, I.len); return { ma: A_op(e, e2, function (x, y) { return 2 * x - y; }) }; } },
+    tema: { n: "Triple EMA", sh: "TEMA", c: "ma", p: 0, i: [["len", "Length", 9, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "TEMA", "#e91e63", 1.5]], f: function (I, D) { var e = A_ema(D.S(I.src), I.len), e2 = A_ema(e, I.len), e3 = A_ema(e2, I.len); return { ma: e.map(function (v, i) { return v === null || e2[i] === null || e3[i] === null ? null : 3 * v - 3 * e2[i] + e3[i]; }) }; } },
+    smma: { n: "Smoothed Moving Average", sh: "SMMA", c: "ma", p: 0, i: [["len", "Length", 7, [1, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "SMMA", "#673ab7", 1.5]], f: function (I, D) { return { ma: A_rma(D.S(I.src), I.len) }; } },
+    lsma: { n: "Least Squares Moving Average", sh: "LSMA", c: "ma", p: 0, i: [["len", "Length", 25, [2, 1000, 1]], ["src", "Source", "close", SRC]], o: [["ma", "LSMA", "#2962ff", 1.5]], f: function (I, D) { return { ma: A_linreg(D.S(I.src), I.len) }; } },
+    macross: { n: "MA Cross", sh: "MA Cross", c: "ma", p: 0, i: [["f", "Short", 9, [1, 1000, 1]], ["s", "Long", 21, [1, 1000, 1]], ["t", "Type", "EMA", MAT]], o: [["a", "Short", "#43a047", 1.5], ["b", "Long", "#f23645", 1.5]], f: function (I, D) { return { a: MA(I.t, D.C, I.f), b: MA(I.t, D.C, I.s) }; } },
+    ribbon: { n: "Moving Average Ribbon", sh: "MA Ribbon", c: "ma", p: 0, i: [["t", "Type", "EMA", MAT], ["l1", "MA #1", 20, [1, 1000, 1]], ["l2", "MA #2", 50, [1, 1000, 1]], ["l3", "MA #3", 100, [1, 1000, 1]], ["l4", "MA #4", 200, [1, 1000, 1]]], o: [["a", "MA #1", "#f6c309", 1], ["b", "MA #2", "#fb9800", 1], ["c", "MA #3", "#fb6500", 1], ["d", "MA #4", "#f60c0c", 1]], f: function (I, D) { return { a: MA(I.t, D.C, I.l1), b: MA(I.t, D.C, I.l2), c: MA(I.t, D.C, I.l3), d: MA(I.t, D.C, I.l4) }; } },
+    bb: { n: "Bollinger Bands", sh: "BB", c: "vola", p: 0, i: [["len", "Length", 20, [1, 1000, 1]], ["mult", "StdDev", 2, [0.1, 10, 0.1]], ["src", "Source", "close", SRC]], o: [["m", "Basis", "#ff6d00", 1], ["u", "Upper", "#2962ff", 1], ["l", "Lower", "#2962ff", 1]], f: function (I, D) { var s = D.S(I.src), m = A_sma(s, I.len), sd = A_std(s, I.len); return { m: m, u: A_op(m, sd, function (x, y) { return x + I.mult * y; }), l: A_op(m, sd, function (x, y) { return x - I.mult * y; }) }; } },
+    kc: { n: "Keltner Channels", sh: "KC", c: "vola", p: 0, i: [["len", "Length", 20, [1, 1000, 1]], ["mult", "Multiplier", 2, [0.1, 10, 0.1]], ["atr", "ATR length", 10, [1, 500, 1]]], o: [["m", "Basis", "#2962ff", 1], ["u", "Upper", "#2962ff", 1], ["l", "Lower", "#2962ff", 1]], f: function (I, D) { var m = A_ema(D.C, I.len), r = A_rma(A_tr(D), I.atr); return { m: m, u: A_op(m, r, function (x, y) { return x + I.mult * y; }), l: A_op(m, r, function (x, y) { return x - I.mult * y; }) }; } },
+    dc: { n: "Donchian Channels", sh: "DC", c: "vola", p: 0, i: [["len", "Length", 20, [1, 1000, 1]]], o: [["u", "Upper", "#2962ff", 1], ["m", "Basis", "#ff6d00", 1], ["l", "Lower", "#2962ff", 1]], f: function (I, D) { var u = A_hi(D.H, I.len), l = A_lo(D.L, I.len); return { u: u, l: l, m: A_op(u, l, function (x, y) { return (x + y) / 2; }) }; } },
+    env: { n: "Envelope", sh: "Env", c: "trend", p: 0, i: [["len", "Length", 20, [1, 1000, 1]], ["pct", "Percent", 10, [0.01, 100, 0.01]], ["t", "Type", "SMA", MAT]], o: [["m", "Basis", "#ff6d00", 1], ["u", "Upper", "#2962ff", 1], ["l", "Lower", "#2962ff", 1]], f: function (I, D) { var m = MA(I.t, D.C, I.len); return { m: m, u: m.map(function (v) { return v === null ? null : v * (1 + I.pct / 100); }), l: m.map(function (v) { return v === null ? null : v * (1 - I.pct / 100); }) }; } },
+    ichi: { n: "Ichimoku Cloud", sh: "Ichimoku", c: "trend", p: 0, i: [["c", "Conversion line length", 9, [1, 500, 1]], ["b", "Base line length", 26, [1, 500, 1]], ["s", "Leading span B length", 52, [1, 500, 1]], ["d", "Lagging span / displacement", 26, [1, 500, 1]]], o: [["cv", "Conversion line", "#2962ff", 1], ["bs", "Base line", "#b71c1c", 1], ["lg", "Lagging span", "#43a047", 1], ["a", "Leading span A", "#a5d6a7", 1], ["b2", "Leading span B", "#ef9a9a", 1]],
+      f: function (I, D) { var mid = function (n) { return A_op(A_hi(D.H, n), A_lo(D.L, n), function (x, y) { return (x + y) / 2; }); }, cv = mid(I.c), bs = mid(I.b); return { cv: cv, bs: bs, lg: A_shift(D.C, -(I.d - 1)), a: A_shift(A_op(cv, bs, function (x, y) { return (x + y) / 2; }), I.d - 1), b2: A_shift(mid(I.s), I.d - 1) }; } },
+    psar: { n: "Parabolic SAR", sh: "SAR", c: "trend", p: 0, i: [["st", "Start", 0.02, [0.001, 1, 0.001]], ["inc", "Increment", 0.02, [0.001, 1, 0.001]], ["mx", "Max value", 0.2, [0.01, 1, 0.01]]], o: [["s", "SAR", "#2962ff", 1, "d"]],
+      f: function (I, D) { var H = D.H, L = D.L, n = H.length, o = new Array(n).fill(null); if (n < 3) return { s: o }; var up = D.C[1] >= D.C[0], af = I.st, ep = up ? H[0] : L[0], sar = up ? L[0] : H[0];
+        for (var i = 1; i < n; i++) { sar = sar + af * (ep - sar); if (up) { sar = Math.min(sar, L[i - 1], i > 1 ? L[i - 2] : L[i - 1]); if (L[i] < sar) { up = false; sar = ep; ep = L[i]; af = I.st; } else if (H[i] > ep) { ep = H[i]; af = Math.min(af + I.inc, I.mx); } } else { sar = Math.max(sar, H[i - 1], i > 1 ? H[i - 2] : H[i - 1]); if (H[i] > sar) { up = true; sar = ep; ep = H[i]; af = I.st; } else if (L[i] < ep) { ep = L[i]; af = Math.min(af + I.inc, I.mx); } } o[i] = sar; } return { s: o }; } },
+    st: { n: "Supertrend", sh: "Supertrend", c: "trend", p: 0, i: [["atr", "ATR length", 10, [1, 500, 1]], ["f", "Factor", 3, [0.1, 20, 0.1]]], o: [["u", "Up trend", "#089981", 1.5], ["d", "Down trend", "#f23645", 1.5]],
+      f: function (I, D) { var a = A_rma(A_tr(D), I.atr), n = D.C.length, U = new Array(n).fill(null), Dn = new Array(n).fill(null), fu = null, fl = null, dir = 1; for (var i = 0; i < n; i++) { if (a[i] === null) continue; var m = (D.H[i] + D.L[i]) / 2, bu = m + I.f * a[i], bl = m - I.f * a[i]; fu = fu === null || bu < fu || D.C[i - 1] > fu ? bu : fu; fl = fl === null || bl > fl || D.C[i - 1] < fl ? bl : fl; if (dir === 1 && D.C[i] < fl) dir = -1; else if (dir === -1 && D.C[i] > fu) dir = 1; if (dir === 1) U[i] = fl; else Dn[i] = fu; } return { u: U, d: Dn }; } },
+    vwap: { n: "VWAP", sh: "VWAP", c: "vol", p: 0, i: [["src", "Source", "hlc3", SRC], ["k", "Bands multiplier", 1, [0, 10, 0.1]]], o: [["v", "VWAP", "#2962ff", 1.5], ["u", "Upper band", "#43a047", 1], ["l", "Lower band", "#43a047", 1]],
+      f: function (I, D) { var s = D.S(I.src), o = [], u = [], l = [], pv = 0, vv = 0, p2 = 0, d0 = null; for (var i = 0; i < s.length; i++) { var dd = Math.floor(D.T[i] / 86400); if (dd !== d0) { d0 = dd; pv = vv = p2 = 0; } var v = D.V[i] || 1; pv += s[i] * v; vv += v; p2 += s[i] * s[i] * v; var m = pv / vv, sd = Math.sqrt(Math.max(0, p2 / vv - m * m)); o.push(m); u.push(I.k ? m + I.k * sd : null); l.push(I.k ? m - I.k * sd : null); } return { v: o, u: u, l: l }; } },
+    alli: { n: "Williams Alligator", sh: "Alligator", c: "trend", p: 0, i: [["j", "Jaw length", 13, [1, 500, 1]], ["t", "Teeth length", 8, [1, 500, 1]], ["l", "Lips length", 5, [1, 500, 1]]], o: [["j", "Jaw", "#2962ff", 1.5], ["t", "Teeth", "#e91e63", 1.5], ["l", "Lips", "#66bb6a", 1.5]],
+      f: function (I, D) { var s = D.S("hl2"); return { j: A_shift(A_rma(s, I.j), 8), t: A_shift(A_rma(s, I.t), 5), l: A_shift(A_rma(s, I.l), 3) }; } },
+    zz: { n: "Zig Zag", sh: "ZigZag", c: "trend", p: 0, i: [["dev", "Price deviation %", 1, [0.01, 100, 0.01]], ["dep", "Pivot legs", 5, [1, 100, 1]]], o: [["z", "Zig Zag", "#ff9800", 2]],
+      f: function (I, D) { var n = D.C.length, piv = [], dir = 0, ei = 0; for (var i = 1; i < n; i++) { if (dir >= 0) { if (D.H[i] >= D.H[ei]) ei = i; else if ((D.H[ei] - D.L[i]) / D.H[ei] * 100 >= I.dev && i - ei >= 1) { piv.push([ei, D.H[ei]]); dir = -1; ei = i; } } if (dir < 0) { if (D.L[i] <= D.L[ei]) ei = i; else if ((D.H[i] - D.L[ei]) / D.L[ei] * 100 >= I.dev) { piv.push([ei, D.L[ei]]); dir = 1; ei = i; } } }
+        piv.push([ei, dir >= 0 ? D.H[ei] : D.L[ei]]); var o = new Array(n).fill(null); for (var k = 1; k < piv.length; k++) { var a = piv[k - 1], b = piv[k]; for (var j = a[0]; j <= b[0]; j++) o[j] = a[1] + (b[1] - a[1]) * (j - a[0]) / ((b[0] - a[0]) || 1); } return { z: o }; } },
+    rsi: { n: "Relative Strength Index", sh: "RSI", c: "osc", p: 1, i: [["len", "RSI length", 14, [1, 500, 1]], ["src", "Source", "close", SRC], ["ma", "Smoothing MA length", 14, [1, 500, 1]]], o: [["r", "RSI", "#7e57c2", 1.5], ["m", "RSI-based MA", "#f7c600", 1]], lv: [["Upper band", 70, "#787b86"], ["Middle band", 50, "#787b86"], ["Lower band", 30, "#787b86"]],
+      f: function (I, D) { var r = A_rsi(D.S(I.src), I.len); return { r: r, m: A_sma(r, I.ma) }; } },
+    macd: { n: "MACD", sh: "MACD", c: "osc", p: 1, i: [["f", "Fast length", 12, [1, 500, 1]], ["s", "Slow length", 26, [1, 500, 1]], ["g", "Signal smoothing", 9, [1, 100, 1]], ["src", "Source", "close", SRC]], o: [["h", "Histogram", "#26a69a", 1, "h"], ["m", "MACD", "#2962ff", 1.5], ["sg", "Signal", "#ff6d00", 1.5]], lv: [["Zero line", 0, "#787b86"]],
+      f: function (I, D) { var s = D.S(I.src), m = A_op(A_ema(s, I.f), A_ema(s, I.s), function (x, y) { return x - y; }), sg = A_ema(m, I.g); return { m: m, sg: sg, h: A_op(m, sg, function (x, y) { return x - y; }) }; }, hc: "macd" },
+    stoch: { n: "Stochastic", sh: "Stoch", c: "osc", p: 1, i: [["k", "%K length", 14, [1, 500, 1]], ["ks", "%K smoothing", 1, [1, 100, 1]], ["d", "%D smoothing", 3, [1, 100, 1]]], o: [["k", "%K", "#2962ff", 1.5], ["d", "%D", "#ff6d00", 1.5]], lv: [["Upper band", 80, "#787b86"], ["Lower band", 20, "#787b86"]],
+      f: function (I, D) { var k = A_sma(A_stoch(D.C, D.H, D.L, I.k), I.ks); return { k: k, d: A_sma(k, I.d) }; } },
+    srsi: { n: "Stochastic RSI", sh: "Stoch RSI", c: "osc", p: 1, i: [["k", "K", 3, [1, 100, 1]], ["d", "D", 3, [1, 100, 1]], ["r", "RSI length", 14, [1, 500, 1]], ["s", "Stochastic length", 14, [1, 500, 1]]], o: [["k", "K", "#2962ff", 1.5], ["d", "D", "#ff6d00", 1.5]], lv: [["Upper band", 80, "#787b86"], ["Lower band", 20, "#787b86"]],
+      f: function (I, D) { var r = A_rsi(D.C, I.r), rr = r.map(function (v) { return v === null ? 0 : v; }), st = A_stoch(rr, rr, rr, I.s).map(function (v, i) { return r[i] === null || i < I.r + I.s ? null : v; }), k = A_sma(st, I.k); return { k: k, d: A_sma(k, I.d) }; } },
+    cci: { n: "Commodity Channel Index", sh: "CCI", c: "osc", p: 1, i: [["len", "Length", 20, [1, 500, 1]]], o: [["c", "CCI", "#2962ff", 1.5]], lv: [["Upper band", 100, "#787b86"], ["Middle band", 0, "#787b86"], ["Lower band", -100, "#787b86"]],
+      f: function (I, D) { var s = D.S("hlc3"), m = A_sma(s, I.len); return { c: s.map(function (v, i) { if (m[i] === null) return null; var md = 0; for (var j = i - I.len + 1; j <= i; j++) md += Math.abs(s[j] - m[i]); md /= I.len; return md ? (v - m[i]) / (0.015 * md) : 0; }) }; } },
+    atr: { n: "Average True Range", sh: "ATR", c: "vola", p: 1, i: [["len", "Length", 14, [1, 500, 1]], ["t", "Smoothing", "RMA", MAT]], o: [["a", "ATR", "#b71c1c", 1.5]], f: function (I, D) { return { a: MA(I.t, A_tr(D), I.len) }; } },
+    adx: { n: "Average Directional Index", sh: "ADX", c: "trend", p: 1, i: [["s", "ADX smoothing", 14, [1, 500, 1]], ["l", "DI length", 14, [1, 500, 1]]], o: [["a", "ADX", "#ff5252", 1.5]], lv: [["Level", 25, "#787b86"]], f: function (I, D) { return { a: A_dmi(D, I.l, I.s).adx }; } },
+    dmi: { n: "Directional Movement Index", sh: "DMI", c: "trend", p: 1, i: [["s", "ADX smoothing", 14, [1, 500, 1]], ["l", "DI length", 14, [1, 500, 1]]], o: [["a", "ADX", "#ff5252", 1.5], ["p", "+DI", "#2962ff", 1.5], ["m", "-DI", "#ff6d00", 1.5]], f: function (I, D) { var r = A_dmi(D, I.l, I.s); return { a: r.adx, p: r.p, m: r.m }; } },
+    wpr: { n: "Williams %R", sh: "%R", c: "osc", p: 1, i: [["len", "Length", 14, [1, 500, 1]]], o: [["r", "%R", "#7e57c2", 1.5]], lv: [["Upper band", -20, "#787b86"], ["Middle", -50, "#787b86"], ["Lower band", -80, "#787b86"]], f: function (I, D) { return { r: A_stoch(D.C, D.H, D.L, I.len).map(function (v) { return v === null ? null : v - 100; }) }; } },
+    mom: { n: "Momentum", sh: "Mom", c: "osc", p: 1, i: [["len", "Length", 10, [1, 500, 1]], ["src", "Source", "close", SRC]], o: [["m", "Momentum", "#2962ff", 1.5]], f: function (I, D) { var s = D.S(I.src); return { m: s.map(function (v, i) { return i >= I.len ? v - s[i - I.len] : null; }) }; } },
+    roc: { n: "Rate Of Change", sh: "ROC", c: "osc", p: 1, i: [["len", "Length", 9, [1, 500, 1]], ["src", "Source", "close", SRC]], o: [["r", "ROC", "#2962ff", 1.5]], lv: [["Zero line", 0, "#787b86"]], f: function (I, D) { var s = D.S(I.src); return { r: s.map(function (v, i) { return i >= I.len && s[i - I.len] ? 100 * (v - s[i - I.len]) / s[i - I.len] : null; }) }; } },
+    ao: { n: "Awesome Oscillator", sh: "AO", c: "osc", p: 1, i: [], o: [["a", "AO", "#089981", 1, "h"]], f: function (I, D) { var s = D.S("hl2"); return { a: A_op(A_sma(s, 5), A_sma(s, 34), function (x, y) { return x - y; }) }; }, hc: "ao" },
+    obv: { n: "On Balance Volume", sh: "OBV", c: "vol", p: 1, i: [], o: [["o", "OBV", "#2962ff", 1.5]], f: function (I, D) { var o = [0]; for (var i = 1; i < D.C.length; i++) o.push(o[i - 1] + (D.C[i] > D.C[i - 1] ? D.V[i] : D.C[i] < D.C[i - 1] ? -D.V[i] : 0)); return { o: o }; } },
+    mfi: { n: "Money Flow Index", sh: "MFI", c: "vol", p: 1, i: [["len", "Length", 14, [1, 500, 1]]], o: [["m", "MF", "#7e57c2", 1.5]], lv: [["Overbought", 80, "#787b86"], ["Oversold", 20, "#787b86"]],
+      f: function (I, D) { var s = D.S("hlc3"), p = [0], q = [0]; for (var i = 1; i < s.length; i++) { var mf = s[i] * D.V[i]; p.push(s[i] > s[i - 1] ? mf : 0); q.push(s[i] < s[i - 1] ? mf : 0); } var P1 = A_sum(p, I.len), Q = A_sum(q, I.len); return { m: P1.map(function (v, i) { return v === null ? null : Q[i] ? 100 - 100 / (1 + v / Q[i]) : 100; }) }; } },
+    cmf: { n: "Chaikin Money Flow", sh: "CMF", c: "vol", p: 1, i: [["len", "Length", 20, [1, 500, 1]]], o: [["c", "CMF", "#43a047", 1.5]], lv: [["Zero", 0, "#787b86"]],
+      f: function (I, D) { var ad = D.C.map(function (c, i) { var r = D.H[i] - D.L[i]; return r ? ((c - D.L[i]) - (D.H[i] - c)) / r * D.V[i] : 0; }), a = A_sum(ad, I.len), b = A_sum(D.V, I.len); return { c: a.map(function (v, i) { return v === null || !b[i] ? null : v / b[i]; }) }; } },
+    trix: { n: "TRIX", sh: "TRIX", c: "osc", p: 1, i: [["len", "Length", 18, [1, 500, 1]]], o: [["t", "TRIX", "#f23645", 1.5]], lv: [["Zero", 0, "#787b86"]], f: function (I, D) { var e = A_ema(A_ema(A_ema(D.C.map(Math.log), I.len), I.len), I.len); return { t: e.map(function (v, i) { return v === null || !i || e[i - 1] === null ? null : 10000 * (v - e[i - 1]); }) }; } },
+    bbpb: { n: "Bollinger Bands %B", sh: "BB %B", c: "vola", p: 1, i: [["len", "Length", 20, [1, 500, 1]], ["mult", "StdDev", 2, [0.1, 10, 0.1]]], o: [["b", "%B", "#26a69a", 1.5]], lv: [["Upper", 1, "#787b86"], ["Lower", 0, "#787b86"]], f: function (I, D) { var m = A_sma(D.C, I.len), sd = A_std(D.C, I.len); return { b: D.C.map(function (c, i) { return m[i] === null || !sd[i] ? null : (c - (m[i] - I.mult * sd[i])) / (2 * I.mult * sd[i]); }) }; } },
+    bbw: { n: "Bollinger BandWidth", sh: "BBW", c: "vola", p: 1, i: [["len", "Length", 20, [1, 500, 1]], ["mult", "StdDev", 2, [0.1, 10, 0.1]]], o: [["w", "BandWidth", "#ff6d00", 1.5]], f: function (I, D) { var m = A_sma(D.C, I.len), sd = A_std(D.C, I.len); return { w: m.map(function (v, i) { return v === null ? null : 2 * I.mult * sd[i] / v; }) }; } },
+    hv: { n: "Historical Volatility", sh: "HV", c: "vola", p: 1, i: [["len", "Length", 10, [2, 500, 1]]], o: [["h", "HV", "#2962ff", 1.5]], f: function (I, D) { var r = D.C.map(function (c, i) { return i ? Math.log(c / D.C[i - 1]) : null; }), per = tf[1] >= 86400 ? 365 : 365 * 86400 / tf[1]; return { h: A_std(r, I.len).map(function (v) { return v === null ? null : 100 * v * Math.sqrt(per); }) }; } },
+    aroon: { n: "Aroon", sh: "Aroon", c: "trend", p: 1, i: [["len", "Length", 14, [1, 500, 1]]], o: [["u", "Aroon Up", "#ff6d00", 1.5], ["d", "Aroon Down", "#2962ff", 1.5]],
+      f: function (I, D) { var n = I.len, U = [], Dn = []; for (var i = 0; i < D.H.length; i++) { if (i < n) { U.push(null); Dn.push(null); continue; } var hi = i, lo = i; for (var j = i - n; j <= i; j++) { if (D.H[j] >= D.H[hi]) hi = j; if (D.L[j] <= D.L[lo]) lo = j; } U.push(100 * (n - (i - hi)) / n); Dn.push(100 * (n - (i - lo)) / n); } return { u: U, d: Dn }; } },
+    chop: { n: "Choppiness Index", sh: "CHOP", c: "trend", p: 1, i: [["len", "Length", 14, [2, 500, 1]]], o: [["c", "CHOP", "#2962ff", 1.5]], lv: [["Upper band", 61.8, "#787b86"], ["Lower band", 38.2, "#787b86"]],
+      f: function (I, D) { var s = A_sum(A_tr(D), I.len), h = A_hi(D.H, I.len), l = A_lo(D.L, I.len); return { c: s.map(function (v, i) { return v === null || h[i] === l[i] ? null : 100 * Math.log10(v / (h[i] - l[i])) / Math.log10(I.len); }) }; } },
+    dpo: { n: "Detrended Price Oscillator", sh: "DPO", c: "osc", p: 1, i: [["len", "Period", 21, [2, 500, 1]]], o: [["d", "DPO", "#43a047", 1.5]], lv: [["Zero", 0, "#787b86"]], f: function (I, D) { var m = A_sma(D.C, I.len), k = Math.floor(I.len / 2) + 1; return { d: D.C.map(function (c, i) { return i - k >= 0 && m[i] !== null ? D.C[i - k] - m[i] : null; }) }; } },
+    tsi: { n: "True Strength Index", sh: "TSI", c: "osc", p: 1, i: [["l", "Long length", 25, [1, 500, 1]], ["s", "Short length", 13, [1, 500, 1]], ["g", "Signal length", 13, [1, 500, 1]]], o: [["t", "TSI", "#2962ff", 1.5], ["g", "Signal", "#e91e63", 1.5]], lv: [["Zero", 0, "#787b86"]],
+      f: function (I, D) { var m = D.C.map(function (c, i) { return i ? c - D.C[i - 1] : null; }).slice(1), a = A_ema(A_ema(m, I.l), I.s), b = A_ema(A_ema(m.map(Math.abs), I.l), I.s), t = [null].concat(a.map(function (v, i) { return v === null || !b[i] ? null : 100 * v / b[i]; })); return { t: t, g: A_ema(t, I.g) }; } },
+    vi: { n: "Vortex Indicator", sh: "VI", c: "trend", p: 1, i: [["len", "Length", 14, [2, 500, 1]]], o: [["p", "VI +", "#2962ff", 1.5], ["m", "VI -", "#e91e63", 1.5]],
+      f: function (I, D) { var vp = D.H.map(function (h, i) { return i ? Math.abs(h - D.L[i - 1]) : 0; }), vm = D.L.map(function (l, i) { return i ? Math.abs(l - D.H[i - 1]) : 0; }), tr = A_sum(A_tr(D), I.len), a = A_sum(vp, I.len), b = A_sum(vm, I.len); return { p: a.map(function (v, i) { return v === null || !tr[i] ? null : v / tr[i]; }), m: b.map(function (v, i) { return v === null || !tr[i] ? null : v / tr[i]; }) }; } },
+    bop: { n: "Balance of Power", sh: "BOP", c: "osc", p: 1, i: [], o: [["b", "BOP", "#f23645", 1, "h"]], f: function (I, D) { return { b: D.C.map(function (c, i) { var r = D.H[i] - D.L[i]; return r ? (c - D.O[i]) / r : 0; }) }; } },
+    ad: { n: "Accumulation/Distribution", sh: "Accum/Dist", c: "vol", p: 1, i: [], o: [["a", "A/D", "#999915", 1.5]], f: function (I, D) { var s = 0; return { a: D.C.map(function (c, i) { var r = D.H[i] - D.L[i]; s += r ? ((c - D.L[i]) - (D.H[i] - c)) / r * D.V[i] : 0; return s; }) }; } },
+    pvt: { n: "Price Volume Trend", sh: "PVT", c: "vol", p: 1, i: [], o: [["p", "PVT", "#2962ff", 1.5]], f: function (I, D) { var s = 0; return { p: D.C.map(function (c, i) { if (i) s += (c - D.C[i - 1]) / D.C[i - 1] * D.V[i]; return s; }) }; } },
+    cmo: { n: "Chande Momentum Oscillator", sh: "ChandeMO", c: "osc", p: 1, i: [["len", "Length", 9, [1, 500, 1]]], o: [["c", "CMO", "#2962ff", 1.5]], lv: [["Zero", 0, "#787b86"]],
+      f: function (I, D) { var u = D.C.map(function (c, i) { return i ? Math.max(c - D.C[i - 1], 0) : 0; }), d = D.C.map(function (c, i) { return i ? Math.max(D.C[i - 1] - c, 0) : 0; }), a = A_sum(u, I.len), b = A_sum(d, I.len); return { c: a.map(function (v, i) { return v === null || v + b[i] === 0 ? null : 100 * (v - b[i]) / (v + b[i]); }) }; } },
+    uo: { n: "Ultimate Oscillator", sh: "UO", c: "osc", p: 1, i: [["a", "Fast length", 7, [1, 500, 1]], ["b", "Middle length", 14, [1, 500, 1]], ["c", "Slow length", 28, [1, 500, 1]]], o: [["u", "UO", "#f23645", 1.5]],
+      f: function (I, D) { var bp = D.C.map(function (c, i) { return c - Math.min(D.L[i], i ? D.C[i - 1] : D.L[i]); }), tr = A_tr(D), av = function (n) { return A_op(A_sum(bp, n), A_sum(tr, n), function (x, y) { return y ? x / y : 0; }); }, x = av(I.a), y = av(I.b), z = av(I.c); return { u: x.map(function (v, i) { return v === null || y[i] === null || z[i] === null ? null : 100 * (4 * v + 2 * y[i] + z[i]) / 7; }) }; } },
+    efi: { n: "Elder Force Index", sh: "EFI", c: "vol", p: 1, i: [["len", "Length", 13, [1, 500, 1]]], o: [["e", "EFI", "#f23645", 1.5]], lv: [["Zero", 0, "#787b86"]], f: function (I, D) { return { e: A_ema(D.C.map(function (c, i) { return i ? (c - D.C[i - 1]) * D.V[i] : 0; }), I.len) }; } },
+    copp: { n: "Coppock Curve", sh: "Coppock", c: "osc", p: 1, i: [["w", "WMA length", 10, [1, 500, 1]], ["l", "Long RoC length", 14, [1, 500, 1]], ["s", "Short RoC length", 11, [1, 500, 1]]], o: [["c", "Coppock", "#2962ff", 1.5]], lv: [["Zero", 0, "#787b86"]],
+      f: function (I, D) { var r = function (n) { return D.C.map(function (c, i) { return i >= n ? 100 * (c - D.C[i - n]) / D.C[i - n] : null; }); }, a = r(I.l), b = r(I.s); return { c: A_wma(A_op(a, b, function (x, y) { return x + y; }), I.w) }; } },
+    ppo: { n: "Price Oscillator", sh: "PPO", c: "osc", p: 1, i: [["f", "Short length", 10, [1, 500, 1]], ["s", "Long length", 21, [1, 500, 1]]], o: [["p", "OSC", "#089981", 1.5]], lv: [["Zero", 0, "#787b86"]], f: function (I, D) { var a = A_ema(D.C, I.f), b = A_ema(D.C, I.s); return { p: A_op(a, b, function (x, y) { return y ? 100 * (x - y) / y : null; }) }; } },
+    pvol: { n: "Volume (separate pane)", sh: "Vol", c: "vol", p: 1, i: [["ma", "MA length", 20, [1, 500, 1]]], o: [["v", "Volume", "#26a69a", 1, "h"], ["m", "Volume MA", "#2962ff", 1]], f: function (I, D) { return { v: D.V.slice(), m: A_sma(D.V, I.ma) }; }, hc: "vol" }
+  };
+  var SCAT = [["fav", "Favorites"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"]];
+  var LEGI = [["l_vol", "Volume", "vol"], ["l_pdhl", "Previous Day High / Low (PDH, PDL)", "trend"]];
+  var STD = [], STSER = {}, stUid = 0, stSeen = "", stLast = 0;
+  try { STD = JSON.parse(store("qlc-std") || "[]") || []; } catch (e) { STD = []; }
+  STD = STD.filter(function (s) { return SDEF[s.t]; }); STD.forEach(function (s) { stUid = Math.max(stUid, s.u || 0); });
+  var IFAV = []; try { IFAV = JSON.parse(store("qlc-ifav") || "[]") || []; } catch (e) { IFAV = []; }
+  function stSave() { store("qlc-std", JSON.stringify(STD)); }
+  function stNew(t) { var d = SDEF[t], s = { u: ++stUid, t: t, inp: {}, pl: {}, lv: {}, hid: false, vis: { min: true, hr: true, day: true, wk: true, mon: true }, scale: true };
+    d.i.forEach(function (r) { s.inp[r[0]] = r[2]; }); d.o.forEach(function (o) { s.pl[o[0]] = { c: o[2], w: o[3], on: true }; }); (d.lv || []).forEach(function (l, j) { s.lv[j] = { on: true, v: l[1], c: l[2] }; }); return s; }
+  function tfB() { var s = tf[1]; return s < 3600 ? "min" : s < 86400 ? "hr" : s < 604800 ? "day" : s < 2592000 ? "wk" : "mon"; }
+  function stShow(s) { return !s.hid && s.vis[tfB()] !== false; }
+  function stName(s) { var d = SDEF[s.t]; return d.sh + " " + d.i.map(function (r) { return s.inp[r[0]]; }).join(" "); }
+  function stData0() { var D = { T: [], O: [], H: [], L: [], C: [], V: [] }; raw.forEach(function (b) { D.T.push(b.time); D.O.push(b.open + off); D.H.push(b.high + off); D.L.push(b.low + off); D.C.push(b.close + off); D.V.push(b.vol || 0); });
+    D.S = function (k) { return k === "open" ? D.O : k === "high" ? D.H : k === "low" ? D.L : k === "hl2" ? D.H.map(function (h, i) { return (h + D.L[i]) / 2; }) : k === "hlc3" ? D.H.map(function (h, i) { return (h + D.L[i] + D.C[i]) / 3; }) : k === "ohlc4" ? D.H.map(function (h, i) { return (h + D.L[i] + D.C[i] + D.O[i]) / 4; }) : D.C; }; return D; }
+  function stCalc(s, D) { var I = {}; SDEF[s.t].i.forEach(function (r) { var v = s.inp[r[0]]; I[r[0]] = Array.isArray(r[3]) && typeof r[3][0] === "number" ? +v : v; }); try { return SDEF[s.t].f(I, D); } catch (e) { return {}; } }
+  function hcol(s, key, arr, i) { var d = SDEF[s.t], c = s.pl[key].c, v = arr[i], pv = i ? arr[i - 1] : null;
+    if (d.hc === "macd") return v >= 0 ? (pv !== null && v < pv ? hexA("#26a69a", 0.5) : "#26a69a") : (pv !== null && v > pv ? hexA("#ef5350", 0.5) : "#ef5350");
+    if (d.hc === "ao") return pv === null || v >= pv ? "#089981" : "#f23645";
+    if (d.hc === "vol") return D_last && D_last.C[i] >= D_last.O[i] ? hexA("#26a69a", 0.6) : hexA("#ef5350", 0.6);
+    return hexA(c, 0.85); }
+  var D_last = null, stRes = {};
+  function stMkSeries(s, pane) { var d = SDEF[s.t], show = stShow(s), out = { pane: pane, p: {} };
+    d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l", base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: false, lastValueVisible: s.scale !== false && kind !== "h" && show && st.on, title: "" };
+      var ser = kind === "h" ? chart.addSeries(LC.HistogramSeries, Object.assign(base, { color: st.c, priceFormat: { type: "price", precision: Math.max(2, DP()), minMove: Math.pow(10, -Math.max(2, DP())) } }), pane)
+        : chart.addSeries(LC.LineSeries, Object.assign(base, { color: st.c, lineWidth: +st.w, crosshairMarkerVisible: kind !== "d", lineVisible: kind !== "d", pointMarkersVisible: kind === "d", pointMarkersRadius: 1.5, priceFormat: pane ? { type: "price", precision: 2, minMove: 0.01 } : pfmt() }), pane);
+      out.p[o[0]] = ser; });
+    var first = out.p[d.o[0][0]]; if (first && d.lv) d.lv.forEach(function (l, j) { var L = s.lv[j]; if (L && L.on && show) first.createPriceLine({ price: +L.v, color: L.c, lineStyle: 2, lineWidth: 1, axisLabelVisible: false }); });
+    STSER[s.u] = out; }
+  function stDropSeries(onlyPane) { Object.keys(STSER).forEach(function (u) { var o = STSER[u]; if (onlyPane !== undefined && !!o.pane !== onlyPane) return; Object.keys(o.p).forEach(function (k) { try { chart.removeSeries(o.p[k]); } catch (e) {} }); delete STSER[u]; }); }
+  function stPaneKey() { return JSON.stringify(STD.filter(function (s) { return SDEF[s.t].p && stShow(s); }).map(function (s) { return [s.u, s.pl, s.lv, s.scale]; })); }
+  function stMakePanes(pi) { STD.forEach(function (s) { if (SDEF[s.t].p && stShow(s)) { stMkSeries(s, pi); pi++; } }); return pi; }
+  function stOverlays() { stDropSeries(false); STD.forEach(function (s) { if (!SDEF[s.t].p) stMkSeries(s, 0); }); }
+  function stSet(s, D) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r;
+    SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], h = (pl[4] || "l") === "h"; if (!ser) return;
+      ser.setData(raw.map(function (b, i) { var v = nz(a[i]); return v === null ? { time: b.time } : h ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }; })); }); }
+  function stData() { if (!raw.length || sym.tv) return; var D = stData0(); D_last = D; STD.forEach(function (s) { stSet(s, D); }); stLegRender(); stLeg(-1); }
+  function stTick() { var now = Date.now(); if (!STD.length || now - stLast < 300 || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
+    STD.forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; try { ser.update((pl[4] || "l") === "h" ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
+  function stRebuild() { stSave(); stOverlays(); paneKey = ""; setPanes(); stData(); dirty = true; }
+  /* legends: overlay studies under the main legend; pane studies at the top-left of their own pane */
+  var sleg = document.createElement("div"); sleg.className = "qlc-ileg qlc-sleg"; lw.appendChild(sleg);
+  var pleg = document.createElement("div"); pleg.className = "qlc-plegs"; box.appendChild(pleg);
+  function legRow(s) { var n = stName(s); return '<div class="r' + (s.hid ? " off" : "") + '" data-su="' + s.u + '"><span>' + n + '</span><span class="v"></span>' +
+    '<button type="button" data-sa="hide" title="' + (s.hid ? "Show" : "Hide") + '" aria-label="Hide or show ' + n + '">' + svg("eye") + '</button><button type="button" data-sa="set" title="Settings" aria-label="Settings of ' + n + '">' + svg("set") + '</button><button type="button" data-sa="rm" title="Remove" aria-label="Remove ' + n + '">✕</button><button type="button" data-sa="more" title="More" aria-label="More options">⋯</button></div>'; }
+  function stLegRender() { if (sym.tv) { sleg.innerHTML = ""; pleg.innerHTML = ""; return; }
+    sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && s.vis[tfB()] !== false; }).map(legRow).join("");
+    pleg.innerHTML = STD.filter(function (s) { return SDEF[s.t].p && stShow(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg" data-pu="' + s.u + '">' + legRow(s) + "</div>"; }).join("") +
+      STD.filter(function (s) { return SDEF[s.t].p && s.hid && s.vis[tfB()] !== false; }).map(function (s) { return '<div class="qlc-pl qlc-ileg qlc-plh">' + legRow(s) + "</div>"; }).join("");
+    stLegPos(); }
+  function stLegPos() { var br = box.getBoundingClientRect(), hid = 0; pleg.querySelectorAll(".qlc-pl").forEach(function (el) { var u = el.getAttribute("data-pu"), o = u && STSER[u]; if (!o) { el.style.top = (paneH() - 24 - 22 * hid++) + "px"; return; } var pn = chart.panes()[o.pane]; if (!pn) return; var he = pn.getHTMLElement && pn.getHTMLElement(); if (!he) return; var r = he.getBoundingClientRect(); el.style.top = (r.top - br.top + 3) + "px"; }); }
+  function stLeg(i) { if (i < 0) i = raw.length - 1; root.querySelectorAll("[data-su]").forEach(function (r) { var s = STD.filter(function (x) { return String(x.u) === r.getAttribute("data-su"); })[0], res = s && stRes[s.u]; if (!s || !res) return;
+    var v = SDEF[s.t].o.map(function (pl) { var a = res[pl[0]], x = a ? nz(a[i]) : null; if (x === null || !s.pl[pl[0]].on) return ""; var dp = SDEF[s.t].p ? (Math.abs(x) >= 1e5 ? 0 : 2) : DP(); return '<i style="color:' + s.pl[pl[0]].c + '">' + (SDEF[s.t].p && Math.abs(x) >= 1e5 ? fmtV(x) : (+x).toFixed(dp)) + "</i> "; }).join(""), sp = r.querySelector(".v"); if (sp && sp.innerHTML !== v) sp.innerHTML = v; }); }
+  setInterval(function () { if (!document.hidden && pleg.children.length) stLegPos(); }, 700);
+  function stFind(u) { return STD.filter(function (x) { return String(x.u) === String(u); })[0]; }
+  function stAct(a, s, anchor) {
+    if (a === "hide") { s.hid = !s.hid; stRebuild(); }
+    else if (a === "rm") { STD.splice(STD.indexOf(s), 1); delete stRes[s.u]; stRebuild(); }
+    else if (a === "set") sdOpen(s);
+    else if (a === "dup") { var c = JSON.parse(JSON.stringify(s)); c.u = ++stUid; STD.splice(STD.indexOf(s) + 1, 0, c); stRebuild(); }
+    else if (a === "more") { var r = anchor.getBoundingClientRect(), br = box.getBoundingClientRect(); cmShow([stName(s), ["st_set", "Settings…"], ["st_dup", "Duplicate"], ["st_hide", s.hid ? "Show" : "Hide"], "-", ["st_rm", "Remove"]], { x: r.left - br.left - XO(), y: r.bottom - br.top + 4 }); stMenuFor = s; }
+  }
+  var stMenuFor = null;
+  [sleg, pleg].forEach(function (el) {
+    el.addEventListener("click", function (e) { var b = e.target.closest("[data-sa]"), r = e.target.closest("[data-su]"); if (!b || !r) return; e.stopPropagation(); var s = stFind(r.getAttribute("data-su")); if (s) stAct(b.getAttribute("data-sa"), s, b); });
+    el.addEventListener("dblclick", function (e) { var r = e.target.closest("[data-su]"); e.stopPropagation(); if (r) { var s = stFind(r.getAttribute("data-su")); if (s) sdOpen(s); } });
+    el.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
+  });
+  /* "Indicators, metrics & strategies" dialog */
+  var sdlg = document.createElement("div"); sdlg.className = "qlc-dlg qlc-sdlg"; sdlg.hidden = true; sdlg.setAttribute("role", "dialog"); sdlg.setAttribute("aria-modal", "true"); sdlg.setAttribute("aria-label", "Indicators, metrics and strategies"); root.appendChild(sdlg);
+  var sCat = "all", sQ = "";
+  function iList() { var L = Object.keys(SDEF).map(function (k) { return [k, SDEF[k].n, SDEF[k].c]; }).concat(LEGI); L.sort(function (a, b) { return a[1].localeCompare(b[1]); }); return L; }
+  function sdRows() { var q = sQ.trim().toLowerCase(), L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat); });
+    if (!L.length) return '<p class="qlc-snone">' + (sCat === "fav" && !q ? "Click the star next to an indicator to add it to your favorites." : "No indicators match your search.") + "</p>";
+    return L.map(function (x) { var f = IFAV.indexOf(x[0]) >= 0, cnt = SDEF[x[0]] ? STD.filter(function (s) { return s.t === x[0]; }).length : (ind[x[0].slice(2)] ? 1 : 0); return '<div class="qlc-srow" data-sk="' + x[0] + '" role="button" tabindex="0"><i class="qlc-sstar' + (f ? " on" : "") + '" data-sf="' + x[0] + '" title="' + (f ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + '</i><span>' + x[1] + "</span>" + (cnt ? '<b title="On the chart">' + cnt + "</b>" : "") + "</div>"; }).join(""); }
+  function sdRender(keepQ) {
+    if (!keepQ || !sdlg.firstChild) sdlg.innerHTML = '<div class="qlc-dbox qlc-sbox"><div class="qlc-dhd"><span>Indicators, metrics &amp; strategies</span><button type="button" data-sx="close" aria-label="Close">×</button></div>' +
+      '<div class="qlc-ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Search" aria-label="Search indicators" autocomplete="off"></div>' +
+      '<div class="qlc-smain"><nav class="qlc-snav"><p>Personal</p>' + SCAT.slice(0, 1).map(sdCat).join("") + "<p>Built-in</p>" + SCAT.slice(1).map(sdCat).join("") + '</nav><div class="qlc-slist"><div class="qlc-shead">Script name</div><div class="qlc-srows"></div></div></div></div>';
+    sdlg.querySelectorAll("[data-sc]").forEach(function (b) { b.classList.toggle("on", !sQ && b.getAttribute("data-sc") === sCat); });
+    sdlg.querySelector(".qlc-srows").innerHTML = sdRows(); }
+  function sdCat(c) { return '<button type="button" data-sc="' + c[0] + '">' + (c[0] === "fav" ? svg("star") : c[0] === "all" ? svg("line") : "") + "<span>" + c[1] + "</span></button>"; }
+  function sdOpenList() { sQ = ""; sdRender(); sdlg.hidden = false; setTimeout(function () { var i = sdlg.querySelector("input"); if (i) i.focus(); }, 30); }
+  function sdAdd(k) {
+    if (k.indexOf("l_") === 0) { var lk = k.slice(2); ind[lk] = !ind[lk]; store("qlc-ind", JSON.stringify(ind)); var cb = root.querySelector('[data-ind="' + lk + '"]'); if (cb) cb.checked = ind[lk]; fullData(); }
+    else { STD.push(stNew(k)); stRebuild(); }
+    sdRender(true); var row = sdlg.querySelector('[data-sk="' + k + '"]'); if (row) { row.classList.add("added"); setTimeout(function () { row.classList.remove("added"); }, 700); } }
+  sdlg.addEventListener("click", function (e) {
+    if (e.target === sdlg) { sdlg.hidden = true; return; }
+    var f = e.target.closest("[data-sf]"); if (f) { e.stopPropagation(); var k = f.getAttribute("data-sf"), j = IFAV.indexOf(k); if (j >= 0) IFAV.splice(j, 1); else IFAV.push(k); store("qlc-ifav", JSON.stringify(IFAV)); sdRender(true); return; }
+    var c = e.target.closest("[data-sc]"); if (c) { sCat = c.getAttribute("data-sc"); sQ = ""; sdlg.querySelector("input").value = ""; sdRender(true); return; }
+    var r = e.target.closest("[data-sk]"); if (r) { sdAdd(r.getAttribute("data-sk")); return; }
+    if (e.target.closest("[data-sx]")) sdlg.hidden = true; });
+  sdlg.addEventListener("input", function (e) { if (e.target.type === "search") { sQ = e.target.value; sdRender(true); } });
+  sdlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") sdlg.hidden = true; if (e.key === "Enter") { var r = e.target.closest("[data-sk]") || (e.target.type === "search" && sdlg.querySelector("[data-sk]")); if (r) sdAdd(r.getAttribute("data-sk")); } });
+  /* per-indicator settings: Inputs / Style / Visibility */
+  var edlg = document.createElement("div"); edlg.className = "qlc-dlg qlc-edlg"; edlg.hidden = true; edlg.setAttribute("role", "dialog"); edlg.setAttribute("aria-modal", "true"); root.appendChild(edlg);
+  var eCur = null, eBak = null, eTab = "inputs";
+  function hx2(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff"; }
+  function sdOpen(s) { cmClose(); eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
+  function edRender() { var s = eCur, d = SDEF[s.t], h = "";
+    if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + r[3].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
+      return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-ei="' + r[0] + '" min="' + r[3][0] + '" max="' + r[3][1] + '" step="' + r[3][2] + '" value="' + v + '"></div>'; }).join("") || '<p class="qlc-snone">This indicator has no inputs.</p>';
+    else if (eTab === "style") h = d.o.map(function (o) { var p = s.pl[o[0]]; return '<div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> " + o[1] + '</label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour">' + ((o[4] || "l") === "h" ? "" : '<select data-ew="' + o[0] + '" aria-label="' + o[1] + ' width">' + W4.map(function (w) { return '<option value="' + w[0] + '"' + (String(p.w) === w[0] ? " selected" : "") + ">" + w[1] + "</option>"; }).join("") + "</select>") + "</span></div>"; }).join("") +
+      (d.lv ? "<h4>Levels</h4>" + d.lv.map(function (l, j) { var L = s.lv[j]; return '<div class="qlc-row"><label><input type="checkbox" data-lon="' + j + '"' + (L.on ? " checked" : "") + "> " + l[0] + '</label><span class="c2"><input type="color" data-lc="' + j + '" value="' + hx2(L.c) + '"><input type="number" data-lv="' + j + '" step="any" value="' + L.v + '"></span></div>'; }).join("") : "") +
+      '<h4>Outputs</h4><div class="qlc-row"><label><input type="checkbox" data-escale' + (s.scale !== false ? " checked" : "") + "> Labels on price scale</label></div>";
+    else h = [["min", "Minutes"], ["hr", "Hours"], ["day", "Days"], ["wk", "Weeks"], ["mon", "Months"]].map(function (v) { return '<div class="qlc-row"><label><input type="checkbox" data-evis="' + v[0] + '"' + (s.vis[v[0]] !== false ? " checked" : "") + "> " + v[1] + "</label></div>"; }).join("");
+    edlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + SDEF[s.t].n + '</span><button type="button" data-ex="close" aria-label="Close">×</button></div><div class="qlc-htabs">' +
+      [["inputs", "Inputs"], ["style", "Style"], ["vis", "Visibility"]].map(function (t2) { return '<button type="button" data-etab="' + t2[0] + '"' + (t2[0] === eTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + "</div>" +
+      '<div class="qlc-dft"><button type="button" data-ex="def">Defaults</button><span style="display:flex;gap:8px"><button type="button" data-ex="cancel">Cancel</button><button type="button" class="ok" data-ex="ok">Ok</button></span></div></div>'; }
+  function edClose(keep) { if (!keep && eBak && eCur) { var o = JSON.parse(eBak), j = STD.indexOf(eCur); if (j >= 0) { STD[j] = o; } stRebuild(); } edlg.hidden = true; eBak = null; eCur = null; }
+  edlg.addEventListener("click", function (e) { if (e.target === edlg) return edClose(false); var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-etab")) { eTab = b.getAttribute("data-etab"); edRender(); return; }
+    var a = b.getAttribute("data-ex"); if (a === "ok") edClose(true); else if (a === "cancel" || a === "close") edClose(false);
+    else if (a === "def") { var n = stNew(eCur.t); n.u = eCur.u; Object.keys(n).forEach(function (k) { eCur[k] = n[k]; }); stRebuild(); edRender(); } });
+  function edChange(e) { var el = e.target, s = eCur; if (!s) return;
+    if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
+    else if (el.hasAttribute("data-eon")) s.pl[el.getAttribute("data-eon")].on = el.checked;
+    else if (el.hasAttribute("data-ec")) s.pl[el.getAttribute("data-ec")].c = el.value;
+    else if (el.hasAttribute("data-ew")) s.pl[el.getAttribute("data-ew")].w = +el.value;
+    else if (el.hasAttribute("data-lon")) s.lv[el.getAttribute("data-lon")].on = el.checked;
+    else if (el.hasAttribute("data-lc")) s.lv[el.getAttribute("data-lc")].c = el.value;
+    else if (el.hasAttribute("data-lv")) { if (el.value === "" || isNaN(+el.value)) return; s.lv[el.getAttribute("data-lv")].v = +el.value; }
+    else if (el.hasAttribute("data-escale")) s.scale = el.checked;
+    else if (el.hasAttribute("data-evis")) s.vis[el.getAttribute("data-evis")] = el.checked;
+    else return; stRebuild(); }
+  edlg.addEventListener("change", edChange); edlg.addEventListener("input", function (e) { if (e.target.type === "color" || e.target.type === "number") edChange(e); });
+  edlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") edClose(false); if (e.key === "Enter" && e.target.tagName !== "SELECT") edClose(true); });
+  stOverlays();
 
   /* ---------- extra drawing tools (TradingView-style set): painting, hit testing, toolbar groups, flyouts ---------- */
   function afterDraw() { if (!stay) setTool("cursor"); else { temp = null; } }
@@ -1722,9 +1963,9 @@
     else if (b.hasAttribute("data-fm")) { magnet = magLast = +b.getAttribute("data-fm"); store("qlc-mag", magnet); toggles(); }
     else { var x = b.getAttribute("data-fx");
       if (x === "hd" || x === "ha") { hideAll = !hideAll; if (hideAll) sel = -1; }
-      if (x === "hi" || x === "ha") { var anyOn = IORDER.some(function (k) { return ind[k] && !IS[k].hid; }); IORDER.forEach(function (k) { IS[k].hid = anyOn; }); saveIS(); applyInd(); }
+      if (x === "hi" || x === "ha") { var anyOn = IORDER.some(function (k) { return ind[k] && !IS[k].hid; }) || STD.some(function (s) { return !s.hid; }); STD.forEach(function (s) { s.hid = anyOn; }); stRebuild(); IORDER.forEach(function (k) { IS[k].hid = anyOn; }); saveIS(); applyInd(); }
       if ((x === "rd" || x === "ra") && drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); }
-      if (x === "ri" || x === "ra") { Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
+      if (x === "ri" || x === "ra") { STD.length = 0; stRebuild(); Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
       toggles(); dirty = true; }
     flyClose();
   });
