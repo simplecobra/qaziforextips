@@ -21,6 +21,14 @@
   var listLoaded = false;
   /* Forex, metals, indices and energy: shown with TradingView's free licensed Advanced Chart widget
      (free crypto/gold data sources cannot be shown publicly for these markets). [id, TradingView symbol, name, group] */
+  /* Forex, metals and indices on OUR chart (unlimited drawings + indicators) from Deriv's free public market-data
+     websocket (no login; prices match OANDA). Symbols Deriv does not have stay on the TradingView widget. If the feed
+     cannot be reached, the symbol falls back to the widget automatically. */
+  var DER = {};
+  "AUDCAD AUDCHF AUDJPY AUDNZD AUDUSD EURAUD EURCAD EURCHF EURGBP EURJPY EURNZD EURUSD GBPAUD GBPCAD GBPCHF GBPJPY GBPNZD GBPUSD NZDJPY NZDUSD USDCAD USDCHF USDJPY".split(" ").forEach(function (k) { DER[k] = "frx" + k; });
+  DER.XAUUSDSPOT = "frxXAUUSD"; DER.XAGUSD = "frxXAGUSD"; DER.XPTUSD = "frxXPTUSD";
+  DER.US30 = "OTC_DJI"; DER.NAS100 = "OTC_NDX"; DER.SPX500 = "OTC_SPC"; DER.GER40 = "OTC_GDAXI"; DER.UK100 = "OTC_FTSE"; DER.JPN225 = "OTC_N225";
+  function derDp(id) { return /JPY$/.test(id) ? 3 : id === "XAGUSD" ? 4 : /^X(AU|PT)/.test(id) ? 2 : /^(US30|NAS100|SPX500|GER40|UK100|JPN225)$/.test(id) ? 1 : 5; }
   var TVSYMS = [
     ["EURUSD", "OANDA:EURUSD", "Euro / US Dollar", "fx"], ["GBPUSD", "OANDA:GBPUSD", "British Pound / US Dollar", "fx"], ["USDJPY", "OANDA:USDJPY", "US Dollar / Japanese Yen", "fx"],
     ["USDCHF", "OANDA:USDCHF", "US Dollar / Swiss Franc", "fx"], ["AUDUSD", "OANDA:AUDUSD", "Australian Dollar / US Dollar", "fx"], ["USDCAD", "OANDA:USDCAD", "US Dollar / Canadian Dollar", "fx"],
@@ -36,7 +44,7 @@
     ["USOIL", "TVC:USOIL", "WTI Crude Oil", "energy"], ["UKOIL", "TVC:UKOIL", "Brent Crude Oil", "energy"],
     ["DXY", "CAPITALCOM:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
     ["SPX500", "OANDA:SPX500USD", "S&P 500", "index"], ["GER40", "OANDA:DE30EUR", "Germany 40 (DAX)", "index"], ["UK100", "OANDA:UK100GBP", "UK 100 (FTSE)", "index"], ["JPN225", "OANDA:JP225USD", "Japan 225 (Nikkei)", "index"]
-  ].map(function (x) { return { id: x[0], tv: x[1], name: x[2] + " · " + x[0], grp: x[3] }; });
+  ].map(function (x) { var d = DER[x[0]]; return { id: x[0], tv: d ? null : x[1], tvAlt: x[1], der: d || null, dp: d ? derDp(x[0]) : 2, name: x[2] + " · " + x[0], grp: x[3] }; });
   /* [id, nominal seconds, label, Binance interval, months per bar (0 = fixed length), name, group] */
   var TFS = [
     ["1m", 60, "1m", "1m", 0, "1 minute", "min"], ["3m", 180, "3m", "3m", 0, "3 minutes", "min"], ["5m", 300, "5m", "5m", 0, "5 minutes", "min"],
@@ -431,7 +439,7 @@
     if (SET.pdc && pdhl[2]) pdL.push(cs.createPriceLine({ price: pdhl[2] + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Prev close" }));
   }
   function loadPdhl(my) {
-    pdhl = null; if (sym.tv) return;
+    pdhl = null; if (sym.tv) return; if (sym.der) { derPdhl(); return; }
     rest("/api/v3/klines?symbol=" + sym.bin + "&interval=1d&limit=2").then(function (r) { if (my !== gen || !r || r.length < 2) return; pdhl = [+r[0][2], +r[0][3], +r[0][4]]; setPdhl(); }).catch(function () {});
   }
   function setRsiPane() {
@@ -562,6 +570,7 @@
     root.classList.toggle("tvmode", !!sym.tv);
     if (sym.tv) { tvEmbed(); return Promise.resolve(); }
     tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
+    if (sym.der) { derLoad(my); return Promise.resolve(); }
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000").then(function (rows) {
       if (my !== gen) return;
       raw = rowsToBars(rows);
@@ -570,8 +579,65 @@
       return align();
     }).then(function () { if (my !== gen) return; openWs(my); tick24(); loadPdhl(my); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
+  /* ---------- Deriv public feed (forex, metals, indices) ---------- */
+  var DWS = "wss://api.derivws.com/trading/v1/options/ws/public", GRAN = [60, 120, 180, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 86400], dBase = [];
+  function derGran() { if (tf[4] || tf[1] > 86400) return 86400; for (var i = GRAN.length - 1; i >= 0; i--) if (GRAN[i] <= tf[1] && tf[1] % GRAN[i] === 0) return GRAN[i]; return 60; }
+  function derAgg(list) {
+    var out = [];
+    list.forEach(function (b) { var k = bucket(b.time), o = out[out.length - 1];
+      if (o && o.time === k) { o.high = Math.max(o.high, b.high); o.low = Math.min(o.low, b.low); o.close = b.close; }
+      else out.push({ time: k, open: b.open, high: b.high, low: b.low, close: b.close, vol: 0 }); });
+    return out;
+  }
+  function derFresh() { var b = dBase[dBase.length - 1]; return b && Date.now() / 1000 - b.time < 1800 + derGran(); }
+  function derLoad(my) {
+    closeWs();
+    var g = derGran(), cnt = Math.min(5000, Math.ceil(1100 * (tf[4] ? 31 * tf[4] : tf[1] / g))), got = false, sock;
+    try { sock = ws = new WebSocket(DWS); } catch (e) { return derFail(my); }
+    var guard = setTimeout(function () { if (!got && my === gen) derFail(my); }, 12000);
+    sock.onopen = function () { sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: g, count: cnt, end: "latest", adjust_start_time: 1, subscribe: 1, req_id: 1 })); };
+    sock.onmessage = function (e) {
+      if (my !== gen) return; var d = JSON.parse(e.data); lastMsg = Date.now();
+      if (d.error) { if (!got) { clearTimeout(guard); derFail(my); } return; }
+      if (d.msg_type === "candles") {
+        got = true; clearTimeout(guard);
+        dBase = (d.candles || []).map(function (c) { return { time: +c.epoch, open: +c.open, high: +c.high, low: +c.low, close: +c.close }; });
+        var first = !raw.length; raw = derAgg(dBase); if (!raw.length) return derFail(my);
+        resetScales(); fullData();
+        if (first) { chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime(); }
+        quote(); derCh24(); derPdhl(); status(derFresh() ? "live" : "closed");
+      } else if (d.msg_type === "ohlc" && d.ohlc && raw.length) {
+        var o = d.ohlc, bt = +o.open_time, nb = { time: bt, open: +o.open, high: +o.high, low: +o.low, close: +o.close }, lb = dBase[dBase.length - 1];
+        if (lb && lb.time === bt) dBase[dBase.length - 1] = nb; else if (!lb || bt > lb.time) dBase.push(nb); else return;
+        var k = bucket(bt), last = raw[raw.length - 1];
+        var part = []; for (var i = dBase.length - 1; i >= 0 && bucket(dBase[i].time) === k; i--) part.unshift(dBase[i]);
+        var agg = derAgg(part)[0];
+        if (last && last.time === k) { raw[raw.length - 1] = agg; } else if (!last || k > last.time) { raw.push(agg); fullNeeded = true; } else return;
+        if (dBase.length > 6000) dBase = dBase.slice(-5000);
+        if (curSt !== "live") status("live");
+        pending = true;
+        if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(nb.close); } }
+      }
+    };
+    sock.onclose = function () { if (my === gen && ws === sock) { if (!got) derFail(my); else retry(my); } };
+    sock.onerror = function () { try { sock.close(); } catch (e) {} };
+  }
+  function derFail(my) { /* feed blocked or down: show the TradingView widget for this symbol instead */
+    if (my !== gen || !sym.der) return; closeWs(); sym.tv = sym.tvAlt; sym.der = null; load();
+  }
+  function derCh24() {
+    var last = raw[raw.length - 1]; if (!last || !dBase.length) return; var t0 = dBase[dBase.length - 1].time - 86400, ref = null;
+    for (var i = dBase.length - 1; i >= 0; i--) if (dBase[i].time <= t0) { ref = dBase[i].close; break; }
+    ch24 = ref ? (last.close / ref - 1) * 100 : null; quote();
+  }
+  function derPdhl() { /* previous trading day's high / low / close (UTC days) */
+    pdhl = null; if (!dBase.length) return; var today = Math.floor(dBase[dBase.length - 1].time / 86400), day = -1, h = -Infinity, l = Infinity, c = null;
+    for (var i = dBase.length - 1; i >= 0; i--) { var dd = Math.floor(dBase[i].time / 86400); if (dd >= today) continue; if (day < 0) day = dd; if (dd < day) break; h = Math.max(h, dBase[i].high); l = Math.min(l, dBase[i].low); if (c === null) c = dBase[i].close; }
+    if (day >= 0 && derGran() <= 14400) pdhl = [h, l, c];
+    try { setPdhl(); } catch (e) {}
+  }
   function catchUp() { /* after sleep / reconnect: refresh the last bars so no gap is left */
-    if (!raw.length) return Promise.resolve();
+    if (!raw.length || sym.der) return Promise.resolve();
     var my = gen, ftf = tf, start = tf[4] > 1 ? "" : "&startTime=" + raw[raw.length - 1].time * 1000;
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000" + start).then(function (rows) {
       if (my !== gen || ftf !== tf) return;
@@ -582,9 +648,10 @@
       fullData(); quote();
     });
   }
-  function tick24() { rest("/api/v3/ticker/24hr?symbol=" + sym.bin).then(function (j) { ch24 = +j.priceChangePercent; quote(); }).catch(function () {}); }
+  function tick24() { if (sym.der) { derCh24(); return; } rest("/api/v3/ticker/24hr?symbol=" + sym.bin).then(function (j) { ch24 = +j.priceChangePercent; quote(); }).catch(function () {}); }
   function closeWs() { if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) {} ws = null; } }
   function openWs(my) {
+    if (sym.der) { derLoad(my); return; }
     closeWs();
     var url = WSS[wsTry % 2] + sym.bin.toLowerCase() + "@aggTrade";
     try { ws = new WebSocket(url); } catch (e) { return retry(my); }
@@ -607,7 +674,7 @@
   function retry(my) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) catchUp().catch(function () {}).then(function () { openWs(my); }); }, Math.min(15000, 1000 * wsTry)); }
   var pending = false, fullNeeded = false, bgT = 0;
   setInterval(function () { if (sym.tv) return; if (sym.gold && !document.hidden) align(); if (!document.hidden) tick24(); }, 60000);
-  setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > 120000) { closeWs(); retry(gen); } }, 30000);
+  setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > (sym.der ? (curSt === "closed" ? 3600000 : 600000) : 120000)) { closeWs(); retry(gen); } }, 30000);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (!sym.tv && hiddenAt && Date.now() - hiddenAt > 20000) catchUp().then(align).catch(function () {});
