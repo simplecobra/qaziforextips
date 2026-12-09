@@ -324,7 +324,9 @@ D3 = "View and verify a QFT Academy Chart Practice Certificate by its QFTA numbe
 LD3 = {"@context": "https://schema.org", "@type": "WebPage", "@id": URL3 + "#page", "url": URL3, "name": T3, "description": D3}
 MAIN3 = """<main id="top">
 <style>
-.qc-wrap{max-width:980px;margin:0 auto}
+.qc-wrap{max-width:1100px;margin:0 auto}
+.qc-canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+#qcPrint{display:none}#qcPrint img{width:100%;height:auto}
 .qc-cert{position:relative;background:#fffdf6;color:#1b1b1b;border:10px solid #7a1426;outline:3px solid #c4911f;outline-offset:-22px;border-radius:6px;padding:56px 48px 40px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .qc-cert img{width:84px;height:84px;display:block;margin:0 auto}
 .qc-cert .k{font:700 13px/1 var(--f-body);letter-spacing:.08em;color:#7a1426;margin:14px 0 6px}
@@ -337,11 +339,12 @@ MAIN3 = """<main id="top">
 .qc-sign .s{font:italic 700 24px Georgia,serif;color:#1b1b1b;border-bottom:1px solid #999;padding:0 10px 2px}
 .qc-note{font-size:12px;color:#666;margin:22px 0 0}
 .qc-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}
-@media print{header.top,footer,.crumb,.qc-bar,.qc-faq,#wam,.wa-float{display:none!important}body{background:#fff!important}.ac{padding:0!important}.qc-cert{box-shadow:none}@page{size:A4 landscape;margin:10mm}}
+@media print{body>*:not(main),main>*:not(.ac),.ac-topbar,#qcBox,.qc-faq{display:none!important}#qcPrint{display:block!important}body{background:#fff!important}.ac{padding:0!important}.qc-cert{box-shadow:none}@page{size:A4 landscape;margin:10mm}}
 @media(max-width:600px){.qc-cert{padding:40px 20px 28px;border-width:6px}.qc-meta{gap:18px}}
 </style>
 <section class="ac"><div class="wrap qc-wrap">
   <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › <a href="academy.html">⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</a> › ⟦Certificate‖سرٹیفکیٹ⟧</div><div class="qa-lang" role="group" aria-label="Language / زبان"></div></div>
+  <div id="qcPrint"></div>
   <div id="qcBox"><div class="ac-card"><p class="ac-muted">⟦Checking the certificate…‖سرٹیفکیٹ چیک ہو رہا ہے…⟧</p></div></div>
   <div class="ac-card qc-faq" style="margin-top:18px"><h2>⟦About this certificate‖اس سرٹیفکیٹ کے بارے میں⟧</h2>
     <p class="ac-muted">⟦The QFT Academy Chart Practice Certificate is given free to students who reach Level 10 in the QFT Academy and practise at least 40 real Gold (XAUUSD) charts with Stop Loss and Take Profit. It records practice and learning effort. It is not a trading licence, not a degree, and not a claim of profit or trading skill.‖کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ اُن سٹوڈنٹس کو فری ملتا ہے جو اکیڈمی میں لیول 10 تک پہنچیں اور سٹاپ لاس اور ٹیک پرافٹ کے ساتھ گولڈ (XAUUSD) کے کم از کم 40 اصلی چارٹ کریں۔ یہ پریکٹس اور محنت کا ریکارڈ ہے۔ یہ نہ ٹریڈنگ لائسنس ہے، نہ ڈگری، اور نہ پرافٹ یا ٹریڈنگ مہارت کا دعویٰ۔⟧</p>
@@ -356,10 +359,11 @@ MAIN3 = """<main id="top">
   function show(){
     var c = DATA, ur = QA.lang() === "ur", d = new Date(c.issued + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), link = "https://qaziforextips.com/academy-certificate.html?id=" + c.id;
     document.title = c.name + " | " + T("QFT Academy Certificate ", "کیو ایف ٹی اکیڈمی سرٹیفکیٹ ") + c.id;
-    box.innerHTML = '<p class="ac-msg ok" style="text-align:center">' + T("✅ Genuine certificate, issued by Qazi Forex Tips.", "✅ یہ اصلی سرٹیفکیٹ ہے، قاضی فاریکس ٹپس کی طرف سے جاری کیا گیا۔") + '</p><div class="qc-cert" dir="ltr" lang="en"><img src="logo.png" alt="Qazi Forex Tips logo" width="84" height="84"><p class="k">' + E("QFT ACADEMY · QAZI FOREX TIPS", "کیو ایف ٹی اکیڈمی · قاضی فاریکس ٹپس") + "</p><h1>" + E("Certificate of Chart Practice", "سرٹیفکیٹ برائے چارٹ پریکٹس") + '</h1><p class="to">' + E("This is to certify that", "تصدیق کی جاتی ہے کہ") + '</p><div class="nm" dir="ltr">' + QA.esc(c.name) +
-      '</div><p class="tx">' + E("has reached <b>Level " + c.level + " (Certified Chart Analyst)</b> in the QFT Academy by practising real Gold (XAUUSD) charts on H4, H1 and M15 with a planned Stop Loss and Take Profit, and by completing the daily Smart Money Concepts review questions.", "نے گولڈ (XAUUSD) کے اصلی چارٹس پر H4، H1 اور M15 کے ساتھ پلان شدہ سٹاپ لاس اور ٹیک پرافٹ لگا کر پریکٹس کی، اور روز کے سمارٹ منی کانسیپٹس کے سوال مکمل کر کے کیو ایف ٹی اکیڈمی میں <b>لیول " + c.level + " (سرٹیفائیڈ چارٹ اینالسٹ)</b> حاصل کیا۔") + '</p><div class="qc-meta"><span><b>' + c.level + "</b>" + E("Level", "لیول") + "</span><span><b>" + c.charts + "</b>" + E("Charts practised", "چارٹ پریکٹس") + "</span><span><b>" + d + "</b>" + E("Date", "تاریخ") + '</span></div><div class="qc-sign"><div><span class="s" dir="ltr">Dr. Qazi Abdul Basit</span><br>' + E("Founder, Qazi Forex Tips", "بانی، قاضی فاریکس ٹپس") + "</div><div>" + E("Certificate no. ", "سرٹیفکیٹ نمبر: ") + '<b dir="ltr">' + c.id + "</b><br>" + E("Verify: ", "ویریفائی: ") + '<span dir="ltr">qaziforextips.com/academy-certificate.html</span></div></div><p class="qc-note">' + E("Educational practice certificate. Not a licence, degree or proof of trading profit.", "تعلیمی پریکٹس سرٹیفکیٹ۔ یہ لائسنس، ڈگری یا ٹریڈنگ پرافٹ کا ثبوت نہیں۔") + "</p></div>" +
-      '<div class="qc-bar"><button class="btn gold" type="button" id="pr">🖨️ ' + T("Print or save as PDF", "پرنٹ کریں یا PDF بنائیں") + '</button><button class="btn" type="button" id="cp">🔗 ' + T("Copy verify link", "ویریفائی لنک کاپی کریں") + '</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">' + T("Add to LinkedIn", "لنکڈ اِن پر لگائیں") + "</a></div>";
-    document.getElementById("pr").addEventListener("click", function(){ print(); });
+    box.innerHTML = '<p class="ac-msg ok" style="text-align:center">' + T("✅ Genuine certificate, issued by Qazi Forex Tips.", "✅ یہ اصلی سرٹیفکیٹ ہے، قاضی فاریکس ٹپس کی طرف سے جاری کیا گیا۔") + '</p><canvas class="qc-canvas" id="qcCv" width="2000" height="1414" role="img" aria-label="QFT Academy certificate of ' + QA.esc(c.name) + '"></canvas>' +
+      '<div class="qc-bar"><button class="btn gold" type="button" id="png">⬇️ ' + T("Download image (PNG)", "تصویر ڈاؤن لوڈ کریں (PNG)") + '</button><button class="btn" type="button" id="pr">🖨️ ' + T("Print or save as PDF", "پرنٹ کریں یا PDF بنائیں") + '</button><button class="btn" type="button" id="cp">🔗 ' + T("Copy verify link", "ویریفائی لنک کاپی کریں") + '</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">' + T("Add to LinkedIn", "لنکڈ اِن پر لگائیں") + "</a></div>";
+    var cv = document.getElementById("qcCv"), done = QCERT.render(cv, { title: "Certificate of Achievement", name: c.name, text: "has reached Level " + c.level + " in the QFT Academy by practising " + c.charts + " real Gold (XAUUSD) charts with a planned Stop Loss and Take Profit, and is recognised as a", program: "Certified Chart Analyst", detail: "QFT Academy \u00b7 Chart Practice Program \u00b7 Level " + c.level + " \u00b7 " + c.charts + " charts practised", date: c.issued, id: c.id, url: link, note: "Educational practice certificate. Not a licence, degree or proof of trading profit." });
+    document.getElementById("png").addEventListener("click", function(){ done.then(function(){ var a = document.createElement("a"); a.download = "QFT-Academy-Certificate-" + c.name.replace(/\\W+/g, "-") + ".png"; a.href = cv.toDataURL("image/png"); a.click(); }); });
+    document.getElementById("pr").addEventListener("click", function(){ done.then(function(){ document.getElementById("qcPrint").innerHTML = '<img src="' + cv.toDataURL("image/png") + '" alt="">'; setTimeout(function(){ print(); }, 150); }); });
     document.getElementById("cp").addEventListener("click", function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = T("✅ Link copied", "✅ لنک کاپی ہو گیا"); }).catch(function(){ prompt(T("Copy this link:", "یہ لنک کاپی کریں:"), link); }); });
   }
   window.addEventListener("qa-lang", function(){ if (DATA) show(); else if (ERR) fail(ERR); });
@@ -373,5 +377,5 @@ MAIN3 = """<main id="top">
 </main>
 
 """
-open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3) + L(MAIN3) + foot + FOOTJS)
+open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3).replace(SBJS, SBJS + '<script src="qrcode.js"></script>\n<script src="qft-certificate.js?v=1"></script>\n') + L(MAIN3) + foot + FOOTJS)
 print("ok")
