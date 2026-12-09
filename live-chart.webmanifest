@@ -4,7 +4,7 @@
   "description": "Free TradingView-style live chart for gold (XAUUSD), forex, indices and crypto, with drawing tools, indicators and alerts.",
   "id": "/xauusd-live-chart.html",
   "start_url": "/xauusd-live-chart.html?src=pwa",
-  "scope": "/",
+  "scope": "/xauusd-live-chart.html",
   "display": "standalone",
   "background_color": "#0f1115",
   "theme_color": "#7a1426",

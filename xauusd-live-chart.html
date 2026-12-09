@@ -797,11 +797,12 @@ footer a:hover{color:var(--ink)}
   function show(h){tb.innerHTML=h;tip.hidden=false;}
   tip.querySelector(".lm-tip-x").onclick=function(){tip.hidden=true;};
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;});
-  window.addEventListener("appinstalled",function(){show("<b>Installed.</b> Open <b>QFT Chart</b> from your home screen or app list.");});
+  var fix="<b>Icon not showing?</b><ol><li>Wait 30 seconds, then check your <b>apps list</b> too (swipe up), not only the home screen.</li><li>Xiaomi, Redmi, Oppo, Vivo, Realme, Infinix, Tecno: open <b>Settings → Apps → Chrome → Permissions</b> (or <b>Other permissions</b>) and allow <b>Home screen shortcuts</b>. Then tap <b>Install free app</b> again.</li><li>Still nothing: in Chrome tap <b>⋮ → Add to Home screen → Install</b>.</li></ol>";
+  window.addEventListener("appinstalled",function(){show("<b>Installed.</b> The <b>QFT Chart</b> icon appears on your home screen or in your apps list within a few seconds.<br>"+fix);});
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
   if(standalone){document.getElementById("lmApp").style.display="none";}
   var home=ios?"<b>Add to your iPhone home screen:</b><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>"
-    :"<b>Add to your home screen:</b><ol><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. The chart opens like an app.</li></ol>";
+    :"<b>Add to your home screen:</b><ol><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. The chart opens like an app.</li></ol>"+(ios?"":fix);
   document.getElementById("lmBm").onclick=function(){
     if(mob){show(home.replace("<b>Add to","<b>Bookmark tip:</b> on a phone the easiest way is an icon on your home screen. "+"<br><b>Add to"));return;}
     show("<b>Press "+(mac?"⌘ + D":"Ctrl + D")+"</b> to bookmark this chart, then pick the <b>Bookmarks bar</b> so it is always one click away.");
