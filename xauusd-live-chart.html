@@ -797,7 +797,7 @@ footer a:hover{color:var(--ink)}
   function show(h){tb.innerHTML=h;tip.hidden=false;}
   tip.querySelector(".lm-tip-x").onclick=function(){tip.hidden=true;};
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;});
-  var fix="<b>Icon not showing?</b><ol><li>Wait 30 seconds, then check your <b>apps list</b> too (swipe up), not only the home screen.</li><li>Xiaomi, Redmi, Oppo, Vivo, Realme, Infinix, Tecno: open <b>Settings → Apps → Chrome → Permissions</b> (or <b>Other permissions</b>) and allow <b>Home screen shortcuts</b>. Then tap <b>Install free app</b> again.</li><li>Still nothing: in Chrome tap <b>⋮ → Add to Home screen → Install</b>.</li></ol>";
+  var fix="<b>Icon not showing?</b><ol><li>Wait 30 seconds, then check your <b>apps list</b> too (swipe up), not only the home screen.</li><li><b>Allow Chrome to add the icon</b> (needed on most phones):<br>Open <b>Settings → Apps → Chrome</b> → tap <b>Permissions</b> → tap the <b>3 dots ⋮</b> at the top right → <b>All permissions</b> → scroll down and turn on <b>Install shortcuts</b> (on some phones: <b>Home screen shortcuts</b>). Then come back here and tap <b>Install free app</b> again.</li><li>Still nothing: in Chrome tap <b>⋮ → Add to Home screen → Install</b>.</li></ol>";
   window.addEventListener("appinstalled",function(){show("<b>Installed.</b> The <b>QFT Chart</b> icon appears on your home screen or in your apps list within a few seconds.<br>"+fix);});
   if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
   if(standalone){document.getElementById("lmApp").style.display="none";}
