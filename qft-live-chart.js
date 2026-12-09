@@ -276,6 +276,12 @@
     document.head.appendChild(st0); }
   var $ = function (s) { return root.querySelector(s); };
   var box = $(".qlc-chart"), ov = $(".qlc-ov"), cx = ov.getContext("2d"), legend = $(".qlc-legend"), note = $(".qlc-note");
+  (function () { /* our logo in the bottom-left corner (TradingView's logo is off; its credit line is under the chart) */
+    var a = document.createElement("a"); a.className = "qlc-logo"; a.href = "https://qaziforextips.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Qazi Forex Tips";
+    a.style.cssText = "position:absolute;left:10px;bottom:38px;z-index:5;width:34px;height:34px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.92;line-height:0";
+    a.innerHTML = '<img src="/logo-128.webp" alt="Qazi Forex Tips" width="34" height="34" style="width:34px;height:34px;border-radius:50%">';
+    box.appendChild(a);
+  })();
 
   /* ---------- theme ---------- */
   function dark() { return document.documentElement.getAttribute("data-theme") === "dark"; }

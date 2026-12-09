@@ -56,6 +56,10 @@ window.QChart = (function () {
   function Pane(el, opts) {
     var self = this; this.el = el; this.opts = opts || {}; this.lines = {}; this.lv = {}; this.data = []; this.store = this.opts.store || null;
     var LW = window.LightweightCharts;
+    var lg = document.createElement("a"); lg.href = "https://qaziforextips.com/"; lg.target = "_blank"; lg.rel = "noopener"; lg.title = "Qazi Forex Tips";
+    lg.style.cssText = "position:absolute;left:8px;bottom:34px;z-index:5;width:28px;height:28px;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:.92;line-height:0";
+    lg.innerHTML = '<img src="/logo-128.webp" alt="Qazi Forex Tips" width="28" height="28" style="width:28px;height:28px;border-radius:50%">';
+    el.parentNode.appendChild(lg);
     this.chart = LW.createChart(el, {
       autoSize: true,
       layout: { background: { type: "solid", color: "transparent" }, textColor: css("--muted", "#888"), fontSize: 12, attributionLogo: false },
