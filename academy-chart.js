@@ -153,7 +153,7 @@ window.QChart = (function () {
     this.lines[k] = this.series.createPriceLine({ price: price, color: color, lineWidth: 2, lineStyle: style == null ? 2 : style, axisLabelVisible: true, title: title });
   };
   Pane.prototype.levels = function (o) {
-    this.line("entry", o.entry, "#c4911f", "Entry", 0);
+    this.line("entry", o.entry, "#c4911f", T("Entry", "انٹری"), 0);
     var buy = o.side === "buy";
     this.line("sl", o.side && o.sl ? (buy ? o.entry - o.sl : o.entry + o.sl) : null, "#d64545", "SL ⇕");
     this.line("tp", o.side && o.tp ? (buy ? o.entry + o.tp : o.entry - o.tp) : null, "#1f9d55", "TP ⇕");
@@ -275,7 +275,7 @@ window.QChart = (function () {
   };
   Pane.prototype.textBox = function (p, pt) {
     var S = this.store, host = this.el.parentNode, inp = document.createElement("input"), done = false;
-    inp.type = "text"; inp.maxLength = 40; inp.placeholder = "BOS, OB, FVG…"; inp.setAttribute("aria-label", "Text on chart");
+    inp.type = "text"; inp.maxLength = 40; inp.placeholder = "BOS, OB, FVG…"; inp.setAttribute("aria-label", T("Text on chart", "چارٹ پر ٹیکسٹ"));
     inp.style.cssText = "position:absolute;z-index:5;left:" + (p.x + this.el.offsetLeft) + "px;top:" + (p.y + this.el.offsetTop - 16) + "px;width:150px;font:600 13px system-ui,sans-serif;padding:3px 6px;border:2px solid " + S.color + ";border-radius:6px;background:var(--surface,#fff);color:var(--ink,#222)";
     host.appendChild(inp); inp.focus(); setTimeout(function () { inp.focus(); }, 0);
     function commit(ok) { if (done) return; done = true; var v = inp.value.trim(); inp.remove(); if (ok && v) S.add({ type: "text", a: pt, text: v }); S.tool = "cursor"; S.emit(); }
@@ -297,16 +297,17 @@ window.QChart = (function () {
     del: '<path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/>'
   };
   function icon(k) { return '<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + "</svg>"; }
-  var TOOLS = [["cursor", "Select / move"], ["trend", "Trend line"], ["ray", "Ray"], ["hline", "Horizontal line"], ["rect", "Zone (box)"], ["fib", "Fibonacci"], ["text", "Text"]];
+  function T(en, ur) { return window.QA && QA.t ? QA.t(en, ur) : en; }
+  var TOOLS = [["cursor", T("Select / move", "سلیکٹ / موو")], ["trend", T("Trend line", "ٹرینڈ لائن")], ["ray", T("Ray", "رے")], ["hline", T("Horizontal line", "ہوریزونٹل لائن")], ["rect", T("Zone (box)", "زون (باکس)")], ["fib", T("Fibonacci", "فبوناچی")], ["text", T("Text", "ٹیکسٹ")]];
   var COLORS = ["#c4911f", "#2563b8", "#1f9d55", "#d64545", "#8b5cf6", "#64748b"];
   function Toolbar(el, S) {
     el.innerHTML = '<div class="qc-tb" role="toolbar" aria-label="Drawing tools">' +
       TOOLS.map(function (t) { return '<button type="button" data-t="' + t[0] + '" title="' + t[1] + '" aria-label="' + t[1] + '">' + icon(t[0]) + '<span>' + t[1].split(" ")[0] + "</span></button>"; }).join("") +
-      '<i class="sep"></i>' + COLORS.map(function (c) { return '<button type="button" class="sw" data-c="' + c + '" title="Colour" aria-label="Colour ' + c + '" style="--c:' + c + '"></button>'; }).join("") +
-      '<i class="sep"></i><button type="button" data-a="magnet" title="Magnet: snap to candle high / low / open / close">' + icon("magnet") + "<span>Magnet</span></button>" +
-      '<button type="button" data-a="undo" title="Undo (Ctrl+Z)">' + icon("undo") + "<span>Undo</span></button>" +
-      '<button type="button" data-a="del" title="Delete the selected drawing (Delete key)">' + icon("del") + "<span>Delete</span></button>" +
-      '<button type="button" data-a="clear" title="Remove all drawings on this chart"><span>Clear all</span></button></div>';
+      '<i class="sep"></i>' + COLORS.map(function (c) { return '<button type="button" class="sw" data-c="' + c + '" title="' + T("Colour", "رنگ") + '" aria-label="' + T("Colour ", "رنگ ") + c + '" style="--c:' + c + '"></button>'; }).join("") +
+      '<i class="sep"></i><button type="button" data-a="magnet" title="' + T("Magnet: snap to candle high / low / open / close", "میگنٹ: لائن کو کینڈل کے ہائی، لو، اوپن یا کلوز پر جوڑیں") + '">' + icon("magnet") + "<span>" + T("Magnet", "میگنٹ") + "</span></button>" +
+      '<button type="button" data-a="undo" title="' + T("Undo (Ctrl+Z)", "واپس (Ctrl+Z)") + '">' + icon("undo") + "<span>" + T("Undo", "واپس") + "</span></button>" +
+      '<button type="button" data-a="del" title="' + T("Delete the selected drawing (Delete key)", "چنی ہوئی ڈرائنگ ہٹائیں (Delete)") + '">' + icon("del") + "<span>" + T("Delete", "ہٹائیں") + "</span></button>" +
+      '<button type="button" data-a="clear" title="' + T("Remove all drawings on this chart", "اس چارٹ کی ساری ڈرائنگ ہٹائیں") + '"><span>' + T("Clear all", "سب صاف کریں") + "</span></button></div>";
     var sure = false;
     el.querySelectorAll("button").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -315,7 +316,7 @@ window.QChart = (function () {
         else if (b.dataset.a === "magnet") { S.magnet = !S.magnet; S.emit(); }
         else if (b.dataset.a === "undo") S.undo();
         else if (b.dataset.a === "del") S.remove(S.sel);
-        else if (b.dataset.a === "clear") { if (!sure) { sure = true; b.querySelector("span").textContent = "Sure? Click again"; setTimeout(function () { sure = false; b.querySelector("span").textContent = "Clear all"; }, 2500); } else { sure = false; b.querySelector("span").textContent = "Clear all"; S.clear(); } }
+        else if (b.dataset.a === "clear") { if (!sure) { sure = true; b.querySelector("span").textContent = T("Sure? Click again", "پکا؟ دوبارہ دبائیں"); setTimeout(function () { sure = false; b.querySelector("span").textContent = T("Clear all", "سب صاف کریں"); }, 2500); } else { sure = false; b.querySelector("span").textContent = T("Clear all", "سب صاف کریں"); S.clear(); } }
       });
     });
     function paint() {

@@ -66,51 +66,53 @@
 .lg-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 </style>
 <section class="ac"><div class="wrap ac-wide">
-  <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › My dashboard</div>
-  <div id="gate" class="ac-card"><p class="ac-muted">Loading your account…</p></div>
+  <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › <a href="academy.html">⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</a> › ⟦My dashboard‖میرا ڈیش بورڈ⟧</div><div class="ac-seg qa-lang" role="group" aria-label="Language / زبان"></div></div>
+  <div id="gate" class="ac-card"><p class="ac-muted">⟦Loading your account…‖آپ کا اکاؤنٹ کھل رہا ہے…⟧</p></div>
   <div id="app" hidden>
-    <div class="ac-head"><h1 id="hello">Assalam o Alaikum</h1><button class="btn sm" type="button" id="logout">Log out</button></div>
+    <div class="ac-head"><h1 id="hello">⟦Assalam o Alaikum‖السلامُ علیکم⟧</h1><button class="btn sm" type="button" id="logout">⟦Log out‖لاگ آؤٹ⟧</button></div>
     <div class="ac-stats" id="stats"></div>
     <div class="ac-card qa-streak" id="streak">
       <div class="qs-top">
-        <div class="qs-fire"><span class="qs-ic" aria-hidden="true">🔥</span><b id="sNum">0</b><span>day streak</span></div>
-        <div class="qs-meta"><span>Best <b id="sBest">0</b></span><span title="Streak shields: each one saves one missed weekday">🛡️ Shields <b id="sShield">0</b></span></div>
+        <div class="qs-fire"><span class="qs-ic" aria-hidden="true">🔥</span><b id="sNum">0</b><span>⟦day streak‖دن کی سٹریک⟧</span></div>
+        <div class="qs-meta"><span>⟦Best‖بہترین⟧ <b id="sBest">0</b></span><span data-i18n-title="Streak shields: each one saves one missed weekday‖شیلڈ: ہر شیلڈ ایک چھوٹا ہوا دن بچاتی ہے">🛡️ ⟦Shields‖شیلڈ⟧ <b id="sShield">0</b></span></div>
       </div>
       <div class="qs-week" id="sWeek" aria-label="This week"></div>
-      <p class="qs-msg" id="sMsg"></p><p class="qs-ur" id="sUr" lang="ur"></p>
+      <p class="qs-msg" id="sMsg"></p>
       <div class="qs-act">
-        <button class="btn sm gold" type="button" id="bAlert">🔔 Turn on result alerts</button>
-        <button class="btn sm" type="button" id="bInstall" hidden>📲 Install the app</button>
-        <button class="btn sm" type="button" id="bShare" hidden>📤 Share today's result</button>
+        <button class="btn sm gold" type="button" id="bAlert"></button>
+        <button class="btn sm" type="button" id="bInstall" hidden>📲 ⟦Install the app‖ایپ انسٹال کریں⟧</button>
+        <button class="btn sm" type="button" id="bShare" hidden>📤 ⟦Share today's result‖آج کا رزلٹ شیئر کریں⟧</button>
       </div>
       <p class="ac-muted qs-note" id="sNote" hidden></p>
-      <details class="qs-rules"><summary>How the streak works</summary><ul>
-        <li>Take at least <b>1 chart</b> on a day to keep your streak going.</li>
+      <details class="qs-rules"><summary>⟦How the streak works‖سٹریک کیسے چلتی ہے؟⟧</summary>
+        <ul class="L-en"><li>Take at least <b>1 chart</b> or finish the <b>Daily 5</b> on a day to keep your streak going.</li>
         <li><b>Saturday and Sunday never break it</b>, because the market is closed.</li>
         <li>Every <b>7 days</b> you earn a free 🛡️ shield (keep up to 2). A shield saves your streak if you miss one weekday.</li>
-        <li>Badges at 3, 7, 14, 30, 50 and 100 days. Shields and streaks can never be bought.</li>
-      </ul></details>
+        <li>Badges at 3, 7, 14, 30, 50 and 100 days. Shields and streaks can never be bought.</li></ul>
+        <ul class="L-ur" lang="ur"><li>روز کم از کم <b>1 چارٹ</b> کریں یا <b>ڈیلی 5</b> سوال مکمل کریں، سٹریک چلتی رہے گی۔</li>
+        <li>ہفتہ اور اتوار کو مارکیٹ بند ہوتی ہے، اس لیے <b>ان دنوں سٹریک نہیں ٹوٹتی</b>۔</li>
+        <li>ہر <b>7 دن</b> پر ایک فری 🛡️ شیلڈ ملتی ہے (زیادہ سے زیادہ 2)۔ کوئی ایک دن رہ جائے تو شیلڈ سٹریک بچا لیتی ہے۔</li>
+        <li>بیج 3، 7، 14، 30، 50 اور 100 دن پر ملتے ہیں۔ شیلڈ یا سٹریک خریدی نہیں جا سکتی۔</li></ul></details>
     </div>
     <div class="qs-toast" id="toast" role="status" hidden></div>
 
     <div class="ac-card" id="quiz">
-      <div class="qz-top"><h2 style="margin:0">🧠 Daily 5: SMC questions</h2>
-        <div class="ac-seg" id="qzLang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="ur" aria-pressed="false">اردو</button></div></div>
+      <h2 style="margin:0 0 6px">🧠 ⟦Daily 5: SMC questions‖ڈیلی 5: ایس ایم سی کے سوال⟧</h2>
       <div class="qz-dots" id="qzDots"></div>
-      <div id="qzBody"><p class="ac-muted">Loading today's questions…</p></div>
-      <div class="qz-foot"><span class="ac-muted" id="qzInfo"></span><button class="btn sm gold" type="button" id="qzNext" hidden>Next question →</button></div>
-      <p class="ac-muted" style="font-size:13px;margin:8px 0 0">Questions from the free SMC course. Wrong answers come back tomorrow, right ones after 3, 7, 14, 30 and 60 days, so you remember them for good. Finishing all 5 also counts for your 🔥 streak.</p>
+      <div id="qzBody"><p class="ac-muted">⟦Loading today's questions…‖آج کے سوال لوڈ ہو رہے ہیں…⟧</p></div>
+      <div class="qz-foot"><span class="ac-muted" id="qzInfo"></span><button class="btn sm gold" type="button" id="qzNext" hidden></button></div>
+      <p class="ac-muted" style="font-size:13px;margin:8px 0 0">⟦Questions from the free SMC course. Wrong answers come back tomorrow, right ones after 3, 7, 14, 30 and 60 days, so you remember them for good. Finishing all 5 also counts for your 🔥 streak.‖یہ سوال فری ایس ایم سی کورس سے ہیں۔ غلط جواب والا سوال کل دوبارہ آئے گا، اور صحیح والا 3، 7، 14، 30 اور 60 دن بعد، تاکہ بات ہمیشہ یاد رہے۔ پانچوں مکمل کرنے سے 🔥 سٹریک بھی چلتی ہے۔⟧</p>
     </div>
 
     <div class="ac-card" style="margin-top:18px">
-      <div class="ac-head" style="margin-bottom:6px"><h2>Today's 3 charts: Gold (XAUUSD)</h2><span class="ac-muted" id="cday"></span></div>
-      <p class="ur" lang="ur">روز تین چارٹ۔ ہر چارٹ کو H4، H1 اور M15 پر دیکھیں، پھر بائے یا سیل چنیں اور سٹاپ لاس اور ٹیک پرافٹ کی لائنیں چارٹ پر کھینچ کر لگائیں۔</p>
+      <div class="ac-head" style="margin-bottom:6px"><h2>⟦Today's 3 charts: Gold (XAUUSD)‖آج کے 3 چارٹ: گولڈ (XAUUSD)⟧</h2><span class="ac-muted" id="cday"></span></div>
+      <p class="ac-muted">⟦Three charts a day. Look at each chart on H4, H1 and M15, then choose Buy or Sell and drag the Stop Loss and Take Profit lines on the chart.‖روز تین چارٹ۔ ہر چارٹ کو H4، H1 اور M15 پر دیکھیں، پھر بائے یا سیل چنیں اور سٹاپ لاس اور ٹیک پرافٹ کی لائنیں چارٹ پر کھینچ کر لگائیں۔⟧</p>
       <div class="ac-ctl">
         <div class="ac-seg chal" id="chalTabs" role="group" aria-label="Chart"></div>
         <div class="ac-seg" id="layout" role="group" aria-label="Layout">
-          <button type="button" data-l="one" aria-pressed="true">1 chart</button><button type="button" data-l="three" aria-pressed="false">3 timeframes</button>
+          <button type="button" data-l="one" aria-pressed="true">⟦1 chart‖1 چارٹ⟧</button><button type="button" data-l="three" aria-pressed="false">⟦3 timeframes‖3 ٹائم فریم⟧</button>
         </div>
-        <div class="ac-seg" id="tfTabs" role="group" aria-label="Timeframe">
+        <div class="ac-seg ltr" id="tfTabs" role="group" aria-label="Timeframe">
           <button type="button" data-tf="h4" aria-pressed="false">H4</button><button type="button" data-tf="h1" aria-pressed="true">H1</button><button type="button" data-tf="m15" aria-pressed="false">M15</button>
         </div>
       </div>
@@ -118,15 +120,14 @@
       <div class="ac-panes one" id="panes"></div>
       <div id="trade">
         <div class="ac-trade">
-          <div class="ac-side"><button class="buy" type="button" aria-pressed="false" data-s="buy">▲ BUY</button><button class="sell" type="button" aria-pressed="false" data-s="sell">▼ SELL</button></div>
-          <div><label for="sl">Stop Loss ($ from entry)</label><input id="sl" type="number" step="0.1" min="0" inputmode="decimal"></div>
-          <div><label for="tp">Take Profit ($ from entry)</label><input id="tp" type="number" step="0.1" min="0" inputmode="decimal"></div>
-          <button class="btn gold go" type="button" id="go">Submit this trade</button>
+          <div class="ac-side"><button class="buy" type="button" aria-pressed="false" data-s="buy">▲ ⟦BUY‖بائے⟧</button><button class="sell" type="button" aria-pressed="false" data-s="sell">▼ ⟦SELL‖سیل⟧</button></div>
+          <div><label for="sl">⟦Stop Loss ($ from entry)‖سٹاپ لاس (انٹری سے $)⟧</label><input id="sl" type="number" step="0.1" min="0" inputmode="decimal"></div>
+          <div><label for="tp">⟦Take Profit ($ from entry)‖ٹیک پرافٹ (انٹری سے $)⟧</label><input id="tp" type="number" step="0.1" min="0" inputmode="decimal"></div>
+          <button class="btn gold go" type="button" id="go">⟦Submit this trade‖یہ ٹریڈ جمع کریں⟧</button>
         </div>
-        <div class="ac-rr"><span>Entry <b id="vEntry">-</b></span><span>SL <b id="vSl">-</b></span><span>TP <b id="vTp">-</b></span><span>Risk : Reward <b id="vRr">-</b></span></div>
-        <p class="ac-help"><b>Drawing tools:</b> pick a tool, then drag on the chart (or click two points). Lines drawn on H4 also show on H1 and M15. Click a drawing to select it, drag it or its round handles to move it, and press Delete to remove it. Magnet snaps to the candle high, low, open or close. Your drawings stay saved on this device for each chart.</p>
-        <p class="ac-help ur" lang="ur">ٹول چنیں اور چارٹ پر کھینچیں۔ H4 پر بنائی گئی لائن H1 اور M15 پر بھی نظر آئے گی۔ سٹرکچر، سپورٹ، OB اور FVG مارک کر کے پھر ٹریڈ لیں۔</p>
-        <p class="ac-help">Zoom: mouse wheel or pinch, or the + / − buttons. Move the chart: drag it. SL and TP: choose BUY or SELL, then drag the red and green lines on the chart (or type the numbers). Times are Pakistan time. $1 in Gold = 10 pips on most brokers.</p>
+        <div class="ac-rr"><span>⟦Entry‖انٹری⟧ <b id="vEntry">-</b></span><span>SL <b id="vSl">-</b></span><span>TP <b id="vTp">-</b></span><span>⟦Risk : Reward‖رسک : ریوارڈ⟧ <b id="vRr">-</b></span></div>
+        <p class="ac-help">⟦<b>Drawing tools:</b> pick a tool, then drag on the chart (or click two points). Lines drawn on H4 also show on H1 and M15. Click a drawing to select it, drag it or its round handles to move it, and press Delete to remove it. Magnet snaps to the candle high, low, open or close. Your drawings stay saved on this device for each chart.‖<b>ڈرائنگ ٹولز:</b> ٹول چنیں اور چارٹ پر کھینچیں (یا دو پوائنٹ پر کلک کریں)۔ H4 پر بنائی گئی لائن H1 اور M15 پر بھی نظر آئے گی۔ ڈرائنگ پر کلک کر کے اسے چنیں، کھینچ کر ہلائیں اور ڈیلیٹ دبا کر ہٹا دیں۔ میگنٹ لائن کو کینڈل کے ہائی، لو، اوپن یا کلوز پر جوڑ دیتا ہے۔ سٹرکچر، سپورٹ، OB اور FVG مارک کر کے پھر ٹریڈ لیں۔⟧</p>
+        <p class="ac-help">⟦Zoom: mouse wheel or pinch, or the + / − buttons. Move the chart: drag it. SL and TP: choose BUY or SELL, then drag the red and green lines on the chart (or type the numbers). Times are Pakistan time. $1 in Gold = 10 pips on most brokers.‖زوم کے لیے ماؤس وہیل، دو انگلیاں یا + / − بٹن استعمال کریں۔ چارٹ کو کھینچ کر آگے پیچھے کریں۔ پہلے بائے یا سیل چنیں، پھر سرخ اور سبز لائن کھینچ کر SL اور TP لگائیں (یا نمبر لکھ دیں)۔ وقت پاکستان کا ہے۔ اکثر بروکرز پر گولڈ میں 1 ڈالر کی موومنٹ = 10 پپس۔⟧</p>
       </div>
       <div id="res"></div>
       <div id="cmsg" class="ac-msg" hidden></div>
@@ -134,38 +135,40 @@
 
     <div class="ac-grid" style="margin-top:4px">
       <div>
-        <div class="ac-card"><h2>My last charts</h2><div id="hist"></div></div>
-        <div class="ac-card"><h2>Points rules</h2>
-          <p class="ac-muted">Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. There is no time limit: the trade stays open until SL or TP is hit, and open trades are checked every hour. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.</p></div>
+        <div class="ac-card"><h2>⟦My last charts‖میرے پچھلے چارٹ⟧</h2><div id="hist"></div></div>
+        <div class="ac-card"><h2>⟦Points rules‖پوائنٹس کے اصول⟧</h2>
+          <p class="ac-muted">⟦Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. There is no time limit: the trade stays open until SL or TP is hit, and open trades are checked every hour. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.‖پہلے ٹیک پرافٹ لگے تو آپ کے رسک ٹو ریوارڈ جتنے پوائنٹ ملتے ہیں (1:2 = +2)۔ پہلے سٹاپ لاس لگے تو −1۔ وقت کی کوئی حد نہیں: ٹریڈ تب تک کھلی رہتی ہے جب تک SL یا TP نہ لگ جائے، اور کھلی ٹریڈز ہر گھنٹے چیک ہوتی ہیں۔ رزلٹ M15 پر کینڈل بہ کینڈل چیک ہوتا ہے؛ اگر ایک ہی کینڈل دونوں کو چھو لے تو سٹاپ لاس پہلے گنا جاتا ہے۔ روز تین چارٹ، ہر ایک کا ایک جواب۔ یہ صرف پرانے چارٹس پر پریکٹس ہے: نہ پیسہ، نہ سگنل۔⟧</p></div>
       </div>
       <div>
-        <div class="ac-card" id="lvCard"><div class="lv-row"><span>Level <b id="lvNum">1</b> <span class="lv-t" id="lvTitle"></span></span><span class="ac-muted"><b id="lvXp" style="font-size:16px">0</b> XP</span></div>
+        <div class="ac-card" id="lvCard"><div class="lv-row"><span>⟦Level‖لیول⟧ <b id="lvNum">1</b> <span class="lv-t" id="lvTitle"></span></span><span class="ac-muted"><b id="lvXp" style="font-size:16px">0</b> XP</span></div>
           <div class="lv-bar"><i id="lvBar" style="width:0"></i></div><p class="ac-muted" id="lvNext" style="margin:0;font-size:14px"></p>
           <div id="lvCert" style="margin-top:10px"></div>
-          <details class="qs-rules"><summary>How to earn XP</summary><ul><li>Take a chart: <b>+10</b>. Chart hits Take Profit: <b>+10</b> more.</li><li>Daily 5 quiz: <b>+2</b> per right answer, <b>+1</b> for trying, <b>+5</b> for finishing all 5.</li><li>Level 10 + 40 charts = the free <b>QFT Academy Chart Practice Certificate</b> with your name and a verify link.</li></ul></details></div>
-        <div class="ac-card" id="lgCard"><div class="lg-hd"><h2 style="margin:0" id="lgName">Weekly league</h2><span class="ac-muted" id="lgEnd"></span></div><div id="lgBody"><p class="ac-muted">Loading…</p></div></div>
+          <details class="qs-rules"><summary>⟦How to earn XP‖XP کیسے ملتے ہیں؟⟧</summary>
+            <ul class="L-en"><li>Take a chart: <b>+10</b>. Chart hits Take Profit: <b>+10</b> more.</li><li>Daily 5 quiz: <b>+2</b> per right answer, <b>+1</b> for trying, <b>+5</b> for finishing all 5.</li><li>Level 10 + 40 charts = the free <b>QFT Academy Chart Practice Certificate</b> with your name and a verify link.</li></ul>
+            <ul class="L-ur" lang="ur"><li>ہر چارٹ پر <b>+10</b>، اور ٹیک پرافٹ لگنے پر <b>+10</b> مزید۔</li><li>ڈیلی 5 میں ہر صحیح جواب پر <b>+2</b>، غلط پر بھی <b>+1</b>، اور پانچوں مکمل کرنے پر <b>+5</b>۔</li><li>لیول 10 اور 40 چارٹ مکمل ہونے پر آپ کے نام کا فری <b>کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ</b> ملتا ہے، جسے کوئی بھی لنک سے ویریفائی کر سکتا ہے۔</li></ul></details></div>
+        <div class="ac-card" id="lgCard"><div class="lg-hd"><h2 style="margin:0" id="lgName"></h2><span class="ac-muted" id="lgEnd"></span></div><div id="lgBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
         <div class="ac-card">
           <div class="ac-tabs" role="tablist" id="btabs">
-            <button type="button" aria-selected="false" data-p="today">Today</button>
-            <button type="button" aria-selected="true" data-p="month">This month</button>
-            <button type="button" aria-selected="false" data-p="all">All time</button>
+            <button type="button" aria-selected="false" data-p="today">⟦Today‖آج⟧</button>
+            <button type="button" aria-selected="true" data-p="month">⟦This month‖اس مہینے⟧</button>
+            <button type="button" aria-selected="false" data-p="all">⟦All time‖اب تک⟧</button>
           </div>
           <div id="board"></div>
         </div>
         <div class="ac-card">
-          <h2>My profile</h2>
+          <h2>⟦My profile‖میری پروفائل⟧</h2>
           <form id="fProf">
-            <label for="pName">Name on the board</label><input id="pName" type="text" maxlength="30">
-            <label for="pCity">City</label><input id="pCity" type="text" maxlength="30">
-            <label class="chk"><input id="pShow" type="checkbox"> Show me on the leaderboard</label>
-            <button class="btn gold full" type="submit">Save profile</button>
+            <label for="pName">⟦Name on the board‖بورڈ پر نام⟧</label><input id="pName" type="text" maxlength="30">
+            <label for="pCity">⟦City‖شہر⟧</label><input id="pCity" type="text" maxlength="30">
+            <label class="chk"><input id="pShow" type="checkbox"> ⟦Show me on the leaderboard‖مجھے لیڈر بورڈ پر دکھائیں⟧</label>
+            <button class="btn gold full" type="submit">⟦Save profile‖پروفائل محفوظ کریں⟧</button>
             <div id="pmsg" class="ac-msg" hidden></div>
           </form>
         </div>
         <div class="ac-card" id="resetCard" hidden>
-          <h2>Set a new password</h2>
-          <form id="fReset"><label for="np">New password (8+ characters)</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
-          <button class="btn gold full" type="submit">Save new password</button><div id="rmsg" class="ac-msg" hidden></div></form>
+          <h2>⟦Set a new password‖نیا پاس ورڈ بنائیں⟧</h2>
+          <form id="fReset"><label for="np">⟦New password (8+ characters)‖نیا پاس ورڈ (کم از کم 8 حروف)⟧</label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
+          <button class="btn gold full" type="submit">⟦Save new password‖نیا پاس ورڈ محفوظ کریں⟧</button><div id="rmsg" class="ac-msg" hidden></div></form>
         </div>
       </div>
     </div>
@@ -174,6 +177,8 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
+  var T = QA.t, UR = QA.lang() === "ur";
+  window.addEventListener("qa-lang", function(){ location.reload(); });
   var sb = QA.sb, ALL = [], C = null, cur = 0, side = null, layout = "one", tf = "h1", panes = [], period = "month", anim = null;
   var DR = new QChart.Store(); QChart.Toolbar($("tools"), DR);
   var TFS = ["h4", "h1", "m15"], NAMES = { h4: "H4", h1: "H1", m15: "M15" }, VIEW = { h4: 60, h1: 80, m15: 110 };
@@ -205,7 +210,7 @@
     panes.forEach(function(p){
       var data = C[p.tf].slice(); if (a) data = data.concat(C["fut_" + p.tf] || []);
       p.setData(data); p.view(VIEW[p.tf] + (a ? Math.min((C["fut_" + p.tf] || []).length, 400) : 0)); p.levels(lv());
-      var last = C[p.tf][C[p.tf].length - 1], m = [{ time: p.timeOf(last), position: "aboveBar", color: "#c4911f", shape: "arrowDown", text: "Entry" }];
+      var last = C[p.tf][C[p.tf].length - 1], m = [{ time: p.timeOf(last), position: "aboveBar", color: "#c4911f", shape: "arrowDown", text: T("Entry", "انٹری") }];
       if (a && a.bars && a.outcome !== "open") { var hit = C.fut_m15[a.bars - 1], step = p.tf === "h4" ? 14400000 : p.tf === "h1" ? 3600000 : 900000, ht = [hit[0] - hit[0] % step];
         m.push({ time: p.timeOf(ht), position: a.outcome === "tp" ? (a.side === "buy" ? "aboveBar" : "belowBar") : (a.side === "buy" ? "belowBar" : "aboveBar"), color: a.outcome === "tp" ? "#1f9d55" : "#d64545", shape: "circle", text: a.outcome === "tp" ? "TP ✓" : "SL ✗" }); }
       p.markers(m);
@@ -230,7 +235,7 @@
   }
 
   function tabs(){
-    $("chalTabs").innerHTML = ALL.map(function(c, i){ return '<button type="button" data-i="' + i + '" class="' + (c.attempt ? c.attempt.outcome : "") + '" aria-pressed="' + (i === cur) + '">Chart ' + c.slot + (c.attempt ? ' <span class="ok">' + (c.attempt.outcome === "tp" ? "✓ TP" : c.attempt.outcome === "sl" ? "✗ SL" : "⏳") + "</span>" : "") + "</button>"; }).join("");
+    $("chalTabs").innerHTML = ALL.map(function(c, i){ return '<button type="button" data-i="' + i + '" class="' + (c.attempt ? c.attempt.outcome : "") + '" aria-pressed="' + (i === cur) + '">' + T("Chart ", "چارٹ ") + c.slot + (c.attempt ? ' <span class="ok">' + (c.attempt.outcome === "tp" ? "✓ TP" : c.attempt.outcome === "sl" ? "✗ SL" : "⏳") + "</span>" : "") + "</button>"; }).join("");
     $("chalTabs").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){ select(+b.dataset.i); }); });
   }
 
@@ -243,11 +248,15 @@
   }
 
   function result(){
-    var a = C.attempt, head = a.outcome === "tp" ? "✅ Take Profit hit! " + QA.pts(a.points) + " points" : a.outcome === "sl" ? "❌ Stop Loss hit: −1 point" : "⏳ Trade still running: neither SL nor TP reached yet";
-    var mins = (a.bars || 0) * 15, dur = mins >= 2880 ? Math.round(mins / 1440 * 10) / 10 + " days" : Math.round(mins / 60 * 10) / 10 + " hours";
-    var body = (a.side === "buy" ? "You bought" : "You sold") + " at " + (+C.entry).toFixed(2) + " with SL $" + QA.fmt(a.sl, 1) + " and TP $" + QA.fmt(a.tp, 1) +
+    var a = C.attempt, more = ALL.some(function(c){ return !c.attempt; });
+    var head = a.outcome === "tp" ? T("✅ Take Profit hit! " + QA.pts(a.points) + " points", "✅ ٹیک پرافٹ لگ گیا! " + QA.pts(a.points) + " پوائنٹس") : a.outcome === "sl" ? T("❌ Stop Loss hit: −1 point", "❌ سٹاپ لاس لگ گیا: −1 پوائنٹ") : T("⏳ Trade still running: neither SL nor TP reached yet", "⏳ ٹریڈ ابھی چل رہی ہے: نہ SL لگا ہے نہ TP");
+    var mins = (a.bars || 0) * 15, days = mins >= 2880, dn = days ? Math.round(mins / 1440 * 10) / 10 : Math.round(mins / 60 * 10) / 10, dur = days ? T(dn + " days", dn + " دن") : T(dn + " hours", dn + " گھنٹے");
+    var body = T((a.side === "buy" ? "You bought" : "You sold") + " at " + (+C.entry).toFixed(2) + " with SL $" + QA.fmt(a.sl, 1) + " and TP $" + QA.fmt(a.tp, 1) +
       (a.outcome === "open" ? ". The trade stays open until the market reaches your SL or TP; it is checked again every hour as new candles come. Points will be added then." : ". The result came after about " + dur + ".") +
-      (ALL.some(function(c){ return !c.attempt; }) ? " Try your next chart above." : " All 3 charts done for today. Come back tomorrow!");
+      (more ? " Try your next chart above." : " All 3 charts done for today. Come back tomorrow!"),
+      "آپ نے " + (+C.entry).toFixed(2) + " پر " + (a.side === "buy" ? "بائے" : "سیل") + " کیا، سٹاپ لاس $" + QA.fmt(a.sl, 1) + " اور ٹیک پرافٹ $" + QA.fmt(a.tp, 1) + " کے ساتھ۔" +
+      (a.outcome === "open" ? " ٹریڈ تب تک کھلی رہے گی جب تک مارکیٹ آپ کے SL یا TP تک نہ پہنچ جائے؛ نئی کینڈلز آنے پر ہر گھنٹے دوبارہ چیک ہوتی ہے، پوائنٹس تب ملیں گے۔" : " رزلٹ تقریباً " + dur + " بعد آیا۔") +
+      (more ? " اب اوپر اگلا چارٹ کریں۔" : " آج کے تینوں چارٹ مکمل۔ کل پھر آئیں!"));
     $("res").innerHTML = '<div class="ac-res ' + a.outcome + '"><h3>' + head + "</h3><p>" + QA.esc(body) + "</p></div>";
   }
 
@@ -270,8 +279,8 @@
     return sb.rpc("get_today_challenges").then(function(r){
       if (r.error) return setMsg($("cmsg"), QA.err(r.error));
       ALL = r.data || [];
-      if (!ALL.length) { $("trade").hidden = true; setMsg($("cmsg"), "No charts today. Please check back tomorrow."); return; }
-      $("cday").textContent = "Charts of " + ALL[0].day;
+      if (!ALL.length) { $("trade").hidden = true; setMsg($("cmsg"), T("No charts today. Please check back tomorrow.", "آج کوئی چارٹ نہیں۔ کل دوبارہ دیکھیں۔")); return; }
+      $("cday").textContent = T("Charts of ", "چارٹ کی تاریخ: ") + ALL[0].day;
       var first = 0; for (var i = 0; i < ALL.length; i++) if (!ALL[i].attempt) { first = i; break; }
       build(); select(first); paintStreak();
     });
@@ -280,19 +289,19 @@
   function loadStats(){
     return sb.rpc("get_my_stats").then(function(r){
       if (r.error) return; var me = r.data, p = me.profile || {};
-      $("hello").textContent = "Assalam o Alaikum, " + (p.display_name || "Trader");
-      $("stats").innerHTML = [["Points", QA.pts(me.points)], ["Charts", me.charts], ["TP hit", me.wins], ["SL hit", me.losses]].map(function(s){ return "<div><b>" + s[1] + "</b><span>" + s[0] + "</span></div>"; }).join("");
+      $("hello").textContent = T("Assalam o Alaikum, ", "السلامُ علیکم، ") + (p.display_name || T("Trader", "ٹریڈر"));
+      $("stats").innerHTML = [[T("Points", "پوائنٹس"), QA.pts(me.points)], [T("Charts", "چارٹ"), me.charts], [T("TP hit", "TP لگے"), me.wins], [T("SL hit", "SL لگے"), me.losses]].map(function(s){ return "<div><b>" + s[1] + "</b><span>" + s[0] + "</span></div>"; }).join("");
       $("pName").value = p.display_name || ""; $("pCity").value = p.city || ""; $("pShow").checked = p.show_on_board !== false;
       var h = me.history || [];
-      $("hist").innerHTML = h.length ? '<table class="ac-hist"><thead><tr><th>Chart</th><th>Trade</th><th>Result</th><th>Points</th></tr></thead><tbody>' +
-        h.map(function(x){ return "<tr><td>" + x.day + " #" + x.slot + "</td><td>" + x.side.toUpperCase() + " · 1:" + (x.tp / x.sl).toFixed(1) + "</td><td>" + ({ tp: "TP ✅", sl: "SL ❌", open: "Open" })[x.outcome] + "</td><td>" + QA.pts(x.points) + "</td></tr>"; }).join("") + "</tbody></table>"
-        : '<p class="ac-muted">No charts yet. Take today\'s charts above!</p>';
+      $("hist").innerHTML = h.length ? '<table class="ac-hist"><thead><tr><th>' + T("Chart", "چارٹ") + "</th><th>" + T("Trade", "ٹریڈ") + "</th><th>" + T("Result", "رزلٹ") + "</th><th>" + T("Points", "پوائنٹس") + '</th></tr></thead><tbody>' +
+        h.map(function(x){ return "<tr><td>" + x.day + " #" + x.slot + "</td><td>" + (x.side === "buy" ? T("BUY", "بائے") : T("SELL", "سیل")) + " · 1:" + (x.tp / x.sl).toFixed(1) + "</td><td>" + ({ tp: "TP ✅", sl: "SL ❌", open: T("Open", "چل رہی ہے") })[x.outcome] + "</td><td>" + QA.pts(x.points) + "</td></tr>"; }).join("") + "</tbody></table>"
+        : '<p class="ac-muted">' + T("No charts yet. Take today's charts above!", "ابھی کوئی چارٹ نہیں۔ اوپر آج کے چارٹ کریں!") + "</p>";
     });
   }
   function loadBoard(){ QA.board($("board"), period, 10); }
 
   /* ---------- streak, alerts, install, share ---------- */
-  var ST = null, toastT = null, DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var ST = null, toastT = null, DN = UR ? ["پیر", "منگل", "بدھ", "جمعرات", "جمعہ", "ہفتہ", "اتوار"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   function toast(t, ms){ var e = $("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ e.hidden = true; }, ms || 4500); }
   function note(t){ var e = $("sNote"); e.hidden = !t; e.textContent = t || ""; }
   function loadStreak(){ return sb.rpc("get_streak").then(function(r){ if (r.error) return null; var old = ST; ST = r.data; paintStreak(); return old; }); }
@@ -301,86 +310,89 @@
     $("sNum").textContent = s.streak; $("sBest").textContent = s.best; $("sShield").textContent = s.shields;
     $("sWeek").innerHTML = (s.week || []).map(function(w, i){ var t = w.d === s.today;
       return '<div class="qd' + (w.on ? " on" : "") + (t ? " today" : "") + (i > 4 ? " we" : "") + '"><span>' + DN[i] + '</span><i>' + (w.on ? "🔥" : (i > 4 ? "·" : "")) + "</i></div>"; }).join("");
-    var m, u;
-    if (s.today_done) { m = "✅ Today is done. Come back tomorrow for day " + (s.streak + 1) + "."; u = "آج کا کام ہو گیا۔ کل پھر آئیں اور اسٹریک بڑھائیں۔"; }
-    else if (!s.weekday) { m = "Weekend: the market is closed, so your streak is safe. A chart today still counts."; u = "ویک اینڈ پر اسٹریک نہیں ٹوٹتی۔"; }
-    else if (s.streak > 0) { m = "Take 1 chart today to keep your 🔥 " + s.streak + "-day streak." + (s.shield_needed ? " A shield is covering a missed day." : ""); u = "آج ایک چارٹ لیں اور اپنی اسٹریک بچائیں۔"; }
-    else { m = "Take 1 chart today to start your streak 🔥"; u = "آج ایک چارٹ لیں اور اسٹریک شروع کریں۔"; }
-    $("sMsg").textContent = m; $("sUr").textContent = u;
+    var m;
+    if (s.today_done) m = T("✅ Today is done. Come back tomorrow for day " + (s.streak + 1) + ".", "✅ آج کا کام ہو گیا۔ کل آ کر سٹریک کا دن " + (s.streak + 1) + " پورا کریں۔");
+    else if (!s.weekday) m = T("Weekend: the market is closed, so your streak is safe. A chart today still counts.", "ویک اینڈ پر مارکیٹ بند ہے، اس لیے سٹریک محفوظ ہے۔ آج چارٹ کریں گے تو وہ بھی گنا جائے گا۔");
+    else if (s.streak > 0) m = T("Take 1 chart today to keep your 🔥 " + s.streak + "-day streak." + (s.shield_needed ? " A shield is covering a missed day." : ""), "آج 1 چارٹ کریں اور اپنی 🔥 " + s.streak + " دن کی سٹریک بچائیں۔" + (s.shield_needed ? " ایک چھوٹے ہوئے دن کو شیلڈ نے بچا لیا ہے۔" : ""));
+    else m = T("Take 1 chart today to start your streak 🔥", "آج 1 چارٹ کریں اور اپنی سٹریک شروع کریں 🔥");
+    $("sMsg").textContent = m;
     $("bShare").hidden = !ALL.some(function(c){ return c.attempt; });
   }
   function afterTrade(){
     var before = ST; loadStreak().then(function(){
       if (!before || !ST || before.today_done || !ST.today_done) return;
       var n = ST.streak, big = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365].indexOf(n) > -1;
-      if (ST.shields > before.shields) toast("🔥 " + n + "-day streak! You earned a free 🛡️ shield.", 6500);
-      else if (big) toast("🎉 " + n + "-day streak! Badge unlocked. Keep going!", 6500);
-      else toast("🔥 Streak " + n + ". See you tomorrow!");
+      if (ST.shields > before.shields) toast(T("🔥 " + n + "-day streak! You earned a free 🛡️ shield.", "🔥 " + n + " دن کی سٹریک! آپ کو ایک فری 🛡️ شیلڈ مل گئی۔"), 6500);
+      else if (big) toast(T("🎉 " + n + "-day streak! Badge unlocked. Keep going!", "🎉 " + n + " دن کی سٹریک! نیا بیج مل گیا، اسی طرح جاری رکھیں!"), 6500);
+      else toast(T("🔥 Streak " + n + ". See you tomorrow!", "🔥 سٹریک " + n + "۔ کل پھر ملتے ہیں!"));
     });
   }
   /* web push */
   function b64u(x){ var p = "=".repeat((4 - x.length % 4) % 4), b = atob((x + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   var REG = null, isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  function alertBtn(on){ var b = $("bAlert"); b.textContent = on ? "🔔 Alerts are on (tap to turn off)" : "🔔 Turn on result alerts"; b.classList.toggle("gold", !on); b.dataset.on = on ? "1" : ""; }
+  function alertBtn(on){ var b = $("bAlert"); b.textContent = on ? T("🔔 Alerts are on (tap to turn off)", "🔔 الرٹس آن ہیں (بند کرنے کے لیے دبائیں)") : T("🔔 Turn on result alerts", "🔔 رزلٹ کے الرٹس آن کریں"); b.classList.toggle("gold", !on); b.dataset.on = on ? "1" : ""; }
+  alertBtn(false);
   function saveSub(sub){ var j = sub.toJSON(); return sb.rpc("save_push_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); }
   function pushInit(){
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
       $("bAlert").hidden = true;
-      note(isIOS && !standalone ? "iPhone: tap Share → “Add to Home Screen”, open QFT Academy from that icon, then turn on alerts here." : "This browser cannot show alerts. Try Chrome.");
+      note(isIOS && !standalone ? T("iPhone: tap Share → “Add to Home Screen”, open QFT Academy from that icon, then turn on alerts here.", "آئی فون پر شیئر دبائیں، پھر “Add to Home Screen”۔ اس آئیکن سے کیو ایف ٹی اکیڈمی کھولیں اور یہاں الرٹس آن کریں۔") : T("This browser cannot show alerts. Try Chrome.", "یہ براؤزر الرٹس نہیں دکھا سکتا، کروم استعمال کریں۔"));
       return;
     }
     navigator.serviceWorker.register("/sw.js").then(function(reg){ REG = reg; return reg.pushManager.getSubscription(); }).then(function(sub){
       var on = !!sub && Notification.permission === "granted"; alertBtn(on); if (on) saveSub(sub);
-      if (Notification.permission === "denied") note("Alerts are blocked for this site. Allow notifications in your browser settings to turn them on.");
+      if (Notification.permission === "denied") note(T("Alerts are blocked for this site. Allow notifications in your browser settings to turn them on.", "اس سائٹ کے الرٹس بند ہیں۔ براؤزر کی سیٹنگ میں نوٹیفکیشن کی اجازت دیں۔"));
     }).catch(function(){});
   }
   $("bAlert").addEventListener("click", function(){
     var b = this; if (!REG) return;
-    if (b.dataset.on) { REG.pushManager.getSubscription().then(function(sub){ if (!sub) return alertBtn(false); var ep = sub.endpoint; return sub.unsubscribe().then(function(){ sb.rpc("del_push_sub", { p_endpoint: ep }); alertBtn(false); toast("Alerts turned off."); }); }); return; }
+    if (b.dataset.on) { REG.pushManager.getSubscription().then(function(sub){ if (!sub) return alertBtn(false); var ep = sub.endpoint; return sub.unsubscribe().then(function(){ sb.rpc("del_push_sub", { p_endpoint: ep }); alertBtn(false); toast(T("Alerts turned off.", "الرٹس بند ہو گئے۔")); }); }); return; }
     b.disabled = true;
     Notification.requestPermission().then(function(p){
-      if (p !== "granted") { b.disabled = false; note("Alerts were not allowed. You can allow them later in your browser settings."); return; }
+      if (p !== "granted") { b.disabled = false; note(T("Alerts were not allowed. You can allow them later in your browser settings.", "الرٹس کی اجازت نہیں دی گئی۔ بعد میں براؤزر کی سیٹنگ سے دے سکتے ہیں۔")); return; }
       return sb.rpc("get_push_key").then(function(r){
         if (r.error || !r.data) throw new Error("no key");
         return REG.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data) });
       }).then(function(sub){ return saveSub(sub); }).then(function(r){
         b.disabled = false; if (r && r.error) throw r.error; alertBtn(true); note("");
-        toast("🔔 Alerts on. We will tell you when your trades hit TP or SL, and remind you to keep your streak.", 6500);
+        toast(T("🔔 Alerts on. We will tell you when your trades hit TP or SL, and remind you to keep your streak.", "🔔 الرٹس آن ہو گئے۔ ٹریڈ کا TP یا SL لگنے پر بتائیں گے، اور سٹریک بچانے کی یاد بھی دلائیں گے۔"), 6500);
       });
-    }).catch(function(){ b.disabled = false; note("Could not turn on alerts right now. Please try again in a minute."); });
+    }).catch(function(){ b.disabled = false; note(T("Could not turn on alerts right now. Please try again in a minute.", "ابھی الرٹس آن نہیں ہو سکے، ایک منٹ بعد دوبارہ کوشش کریں۔")); });
   });
   /* install as an app */
   var DEF = null;
   window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); DEF = e; $("bInstall").hidden = false; });
-  window.addEventListener("appinstalled", function(){ $("bInstall").hidden = true; toast("📲 QFT Academy is on your home screen."); });
+  window.addEventListener("appinstalled", function(){ $("bInstall").hidden = true; toast(T("📲 QFT Academy is on your home screen.", "📲 کیو ایف ٹی اکیڈمی آپ کی ہوم سکرین پر آ گئی۔")); });
   if (isIOS && !standalone) $("bInstall").hidden = false;
   $("bInstall").addEventListener("click", function(){
     if (DEF) { DEF.prompt(); DEF.userChoice.then(function(){ DEF = null; $("bInstall").hidden = true; }); }
-    else note("iPhone: tap the Share button in Safari, then “Add to Home Screen”.");
+    else note(T("iPhone: tap the Share button in Safari, then “Add to Home Screen”.", "آئی فون پر سفاری میں شیئر بٹن دبائیں، پھر “Add to Home Screen”۔"));
   });
   /* share card (results in R only, never money) */
-  function shareCard(){
+  function shareCard(){ if (UR && document.fonts && document.fonts.load) document.fonts.load("600 40px 'Noto Nastaliq Urdu'", "اردو").then(drawCard, drawCard); else drawCard(); }
+  function drawCard(){
+    var FF = UR ? "'Noto Nastaliq Urdu', Arial, sans-serif" : "Arial, sans-serif";
     var cv = document.createElement("canvas"), W = 1080; cv.width = W; cv.height = W; var g = cv.getContext("2d");
     var bg = g.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, "#14182a"); bg.addColorStop(1, "#0b0d16"); g.fillStyle = bg; g.fillRect(0, 0, W, W);
     g.fillStyle = "#c4911f"; g.fillRect(0, 0, W, 10);
     var day = ALL[0] ? ALL[0].day : "", d = new Date(day + "T00:00:00Z"), dl = isNaN(d) ? day : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-    g.textAlign = "center"; g.fillStyle = "#e7b94f"; g.font = "800 64px Arial, sans-serif"; g.fillText("QFT Daily Chart Challenge", W / 2, 230);
-    g.fillStyle = "#c9cede"; g.font = "600 40px Arial, sans-serif"; g.fillText("Gold (XAUUSD) · " + dl, W / 2, 292);
+    g.textAlign = "center"; g.fillStyle = "#e7b94f"; g.font = "800 64px " + FF; g.fillText(T("QFT Daily Chart Challenge", "کیو ایف ٹی ڈیلی چارٹ چیلنج"), W / 2, 230);
+    g.fillStyle = "#c9cede"; g.font = "600 40px " + FF; g.fillText(T("Gold (XAUUSD) · ", "گولڈ (XAUUSD) · ") + dl, W / 2, 292);
     var tot = 0, emo = "", tw = 290, gap = 35, x0 = (W - 3 * tw - 2 * gap) / 2;
     for (var i = 0; i < 3; i++) {
       var c = ALL[i], a = c && c.attempt, o = a ? a.outcome : "none", col = { tp: "#1f9d55", sl: "#d64545", open: "#2563b8", none: "#3a3f4b" }[o];
       var x = x0 + i * (tw + gap), y = 360; g.fillStyle = col; g.beginPath(); if (g.roundRect) g.roundRect(x, y, tw, 330, 28); else g.rect(x, y, tw, 330); g.fill();
-      g.fillStyle = "#fff"; g.font = "700 38px Arial, sans-serif"; g.fillText("Chart " + (i + 1), x + tw / 2, y + 70);
-      g.font = "800 62px Arial, sans-serif"; g.fillText(o === "tp" ? "TP ✓" : o === "sl" ? "SL ✗" : o === "open" ? "Running" : "—", x + tw / 2, y + 175);
-      g.font = "700 40px Arial, sans-serif";
+      g.fillStyle = "#fff"; g.font = "700 38px " + FF; g.fillText(T("Chart ", "چارٹ ") + (i + 1), x + tw / 2, y + 70);
+      g.font = "800 62px " + FF; g.fillText(o === "tp" ? "TP ✓" : o === "sl" ? "SL ✗" : o === "open" ? T("Running", "چل رہی") : "—", x + tw / 2, y + 175);
+      g.font = "700 40px " + FF;
       if (a) { var p = o === "tp" ? +a.points : o === "sl" ? -1 : 0; tot += p; g.fillText(o === "open" ? a.side.toUpperCase() + " 1:" + (a.tp / a.sl).toFixed(1) : (p >= 0 ? "+" : "") + p.toFixed(1) + "R", x + tw / 2, y + 260); }
-      else g.fillText("Not taken", x + tw / 2, y + 260);
+      else g.fillText(T("Not taken", "نہیں کیا"), x + tw / 2, y + 260);
       emo += { tp: "🟩", sl: "🟥", open: "🟦", none: "⬜" }[o];
     }
-    g.fillStyle = "#fff"; g.font = "800 58px Arial, sans-serif"; g.fillText((tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  ·  🔥 " + (ST ? ST.streak : 0) + "-day streak", W / 2, 810);
-    g.fillStyle = "#c9cede"; g.font = "600 36px Arial, sans-serif"; g.fillText("Can you read Gold better? 3 free charts every day", W / 2, 900);
-    g.fillStyle = "#e7b94f"; g.font = "700 40px Arial, sans-serif"; g.fillText("qaziforextips.com/academy", W / 2, 965);
-    var text = "QFT Daily Chart · " + dl + "\n" + emo + "  " + (tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  🔥" + (ST ? ST.streak : 0) + "\nCan you read Gold better? 3 free charts every day: https://qaziforextips.com/academy.html";
+    g.fillStyle = "#fff"; g.font = "800 58px " + FF; g.fillText((tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  ·  🔥 " + T((ST ? ST.streak : 0) + "-day streak", (ST ? ST.streak : 0) + " دن کی سٹریک"), W / 2, 810);
+    g.fillStyle = "#c9cede"; g.font = "600 36px " + FF; g.fillText(T("Can you read Gold better? 3 free charts every day", "کیا آپ گولڈ کا چارٹ بہتر پڑھ سکتے ہیں؟ روز 3 فری چارٹ"), W / 2, 900);
+    g.fillStyle = "#e7b94f"; g.font = "700 40px " + FF; g.fillText("qaziforextips.com/academy", W / 2, 965);
+    var text = T("QFT Daily Chart · ", "کیو ایف ٹی ڈیلی چارٹ · ") + dl + "\n" + emo + "  " + (tot >= 0 ? "+" : "") + tot.toFixed(1) + "R  🔥" + (ST ? ST.streak : 0) + "\n" + T("Can you read Gold better? 3 free charts every day: ", "کیا آپ گولڈ کا چارٹ بہتر پڑھ سکتے ہیں؟ روز 3 فری چارٹ: ") + "https://qaziforextips.com/academy.html";
     var logo = new Image(); logo.onload = done; logo.onerror = done; logo.src = "/logo.png";
     function done(){
       try { if (logo.naturalWidth) g.drawImage(logo, W / 2 - 65, 40, 130, 130); } catch (e) {}
@@ -389,7 +401,7 @@
         if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: text }).catch(function(){}); return; }
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
         try { navigator.clipboard.writeText(text).catch(function(){}); } catch (e) {}
-        toast("Image saved and text copied. Paste it in WhatsApp or Facebook.", 6000);
+        toast(T("Image saved and text copied. Paste it in WhatsApp or Facebook.", "تصویر محفوظ ہو گئی اور ٹیکسٹ کاپی ہو گیا۔ واٹس ایپ یا فیس بک پر پیسٹ کریں۔"), 6000);
       }, "image/png");
     }
   }
@@ -403,10 +415,10 @@
   $("tfTabs").querySelectorAll("button").forEach(function(b){ b.addEventListener("click", function(){
     tf = b.dataset.tf; $("tfTabs").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); build(); }); });
   $("go").addEventListener("click", function(){
-    if (!side) return setMsg($("cmsg"), "First choose BUY or SELL. پہلے بائے یا سیل چنیں۔");
+    if (!side) return setMsg($("cmsg"), T("First choose BUY or SELL.", "پہلے بائے یا سیل چنیں۔"));
     var sl = +$("sl").value, tp = +$("tp").value;
-    if (!(sl > 0 && tp > 0)) return setMsg($("cmsg"), "Set both Stop Loss and Take Profit.");
-    if (!confirm("Chart " + C.slot + ": " + side.toUpperCase() + " with SL $" + sl + " and TP $" + tp + "? One answer per chart.")) return;
+    if (!(sl > 0 && tp > 0)) return setMsg($("cmsg"), T("Set both Stop Loss and Take Profit.", "سٹاپ لاس اور ٹیک پرافٹ دونوں لگائیں۔"));
+    if (!confirm(T("Chart " + C.slot + ": " + side.toUpperCase() + " with SL $" + sl + " and TP $" + tp + "? One answer per chart.", "چارٹ " + C.slot + ": " + (side === "buy" ? "بائے" : "سیل") + "، سٹاپ لاس $" + sl + " اور ٹیک پرافٹ $" + tp + "؟ ہر چارٹ کا صرف ایک جواب ہوتا ہے۔"))) return;
     var b = this; b.disabled = true; $("cmsg").hidden = true;
     sb.rpc("submit_attempt", { p_id: C.id, p_side: side, p_sl: sl, p_tp: tp }).then(function(r){
       b.disabled = false;
@@ -418,37 +430,36 @@
     period = b.dataset.p; document.querySelectorAll("#btabs button").forEach(function(x){ x.setAttribute("aria-selected", x === b); }); loadBoard(); }); });
   $("fProf").addEventListener("submit", function(e){ e.preventDefault();
     sb.rpc("update_profile", { p_name: $("pName").value, p_city: $("pCity").value, p_show: $("pShow").checked }).then(function(r){
-      if (r.error) return setMsg($("pmsg"), QA.err(r.error)); setMsg($("pmsg"), "Saved.", true); loadStats(); loadBoard(); }); });
+      if (r.error) return setMsg($("pmsg"), QA.err(r.error)); setMsg($("pmsg"), T("Saved.", "محفوظ ہو گیا۔"), true); loadStats(); loadBoard(); }); });
   $("fReset").addEventListener("submit", function(e){ e.preventDefault();
-    sb.auth.updateUser({ password: $("np").value }).then(function(r){ if (r.error) return setMsg($("rmsg"), QA.err(r.error)); setMsg($("rmsg"), "Password changed.", true); }); });
+    sb.auth.updateUser({ password: $("np").value }).then(function(r){ if (r.error) return setMsg($("rmsg"), QA.err(r.error)); setMsg($("rmsg"), T("Password changed.", "پاس ورڈ بدل گیا۔"), true); }); });
   $("logout").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "academy.html"; }); });
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
 
   /* ---------- XP, level, certificate ---------- */
-  var TITLES = ["Beginner", "Beginner", "Learner", "Learner", "Chart Reader", "Chart Reader", "Analyst", "Analyst", "Senior Analyst", "Senior Analyst", "Expert"], LV = null;
+  var TITLES = UR ? ["بگنر", "بگنر", "لرنر", "لرنر", "چارٹ ریڈر", "چارٹ ریڈر", "اینالسٹ", "اینالسٹ", "سینئر اینالسٹ", "سینئر اینالسٹ", "ایکسپرٹ"] : ["Beginner", "Beginner", "Learner", "Learner", "Chart Reader", "Chart Reader", "Analyst", "Analyst", "Senior Analyst", "Senior Analyst", "Expert"], LV = null;
   function lvTitle(n){ return TITLES[Math.min(n, 10)] || TITLES[10]; }
   function loadLevel(){ return sb.rpc("get_level").then(function(r){ if (r.error) return; var old = LV; LV = r.data; paintLevel();
-    if (old && LV.level > old.level) toast("⭐ Level " + LV.level + "! You are now a " + lvTitle(LV.level) + ".", 6500); }); }
+    if (old && LV.level > old.level) toast(T("⭐ Level " + LV.level + "! You are now a " + lvTitle(LV.level) + ".", "⭐ لیول " + LV.level + "! اب آپ " + lvTitle(LV.level) + " ہیں۔"), 6500); }); }
   function paintLevel(){
     var L = LV; if (!L) return;
     $("lvNum").textContent = L.level; $("lvTitle").textContent = lvTitle(L.level); $("lvXp").textContent = L.xp.toLocaleString();
     var pc = Math.max(0, Math.min(100, (L.xp - L.cur) / Math.max(1, L.next - L.cur) * 100));
     $("lvBar").style.width = pc.toFixed(1) + "%";
-    $("lvNext").textContent = (L.next - L.xp) + " XP to Level " + (L.level + 1);
+    $("lvNext").textContent = T((L.next - L.xp) + " XP to Level " + (L.level + 1), "لیول " + (L.level + 1) + " کے لیے مزید " + (L.next - L.xp) + " XP");
     var c = $("lvCert");
-    if (L.cert) c.innerHTML = '🎓 Certificate earned: <a href="academy-certificate.html?id=' + encodeURIComponent(L.cert) + '"><b>' + QA.esc(L.cert) + "</b></a>";
-    else if (L.eligible) c.innerHTML = '<p style="margin:0 0 6px;font-weight:600">🎓 You can claim your certificate now.</p><label for="cName">Full name for the certificate</label><input id="cName" type="text" maxlength="60" value="' + QA.esc(L.name || "") + '"><button class="btn gold full" type="button" id="cClaim" style="margin-top:8px">Claim my certificate</button><div id="cmsg2" class="ac-msg" hidden></div>';
-    else { var need = []; if (L.level < 10) need.push("Level 10 (now " + L.level + ")"); if (L.charts < 40) need.push("40 charts (now " + L.charts + ")");
-      c.innerHTML = '<p class="ac-muted" style="margin:0;font-size:14px">🎓 Certificate: reach ' + need.join(" and ") + ".</p>"; }
+    if (L.cert) c.innerHTML = "🎓 " + T("Certificate earned: ", "سرٹیفکیٹ مل گیا: ") + '<a href="academy-certificate.html?id=' + encodeURIComponent(L.cert) + '"><b>' + QA.esc(L.cert) + "</b></a>";
+    else if (L.eligible) c.innerHTML = '<p style="margin:0 0 6px;font-weight:600">🎓 ' + T("You can claim your certificate now.", "اب آپ اپنا سرٹیفکیٹ لے سکتے ہیں۔") + '</p><label for="cName">' + T("Full name for the certificate (in English letters)", "سرٹیفکیٹ کے لیے پورا نام (انگلش حروف میں)") + '</label><input id="cName" type="text" maxlength="60" dir="ltr" value="' + QA.esc(L.name || "") + '"><button class="btn gold full" type="button" id="cClaim" style="margin-top:8px">' + T("Claim my certificate", "میرا سرٹیفکیٹ بنائیں") + '</button><div id="cmsg2" class="ac-msg" hidden></div>';
+    else { var need = []; if (L.level < 10) need.push(T("Level 10 (now " + L.level + ")", "لیول 10 (ابھی " + L.level + ")")); if (L.charts < 40) need.push(T("40 charts (now " + L.charts + ")", "40 چارٹ (ابھی " + L.charts + ")"));
+      c.innerHTML = '<p class="ac-muted" style="margin:0;font-size:14px">🎓 ' + T("Certificate: reach " + need.join(" and ") + ".", "سرٹیفکیٹ کے لیے: " + need.join(" اور ") + " مکمل کریں۔") + "</p>"; }
     var b = $("cClaim"); if (b) b.addEventListener("click", function(){
-      var n = $("cName").value.trim(); if (!confirm('Your certificate will say "' + n + '". The name cannot be changed later. Continue?')) return;
+      var n = $("cName").value.trim(); if (!confirm(T('Your certificate will say "' + n + '". The name cannot be changed later. Continue?', 'سرٹیفکیٹ پر نام "' + n + '" لکھا جائے گا۔ بعد میں نام نہیں بدلے گا۔ آگے بڑھیں؟'))) return;
       b.disabled = true; sb.rpc("claim_certificate", { p_name: n }).then(function(r){ b.disabled = false;
         if (r.error) return setMsg($("cmsg2"), QA.err(r.error)); location.href = "academy-certificate.html?id=" + encodeURIComponent(r.data); }); });
   }
 
   /* ---------- daily 5 quiz ---------- */
-  var QB = {}, QL = "en", QZ = null, qi = 0, QA_LOCK = false;
-  try { QL = localStorage.getItem("qa-qlang") || "en"; } catch (e) {}
+  var QB = {}, QL = UR ? "ur" : "en", QZ = null, qi = 0, QA_LOCK = false;
   function bank(l){ return QB[l] ? Promise.resolve(QB[l]) : fetch("data/smc-exam-" + l + ".json").then(function(r){ return r.json(); }).then(function(d){ QB[l] = d; return d; }); }
   function qget(l, qid){ var L = QB[l][Math.floor(qid / 100)]; return L && { les: L, q: L.qs[qid % 100] }; }
   function order(qid){ var a = [0, 1, 2, 3], x = qid * 9301 + 49297; for (var i = 3; i > 0; i--) { x = (x * 9301 + 49297) % 233280; var j = x % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -457,50 +468,47 @@
     QZ = r[0].data; qi = 0; while (qi < QZ.qids.length - 1 && QZ.ans[QZ.qids[qi]]) qi++; if (QZ.done) qi = -1; paintQuiz(); }); }
   function paintQuiz(){
     if (!QZ) return;
-    document.querySelectorAll("#qzLang button").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.l === QL); });
     $("qzDots").innerHTML = QZ.qids.map(function(id, i){ var a = QZ.ans[id]; return "<i class='" + (a ? (a.ok ? "ok" : "no") : (i === qi ? "cur" : "")) + "'></i>"; }).join("");
     var right = QZ.qids.filter(function(id){ return QZ.ans[id] && QZ.ans[id].ok; }).length;
-    $("qzInfo").textContent = "Learned for good: " + QZ.learned + " of " + QZ.total + " questions";
+    $("qzInfo").textContent = T("Learned for good: " + QZ.learned + " of " + QZ.total + " questions", "پکے یاد ہو گئے: " + QZ.total + " میں سے " + QZ.learned + " سوال");
     $("qzNext").hidden = true;
     if (qi < 0) {
-      $("qzBody").innerHTML = '<p class="qs-msg">✅ Today\'s 5 are done: ' + right + " of 5 right. New questions tomorrow.</p>" +
-        '<p class="qs-ur" lang="ur">آج کے پانچ سوال مکمل۔ غلط والے سوال کل دوبارہ آئیں گے۔</p>' +
-        QZ.qids.map(function(id){ var x = qget(QL, id); return x ? '<p style="margin:4px 0;font-size:14px"' + (QL === "ur" ? ' lang="ur" dir="rtl"' : "") + ">" + (QZ.ans[id].ok ? "✅ " : "❌ ") + '<a href="' + x.les.h + '">' + x.les.n + " " + x.les.t + "</a></p>" : ""; }).join("");
+      $("qzBody").innerHTML = '<p class="qs-msg">' + T("✅ Today's 5 are done: " + right + " of 5 right. New questions tomorrow.", "✅ آج کے 5 سوال مکمل: 5 میں سے " + right + " صحیح۔ غلط والے سوال کل دوبارہ آئیں گے۔") + "</p>" +
+        QZ.qids.map(function(id){ var x = qget(QL, id); return x ? '<p style="margin:4px 0;font-size:14px">' + (QZ.ans[id].ok ? "✅ " : "❌ ") + '<a href="' + x.les.h + '">' + x.les.n + " " + x.les.t + "</a></p>" : ""; }).join("");
       return;
     }
     var id = QZ.qids[qi], x = qget(QL, id); if (!x) return;
     var ur = QL === "ur" ? ' lang="ur"' : "", ans = QZ.ans[id];
-    $("qzBody").innerHTML = '<p class="ac-muted" style="margin:6px 0 0;font-size:13px">Question ' + (qi + 1) + " of 5 · Lesson " + x.les.n + "</p>" +
+    $("qzBody").innerHTML = '<p class="ac-muted" style="margin:6px 0 0;font-size:13px">' + T("Question " + (qi + 1) + " of 5 · Lesson " + x.les.n, "سوال " + (qi + 1) + " / 5 · سبق " + x.les.n) + "</p>" +
       '<p class="qz-q"' + ur + ">" + x.q.q + '</p><div class="qz-o"' + ur + ">" + order(id).map(function(k){ return '<button type="button" data-k="' + k + '">' + x.q.o[k] + "</button>"; }).join("") + "</div>";
     var btns = $("qzBody").querySelectorAll(".qz-o button");
     function show(ch, ok){ btns.forEach(function(b){ b.disabled = true; var k = +b.dataset.k; if (k === x.q.c) b.classList.add("ok"); else if (k === ch) b.classList.add("no"); });
-      $("qzBody").insertAdjacentHTML("beforeend", '<div class="qz-e"' + ur + "><b>" + (ok ? (QL === "ur" ? "درست! " : "Right! ") : (QL === "ur" ? "غلط۔ " : "Not quite. ")) + "</b>" + x.q.e + ' <a href="' + x.les.h + '">' + (QL === "ur" ? "سبق پڑھیں" : "Read the lesson") + " →</a></div>");
-      $("qzNext").hidden = false; $("qzNext").textContent = qi === QZ.qids.length - 1 || QZ.qids.every(function(q){ return QZ.ans[q]; }) ? "See today's score" : "Next question →"; }
+      $("qzBody").insertAdjacentHTML("beforeend", '<div class="qz-e"' + ur + "><b>" + (ok ? T("Right! ", "درست! ") : T("Not quite. ", "غلط۔ ")) + "</b>" + x.q.e + ' <a href="' + x.les.h + '">' + T("Read the lesson →", "سبق پڑھیں ←") + "</a></div>");
+      $("qzNext").hidden = false; $("qzNext").textContent = qi === QZ.qids.length - 1 || QZ.qids.every(function(q){ return QZ.ans[q]; }) ? T("See today's score", "آج کا سکور دیکھیں") : T("Next question →", "اگلا سوال ←"); }
     if (ans) return show(ans.ch, ans.ok);
     btns.forEach(function(b){ b.addEventListener("click", function(){ if (QA_LOCK) return; QA_LOCK = true; var ch = +b.dataset.k; btns.forEach(function(z){ z.disabled = true; });
       sb.rpc("answer_quiz", { p_qid: id, p_choice: ch }).then(function(r){ QA_LOCK = false;
         if (r.error) { btns.forEach(function(z){ z.disabled = false; }); return toast(QA.err(r.error)); }
         QZ.ans[id] = { ch: ch, ok: r.data.ok }; show(ch, r.data.ok);
         $("qzDots").children[qi].className = r.data.ok ? "ok" : "no";
-        if (r.data.done) { QZ.done = true; afterTrade(); toast("🧠 Daily 5 done: " + r.data.right + " of 5 right. +" + (r.data.right * 2 + (5 - r.data.right) + 5) + " XP", 5000); }
+        if (r.data.done) { QZ.done = true; afterTrade(); var gx = r.data.right * 2 + (5 - r.data.right) + 5; toast(T("🧠 Daily 5 done: " + r.data.right + " of 5 right. +" + gx + " XP", "🧠 ڈیلی 5 مکمل: 5 میں سے " + r.data.right + " صحیح۔ +" + gx + " XP"), 5000); }
         loadLevel(); loadLeague(); }); }); });
   }
   $("qzNext").addEventListener("click", function(){ var n = -1; for (var i = 0; i < QZ.qids.length; i++) if (!QZ.ans[QZ.qids[i]]) { n = i; break; } qi = n; paintQuiz(); });
-  document.querySelectorAll("#qzLang button").forEach(function(b){ b.addEventListener("click", function(){ QL = b.dataset.l; try { localStorage.setItem("qa-qlang", QL); } catch (e) {} bank(QL).then(paintQuiz); }); });
 
   /* ---------- weekly league ---------- */
-  var TIERS = ["🥉 Bronze", "🥈 Silver", "🥇 Gold", "💠 Platinum", "💎 Diamond"];
-  function left(ms){ var d = ms - Date.now(); if (d <= 0) return "ending now"; var h = Math.floor(d / 36e5); return h >= 24 ? Math.floor(h / 24) + "d " + (h % 24) + "h left" : h + "h " + Math.floor(d % 36e5 / 6e4) + "m left"; }
+  var TIERS = UR ? ["🥉 برونز", "🥈 سلور", "🥇 گولڈ", "💠 پلاٹینم", "💎 ڈائمنڈ"] : ["🥉 Bronze", "🥈 Silver", "🥇 Gold", "💠 Platinum", "💎 Diamond"];
+  function left(ms){ var d = ms - Date.now(); if (d <= 0) return T("ending now", "ختم ہو رہی ہے"); var h = Math.floor(d / 36e5); return h >= 24 ? T(Math.floor(h / 24) + "d " + (h % 24) + "h left", Math.floor(h / 24) + " دن " + (h % 24) + " گھنٹے باقی") : T(h + "h " + Math.floor(d % 36e5 / 6e4) + "m left", h + " گھنٹے " + Math.floor(d % 36e5 / 6e4) + " منٹ باقی"); }
   function loadLeague(){ return sb.rpc("get_league").then(function(r){
     if (r.error) return; var g = r.data, b = $("lgBody");
-    $("lgName").textContent = TIERS[g.tier] + " league"; $("lgEnd").textContent = left(+g.ends);
+    $("lgName").textContent = T(TIERS[g.tier] + " league", TIERS[g.tier] + " لیگ"); $("lgEnd").textContent = left(+g.ends);
     var nt = g.note && g.note.split(":"), nm = "";
-    if (nt) nm = '<p class="qs-msg" style="margin:0 0 6px">' + (nt[0] === "up" ? "🎉 Promoted to " + TIERS[+nt[1]] + "! Last week you finished #" + nt[2] + "." : nt[0] === "down" ? "Last week you finished #" + nt[2] + ", so you moved to " + TIERS[+nt[1]] + ". Win it back this week!" : "Last week you finished #" + nt[2] + ".") + "</p>";
-    if (!g.joined) { b.innerHTML = nm + '<p class="ac-muted">Earn any XP this week (take a chart or do the Daily 5) to join a group of up to 30 traders. Top 7 move up a league on Monday.</p>'; return; }
+    if (nt) nm = '<p class="qs-msg" style="margin:0 0 6px">' + (nt[0] === "up" ? T("🎉 Promoted to " + TIERS[+nt[1]] + "! Last week you finished #" + nt[2] + ".", "🎉 مبارک ہو، آپ " + TIERS[+nt[1]] + " لیگ میں پہنچ گئے! پچھلے ہفتے آپ کا نمبر " + nt[2] + " تھا۔") : nt[0] === "down" ? T("Last week you finished #" + nt[2] + ", so you moved to " + TIERS[+nt[1]] + ". Win it back this week!", "پچھلے ہفتے آپ کا نمبر " + nt[2] + " تھا، اس لیے آپ " + TIERS[+nt[1]] + " لیگ میں آ گئے۔ اس ہفتے محنت کر کے واپس اوپر جائیں!") : T("Last week you finished #" + nt[2] + ".", "پچھلے ہفتے آپ کا نمبر " + nt[2] + " تھا۔")) + "</p>";
+    if (!g.joined) { b.innerHTML = nm + '<p class="ac-muted">' + T("Earn any XP this week (take a chart or do the Daily 5) to join a group of up to 30 traders. Top 7 move up a league on Monday.", "اس ہفتے کوئی بھی XP کمائیں (چارٹ کریں یا ڈیلی 5 کریں) تو آپ 30 ٹریڈرز کے ایک گروپ میں شامل ہو جائیں گے۔ پیر کو ٹاپ 7 اگلی لیگ میں جاتے ہیں۔") + "</p>"; return; }
     var n = g.rows.length;
     b.innerHTML = nm + '<table class="lg-t"><tbody>' + g.rows.map(function(x){ var up = x.rank <= g.up, dn = g.down && x.rank > n - g.down;
-      return '<tr class="' + (x.me ? "me " : "") + (up ? "up " : dn ? "dn " : "") + (x.rank === g.up && n > g.up ? "cut" : "") + '"><td>' + x.rank + (up ? " ▲" : dn ? " ▼" : "") + "</td><td>" + QA.esc(x.name) + (x.me ? " (you)" : "") + "</td><td>" + x.xp + " XP</td></tr>"; }).join("") + "</tbody></table>" +
-      '<p class="ac-muted" style="font-size:13px;margin:8px 0 0">Week runs Monday to Sunday (Pakistan time). ' + (g.up ? "Top " + g.up + " move up" : "Diamond is the top league") + (g.down ? ", bottom " + g.down + " move down." : ".") + " Only XP counts, never money.</p>";
+      return '<tr class="' + (x.me ? "me " : "") + (up ? "up " : dn ? "dn " : "") + (x.rank === g.up && n > g.up ? "cut" : "") + '"><td>' + x.rank + (up ? " ▲" : dn ? " ▼" : "") + "</td><td>" + QA.esc(x.name) + (x.me ? T(" (you)", " (آپ)") : "") + "</td><td>" + x.xp + " XP</td></tr>"; }).join("") + "</tbody></table>" +
+      '<p class="ac-muted" style="font-size:13px;margin:8px 0 0">' + T("Week runs Monday to Sunday (Pakistan time). " + (g.up ? "Top " + g.up + " move up" : "Diamond is the top league") + (g.down ? ", bottom " + g.down + " move down." : ".") + " Only XP counts, never money.", "ہفتہ پیر سے اتوار تک چلتا ہے (پاکستان کا وقت)۔ " + (g.up ? "ٹاپ " + g.up + " اوپر جاتے ہیں" : "ڈائمنڈ سب سے اوپر کی لیگ ہے") + (g.down ? "، اور نیچے کے " + g.down + " نیچے آتے ہیں۔" : "۔") + " یہاں صرف XP گنے جاتے ہیں، پیسہ نہیں۔") + "</p>";
   }); }
 
   var started = false;
@@ -508,7 +516,7 @@
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
-    else setTimeout(function(){ if (!started) $("gate").innerHTML = '<h2>Please log in</h2><p class="ac-muted">Your dashboard opens after you log in or sign up free.</p><a class="btn gold full" href="academy.html">Go to QFT Academy</a>'; }, 1200);
+    else setTimeout(function(){ if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2><p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>"; }, 1200);
   });
 })();
 </script>

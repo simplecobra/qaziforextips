@@ -12,9 +12,9 @@ hdr = hdr.replace('<a class="btn gold sm wa-top" href="academy.html">Student Por
 assert 'aria-current="page">Student Portal' in hdr
 foot = s[s.index("<footer>"):s.index('<script src="content.js')]
 
-SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=4"></script>\n'
+SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=5"></script>\n'
 
-LWJS = '<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>\n<script src="academy-chart.js?v=3"></script>\n'
+LWJS = '<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>\n<script src="academy-chart.js?v=4"></script>\n'
 
 FOOTJS = """<script src="content.js?v=20261201"></script>
 <script>
@@ -45,6 +45,27 @@ CSS = """<style>
 .ac h2{font:800 clamp(24px,3vw,32px)/1.1 var(--f-display);text-transform:none;margin:0 0 10px}
 .ac .ur{font-family:var(--f-ur);direction:rtl;font-size:19px;line-height:2.1;margin:0 0 8px;color:var(--muted)}
 .ac .lead{font-size:18px;color:var(--muted);margin:0 0 22px;max-width:760px}
+/* language: Urdu default, English on request */
+html:not([data-ql=en]) .L-en,html[data-ql=en] .L-ur{display:none!important}
+.ac-topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}.ac-topbar .crumb{margin:0!important}
+.qa-lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;direction:ltr}
+.qa-lang button{font:700 15px var(--f-body);padding:8px 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.qa-lang button[lang=ur]{font-family:var(--f-ur);font-size:16px;line-height:1.2;padding:5px 16px 9px}
+.qa-lang button[aria-pressed=true]{background:var(--gold);color:var(--gold-ink)}
+html:not([data-ql=en]) .ac{direction:rtl;font-family:var(--f-ur);line-height:2}
+html:not([data-ql=en]) .ac :is(h1,h2,h3,summary,label,button,.btn,input,.ac-muted,.lead,small,td,th,li,p){font-family:var(--f-ur)}
+html:not([data-ql=en]) .ac h1{font-size:clamp(26px,4vw,40px);line-height:1.9;font-weight:700}
+html:not([data-ql=en]) .ac h2{font-size:clamp(20px,2.6vw,26px);line-height:1.9;font-weight:700}
+html:not([data-ql=en]) .ac h3{line-height:1.9}
+html:not([data-ql=en]) .ac :is(b,strong){font-weight:600}
+html:not([data-ql=en]) .ac :is(input[type=email],input[type=password],input[type=number],code,.ltr,.ac-pane,.qc-tb .sw){direction:ltr}
+html:not([data-ql=en]) .ac :is(.ac-board .rk,.ac-board .pt b,.qs-fire b,.lv-row b,.qs-meta b,.ac-stats b,#vEntry,#vSl,#vTp,#vRr){font-family:var(--f-mono)}
+html:not([data-ql=en]) .ac .ac-pane{direction:ltr;font-family:var(--f-body)}
+html:not([data-ql=en]) .ac :is(.ac-stats b,.ac-board .pt b,.lv-row b,#lvXp,#vRr,.lg-t td:last-child,.qc-meta b){direction:ltr;unicode-bidi:isolate}
+html:not([data-ql=en]) .ac .lg-t td:last-child{text-align:left}
+html:not([data-ql=en]) .ac .qc-tb{direction:ltr}html:not([data-ql=en]) .ac .qc-tb button:not(.sw){line-height:1.3;padding-top:3px;padding-bottom:5px}
+html:not([data-ql=en]) .ac .qz-o button{text-align:right}
+html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{text-align:right}
 .ac-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
 @media(max-width:860px){.ac-grid{grid-template-columns:1fr}.ac-grid>div:last-child{order:-1}}
 .ac-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 10px 30px rgba(122,20,38,.06)}
@@ -102,6 +123,12 @@ CSS = """<style>
 </style>
 """
 
+def L(html):
+    """⟦English‖اردو⟧ -> both spans (CSS shows the chosen language); left alone inside <script>."""
+    parts = re.split(r"(<script\b.*?</script>)", html, flags=re.S)
+    f = lambda m: '<span class="L-en">' + m.group(1) + '</span><span class="L-ur" lang="ur">' + m.group(2) + "</span>"
+    return "".join(x if x.startswith("<script") else re.sub(r"⟦(.*?)‖(.*?)⟧", f, x, flags=re.S) for x in parts)
+
 def page_head(title, desc, url, robots, ld):
     h = head
     h = re.sub(r"<title>.*?</title>", "<title>" + title + "</title>", h, flags=re.S)
@@ -128,6 +155,14 @@ FAQ1 = [
     ("What are the Daily 5 questions and weekly leagues?", "Every day you also get 5 short Smart Money Concepts questions from the free SMC course. Wrong answers come back the next day and right ones after 3, 7, 14, 30 and 60 days, so you remember them. Charts and questions give XP, and each week you compete with up to 30 students in your league: the top 7 move up on Monday. XP is never money."),
     ("Do I get a certificate?", "Yes, free. Reach Level 10 (2,250 XP) and practise at least 40 charts to claim the QFT Academy Chart Practice Certificate with your name and a link anyone can use to verify it. It records practice, not a licence or profit."),
     ("QFT Academy kya hai?", "Yeh Qazi Forex Tips ka muft practice portal hai. Roz Gold ke 3 charts (H4, H1, M15), Buy ya Sell, Stop Loss aur Take Profit lagayein, points kamaayein aur ranking mein aayein.")]
+FAQ1_UR = [
+    ("کیا کیو ایف ٹی اکیڈمی فری ہے؟", "جی ہاں۔ سائن اپ اور روز کا گولڈ چارٹ چیلنج بالکل فری ہے، صرف ای میل چاہیے۔"),
+    ("ڈیلی چارٹ چیلنج کیسے کام کرتا ہے؟", "روز گولڈ (XAUUSD) کے تین اصلی چارٹ کھلتے ہیں، ہر ایک H4، H1 اور M15 پر اور تاریخ چھپی ہوتی ہے۔ ٹریڈنگ ویو کی طرح زوم اور سکرول کریں، بائے یا سیل چنیں اور سٹاپ لاس اور ٹیک پرافٹ کی لائنیں کھینچیں۔ پھر مارکیٹ کینڈل بہ کینڈل چلتی ہے جب تک آپ کا ٹیک پرافٹ یا سٹاپ لاس نہ لگ جائے، وقت کی کوئی حد نہیں۔"),
+    ("پوائنٹس کیسے گنے جاتے ہیں؟", "پہلے ٹیک پرافٹ لگے تو آپ کے رسک ٹو ریوارڈ جتنے پوائنٹ ملتے ہیں (1:2 پر +2)۔ پہلے سٹاپ لاس لگے تو 1 پوائنٹ کٹتا ہے۔ ٹریڈ تب تک کھلی رہتی ہے جب تک ان میں سے ایک نہ لگ جائے۔ یہاں قسمت نہیں، اچھا رسک مینجمنٹ جیتتا ہے۔"),
+    ("کیا یہ اصلی ٹریڈنگ یا سگنل ہیں؟", "نہیں۔ یہ صرف سیکھنے کے لیے پرانے چارٹس پر پریکٹس ہے۔ نہ پیسہ لگتا ہے، نہ سگنل دیے جاتے ہیں، اور پوائنٹس پرافٹ نہیں ہیں۔"),
+    ("لیڈر بورڈ پر کون آتا ہے؟", "وہ سٹوڈنٹس جو خود دکھنا چاہیں، اپنے چنے ہوئے نام اور شہر کے ساتھ۔ پروفائل سے کسی بھی وقت خود کو چھپا سکتے ہیں۔"),
+    ("ڈیلی 5 سوال اور ہفتہ وار لیگ کیا ہیں؟", "روز فری ایس ایم سی کورس سے 5 چھوٹے سوال بھی ملتے ہیں۔ غلط جواب والا سوال اگلے دن دوبارہ آتا ہے اور صحیح والا 3، 7، 14، 30 اور 60 دن بعد، تاکہ بات یاد رہے۔ چارٹ اور سوالوں سے XP ملتے ہیں، اور ہر ہفتے آپ اپنی لیگ کے 30 تک سٹوڈنٹس سے مقابلہ کرتے ہیں: پیر کو ٹاپ 7 اگلی لیگ میں جاتے ہیں۔ XP کبھی پیسہ نہیں۔"),
+    ("کیا سرٹیفکیٹ ملتا ہے؟", "جی ہاں، فری۔ لیول 10 (2,250 XP) تک پہنچیں اور کم از کم 40 چارٹ کریں تو اپنے نام کا کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ لیں، جسے کوئی بھی لنک سے ویریفائی کر سکتا ہے۔ یہ پریکٹس کا سرٹیفکیٹ ہے، لائسنس یا پرافٹ کا ثبوت نہیں۔")]
 LD1 = [
     {"@context": "https://schema.org", "@type": "WebPage", "@id": URL1 + "#page", "url": URL1, "name": T1, "description": D1,
      "inLanguage": "en", "isPartOf": {"@id": "https://qaziforextips.com/#website"},
@@ -141,85 +176,99 @@ LD1 = [
 
 MAIN1 = """<main id="top">
 <section class="ac"><div class="wrap">
-  <div class="crumb"><a href="index.html">Home</a> › QFT Academy</div>
-  <h1>QFT Academy: Free Daily Gold Chart Challenge</h1>
-  <p class="ur" lang="ur">روز سونے (XAUUSD) کے تین اصلی چارٹ، H4، H1 اور M15 پر۔ بائے یا سیل چنیں، سٹاپ لاس اور ٹیک پرافٹ کی لائنیں لگائیں، پوائنٹس کمائیں اور رینکنگ میں آئیں۔ بالکل فری۔</p>
-  <p class="lead">Three real Gold charts a day, each on H4, H1 and M15. Pick Buy or Sell, set your Stop Loss and Take Profit, then watch what the market really did next. Points reward good risk management, and the best students reach the leaderboard.</p>
+  <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › ⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</div><div class="qa-lang" role="group" aria-label="Language / زبان"></div></div>
+  <h1>⟦QFT Academy: Free Daily Gold Chart Challenge‖کیو ایف ٹی اکیڈمی: روز کا فری گولڈ چارٹ چیلنج⟧</h1>
+  <p class="lead">⟦Three real Gold charts a day, each on H4, H1 and M15. Pick Buy or Sell, set your Stop Loss and Take Profit, then watch what the market really did next. Points reward good risk management, plus 5 daily SMC questions, weekly leagues and a free certificate at Level 10.‖روز گولڈ (XAUUSD) کے تین اصلی چارٹ، H4، H1 اور M15 پر۔ بائے یا سیل چنیں، سٹاپ لاس اور ٹیک پرافٹ لگائیں اور دیکھیں کہ مارکیٹ نے اصل میں آگے کیا کیا۔ پوائنٹس اچھے رسک مینجمنٹ پر ملتے ہیں، ساتھ میں روز ایس ایم سی کے 5 سوال، ہفتہ وار لیگ اور لیول 10 پر فری سرٹیفکیٹ۔⟧</p>
 
   <div class="ac-grid">
     <div>
       <div class="ac-card">
-        <div class="ac-head"><h2>Top students this month</h2><span class="ac-muted">Updated live</span></div>
+        <div class="ac-head"><h2>⟦Top students this month‖اس مہینے کے ٹاپ سٹوڈنٹس⟧</h2><span class="ac-muted">⟦Updated live‖لائیو اپ ڈیٹ⟧</span></div>
         <div id="boardMonth"></div>
       </div>
       <div class="ac-card">
-        <h2>Today's best</h2>
+        <h2>⟦Today's best‖آج کے بہترین⟧</h2>
         <div id="boardToday"></div>
       </div>
       <div class="ac-card">
-        <h2>How it works</h2>
-        <ol class="ac-steps">
+        <h2>⟦How it works‖یہ کیسے کام کرتا ہے؟⟧</h2>
+        <ol class="ac-steps L-en">
           <li><b>Sign up free</b> with your email. Choose the name and city shown on the board.</li>
           <li><b>Read today's 3 charts.</b> Each one on H4, H1 and M15, with zoom and scroll like TradingView. The date is hidden so nobody can look it up.</li>
           <li><b>Take your trade:</b> Buy or Sell, then drag the Stop Loss and Take Profit lines on the chart (risk to reward 1:1 to 1:5).</li>
           <li><b>See the result.</b> The market plays out candle by candle until SL or TP is hit: Take Profit first earns your reward (1:2 = +2 points), Stop Loss first costs 1 point.</li>
         </ol>
-        <p class="ac-muted">Practice only: past charts, no money, no signals. Points are not profit.</p>
+        <ol class="ac-steps L-ur" lang="ur">
+          <li>اپنی ای میل سے <b>فری سائن اپ کریں</b> اور بورڈ پر دکھنے والا نام اور شہر چنیں۔</li>
+          <li>آج کے <b>3 چارٹ پڑھیں</b>: ہر ایک H4، H1 اور M15 پر، ٹریڈنگ ویو کی طرح زوم اور سکرول کے ساتھ۔ تاریخ چھپی ہوتی ہے تاکہ کوئی دیکھ نہ سکے۔</li>
+          <li>اپنی <b>ٹریڈ لیں</b>: بائے یا سیل، پھر چارٹ پر سٹاپ لاس اور ٹیک پرافٹ کی لائنیں کھینچیں (رسک ٹو ریوارڈ 1:1 سے 1:5)۔</li>
+          <li><b>رزلٹ دیکھیں</b>: مارکیٹ کینڈل بہ کینڈل چلتی ہے جب تک SL یا TP نہ لگ جائے۔ پہلے ٹیک پرافٹ لگے تو ریوارڈ ملتا ہے (1:2 = +2 پوائنٹ)، پہلے سٹاپ لاس لگے تو 1 پوائنٹ کٹتا ہے۔</li>
+        </ol>
+        <p class="ac-muted">⟦Practice only: past charts, no money, no signals. Points are not profit.‖یہ صرف پریکٹس ہے: پرانے چارٹ، نہ پیسہ، نہ سگنل۔ پوائنٹس پرافٹ نہیں ہیں۔⟧</p>
       </div>
     </div>
     <div>
       <div class="ac-card" id="authCard">
         <div class="ac-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected="true" data-t="up">Sign up free</button>
-          <button type="button" role="tab" aria-selected="false" data-t="in">Log in</button>
+          <button type="button" role="tab" aria-selected="true" data-t="up">⟦Sign up free‖فری سائن اپ⟧</button>
+          <button type="button" role="tab" aria-selected="false" data-t="in">⟦Log in‖لاگ ان⟧</button>
         </div>
-        <button class="btn full ac-google" type="button" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Continue with Google</button>
-        <p class="ac-or" id="gOr" hidden><span>or with email</span></p>
+        <button class="btn full ac-google" type="button" id="gBtn" hidden><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> ⟦Continue with Google‖گوگل سے جاری رکھیں⟧</button>
+        <p class="ac-or" id="gOr" hidden><span>⟦or with email‖یا ای میل سے⟧</span></p>
         <form id="fUp" autocomplete="on">
           <div class="g2">
-            <div><label for="upName">Name on the board</label><input id="upName" type="text" maxlength="30" required placeholder="e.g. Ali Raza"></div>
-            <div><label for="upCity">City</label><input id="upCity" type="text" maxlength="30" placeholder="e.g. Multan"></div>
+            <div><label for="upName">⟦Name on the board‖بورڈ پر نام⟧</label><input id="upName" type="text" maxlength="30" required data-i18n-placeholder="e.g. Ali Raza‖مثلاً علی رضا"></div>
+            <div><label for="upCity">⟦City‖شہر⟧</label><input id="upCity" type="text" maxlength="30" data-i18n-placeholder="e.g. Multan‖مثلاً ملتان"></div>
           </div>
-          <label for="upEmail">Email</label><input id="upEmail" type="email" autocomplete="email" required>
-          <label for="upPass">Password (8+ characters)</label><input id="upPass" type="password" minlength="8" autocomplete="new-password" required>
-          <button class="btn gold full" type="submit">Create free account</button>
-          <p class="ac-muted" style="margin-top:10px">By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+          <label for="upEmail">⟦Email‖ای میل⟧</label><input id="upEmail" type="email" autocomplete="email" required>
+          <label for="upPass">⟦Password (8+ characters)‖پاس ورڈ (کم از کم 8 حروف)⟧</label><input id="upPass" type="password" minlength="8" autocomplete="new-password" required>
+          <button class="btn gold full" type="submit">⟦Create free account‖فری اکاؤنٹ بنائیں⟧</button>
+          <p class="ac-muted" style="margin-top:10px">⟦By signing up you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.‖سائن اپ کر کے آپ ہماری <a href="terms.html">شرائط</a> اور <a href="privacy.html">پرائیویسی پالیسی</a> سے اتفاق کرتے ہیں۔⟧</p>
         </form>
         <form id="fIn" hidden autocomplete="on">
-          <label for="inEmail">Email</label><input id="inEmail" type="email" autocomplete="email" required>
-          <label for="inPass">Password</label><input id="inPass" type="password" autocomplete="current-password" required>
-          <button class="btn gold full" type="submit">Log in</button>
-          <button class="link" type="button" id="forgot">Forgot password?</button>
+          <label for="inEmail">⟦Email‖ای میل⟧</label><input id="inEmail" type="email" autocomplete="email" required>
+          <label for="inPass">⟦Password‖پاس ورڈ⟧</label><input id="inPass" type="password" autocomplete="current-password" required>
+          <button class="btn gold full" type="submit">⟦Log in‖لاگ ان⟧</button>
+          <button class="link" type="button" id="forgot">⟦Forgot password?‖پاس ورڈ بھول گئے؟⟧</button>
         </form>
         <div id="authMsg" class="ac-msg" hidden aria-live="polite"></div>
       </div>
       <div class="ac-card">
-        <h2>What you get</h2>
+        <h2>⟦What you get‖آپ کو کیا ملے گا؟⟧</h2>
         <div class="ac-feat">
-          <div><b>3 charts a day</b><span class="ac-muted">Gold on H4, H1 and M15 with a TradingView-style chart, scored automatically.</span></div>
-          <div><b>Leaderboard</b><span class="ac-muted">Today, this month and all-time rankings.</span></div>
-          <div><b>Your record</b><span class="ac-muted">Points, TP and SL count, and your last 30 charts.</span></div>
-          <div><b>Coming next</b><span class="ac-muted">SMC and Price Action tests inside the portal.</span></div>
+          <div><b>⟦3 charts a day‖روز 3 چارٹ⟧</b><span class="ac-muted">⟦Gold on H4, H1 and M15 with a TradingView-style chart, scored automatically.‖گولڈ کے چارٹ H4، H1 اور M15 پر، ٹریڈنگ ویو جیسے چارٹ کے ساتھ، رزلٹ خود بخود۔⟧</span></div>
+          <div><b>⟦Daily 5 SMC questions‖روز ایس ایم سی کے 5 سوال⟧</b><span class="ac-muted">⟦Short questions from the free SMC course that come back until you remember them.‖فری ایس ایم سی کورس کے چھوٹے سوال، جو یاد ہونے تک دوبارہ آتے رہتے ہیں۔⟧</span></div>
+          <div><b>⟦Streak, leagues and levels‖سٹریک، لیگ اور لیول⟧</b><span class="ac-muted">⟦Keep your daily streak, climb the weekly league and level up with XP.‖روز کی سٹریک بنائیں، ہفتہ وار لیگ میں اوپر جائیں اور XP سے لیول بڑھائیں۔⟧</span></div>
+          <div><b>⟦Free certificate‖فری سرٹیفکیٹ⟧</b><span class="ac-muted">⟦At Level 10 with 40 charts: a certificate with your name and a verify link.‖لیول 10 اور 40 چارٹ پر آپ کے نام کا سرٹیفکیٹ، ویریفائی لنک کے ساتھ۔⟧</span></div>
         </div>
       </div>
       <div class="ac-card">
-        <h2>Learn first</h2>
-        <p class="ac-muted">New to charts? Start with the free <a href="forex-basics-course.html">Forex Basics course</a>, the <a href="smc-course.html">SMC course</a> and the <a href="guide-risk-reward-ratio.html">risk to reward guide</a>, or practise more candles in the <a href="simulator.html">Replay Simulator</a>.</p>
+        <h2>⟦Learn first‖پہلے سیکھیں⟧</h2>
+        <p class="ac-muted">⟦New to charts? Start with the free <a href="forex-basics-course.html">Forex Basics course</a>, the <a href="smc-course.html">SMC course</a> and the <a href="guide-risk-reward-ratio.html">risk to reward guide</a>, or practise more candles in the <a href="simulator.html">Replay Simulator</a>.‖چارٹ میں نئے ہیں؟ فری <a href="forex-basics-course.html">فاریکس بیسکس کورس</a>، <a href="smc-course.html">ایس ایم سی کورس</a> اور <a href="guide-risk-reward-ratio.html">رسک ٹو ریوارڈ گائیڈ</a> سے شروع کریں، یا <a href="simulator.html">ری پلے سمیولیٹر</a> میں مزید پریکٹس کریں۔⟧</p>
       </div>
     </div>
   </div>
 
   <div class="ac-card faq">
-    <h2>Questions</h2>
-""" + "".join('    <details><summary>%s</summary><p>%s</p></details>\n' % (q, a) for q, a in FAQ1) + """  </div>
+    <h2>⟦Questions‖سوال جواب⟧</h2>
+    <div class="L-en">
+""" + "".join('    <details><summary>%s</summary><p>%s</p></details>\n' % (q, a) for q, a in FAQ1) + """    </div>
+    <div class="L-ur" lang="ur">
+""" + "".join('    <details><summary>%s</summary><p>%s</p></details>\n' % (q, a) for q, a in FAQ1_UR) + """    </div>
+  </div>
 </div></section>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var sb = QA.sb, DASH = "academy-dashboard.html";
-  QA.board($("boardMonth"), "month", 3, {empty: "No scores yet this month. Sign up and take today's chart to be first!"});
-  QA.board($("boardToday"), "today", 3, {empty: "Nobody has answered today's chart yet."});
-  sb.auth.getSession().then(function(r){ if (r.data && r.data.session) { $("authCard").innerHTML = '<h2>Welcome back</h2><p class="ac-muted">You are logged in.</p><a class="btn gold full" href="' + DASH + '">Open today\\'s chart</a>'; } });
+  var sb = QA.sb, DASH = "academy-dashboard.html", T = QA.t;
+  function boards(){
+    QA.board($("boardMonth"), "month", 3, {empty: T("No scores yet this month. Sign up and take today's chart to be first!", "اس مہینے ابھی کوئی سکور نہیں۔ سائن اپ کریں اور آج کا چارٹ کر کے پہلے نمبر پر آئیں!")});
+    QA.board($("boardToday"), "today", 3, {empty: T("Nobody has answered today's chart yet.", "آج کا چارٹ ابھی کسی نے نہیں کیا۔")});
+  }
+  boards(); window.addEventListener("qa-lang", function(){ boards(); welcome(); });
+  var IN = false;
+  function welcome(){ if (IN) $("authCard").innerHTML = "<h2>" + T("Welcome back", "خوش آمدید") + '</h2><p class="ac-muted">' + T("You are logged in.", "آپ لاگ ان ہیں۔") + '</p><a class="btn gold full" href="' + DASH + '">' + T("Open today's chart", "آج کا چارٹ کھولیں") + "</a>"; }
+  sb.auth.getSession().then(function(r){ if (r.data && r.data.session) { IN = true; welcome(); } });
   var tabs = document.querySelectorAll(".ac-tabs button");
   tabs.forEach(function(b){ b.addEventListener("click", function(){
     tabs.forEach(function(x){ x.setAttribute("aria-selected", x === b); });
@@ -238,7 +287,7 @@ MAIN1 = """<main id="top">
     .then(function(r){ busy(f, false);
       if (r.error) return msg(QA.err(r.error));
       if (r.data && r.data.session) { location.href = DASH; return; }
-      msg("Almost done! We sent a confirmation link to your email. Open it to start (check Spam too). ای میل میں آیا ہوا لنک کھولیں۔", true); });
+      msg(T("Almost done! We sent a confirmation link to your email. Open it to start (check Spam too).", "بس تھوڑا سا رہ گیا! آپ کی ای میل پر کنفرمیشن لنک بھیجا ہے، اسے کھول کر شروع کریں (سپیم فولڈر بھی دیکھیں)۔"), true); });
   });
   $("fIn").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
@@ -246,9 +295,9 @@ MAIN1 = """<main id="top">
     .then(function(r){ busy(f, false); if (r.error) return msg(QA.err(r.error)); location.href = DASH; });
   });
   $("forgot").addEventListener("click", function(){
-    var em = $("inEmail").value.trim(); if (!em) { msg("Type your email above first, then press Forgot password."); return; }
+    var em = $("inEmail").value.trim(); if (!em) { msg(T("Type your email above first, then press Forgot password.", "پہلے اوپر اپنی ای میل لکھیں، پھر پاس ورڈ بھول گئے دبائیں۔")); return; }
     sb.auth.resetPasswordForEmail(em, { redirectTo: "https://qaziforextips.com/" + DASH + "#reset" })
-    .then(function(r){ if (r.error) return msg(QA.err(r.error)); msg("If this email has an account, a reset link is on its way. Check Spam too.", true); });
+    .then(function(r){ if (r.error) return msg(QA.err(r.error)); msg(T("If this email has an account, a reset link is on its way. Check Spam too.", "اگر اس ای میل سے اکاؤنٹ ہے تو پاس ورڈ بدلنے کا لنک آ رہا ہے۔ سپیم فولڈر بھی دیکھیں۔"), true); });
   });
 })();
 </script>
@@ -262,9 +311,9 @@ T2 = "My Dashboard | QFT Academy"
 D2 = "Your QFT Academy dashboard: today's Gold chart challenge, points, history and leaderboard."
 LD2 = {"@context": "https://schema.org", "@type": "WebPage", "@id": URL2 + "#page", "url": URL2, "name": T2, "description": D2}
 
-MAIN2 = open(".github/academy/dashboard_main.html", encoding="utf-8").read()
+MAIN2 = L(open(".github/academy/dashboard_main.html", encoding="utf-8").read())
 
-open("academy.html", "w", encoding="utf-8").write(page_head(T1, D1, URL1, "index, follow, max-image-preview:large", LD1) + MAIN1 + foot + FOOTJS)
+open("academy.html", "w", encoding="utf-8").write(page_head(T1, D1, URL1, "index, follow, max-image-preview:large", LD1) + L(MAIN1) + foot + FOOTJS)
 open("academy-dashboard.html", "w", encoding="utf-8").write(page_head(T2, D2, URL2, "noindex, nofollow", LD2).replace(SBJS, SBJS + LWJS) + MAIN2 + foot + FOOTJS)
 # ---------------- academy-certificate.html ----------------
 URL3 = "https://qaziforextips.com/academy-certificate.html"
@@ -290,32 +339,36 @@ MAIN3 = """<main id="top">
 @media(max-width:600px){.qc-cert{padding:40px 20px 28px;border-width:6px}.qc-meta{gap:18px}}
 </style>
 <section class="ac"><div class="wrap qc-wrap">
-  <div class="crumb"><a href="index.html">Home</a> › <a href="academy.html">QFT Academy</a> › Certificate</div>
-  <div id="qcBox"><div class="ac-card"><p class="ac-muted">Checking the certificate…</p></div></div>
-  <div class="ac-card qc-faq" style="margin-top:18px"><h2>About this certificate</h2>
-    <p class="ac-muted">The QFT Academy Chart Practice Certificate is given free to students who reach Level 10 in the QFT Academy and practise at least 40 real Gold (XAUUSD) charts with Stop Loss and Take Profit. It records practice and learning effort. It is not a trading licence, not a degree, and not a claim of profit or trading skill.</p>
-    <p class="ac-muted">Any certificate can be checked here by its number, for example <code>academy-certificate.html?id=QFTA-1A2B-3C4D</code>. <a href="academy.html">Join QFT Academy free</a> to earn your own.</p></div>
+  <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › <a href="academy.html">⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</a> › ⟦Certificate‖سرٹیفکیٹ⟧</div><div class="qa-lang" role="group" aria-label="Language / زبان"></div></div>
+  <div id="qcBox"><div class="ac-card"><p class="ac-muted">⟦Checking the certificate…‖سرٹیفکیٹ چیک ہو رہا ہے…⟧</p></div></div>
+  <div class="ac-card qc-faq" style="margin-top:18px"><h2>⟦About this certificate‖اس سرٹیفکیٹ کے بارے میں⟧</h2>
+    <p class="ac-muted">⟦The QFT Academy Chart Practice Certificate is given free to students who reach Level 10 in the QFT Academy and practise at least 40 real Gold (XAUUSD) charts with Stop Loss and Take Profit. It records practice and learning effort. It is not a trading licence, not a degree, and not a claim of profit or trading skill.‖کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ اُن سٹوڈنٹس کو فری ملتا ہے جو اکیڈمی میں لیول 10 تک پہنچیں اور سٹاپ لاس اور ٹیک پرافٹ کے ساتھ گولڈ (XAUUSD) کے کم از کم 40 اصلی چارٹ کریں۔ یہ پریکٹس اور محنت کا ریکارڈ ہے۔ یہ نہ ٹریڈنگ لائسنس ہے، نہ ڈگری، اور نہ پرافٹ یا ٹریڈنگ مہارت کا دعویٰ۔⟧</p>
+    <p class="ac-muted">⟦Any certificate can be checked here by its number, for example <code>QFTA-1A2B-3C4D</code>. <a href="academy.html">Join QFT Academy free</a> to earn your own.‖کوئی بھی سرٹیفکیٹ اس کے نمبر سے یہاں چیک ہو سکتا ہے، مثلاً <code>QFTA-1A2B-3C4D</code>۔ اپنا سرٹیفکیٹ لینے کے لیے <a href="academy.html">کیو ایف ٹی اکیڈمی میں فری شامل ہوں</a>۔⟧</p></div>
 </div></section>
 <script>
 (function(){
-  var box = document.getElementById("qcBox"), id = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase();
-  function fail(t){ box.innerHTML = '<div class="ac-card"><h2>Certificate not found</h2><p class="ac-muted">' + t + '</p><form id="qf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="qi" placeholder="QFTA-XXXX-XXXX" style="flex:1;min-width:200px" value="' + QA.esc(id) + '"><button class="btn gold">Check</button></form></div>';
+  var T = QA.t, box = document.getElementById("qcBox"), id = (new URLSearchParams(location.search).get("id") || "").trim().toUpperCase(), DATA = null, ERR = "";
+  function fail(t){ ERR = t; box.innerHTML = '<div class="ac-card"><h2>' + T("Certificate not found", "سرٹیفکیٹ نہیں ملا") + '</h2><p class="ac-muted">' + t() + '</p><form id="qf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="qi" type="text" dir="ltr" placeholder="QFTA-XXXX-XXXX" style="flex:1;min-width:200px" value="' + QA.esc(id) + '"><button class="btn gold">' + T("Check", "چیک کریں") + "</button></form></div>";
     document.getElementById("qf").addEventListener("submit", function(e){ e.preventDefault(); location.search = "?id=" + encodeURIComponent(document.getElementById("qi").value.trim()); }); }
-  if (!/^QFTA-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id)) return fail(id ? "This number is not in the right format. It looks like QFTA-1A2B-3C4D." : "Type the certificate number to check it.");
-  QA.sb.rpc("get_academy_cert", { p_id: id }).then(function(r){
-    if (r.error || !r.data) return fail("No certificate has the number " + QA.esc(id) + ". Check it was typed correctly.");
-    var c = r.data, d = new Date(c.issued + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), link = "https://qaziforextips.com/academy-certificate.html?id=" + c.id;
-    document.title = c.name + " | QFT Academy Certificate " + c.id;
-    box.innerHTML = '<p class="ac-msg ok" style="text-align:center">✅ Genuine certificate, issued by Qazi Forex Tips.</p><div class="qc-cert"><img src="logo.png" alt="Qazi Forex Tips logo" width="84" height="84"><p class="k">QFT ACADEMY · QAZI FOREX TIPS</p><h1>Certificate of Chart Practice</h1><p class="to">This is to certify that</p><div class="nm">' + QA.esc(c.name) +
-      '</div><p class="tx">has reached <b>Level ' + c.level + ' (Certified Chart Analyst)</b> in the QFT Academy by practising real Gold (XAUUSD) charts on H4, H1 and M15 with a planned Stop Loss and Take Profit, and by completing the daily Smart Money Concepts review questions.</p><div class="qc-meta"><span><b>' + c.level + '</b>Level</span><span><b>' + c.charts + '</b>Charts practised</span><span><b>' + d + '</b>Date</span></div><div class="qc-sign"><div><span class="s">Dr. Qazi Abdul Basit</span><br>Founder, Qazi Forex Tips</div><div>Certificate no. <b>' + c.id + '</b><br>Verify: qaziforextips.com/academy-certificate.html</div></div><p class="qc-note">Educational practice certificate. Not a licence, degree or proof of trading profit.</p></div>' +
-      '<div class="qc-bar"><button class="btn gold" type="button" id="pr">🖨️ Print or save as PDF</button><button class="btn" type="button" id="cp">🔗 Copy verify link</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">Add to LinkedIn</a></div>';
+  function show(){
+    var c = DATA, ur = QA.lang() === "ur", d = new Date(c.issued + "T00:00:00").toLocaleDateString(ur ? "ur-PK" : "en-GB", { day: "numeric", month: "long", year: "numeric" }), link = "https://qaziforextips.com/academy-certificate.html?id=" + c.id;
+    document.title = c.name + " | " + T("QFT Academy Certificate ", "کیو ایف ٹی اکیڈمی سرٹیفکیٹ ") + c.id;
+    box.innerHTML = '<p class="ac-msg ok" style="text-align:center">' + T("✅ Genuine certificate, issued by Qazi Forex Tips.", "✅ یہ اصلی سرٹیفکیٹ ہے، قاضی فاریکس ٹپس کی طرف سے جاری کیا گیا۔") + '</p><div class="qc-cert"><img src="logo.png" alt="Qazi Forex Tips logo" width="84" height="84"><p class="k">' + T("QFT ACADEMY · QAZI FOREX TIPS", "کیو ایف ٹی اکیڈمی · قاضی فاریکس ٹپس") + "</p><h1>" + T("Certificate of Chart Practice", "سرٹیفکیٹ برائے چارٹ پریکٹس") + '</h1><p class="to">' + T("This is to certify that", "تصدیق کی جاتی ہے کہ") + '</p><div class="nm" dir="ltr">' + QA.esc(c.name) +
+      '</div><p class="tx">' + T("has reached <b>Level " + c.level + " (Certified Chart Analyst)</b> in the QFT Academy by practising real Gold (XAUUSD) charts on H4, H1 and M15 with a planned Stop Loss and Take Profit, and by completing the daily Smart Money Concepts review questions.", "نے گولڈ (XAUUSD) کے اصلی چارٹس پر H4، H1 اور M15 کے ساتھ پلان شدہ سٹاپ لاس اور ٹیک پرافٹ لگا کر پریکٹس کی، اور روز کے سمارٹ منی کانسیپٹس کے سوال مکمل کر کے کیو ایف ٹی اکیڈمی میں <b>لیول " + c.level + " (سرٹیفائیڈ چارٹ اینالسٹ)</b> حاصل کیا۔") + '</p><div class="qc-meta"><span><b>' + c.level + "</b>" + T("Level", "لیول") + "</span><span><b>" + c.charts + "</b>" + T("Charts practised", "چارٹ پریکٹس") + "</span><span><b>" + d + "</b>" + T("Date", "تاریخ") + '</span></div><div class="qc-sign"><div><span class="s" dir="ltr">Dr. Qazi Abdul Basit</span><br>' + T("Founder, Qazi Forex Tips", "بانی، قاضی فاریکس ٹپس") + "</div><div>" + T("Certificate no. ", "سرٹیفکیٹ نمبر: ") + '<b dir="ltr">' + c.id + "</b><br>" + T("Verify: ", "ویریفائی: ") + '<span dir="ltr">qaziforextips.com/academy-certificate.html</span></div></div><p class="qc-note">' + T("Educational practice certificate. Not a licence, degree or proof of trading profit.", "تعلیمی پریکٹس سرٹیفکیٹ۔ یہ لائسنس، ڈگری یا ٹریڈنگ پرافٹ کا ثبوت نہیں۔") + "</p></div>" +
+      '<div class="qc-bar"><button class="btn gold" type="button" id="pr">🖨️ ' + T("Print or save as PDF", "پرنٹ کریں یا PDF بنائیں") + '</button><button class="btn" type="button" id="cp">🔗 ' + T("Copy verify link", "ویریفائی لنک کاپی کریں") + '</button><a class="btn" target="_blank" rel="noopener" href="https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=' + encodeURIComponent("QFT Academy Chart Practice Certificate") + "&organizationName=" + encodeURIComponent("Qazi Forex Tips") + "&issueYear=" + c.issued.slice(0, 4) + "&issueMonth=" + (+c.issued.slice(5, 7)) + "&certId=" + c.id + "&certUrl=" + encodeURIComponent(link) + '">' + T("Add to LinkedIn", "لنکڈ اِن پر لگائیں") + "</a></div>";
     document.getElementById("pr").addEventListener("click", function(){ print(); });
-    document.getElementById("cp").addEventListener("click", function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = "✅ Link copied"; }).catch(function(){ prompt("Copy this link:", link); }); });
+    document.getElementById("cp").addEventListener("click", function(){ var b = this; (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(function(){ b.textContent = T("✅ Link copied", "✅ لنک کاپی ہو گیا"); }).catch(function(){ prompt(T("Copy this link:", "یہ لنک کاپی کریں:"), link); }); });
+  }
+  window.addEventListener("qa-lang", function(){ if (DATA) show(); else if (ERR) fail(ERR); });
+  if (!/^QFTA-[0-9A-F]{4}-[0-9A-F]{4}$/.test(id)) return fail(function(){ return id ? T("This number is not in the right format. It looks like QFTA-1A2B-3C4D.", "یہ نمبر درست شکل میں نہیں۔ صحیح نمبر QFTA-1A2B-3C4D جیسا ہوتا ہے۔") : T("Type the certificate number to check it.", "چیک کرنے کے لیے سرٹیفکیٹ نمبر لکھیں۔"); });
+  QA.sb.rpc("get_academy_cert", { p_id: id }).then(function(r){
+    if (r.error || !r.data) return fail(function(){ return T("No certificate has the number " + QA.esc(id) + ". Check it was typed correctly.", "نمبر " + QA.esc(id) + " کا کوئی سرٹیفکیٹ نہیں ملا۔ دیکھیں کہ نمبر صحیح لکھا ہے۔"); });
+    DATA = r.data; show();
   });
 })();
 </script>
 </main>
 
 """
-open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3) + MAIN3 + foot + FOOTJS)
+open("academy-certificate.html", "w", encoding="utf-8").write(page_head(T3, D3, URL3, "noindex, follow", LD3) + L(MAIN3) + foot + FOOTJS)
 print("ok")
