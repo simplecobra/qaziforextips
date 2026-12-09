@@ -254,7 +254,8 @@ a.stat{text-decoration:none;color:inherit;transition:background .2s}a.stat:hover
 .ann-all{color:var(--muted);font-size:14px;white-space:nowrap}
 .ann-x{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .ann-x:hover{color:var(--ink);border-color:var(--ink)}
-@media (max-width:600px){.ann{font-size:14px}.ann-all{display:none}}
+.ann-s{display:none}
+@media (max-width:600px){.ann{font-size:14px}.ann-all{display:none}.ann .wrap{flex-wrap:nowrap;padding-block:7px;gap:8px}.ann-t,.ann-l{display:none}.ann-s{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600;text-decoration:none}.ann-s::after{content:" →";color:var(--gold-t,var(--gold))}.ann-k{flex:none}.ann-x{width:28px;height:28px}}
 
 /* simulator showcase */
 .sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center}
@@ -414,9 +415,16 @@ footer a:hover{color:var(--ink)}
 </style>
 <style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>
 <style id="qft-navdd">.nav-dd{position:relative;display:inline-flex;align-items:center}.nav-dd>a::after{content:" \25BE";font-size:.8em}.dd-m{display:none;position:absolute;top:calc(100% + 12px);left:-14px;min-width:250px;flex-direction:column;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:80}.dd-m::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}.nav-dd:hover .dd-m,.nav-dd:focus-within .dd-m{display:flex}.nav .dd-m a{padding:9px 12px;border-radius:8px;color:var(--ink);white-space:nowrap}.nav .dd-m a:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.dd-m small{background:var(--gold);color:#1a1204;border-radius:5px;padding:0 6px;font-size:11px;margin-left:6px;font-weight:800}@media (max-width:900px){.nav-dd{display:block}.nav-dd>a{display:block}.nav-dd>a::after{content:none}.dd-m{display:flex;position:static;border:0;box-shadow:none;background:none;padding:0 0 0 18px;min-width:0}.dd-m::before{content:none}.nav .dd-m a{border-radius:0;font-size:16px}}</style>
+<style id="qft-polish-1209">/* 9 Dec 2026 polish: labels in sentence case (no shouting caps), readable sizes on phones */
+.eyebrow,.stat span,.step .when,.photo .badge span,.tm-hd .r,.tool .tag,.fld label,.fld legend,.rl-card small,.lrate i,.ses i,.panel-head .ill{text-transform:none;letter-spacing:.2px}
+.eyebrow{font-size:13px}
+.stat span,.step .when{font-size:12.5px}
+.lrate i,.ses i{font-size:11.5px}
+@media (max-width:600px){.photo .badge span,.tool .tag,.rl-card small,.panel-head .ill{font-size:12px}}
+</style>
 </head>
 <body>
-<div class="ann" id="ann"><div class="wrap"><span class="ann-k" data-ann="sim-307">New</span><span class="ann-t" id="annT">New: QFT Replay Simulator 3.07 – replay crypto in MT5 (393 Binance coins, 24/7 incl. weekends) and search any pair by typing.</span><a class="ann-l" id="annL" href="crypto-replay-simulator-mt5.html">See what's new</a><a class="ann-all" href="updates.html">All updates</a><button class="ann-x" id="annX" type="button" aria-label="Close this message">×</button></div></div>
+<div class="ann" id="ann"><div class="wrap"><span class="ann-k" data-ann="sim-307">New</span><span class="ann-t" id="annT">New: QFT Replay Simulator 3.07 – replay crypto in MT5 (393 Binance coins, 24/7 incl. weekends) and search any pair by typing.</span><a class="ann-s" id="annS" href="crypto-replay-simulator-mt5.html">Simulator 3.07: crypto replay, 393 coins</a><a class="ann-l" id="annL" href="crypto-replay-simulator-mt5.html">See what's new</a><a class="ann-all" href="updates.html">All updates</a><button class="ann-x" id="annX" type="button" aria-label="Close this message">×</button></div></div>
 <script>(function(){var b=document.getElementById("ann"),k=b&&b.querySelector("[data-ann]");try{if(k&&localStorage.getItem("qft-ann")===k.getAttribute("data-ann"))b.hidden=true;}catch(e){}})();</script>
 
 
@@ -434,7 +442,7 @@ footer a:hover{color:var(--ink)}
 <section class="hero"><div class="wrap">
   <div>
     <div class="eyebrow rise">Since 2013 · Learn to trade like a professional</div>
-    <h1 class="rise d1">Free Forex &amp; Gold Trading Course in <em>Urdu &amp; Hindi</em></h1>
+    <h1 class="rise d1">Best Free Forex &amp; Gold Trading Course in <em>Urdu &amp; Hindi</em></h1>
     <p class="ur rise d2" lang="ur">پروفیشنل ٹریڈر کی طرح ٹریڈنگ سیکھیں</p>
     <p class="txt rise d2">Price action, Gold (XAUUSD) and risk management, from zero to your own written trading plan. 100+ free video lessons and free MT5 &amp; MT4 tools.</p>
     <div class="paths rise d3" id="hcta" role="group" aria-label="Choose where to start">
@@ -582,6 +590,7 @@ footer a:hover{color:var(--ink)}
     try { if (localStorage.getItem("qft-ann") === N.id) return; } catch (e) {}
     $("annT").textContent = N.text; box.querySelector(".ann-k").setAttribute("data-ann", N.id);
     if (N.link) { $("annL").href = N.link; $("annL").textContent = N.linkText || "Learn more"; }
+    var sh = $("annS"); if (sh) { sh.href = N.link || sh.href; sh.textContent = N.short || N.text; }
     box.hidden = false;
     $("annX").addEventListener("click", function(){ box.hidden = true; try { localStorage.setItem("qft-ann", N.id); } catch (e) {} });
   })();

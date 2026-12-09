@@ -126,6 +126,7 @@ window.SITE = {
   announce: {
     id: "sim-307",
     text: "New: QFT Replay Simulator 3.07 – replay crypto in MT5 (393 Binance coins, 24/7 incl. weekends) and search any pair by typing.",
+    short: "Simulator 3.07: crypto replay, 393 coins",   /* mobile par yeh chhota text dikhta hai */
     link: "crypto-replay-simulator-mt5.html", linkText: "See what's new",
     until: "2027-01-31"
   },

@@ -44,6 +44,9 @@
     ".qb-btn .qb-ai{position:absolute;top:-4px;right:-6px;font:700 10px/1 var(--f-mono,monospace);background:var(--gold-ink,#1c1405);color:var(--gold,#e7b94f);padding:3px 5px;border-radius:5px;border:1.5px solid var(--gold,#e7b94f)}",
     ".qb-btn .qb-lbl{position:absolute;left:68px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--surface,#151d30);color:var(--ink,#eef1f7);border:1px solid var(--line,#26304a);font:600 14px/1 var(--f-body,'Segoe UI',sans-serif);padding:8px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}",
     ".qb-btn:hover .qb-lbl,.qb-btn:focus-visible .qb-lbl{opacity:1}",
+    /* Mobile (9 Dec 2026): smaller button, hidden on the first screen so it never covers the main buttons; shows after a short scroll */
+    "@media (max-width:600px){.qb-btn{width:46px;height:46px;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));transition:transform .2s ease-out,opacity .2s ease-out}.qb-btn svg{width:22px;height:22px}.qb-btn .qb-ai{font-size:9px;padding:2px 4px}.qb-btn.qb-away{opacity:0;transform:translateY(16px);pointer-events:none}.qb-panel{left:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:calc(100vw - 24px)}}",
+    "@media (prefers-reduced-motion:reduce){.qb-btn{transition:none}}",
     ".qb-panel{position:fixed;left:18px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:33;width:min(390px,calc(100vw - 36px));height:min(580px,calc(100vh - 120px));",
     "display:flex;flex-direction:column;background:var(--surface,#151d30);color:var(--ink,#eef1f7);border:1px solid var(--line,#26304a);border-radius:16px;overflow:hidden;",
     "box-shadow:0 24px 70px rgba(0,0,0,.5);font-family:var(--f-body,'Segoe UI',sans-serif)}",
@@ -84,6 +87,13 @@
   btn.className = "qb-btn"; btn.id = "qftBot"; btn.type = "button";
   btn.setAttribute("aria-label", "Open QFT AI Assistant"); btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = CHAT_ICON + '<span class="qb-lbl">Ask Qazi – AI se poochein</span><span class="qb-ai">AI</span>';
+  (function () {   /* mobile: keep the first screen clear */
+    var mq = window.matchMedia("(max-width:600px)");
+    function upd() { btn.classList.toggle("qb-away", mq.matches && window.scrollY < 420 && btn.getAttribute("aria-expanded") !== "true"); }
+    window.addEventListener("scroll", upd, { passive: true });
+    if (mq.addEventListener) mq.addEventListener("change", upd);
+    upd();
+  })();
 
   var panel = document.createElement("div");
   panel.className = "qb-panel"; panel.hidden = true;
