@@ -292,7 +292,7 @@
   function fmtT(ts, o) { return new Date(ts * 1000).toLocaleString("en-GB", Object.assign({ timeZone: tf[1] >= 86400 ? "UTC" : TZ(), hourCycle: SET.h12 === "1" ? "h12" : "h23" }, o)); } /* daily+ candles are UTC dates */
   var chart = LC.createChart(box, {
     autoSize: true,
-    layout: { background: { type: "solid", color: P.bg }, textColor: P.text, fontFamily: "'Source Sans 3',Arial,sans-serif", attributionLogo: true, panes: { separatorColor: P.border } },
+    layout: { background: { type: "solid", color: P.bg }, textColor: P.text, fontFamily: "'Source Sans 3',Arial,sans-serif", attributionLogo: false, panes: { separatorColor: P.border } },
     grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
     rightPriceScale: { borderColor: P.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
     timeScale: { borderColor: P.border, timeVisible: true, secondsVisible: false, rightOffset: 12, barSpacing: 6,

@@ -58,7 +58,7 @@ window.QChart = (function () {
     var LW = window.LightweightCharts;
     this.chart = LW.createChart(el, {
       autoSize: true,
-      layout: { background: { type: "solid", color: "transparent" }, textColor: css("--muted", "#888"), fontSize: 12 },
+      layout: { background: { type: "solid", color: "transparent" }, textColor: css("--muted", "#888"), fontSize: 12, attributionLogo: false },
       grid: { vertLines: { color: "rgba(128,128,128,.10)" }, horzLines: { color: "rgba(128,128,128,.12)" } },
       crosshair: { mode: 0 },
       rightPriceScale: { borderColor: "rgba(128,128,128,.3)", scaleMargins: { top: .08, bottom: .08 } },

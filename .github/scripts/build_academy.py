@@ -14,7 +14,7 @@ foot = s[s.index("<footer>"):s.index('<script src="content.js')]
 
 SBJS = '<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n<script src="academy-core.js?v=6"></script>\n'
 
-LWJS = '<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>\n<script src="academy-chart.js?v=4"></script>\n'
+LWJS = '<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>\n<script src="academy-chart.js?v=5"></script>\n'
 
 FOOTJS = """<script src="content.js?v=20261201"></script>
 <script>
