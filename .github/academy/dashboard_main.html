@@ -64,6 +64,20 @@
 .lg-t{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 0}.lg-t td{padding:6px 4px;border-bottom:1px solid var(--line)}.lg-t td:last-child{text-align:right;font-family:var(--f-mono)}
 .lg-t tr.me td{background:rgba(196,145,31,.14);font-weight:700}.lg-t tr.up td:first-child{color:#1f9d55}.lg-t tr.dn td:first-child{color:#d64545}.lg-t tr.cut td{border-bottom:2px dashed var(--line)}
 .lg-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gb-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.gb-px{font:800 30px/1 var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.gb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+@media(max-width:700px){.gb-grid{grid-template-columns:repeat(2,1fr)}}
+.gb-grid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.gb-grid span{display:block;font-size:13px;color:var(--muted)}.gb-grid b{font:700 18px var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.gb-bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}.gb-bar i{display:block;height:100%;background:var(--gold)}
+.gb-list{margin:6px 0 0;padding:0;list-style:none}.gb-list li{padding:5px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+@media(max-width:700px){.rc-grid{grid-template-columns:repeat(2,1fr)}}
+.rc-grid div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}.rc-grid b{display:block;font:800 22px var(--f-mono);direction:ltr;unicode-bidi:isolate}.rc-grid span{font-size:13px;color:var(--muted)}
+.rc-grid small{display:block;font:600 12px var(--f-mono);direction:ltr;unicode-bidi:isolate}.rc-grid small.up{color:#1f9d55}.rc-grid small.dn{color:#d64545}
+.rc-tips{margin:8px 0 0;padding:0 18px}.rc-tips li{margin:4px 0}
+.bt-live{background:linear-gradient(135deg,rgba(196,145,31,.18),rgba(122,20,38,.12));border:2px solid var(--gold)}
+.bj-row{display:flex;gap:8px;flex-wrap:wrap}.bj-row input{flex:1;min-width:160px}
 </style>
 <section class="ac"><div class="wrap ac-wide">
   <div class="ac-topbar"><div class="crumb"><a href="index.html">⟦Home‖ہوم⟧</a> › <a href="academy.html">⟦QFT Academy‖کیو ایف ٹی اکیڈمی⟧</a> › ⟦My dashboard‖میرا ڈیش بورڈ⟧</div><div class="ac-seg qa-lang" role="group" aria-label="Language / زبان"></div></div>
@@ -95,6 +109,12 @@
         <li>بیج 3، 7، 14، 30، 50 اور 100 دن پر ملتے ہیں۔ شیلڈ یا سٹریک خریدی نہیں جا سکتی۔</li></ul></details>
     </div>
     <div class="qs-toast" id="toast" role="status" hidden></div>
+
+    <div class="ac-card" id="brief">
+      <div class="gb-top"><h2 style="margin:0">📊 ⟦Today's Gold briefing‖آج کی گولڈ بریفنگ⟧</h2><span class="ac-muted" id="gbTime"></span></div>
+      <div id="gbBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div>
+      <p class="ac-muted" style="font-size:13px;margin:8px 0 0">⟦Levels for study and practice only, not buy or sell signals. Price feed: PAXG/USD (gold-backed, moves with XAUUSD; your broker's price can differ by a few dollars).‖یہ لیولز صرف سیکھنے اور پریکٹس کے لیے ہیں، بائے یا سیل کا سگنل نہیں۔ قیمت PAXG/USD فیڈ سے ہے جو گولڈ (XAUUSD) کے ساتھ چلتی ہے؛ آپ کے بروکر کی قیمت میں چند ڈالر کا فرق ہو سکتا ہے۔⟧</p>
+    </div>
 
     <div class="ac-card" id="quiz">
       <h2 style="margin:0 0 6px">🧠 ⟦Daily 5: SMC questions‖ڈیلی 5: ایس ایم سی کے سوال⟧</h2>
@@ -135,6 +155,9 @@
 
     <div class="ac-grid" style="margin-top:4px">
       <div>
+        <div class="ac-card" id="rcCard"><div class="lg-hd"><h2 style="margin:0">📋 ⟦Weekly report card‖ہفتہ وار رپورٹ کارڈ⟧</h2>
+          <div class="ac-seg" id="rcWk" role="group"><button type="button" data-b="1" aria-pressed="true">⟦Last week‖پچھلا ہفتہ⟧</button><button type="button" data-b="0" aria-pressed="false">⟦This week‖یہ ہفتہ⟧</button></div></div>
+          <div id="rcBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
         <div class="ac-card"><h2>⟦My last charts‖میرے پچھلے چارٹ⟧</h2><div id="hist"></div></div>
         <div class="ac-card"><h2>⟦Points rules‖پوائنٹس کے اصول⟧</h2>
           <p class="ac-muted">⟦Take Profit hit first: + your risk to reward (1:2 = +2). Stop Loss hit first: −1. There is no time limit: the trade stays open until SL or TP is hit, and open trades are checked every hour. Results are checked candle by candle on M15; if one candle touches both, Stop Loss counts first. Three charts a day, one answer each. Practice on past charts only; no money and no signals.‖پہلے ٹیک پرافٹ لگے تو آپ کے رسک ٹو ریوارڈ جتنے پوائنٹ ملتے ہیں (1:2 = +2)۔ پہلے سٹاپ لاس لگے تو −1۔ وقت کی کوئی حد نہیں: ٹریڈ تب تک کھلی رہتی ہے جب تک SL یا TP نہ لگ جائے، اور کھلی ٹریڈز ہر گھنٹے چیک ہوتی ہیں۔ رزلٹ M15 پر کینڈل بہ کینڈل چیک ہوتا ہے؛ اگر ایک ہی کینڈل دونوں کو چھو لے تو سٹاپ لاس پہلے گنا جاتا ہے۔ روز تین چارٹ، ہر ایک کا ایک جواب۔ یہ صرف پرانے چارٹس پر پریکٹس ہے: نہ پیسہ، نہ سگنل۔⟧</p></div>
@@ -146,7 +169,9 @@
           <details class="qs-rules"><summary>⟦How to earn XP‖XP کیسے ملتے ہیں؟⟧</summary>
             <ul class="L-en"><li>Take a chart: <b>+10</b>. Chart hits Take Profit: <b>+10</b> more.</li><li>Daily 5 quiz: <b>+2</b> per right answer, <b>+1</b> for trying, <b>+5</b> for finishing all 5.</li><li>Level 10 + 40 charts = the free <b>QFT Academy Chart Practice Certificate</b> with your name and a verify link.</li></ul>
             <ul class="L-ur" lang="ur"><li>ہر چارٹ پر <b>+10</b>، اور ٹیک پرافٹ لگنے پر <b>+10</b> مزید۔</li><li>ڈیلی 5 میں ہر صحیح جواب پر <b>+2</b>، غلط پر بھی <b>+1</b>، اور پانچوں مکمل کرنے پر <b>+5</b>۔</li><li>لیول 10 اور 40 چارٹ مکمل ہونے پر آپ کے نام کا فری <b>کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ</b> ملتا ہے، جسے کوئی بھی لنک سے ویریفائی کر سکتا ہے۔</li></ul></details></div>
+        <div class="ac-card" id="btCard"><div class="lg-hd"><h2 style="margin:0">⚔️ ⟦Sunday Battle‖سنڈے بیٹل⟧</h2><span class="ac-muted" id="btWhen"></span></div><div id="btBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
         <div class="ac-card" id="lgCard"><div class="lg-hd"><h2 style="margin:0" id="lgName"></h2><span class="ac-muted" id="lgEnd"></span></div><div id="lgBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
+        <div class="ac-card" id="bjCard"><h2 style="margin:0 0 6px">🎓 ⟦My batch league‖میری بیچ لیگ⟧</h2><div id="bjBody"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
         <div class="ac-card">
           <div class="ac-tabs" role="tablist" id="btabs">
             <button type="button" aria-selected="false" data-p="today">⟦Today‖آج⟧</button>
@@ -423,7 +448,7 @@
     sb.rpc("submit_attempt", { p_id: C.id, p_side: side, p_sl: sl, p_tp: tp }).then(function(r){
       b.disabled = false;
       if (r.error) return setMsg($("cmsg"), QA.err(r.error));
-      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard(); afterTrade(); loadLevel(); loadLeague();
+      ALL = r.data; C = ALL[cur]; tabs(); $("trade").hidden = true; reveal(); loadStats(); loadBoard(); afterTrade(); loadLevel(); loadLeague(); loadBattle(); loadBatch(); if (RB === 0) loadReport();
     });
   });
   document.querySelectorAll("#btabs button").forEach(function(b){ b.addEventListener("click", function(){
@@ -511,8 +536,96 @@
       '<p class="ac-muted" style="font-size:13px;margin:8px 0 0">' + T("Week runs Monday to Sunday (Pakistan time). " + (g.up ? "Top " + g.up + " move up" : "Diamond is the top league") + (g.down ? ", bottom " + g.down + " move down." : ".") + " Only XP counts, never money.", "ہفتہ پیر سے اتوار تک چلتا ہے (پاکستان کا وقت)۔ " + (g.up ? "ٹاپ " + g.up + " اوپر جاتے ہیں" : "ڈائمنڈ سب سے اوپر کی لیگ ہے") + (g.down ? "، اور نیچے کے " + g.down + " نیچے آتے ہیں۔" : "۔") + " یہاں صرف XP گنے جاتے ہیں، پیسہ نہیں۔") + "</p>";
   }); }
 
+  /* ---------- Gold briefing ---------- */
+  function f2(n){ return n == null ? "-" : (+n).toFixed(2); }
+  function pkt(ms){ return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Karachi" }); }
+  function openPKT(tz, hour){ /* the Pakistan time when it is `hour`:00 in city tz today */
+    var now = new Date(), base = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    for (var h = 0; h < 24; h++) { var d = new Date(base + h * 36e5); if (+new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: tz }).format(d) === hour) return pkt(d.getTime()); }
+    return "-";
+  }
+  function loadBrief(){
+    return Promise.all([sb.rpc("get_gold_brief"), fetch("data/calendar.json").then(function(r){ return r.json(); }).catch(function(){ return null; })]).then(function(res){
+      var g = res[0].data, cal = res[1], b = $("gbBody"); if (!g) { b.innerHTML = '<p class="ac-muted">' + T("Briefing not available right now.", "بریفنگ ابھی دستیاب نہیں۔") + "</p>"; return; }
+      $("gbTime").textContent = T("Updated ", "اپ ڈیٹ: ") + pkt(g.t) + " PKT";
+      var p = +g.price, rng = +g.th - +g.tl, used = g.adr ? Math.min(100, Math.round(rng / g.adr * 100)) : 0, pos;
+      if (p > +g.pdh) pos = T("Price is above yesterday's high: watch if it holds above it or falls back inside (a possible liquidity grab).", "قیمت کل کے ہائی سے اوپر ہے: دیکھیں کہ اوپر ٹکتی ہے یا واپس اندر آتی ہے (لیکویڈیٹی گریب ہو سکتا ہے)۔");
+      else if (p < +g.pdl) pos = T("Price is below yesterday's low: watch if it holds below it or comes back inside (a possible liquidity grab).", "قیمت کل کے لو سے نیچے ہے: دیکھیں کہ نیچے ٹکتی ہے یا واپس اندر آتی ہے (لیکویڈیٹی گریب ہو سکتا ہے)۔");
+      else pos = T("Price is inside yesterday's range: yesterday's high and low are the first liquidity levels to watch.", "قیمت کل کی رینج کے اندر ہے: کل کا ہائی اور لو پہلے لیکویڈیٹی لیولز ہیں جن پر نظر رکھیں۔");
+      var wk = p >= +g.wo ? T("above this week's open (" + f2(g.wo) + ")", "اس ہفتے کے اوپن (" + f2(g.wo) + ") سے اوپر") : T("below this week's open (" + f2(g.wo) + ")", "اس ہفتے کے اوپن (" + f2(g.wo) + ") سے نیچے");
+      var cells = [[T("Yesterday high", "کل کا ہائی"), g.pdh], [T("Yesterday low", "کل کا لو"), g.pdl], [T("Yesterday close", "کل کا کلوز"), g.pdc], [T("Week open", "ہفتے کا اوپن"), g.wo],
+        [T("Asia high", "ایشیا ہائی"), g.ah], [T("Asia low", "ایشیا لو"), g.al], [T("Today high", "آج کا ہائی"), g.th], [T("Today low", "آج کا لو"), g.tl]];
+      var news = [];
+      if (cal && cal.events) { var day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+        news = cal.events.filter(function(e){ return e.c === "USD" && (e.i === "H" || e.i === "M") && new Date(e.t * 1000).toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }) === day; }); }
+      b.innerHTML = '<div class="gb-top"><span class="gb-px">' + f2(p) + '</span><span class="ac-muted">' + T("Price is ", "قیمت ") + wk + "</span></div>" +
+        '<div class="gb-grid">' + cells.map(function(c){ return "<div><span>" + c[0] + "</span><b>" + f2(c[1]) + "</b></div>"; }).join("") + "</div>" +
+        '<p style="margin:0 0 4px">' + pos + "</p>" +
+        '<p class="ac-muted" style="margin:0">' + T("Today's range so far: $" + rng.toFixed(1) + " of the average daily range $" + g.adr + " (" + used + "%)." + (used >= 80 ? " Most of the normal move is done; chasing now is risky." : ""), "آج کی رینج اب تک $" + rng.toFixed(1) + "، اوسط روزانہ رینج $" + g.adr + " کا " + used + "٪۔" + (used >= 80 ? " نارمل موومنٹ کا زیادہ حصہ ہو چکا، اب پیچھے بھاگنا رسکی ہے۔" : "")) + "</p>" +
+        '<div class="gb-bar"><i style="width:' + used + '%"></i></div>' +
+        "<p style=\"margin:0\"><b>" + T("Sessions today (PKT):", "آج کے سیشن (پاکستان وقت):") + "</b> " + T("London opens ", "لندن اوپن ") + openPKT("Europe/London", 8) + " · " + T("New York opens ", "نیویارک اوپن ") + openPKT("America/New_York", 8) + "</p>" +
+        "<p style=\"margin:8px 0 0\"><b>" + T("USD news today:", "آج کی ڈالر نیوز:") + "</b></p>" +
+        (news.length ? '<ul class="gb-list">' + news.map(function(e){ return "<li>" + (e.i === "H" ? "🔴 " : "🟠 ") + '<b dir="ltr">' + pkt(e.t * 1000) + "</b> · " + QA.esc(e.n) + "</li>"; }).join("") + "</ul>" + '<p class="ac-muted" style="font-size:13px;margin:4px 0 0">' + T("Gold often jumps on red USD news. Many traders stay out 15 minutes before and after. ", "سرخ ڈالر نیوز پر گولڈ اکثر تیزی سے ہلتا ہے۔ بہت سے ٹریڈر نیوز سے 15 منٹ پہلے اور بعد ٹریڈ نہیں لیتے۔ ") + '<a href="forex-calendar-en.html">' + T("Full calendar →", "پورا کیلنڈر ←") + "</a></p>"
+          : '<p class="ac-muted" style="margin:0">' + T("No high or medium USD news today.", "آج کوئی بڑی ڈالر نیوز نہیں۔") + "</p>");
+    });
+  }
+
+  /* ---------- Sunday Battle ---------- */
+  function loadBattle(){ return sb.rpc("get_battle").then(function(r){
+    if (r.error) return; var g = r.data, b = $("btBody"), c = $("btCard");
+    c.classList.toggle("bt-live", g.live);
+    $("btWhen").textContent = g.live ? T("Live today", "آج لائیو ہے") : T("Next: ", "اگلا: ") + g.next;
+    var mine = g.mine || [], wins = mine.filter(function(m){ return m.rank === 1; }).length;
+    var head = g.live ? '<p class="qs-msg" style="margin:0 0 6px">' + T("Today is Sunday Battle: today's 3 charts give double XP (+20 per chart, +20 more on TP). Top 3 by points get a champion badge.", "آج سنڈے بیٹل ہے: آج کے 3 چارٹ پر ڈبل XP (ہر چارٹ +20، TP پر مزید +20)۔ پوائنٹس میں ٹاپ 3 کو چیمپئن بیج ملتا ہے۔") + "</p>"
+      : '<p class="ac-muted" style="margin:0 0 6px">' + T("Every Sunday the 3 charts give double XP and have their own ranking. Results of " + g.day + ":", "ہر اتوار کو 3 چارٹ پر ڈبل XP اور الگ رینکنگ ہوتی ہے۔ " + g.day + " کے رزلٹ:") + "</p>";
+    var medal = ["🥇", "🥈", "🥉"];
+    var rows = g.rows.length ? '<table class="lg-t"><tbody>' + g.rows.map(function(x){ return '<tr class="' + (x.me ? "me" : "") + '"><td>' + (medal[x.rank - 1] || x.rank) + "</td><td>" + QA.esc(x.name) + (x.me ? T(" (you)", " (آپ)") : "") + (x.wins ? " 🏆" + (x.wins > 1 ? "×" + x.wins : "") : "") + "</td><td>" + (x.points > 0 ? "+" : "") + x.points + "R</td></tr>"; }).join("") + "</tbody></table>"
+      : '<p class="ac-muted">' + T("Nobody has played yet. Be the first!", "ابھی کسی نے نہیں کھیلا۔ پہلے آپ کھیلیں!") + "</p>";
+    b.innerHTML = head + rows + (mine.length ? '<p style="margin:8px 0 0">🏆 ' + T("Your badges: " + mine.length + " top-3 finish" + (mine.length > 1 ? "es" : "") + (wins ? ", " + wins + " win" + (wins > 1 ? "s" : "") : ""), "آپ کے بیج: " + mine.length + " بار ٹاپ 3" + (wins ? "، " + wins + " بار پہلا نمبر" : "")) + "</p>" : "");
+  }); }
+
+  /* ---------- batch league ---------- */
+  function loadBatch(){ return sb.rpc("get_batch_board").then(function(r){
+    if (r.error) return; var g = r.data, b = $("bjBody");
+    if (!g.joined) {
+      b.innerHTML = '<p class="ac-muted" style="margin:0 0 8px">' + T("Price Action Mastery student? Enter the batch code from your batch WhatsApp group to see your own class ranking.", "پرائس ایکشن ماسٹری کے سٹوڈنٹ ہیں؟ اپنے بیچ کے واٹس ایپ گروپ سے ملا ہوا بیچ کوڈ لکھیں اور اپنی کلاس کی رینکنگ دیکھیں۔") + '</p><div class="bj-row"><input id="bjCode" type="text" dir="ltr" maxlength="20" placeholder="PAM66-XXXX"><button class="btn gold sm" type="button" id="bjGo">' + T("Join", "شامل ہوں") + '</button></div><div id="bjMsg" class="ac-msg" hidden></div>';
+      $("bjGo").addEventListener("click", function(){ var bt = this; bt.disabled = true; sb.rpc("join_batch", { p_code: $("bjCode").value }).then(function(x){ bt.disabled = false; if (x.error) return setMsg($("bjMsg"), QA.err(x.error)); toast(T("🎓 You joined batch " + x.data.batch + ".", "🎓 آپ بیچ " + x.data.batch + " میں شامل ہو گئے۔")); loadBatch(); loadBoard(); }); });
+      return;
+    }
+    b.innerHTML = '<p class="ac-muted" style="margin:0 0 6px">' + T("Batch " + g.batch + " · this month's points", "بیچ " + g.batch + " · اس مہینے کے پوائنٹس") + "</p>" +
+      '<table class="lg-t"><tbody>' + g.rows.map(function(x){ return '<tr class="' + (x.me ? "me" : "") + '"><td>' + x.rank + "</td><td>" + QA.esc(x.name) + (x.me ? T(" (you)", " (آپ)") : "") + (x.streak ? " 🔥" + x.streak : "") + "</td><td>" + (x.points > 0 ? "+" : "") + x.points + " · " + x.charts + T(" charts", " چارٹ") + "</td></tr>"; }).join("") + "</tbody></table>" +
+      '<p class="ac-muted" style="font-size:13px;margin:8px 0 0">' + T("Only your batch mates see this list.", "یہ فہرست صرف آپ کے بیچ کے ساتھی دیکھتے ہیں۔") + "</p>";
+  }); }
+
+  /* ---------- weekly report card ---------- */
+  var RB = 1, RC = null;
+  function dlt(a, b, dec){ if (b == null || a == null) return ""; var d = Math.round((a - b) * (dec ? 10 : 1)) / (dec ? 10 : 1); if (!d) return '<small>=</small>'; return '<small class="' + (d > 0 ? "up" : "dn") + '">' + (d > 0 ? "▲ +" : "▼ ") + d + "</small>"; }
+  function loadReport(){ return sb.rpc("get_week_report", { p_back: RB }).then(function(r){
+    if (r.error) return; var g = RC = r.data, n = g.now, p = g.prev, b = $("rcBody");
+    var wr = n.tp + n.sl ? Math.round(n.tp / (n.tp + n.sl) * 100) : null, pwr = p.tp + p.sl ? Math.round(p.tp / (p.tp + p.sl) * 100) : null, acc = n.answered ? Math.round(n.right / n.answered * 100) : null;
+    var cells = [[T("Charts", "چارٹ"), n.charts, dlt(n.charts, p.charts)], [T("Result (R)", "رزلٹ (R)"), (n.r > 0 ? "+" : "") + n.r, dlt(n.r, p.r, 1)], [T("TP hit rate", "TP ریٹ"), wr == null ? "-" : wr + "%", dlt(wr, pwr)],
+      [T("Avg risk:reward", "اوسط رسک:ریوارڈ"), n.avg_rr ? "1:" + n.avg_rr : "-", dlt(n.avg_rr, p.avg_rr, 1)], [T("Quiz accuracy", "کوئز درستگی"), acc == null ? "-" : acc + "%", ""], [T("Active days", "ایکٹو دن"), n.days + "/7", dlt(n.days, p.days)],
+      ["XP", n.xp, dlt(n.xp, p.xp)], [T("Buy / Sell", "بائے / سیل"), n.buys + " / " + n.sells, ""], [T("League", "لیگ"), g.league ? "#" + g.league.rank + "/" + g.league.size : "-", ""]];
+    var tips = [];
+    if (!n.charts) tips.push(T("No charts this week. Even 1 chart a day builds the habit.", "اس ہفتے کوئی چارٹ نہیں۔ روز 1 چارٹ بھی عادت بنا دیتا ہے۔"));
+    if (n.avg_rr && n.avg_rr < 1.5) tips.push(T("Your average reward is small (below 1:1.5). Look for setups that give at least 1:2.", "آپ کا اوسط ریوارڈ کم ہے (1:1.5 سے کم)۔ ایسے سیٹ اپ ڈھونڈیں جو کم از کم 1:2 دیں۔"));
+    if (wr != null && wr < 35 && n.charts >= 3) tips.push(T("Most trades hit Stop Loss. Mark structure and liquidity first, and wait for confirmation before entry.", "زیادہ تر ٹریڈز کا سٹاپ لاس لگا۔ پہلے سٹرکچر اور لیکویڈیٹی مارک کریں، اور انٹری سے پہلے کنفرمیشن کا انتظار کریں۔"));
+    if (n.charts >= 4 && (n.buys === 0 || n.sells === 0)) tips.push(T("All your trades were one direction. Read each chart fresh; don't decide buy or sell before looking.", "آپ کی تمام ٹریڈز ایک ہی سمت میں تھیں۔ ہر چارٹ نئے سرے سے پڑھیں؛ دیکھنے سے پہلے بائے یا سیل طے نہ کریں۔"));
+    if (n.quiz_days < 3) tips.push(T("Do the Daily 5 on more days: 5 minutes a day keeps SMC rules fresh.", "ڈیلی 5 زیادہ دن کریں: روز 5 منٹ سے ایس ایم سی کے اصول یاد رہتے ہیں۔"));
+    if (!tips.length) tips.push(T("Great week. Keep the same routine and the streak going!", "زبردست ہفتہ۔ یہی روٹین اور سٹریک جاری رکھیں!"));
+    b.innerHTML = '<p class="ac-muted" style="margin:6px 0 0">' + g.week + " → " + g.end + " · " + T("vs the week before", "پچھلے ہفتے کے مقابلے میں") + "</p>" +
+      '<div class="rc-grid">' + cells.map(function(c){ return "<div><b>" + c[1] + "</b>" + c[2] + "<span>" + c[0] + "</span></div>"; }).join("") + "</div>" +
+      "<b>" + T("Coach's notes", "کوچ کے نوٹس") + '</b><ul class="rc-tips">' + tips.map(function(t){ return "<li>" + t + "</li>"; }).join("") + "</ul>" +
+      '<button class="btn sm" type="button" id="rcShare" style="margin-top:8px">📤 ' + T("Share my report", "رپورٹ شیئر کریں") + "</button>";
+    $("rcShare").addEventListener("click", function(){
+      var t = T("My QFT Academy week (" + g.week + "): " + n.charts + " charts, " + (n.r > 0 ? "+" : "") + n.r + "R, TP rate " + (wr == null ? "-" : wr + "%") + ", streak " + g.streak + " 🔥", "میرا کیو ایف ٹی اکیڈمی ہفتہ (" + g.week + "): " + n.charts + " چارٹ، " + (n.r > 0 ? "+" : "") + n.r + "R، TP ریٹ " + (wr == null ? "-" : wr + "٪") + "، سٹریک " + g.streak + " 🔥") + "\nhttps://qaziforextips.com/academy.html";
+      if (navigator.share) navigator.share({ text: t }).catch(function(){}); else { try { navigator.clipboard.writeText(t).then(function(){ toast(T("Copied. Paste it in WhatsApp or Facebook.", "کاپی ہو گیا۔ واٹس ایپ یا فیس بک پر پیسٹ کریں۔")); }).catch(function(){}); } catch (e) {} }
+    });
+  }); }
+  $("rcWk").querySelectorAll("button").forEach(function(bt){ bt.addEventListener("click", function(){ RB = +bt.dataset.b; $("rcWk").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === bt); }); loadReport(); }); });
+
   var started = false;
-  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadLeague(); }
+  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadLeague(); loadBrief(); loadBattle(); loadBatch(); loadReport(); }
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }

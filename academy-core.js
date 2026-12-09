@@ -45,6 +45,7 @@ window.QA = (function () {
       [/not open today/i, "This chart is not open today.", "یہ چارٹ آج کھلا نہیں ہے۔"],
       [/stop loss must be between ([\d.]+) and ([\d.]+)/i, "Stop Loss must be between {1} and {2}.", "سٹاپ لاس {1} سے {2} ڈالر کے درمیان ہونا چاہیے۔"],
       [/risk to reward must be between/i, "Risk to reward must be between 1:1 and 1:5.", "رسک ٹو ریوارڈ 1:1 سے 1:5 کے درمیان ہونا چاہیے۔"],
+      [/batch code is not valid/i, "This batch code is not valid. Check it in your batch WhatsApp group.", "یہ بیچ کوڈ درست نہیں۔ اپنے بیچ کے واٹس ایپ گروپ سے کوڈ دوبارہ دیکھیں۔"],
       [/login required/i, "Please log in again.", "دوبارہ لاگ ان کریں۔"],
       [/not in today/i, "This question is not in today's set. Please reload the page.", "یہ سوال آج کے سیٹ میں نہیں، پیج دوبارہ کھولیں۔"],
       [/reach level 10/i, "Reach Level 10 and take at least 40 charts first.", "پہلے لیول 10 تک پہنچیں اور کم از کم 40 چارٹ کریں۔"],
