@@ -970,42 +970,23 @@
     });
   });
   var LOGO = new Image(); LOGO.src = "/logo-128.webp";
-  function shot() { /* chart + drawings + a branded footer: logo, name, website, symbol, time */
+  function shot() { /* chart + drawings; pair/time top-left, logo + website bottom-left (no extra band) */
     sel = -1; render();
-    var c = chart.takeScreenshot(true, false), s = c.width / box.clientWidth;
-    c.getContext("2d").drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
-    var fh = Math.round(58 * s), o = document.createElement("canvas"); o.width = c.width; o.height = c.height + fh;
-    var g = o.getContext("2d"); g.drawImage(c, 0, 0);
-    var y0 = c.height, gr = g.createLinearGradient(0, y0, o.width, y0); gr.addColorStop(0, "#5a0e1c"); gr.addColorStop(1, "#8e1a30");
-    g.fillStyle = gr; g.fillRect(0, y0, o.width, fh); g.fillStyle = "#d8b45a"; g.fillRect(0, y0, o.width, Math.max(2, Math.round(2 * s)));
-    var ls = Math.round(42 * s), lx = Math.round(10 * s), ly = y0 + Math.round((fh - ls) / 2) + Math.round(1 * s);
-    if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(lx + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, lx, ly, ls, ls); g.restore(); }
-    var tx = lx + ls + Math.round(10 * s); g.textBaseline = "middle"; g.textAlign = "left";
-    g.fillStyle = "#ffffff"; g.font = "800 " + Math.round(18 * s) + "px 'Saira Condensed','Source Sans 3',Arial"; g.fillText("QAZI FOREX TIPS", tx, y0 + fh * 0.36);
-    g.fillStyle = "#f3dc8a"; g.font = "600 " + Math.round(13 * s) + "px 'Source Sans 3',Arial"; g.fillText("qaziforextips.com · Free live charts, courses & tools", tx, y0 + fh * 0.7);
-    g.textAlign = "right"; g.fillStyle = "#ffffff"; g.font = "700 " + Math.round(15 * s) + "px 'Source Sans 3',Arial"; g.fillText(sym.id.replace("SPOT", "") + " · " + tf[2], o.width - Math.round(12 * s), y0 + fh * 0.36);
-    g.fillStyle = "#f3dc8a"; g.font = "600 " + Math.round(12 * s) + "px 'Source Sans 3',Arial"; g.fillText(new Date().toLocaleString("en-GB", { timeZone: tz }) + (tz === "Asia/Karachi" ? " PKT" : ""), o.width - Math.round(12 * s), y0 + fh * 0.7);
-    var a = document.createElement("a"); a.download = "qaziforextips-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = o.toDataURL("image/png"); a.click();
+    var c = chart.takeScreenshot(true, false), s = c.width / box.clientWidth, g = c.getContext("2d");
+    g.drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
+    var ink = dark() ? "#ffffff" : "#1a1214", sub = dark() ? "#e7c66b" : "#7a1426", halo = dark() ? "rgba(0,0,0,.65)" : "rgba(255,255,255,.85)";
+    function tx(t, x, y, font, col) { g.font = font; g.lineJoin = "round"; g.lineWidth = Math.max(2, 3 * s); g.strokeStyle = halo; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
+    g.textBaseline = "alphabetic"; g.textAlign = "left";
+    var x0 = Math.round(12 * s);
+    tx(sym.id.replace("SPOT", "") + " · " + tf[2], x0, Math.round(26 * s), "800 " + Math.round(17 * s) + "px 'Source Sans 3',Arial", ink);
+    tx(new Date().toLocaleString("en-GB", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (tz === "Asia/Karachi" ? " PKT" : ""), x0, Math.round(45 * s), "600 " + Math.round(12.5 * s) + "px 'Source Sans 3',Arial", sub);
+    var ls = Math.round(30 * s), yb = c.height - Math.round(34 * s), ly = yb - ls;
+    if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(x0 + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, x0, ly, ls, ls); g.restore(); }
+    var bx = x0 + ls + Math.round(8 * s);
+    tx("Qazi Forex Tips", bx, ly + ls * 0.48, "800 " + Math.round(14 * s) + "px 'Source Sans 3',Arial", ink);
+    tx("qaziforextips.com", bx, ly + ls * 0.95, "600 " + Math.round(12 * s) + "px 'Source Sans 3',Arial", sub);
+    var a = document.createElement("a"); a.download = "qaziforextips-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = c.toDataURL("image/png"); a.click();
   }
-
-  /* ---------- candle countdown ---------- */
-  var cd = $(".qlc-cd");
-  function two(n) { return (n < 10 ? "0" : "") + n; }
-  function countdown() {
-    var b = raw[raw.length - 1];
-    if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cd.hidden = true; return; }
-    var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), y = p2y(b.close + off), pw = paneW();
-    if (y === null || y < 0 || y > paneH() - 30) { cd.hidden = true; return; }
-    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
-    cd.textContent = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
-    cd.style.background = b.close >= b.open ? upc() : dnc();
-    var xo = XO(); cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px"; cd.style.top = (y + 11) + "px";
-    cd.hidden = false;
-  }
-  setInterval(function () { if (!document.hidden) countdown(); }, 1000);
-
-  /* ---------- magnifier for touch drawing (zoomed view of the area under the finger) ---------- */
-  var mag = $(".qlc-mag"), mg = mag.getContext("2d"), magBase = null, magOn = false;
   function magStart() { try { magBase = chart.takeScreenshot(); } catch (e) { magBase = null; } magOn = !!magBase; }
   function magDraw(q) {
     if (!magOn) return;
