@@ -473,7 +473,7 @@ footer a:hover{color:var(--ink)}
 </div></section>
 
 <section class="about" id="about"><div class="wrap">
-  <div class="photo" id="photo"><img class="p" src="dr-qazi-2.jpg" alt="Dr. Qazi Abdul Basit"><div class="badge"><b>13+ years</b><span>in the markets</span></div></div>
+  <div class="photo" id="photo"><img class="p" src="dr-qazi-2.jpg" alt="Dr. Qazi Abdul Basit" width="800" height="1000"><div class="badge"><b>13+ years</b><span>in the markets</span></div></div>
   <div class="story" id="story"><div class="eyebrow">About your teacher</div><h2>Dr. Qazi Abdul Basit</h2><div class="role">Ph.D in Business Administration · Forex &amp; Gold trader since 2013 · Founder, Qazi Forex Tips</div><p>I have been trading forex and Gold since 2013. Like every trader I went through the ups and downs, and those years taught me what keeps an account alive: clear price action, a fixed risk on every trade, and the discipline to follow a plan.</p><p>I started Qazi Forex Tips so traders in Pakistan and India can learn this in their own language. The YouTube channel has complete free courses in Urdu and Hindi, and our 66th student batch is running now.</p><p>I also build MetaTrader 5 tools for my own trading and teaching, like the QFT Replay Simulator for honest backtesting and the QFT Trade Assistant for risk-based lot sizes.</p><div class="chips"><span class="chip">Price Action</span><span class="chip">Gold (XAUUSD)</span><span class="chip">Risk &amp; Money Management</span><span class="chip">Trading Psychology</span></div><div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="about.html">More about us &amp; our team →</a><a class="btn" href="best-forex-mentor-pakistan.html">How to choose a forex mentor →</a></div></div>
 </div></section>
 
@@ -598,7 +598,7 @@ footer a:hover{color:var(--ink)}
   /* about */
   var since = (S.stats || []).filter(function(s){ return /since/i.test(s.label); })[0];
   var yrs = since ? (new Date().getFullYear() - parseInt(since.value, 10)) : 0;
-  $("photo").innerHTML = (A.photo ? '<img class="p" src="' + esc(A.photo) + '" alt="' + esc(A.name) + '">' : '<img class="l" src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128">') +
+  $("photo").innerHTML = (A.photo ? '<img class="p" src="' + esc(A.photo) + '" alt="' + esc(A.name) + '" width="800" height="1000">' : '<img class="l" src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128">') +
     (yrs > 0 ? '<div class="badge"><b>' + yrs + '+ years</b><span>in the markets</span></div>' : '');
   $("story").innerHTML = '<div class="eyebrow">About your teacher</div><h2>' + esc(A.name || "") + '</h2><div class="role">' + esc(A.role || "") + '</div>' +
     (A.story || []).map(function(p){ return '<p>' + esc(p) + '</p>'; }).join("") +
@@ -622,7 +622,7 @@ footer a:hover{color:var(--ink)}
   (function(){
     var hv = $("taHomeVisual"), sh = (T.shots || [])[0];
     function illustration(){ hv.innerHTML = '<div class="panel"><div class="panel-head"><span class="dot"></span><b>XAUUSD</b><span class="tf">Trade Assistant lines</span><span class="ill">Illustration</span></div><canvas id="taChart" style="display:block;width:100%;height:340px" role="img" aria-label="Illustration of Entry, SL and TP lines on a chart"></canvas></div>'; drawLines($("taChart")); }
-    if (sh && sh.file) { var im = new Image(); im.onload = function(){ hv.innerHTML = '<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="' + esc(sh.file) + '" alt="' + esc(sh.caption) + '"></div>'; }; im.onerror = illustration; im.src = sh.file; }
+    if (sh && sh.file) { var im = new Image(); im.onload = function(){ hv.innerHTML = '<div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="' + esc(sh.file) + '" alt="' + esc(sh.caption) + '" width="' + im.naturalWidth + '" height="' + im.naturalHeight + '"></div>'; }; im.onerror = illustration; im.src = sh.file; }
     else illustration();
   function drawLines(cv){
       var css = function(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); };
