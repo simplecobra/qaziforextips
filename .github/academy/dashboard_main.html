@@ -626,7 +626,7 @@
   $("rcWk").querySelectorAll("button").forEach(function(bt){ bt.addEventListener("click", function(){ RB = +bt.dataset.b; $("rcWk").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === bt); }); loadReport(); }); });
 
   var started = false;
-  function start(){ if (started) return; started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadLeague(); loadBrief(); loadBattle(); loadBatch(); loadReport(); }
+  function start(){ if (started) return; try { var nx = JSON.parse(localStorage.getItem("qa-next") || "null"); localStorage.removeItem("qa-next"); if (nx && nx.u && Date.now() - nx.t < 3600000 && /^\/[A-Za-z0-9._~\-\/?=&%]*$/.test(nx.u) && nx.u.indexOf("//") !== 0) { location.href = nx.u; return; } } catch (e) {} started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadBoard(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadLeague(); loadBrief(); loadBattle(); loadBatch(); loadReport(); }
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }

@@ -349,6 +349,7 @@
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:500 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
       ".qlc-edlg textarea{width:100%;box-sizing:border-box;margin-top:10px;font:500 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}" +
       "#qlc{position:relative}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:600 12.5px/1 var(--f-body);white-space:nowrap}" +
+      ".qlc-sync{margin:0;padding:0 10px 8px;font:500 11.5px/1.4 var(--f-body);color:var(--muted)}.qlc-sync[hidden]{display:none}.qlc-sync a{color:var(--gold-t,var(--gold));text-decoration:underline}.qlc-sync.ok{color:#089981}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
@@ -843,7 +844,7 @@
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
-    var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && (!d.vis || d.vis[tb0] !== false)) paint(d, i === sel); });
+    stCloud(); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && (!d.vis || d.vis[tb0] !== false)) paint(d, i === sel); });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
@@ -882,7 +883,7 @@
       lbl((dpm >= 0 ? "+" : "") + fmt(dpm) + "  (" + (dpm / d.p1 * 100).toFixed(2) + "%)  " + bars + " bars", Math.min(x1, x2), upm ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14, cm + ".95)", "#fff");
       if (on) { handle(x1, y1); handle(x2, y2); } return;
     }
-    if (d.type === "rect") { cx.fillStyle = fillA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); } return; }
+    if (d.type === "rect") { cx.fillStyle = fillA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
     if (d.type === "fib") {
       var lx = Math.min(x1, x2), rx = Math.max(x1, x2), cols = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
       FIB.forEach(function (f, i) { var p = d.p2 + (d.p1 - d.p2) * f, y = p2y(p); if (y === null) return; cx.strokeStyle = cols[i]; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, y); cx.lineTo(rx, y); cx.stroke();
@@ -935,6 +936,7 @@
       if (d.type === "ray") { var re2 = rayEnd(x1, y1, x2, y2); if (segDist(x, y, x1, y1, re2[0], re2[1]) < R) return { i: i, part: "body" }; continue; }
       if (d.type === "measure") { if (x >= Math.min(x1, x2) - R && x <= Math.max(x1, x2) + R && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
       if (d.type === "rect") { if (Math.hypot(x - x1, y - y2) < R) return { i: i, part: "c12" }; if (Math.hypot(x - x2, y - y1) < R) return { i: i, part: "c21" };
+        var my2 = (y1 + y2) / 2, mx2 = (x1 + x2) / 2; if (Math.hypot(x - x1, y - my2) < R) return { i: i, part: "et1" }; if (Math.hypot(x - x2, y - my2) < R) return { i: i, part: "et2" }; if (Math.hypot(x - mx2, y - y1) < R) return { i: i, part: "ep1" }; if (Math.hypot(x - mx2, y - y2) < R) return { i: i, part: "ep2" };
         if (x >= Math.min(x1, x2) - R && x <= Math.max(x1, x2) + R && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
       if (d.type === "fib") { if (x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
       if (segDist(x, y, x1, y1, x2, y2) < R) return { i: i, part: "body" };
@@ -998,6 +1000,7 @@
       else if (drag.part.charAt(0) === "v") { d.pts[+drag.part.slice(1)] = { t: tm, p: p }; }
       else if (drag.part === "p1") { d.t1 = tm; d.p1 = p; } else if (drag.part === "p2") { d.t2 = tm; d.p2 = p; }
       else if (drag.part === "c12") { d.t1 = tm; d.p2 = p; } else if (drag.part === "c21") { d.t2 = tm; d.p1 = p; }
+      else if (drag.part === "et1") d.t1 = tm; else if (drag.part === "et2") d.t2 = tm; else if (drag.part === "ep1") d.p1 = p; else if (drag.part === "ep2") d.p2 = p;
       else if (drag.part === "tp") { d.tp = p; } else if (drag.part === "sl") { d.sl = p; } else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
       dirty = true; return;
     }
@@ -1443,7 +1446,7 @@
   function iname(k) { var x = IS[k];
     if (EMA[k]) return "EMA " + eLen(k); if (k === "bb") return "BB " + eLen("bb") + " " + x.mult; if (k === "vwap") return "VWAP"; if (k === "pdhl") return "PDH / PDL";
     if (k === "vol") return "Volume"; if (k === "rsi") return "RSI " + eLen("rsi"); return "MACD " + x.fast + " " + x.slow + " " + x.sig; }
-  function fsLabel() { var fs = !!(document.fullscreenElement || document.webkitFullscreenElement), sp = root.querySelector(".qlc-fst"); if (sp) sp.textContent = t(fs ? "exitfull" : "full"); var b = root.querySelector('[data-act="full"]'); if (b) { b.title = t(fs ? "exitfull" : "full"); b.setAttribute("aria-label", b.title); } }
+  function fsLabel() { if (sybadge) syBadge(); var fs = !!(document.fullscreenElement || document.webkitFullscreenElement), sp = root.querySelector(".qlc-fst"); if (sp) sp.textContent = t(fs ? "exitfull" : "full"); var b = root.querySelector('[data-act="full"]'); if (b) { b.title = t(fs ? "exitfull" : "full"); b.setAttribute("aria-label", b.title); } }
   document.addEventListener("fullscreenchange", fsLabel); document.addEventListener("webkitfullscreenchange", fsLabel);
   function inames() { root.querySelectorAll("[data-iname]").forEach(function (e) { e.textContent = iname(e.getAttribute("data-iname")); }); }
   function iOn(k) { return ind[k] && !(k === "vwap" && tf[1] >= 86400) && !(k === "pdhl" && tf[1] >= 86400); }
@@ -1494,8 +1497,8 @@
         if (r[0] === "n") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="number" data-in="' + r[1] + '" min="' + r[3] + '" max="' + r[4] + '" step="' + r[5] + '" value="' + x[r[1]] + '" aria-label="' + r[2] + '"></div>';
         return '<div class="qlc-row"><span>' + r[2] + '</span><select data-iw="' + r[1] + '" aria-label="' + r[2] + '">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (String(x[r[1]]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       }).concat(['<div class="qlc-row"><label><input type="checkbox" data-ivis' + (x.hid ? "" : " checked") + "> Visible on the chart</label></div>"])).join("");
-    idlg.innerHTML = '<div class="qlc-dbox"><div class="qlc-dhd"><span>' + iname(iCur) + '</span><button type="button" data-ix="close" aria-label="Close">×</button></div><div class="qlc-dmain"><div class="qlc-dnav">' +
-      tabs.map(function (t2) { return '<button type="button" data-itab="' + t2[0] + '"' + (t2[0] === iTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + rows + "</div></div>" +
+    idlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + iname(iCur) + '</span><button type="button" data-ix="close" aria-label="Close">×</button></div><div class="qlc-htabs">' +
+      tabs.map(function (t2) { return '<button type="button" data-itab="' + t2[0] + '"' + (t2[0] === iTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + rows + "</div>" +
       '<div class="qlc-dft"><button type="button" data-ix="def">Defaults</button><span style="display:flex;gap:8px"><button type="button" data-ix="cancel">Cancel</button><button type="button" class="ok" data-ix="ok">Ok</button></span></div></div>';
   }
   function iOpen(k) { cmClose(); iCur = k; iBak = JSON.stringify(IS[k]); iTab = ispec(k).i.length ? "inputs" : "style"; if (!ind[k]) { ind[k] = true; store("qlc-ind", JSON.stringify(ind)); var cb = root.querySelector('[data-ind="' + k + '"]'); if (cb) cb.checked = true; fullData(); } iRender(); idlg.hidden = false; }
@@ -1652,6 +1655,10 @@
   function stData() { if (!raw.length || sym.tv) return; var D = stData0(); D_last = D; STD.forEach(function (s) { stSet(s, D); }); stLegRender(); stLeg(-1); }
   function stTick() { var now = Date.now(); if (!STD.length || now - stLast < 300 || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
     STD.forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; try { ser.update((pl[4] || "l") === "h" ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
+  function stCloud() { STD.forEach(function (s) { if (s.t !== "ichi" || !stShow(s) || !stRes[s.u] || s.cloud === false) return; var r = stRes[s.u], A = r.a, B = r.b2, vr = chart.timeScale().getVisibleLogicalRange(); if (!A || !B || !vr) return;
+      var i0 = Math.max(1, Math.floor(vr.from) - 1), i1 = Math.min(A.length - 1, Math.ceil(vr.to) + 1), cu = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.a.c) ? s.pl.a.c : "#43a047", 0.22), cd = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.b2.c) ? s.pl.b2.c : "#f23645", 0.22);
+      for (var i = i0; i <= i1; i++) { if ([A[i - 1], B[i - 1], A[i], B[i]].some(function (v) { return v === null || v === undefined; })) continue; var xa = lgx(i - 1), xb = lgx(i), a0 = p2y(A[i - 1]), b0 = p2y(B[i - 1]), a1 = p2y(A[i]), b1 = p2y(B[i]); if ([xa, xb, a0, b0, a1, b1].some(function (v) { return v === null; })) continue;
+        cx.fillStyle = A[i] >= B[i] ? cu : cd; cx.beginPath(); cx.moveTo(xa, a0); cx.lineTo(xb, a1); cx.lineTo(xb, b1); cx.lineTo(xa, b0); cx.closePath(); cx.fill(); } }); }
   function stRebuild() { stSave(); stOverlays(); paneKey = ""; if (raw.length) fullData(); else setPanes(); dirty = true; }
   /* legends: overlay studies under the main legend; pane studies at the top-left of their own pane */
   var sleg = document.createElement("div"); sleg.className = "qlc-ileg qlc-sleg"; lw.appendChild(sleg);
@@ -1741,7 +1748,62 @@
     else return; stRebuild(); }
   edlg.addEventListener("change", edChange); edlg.addEventListener("input", function (e) { if (e.target.type === "color" || e.target.type === "number") edChange(e); });
   edlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") edClose(false); if (e.key === "Enter" && e.target.tagName !== "SELECT") edClose(true); });
+  (function () { /* one-time move of the old built-in EMA/BB/VWAP/RSI/MACD into the new indicators (same settings) */
+    if (store("qlc-mig1")) return; var moved = false;
+    ["ema20", "ema50", "ema200", "bb", "vwap", "rsi", "macd"].forEach(function (k) { if (!ind[k]) return; var x = IS[k] || IDEF[k], s;
+      if (k.indexOf("ema") === 0) { s = stNew("ema"); s.inp.len = x.len; s.pl.ma = { c: x.color, w: x.w, on: true }; }
+      else if (k === "bb") { s = stNew("bb"); s.inp.len = x.len; s.inp.mult = x.mult; s.pl.u.c = x.up; s.pl.m.c = x.mid; s.pl.l.c = x.lo; ["u", "m", "l"].forEach(function (q) { s.pl[q].w = x.w; }); }
+      else if (k === "vwap") { s = stNew("vwap"); s.inp.k = 0; s.pl.v = { c: x.color, w: x.w, on: true }; s.pl.u.on = false; s.pl.l.on = false; }
+      else if (k === "rsi") { s = stNew("rsi"); s.inp.len = x.len; s.pl.r = { c: x.color, w: x.w, on: true }; s.pl.m.on = false; s.lv[0].v = x.ob; s.lv[2].v = x.os; }
+      else { s = stNew("macd"); s.inp.f = x.fast; s.inp.s = x.slow; s.inp.g = x.sig; s.pl.m.c = x.mcol; s.pl.sg.c = x.scol; }
+      s.hid = !!x.hid; STD.push(s); ind[k] = false; moved = true; });
+    if (moved) { store("qlc-ind", JSON.stringify(ind)); stSave(); root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; }); }
+    store("qlc-mig1", "1"); })();
   stOverlays();
+  /* ---------- save drawings + indicators to the student's QFT Academy account (works on every device after login) ---------- */
+  var SYNC = { sb: null, on: false, busy: 0, LT: {}, timers: {}, last: 0 };
+  var SB_URL = "https://ndnusskcokveqemgtlml.supabase.co", SB_KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", SB_TOK = "sb-ndnusskcokveqemgtlml-auth-token";
+  try { SYNC.LT = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; } catch (e) { SYNC.LT = {}; }
+  function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty" }[k] || null; }
+  function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty" }[sk]; }
+  function ltSave() { try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
+  var store0 = store;
+  store = function (k, v) { var r = store0(k, v); if (v !== undefined) { var sk = syncKey(k); if (sk) { SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
+  var sybadge = document.createElement("p"); sybadge.className = "qlc-sync"; root.appendChild(sybadge);
+  var SYT = { en: { out: "☁ Log in to the Student Portal to keep your drawings and indicators on every device", on: "☁ Drawings and indicators are saved to your account", saving: "☁ Saving…", err: "☁ Could not save to your account right now (saved on this device)" },
+    ur: { out: "☁ اپنی ڈرائنگز اور انڈیکیٹرز ہر ڈیوائس پر رکھنے کے لیے سٹوڈنٹ پورٹل میں لاگ اِن کریں", on: "☁ ڈرائنگز اور انڈیکیٹرز آپ کے اکاؤنٹ میں محفوظ ہیں", saving: "☁ محفوظ ہو رہا ہے…", err: "☁ ابھی اکاؤنٹ میں محفوظ نہیں ہو سکا (اس ڈیوائس پر محفوظ ہے)" },
+    hi: { out: "☁ अपनी ड्रॉइंग और इंडिकेटर हर डिवाइस पर रखने के लिए स्टूडेंट पोर्टल में लॉग इन करें", on: "☁ ड्रॉइंग और इंडिकेटर आपके अकाउंट में सेव हैं", saving: "☁ सेव हो रहा है…", err: "☁ अभी अकाउंट में सेव नहीं हो सका (इस डिवाइस पर सेव है)" } };
+  function syBadge(st) { SYNC.st = st || SYNC.st || "out"; if (sym.tv) { sybadge.hidden = true; return; } sybadge.hidden = false; var L2 = SYT[lang] || SYT.en, txt2 = L2[SYNC.st];
+    sybadge.dir = lang === "ur" ? "rtl" : "ltr"; sybadge.innerHTML = SYNC.st === "out" ? '<a href="/academy.html?next=' + encodeURIComponent(location.pathname + location.search) + '">' + txt2 + "</a>" : txt2; sybadge.classList.toggle("ok", SYNC.st === "on"); }
+  function lsVal(sk) { var raw2 = store0(lsKey(sk)); if (raw2 === null || raw2 === undefined) return null; try { return JSON.parse(raw2); } catch (e) { return null; } }
+  function syncPush(sk) { if (!SYNC.on) return; clearTimeout(SYNC.timers[sk]); SYNC.timers[sk] = setTimeout(function () { var v = lsVal(sk), t2 = SYNC.LT[sk] || Date.now(); SYNC.busy++; syBadge("saving");
+      SYNC.sb.rpc("save_chart_state", { p_key: sk, p_val: v, p_t: t2 }).then(function (r) { SYNC.busy--; if (r.error) { syBadge("err"); return; } if (r.data && r.data.ok === false && r.data.newer) syncApply({ [sk]: r.data.newer }); if (!SYNC.busy) syBadge("on"); }, function () { SYNC.busy--; syBadge("err"); }); }, 1500); }
+  function syncApply(srv) { var changed = false;
+    Object.keys(srv || {}).forEach(function (sk) { var it = srv[sk]; if (!it || typeof it.t !== "number" || !lsKey(sk)) return; if (it.t > (SYNC.LT[sk] || 0)) { store0(lsKey(sk), JSON.stringify(it.v)); SYNC.LT[sk] = it.t; changed = true; } });
+    if (!changed) return; ltSave();
+    loadDrawings();
+    try { FAV = JSON.parse(store0("qlc-fav") || "[]") || []; } catch (e) {} try { IFAV = JSON.parse(store0("qlc-ifav") || "[]") || []; } catch (e) {} try { DSTY = JSON.parse(store0("qlc-dsty") || "{}") || {}; } catch (e) {}
+    try { var ni = JSON.parse(store0("qlc-ind") || "null"); if (ni) Object.keys(ind).forEach(function (k) { ind[k] = !!ni[k]; }); } catch (e) {}
+    try { var ns = JSON.parse(store0("qlc-std") || "[]") || []; STD.length = 0; ns.filter(function (s) { return SDEF[s.t]; }).forEach(function (s) { STD.push(s); stUid = Math.max(stUid, s.u || 0); }); } catch (e) {}
+    root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; });
+    favRender(); stOverlays(); paneKey = ""; if (raw.length) fullData(); dirty = true; ftbFor = -2; }
+  function syncPull() { if (!SYNC.on) return; SYNC.last = Date.now();
+    return SYNC.sb.rpc("get_chart_state").then(function (r) { if (r.error || !r.data) { syBadge("err"); return; } var srv = r.data; syncApply(srv);
+      /* upload what this device has and the account does not (or this device changed later) */
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), sk = syncKey(k); if (!sk) continue; var st2 = srv[sk], lt = SYNC.LT[sk] || 0, v = lsVal(sk);
+        if (v === null || (Array.isArray(v) && !v.length && !st2)) continue; if (!st2 || lt > st2.t) { if (!lt) { SYNC.LT[sk] = Date.now(); ltSave(); } syncPush(sk); } }
+      syBadge("on"); }, function () { syBadge("err"); }); }
+  function syncStart() {
+    var tok = null; try { tok = localStorage.getItem(SB_TOK); } catch (e) {}
+    if (!tok) { syBadge("out"); return; }
+    function go() { try { SYNC.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { syBadge("out"); return; }
+      SYNC.sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { syBadge("out"); return; } SYNC.on = true; syncPull(); }, function () { syBadge("out"); });
+      SYNC.sb.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT") { SYNC.on = false; syBadge("out"); } }); }
+    if (window.supabase && window.supabase.createClient) return go();
+    var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"; sc.async = true; sc.onload = go; sc.onerror = function () { syBadge("err"); }; document.head.appendChild(sc);
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && SYNC.on && Date.now() - SYNC.last > 60000) syncPull(); });
+  setTimeout(syncStart, 1200);
 
   /* ---------- extra drawing tools (TradingView-style set): painting, hit testing, toolbar groups, flyouts ---------- */
   function afterDraw() { if (!stay) setTool("cursor"); else { temp = null; } }
