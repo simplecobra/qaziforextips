@@ -56,6 +56,13 @@
     ["1Y", 31557600, "1Y", "1M", 12, "1 year", "mon"]
   ];
   var QUICK = ["1m", "5m", "15m", "1h", "4h"];
+  /* custom intervals (TradingView paid feature): built by joining smaller candles; [.., group "cust", custom = true] */
+  var BIV = [["1m", 60], ["3m", 180], ["5m", 300], ["15m", 900], ["30m", 1800], ["1h", 3600], ["2h", 7200], ["4h", 14400], ["6h", 21600], ["8h", 28800], ["12h", 43200], ["1d", 86400]];
+  function ctfMake(n, u) { var secs = n * (u === "m" ? 60 : u === "h" ? 3600 : 86400), id = n + u; if (TFS.some(function (x) { return x[0] === id || (x[1] === secs && !x[4]); })) return null;
+    var base = BIV.filter(function (b) { return secs % b[1] === 0 && b[1] < secs; }).pop(); if (!base || secs > 30 * 86400) return null;
+    return [id, secs, n + (u === "m" ? "m" : u === "h" ? "H" : "D"), base[0], 0, n + " " + (u === "m" ? "minutes" : u === "h" ? "hours" : "days"), "cust", true]; }
+  var CTF = []; try { CTF = JSON.parse(localStorage.getItem("qlc-ctf") || "[]") || []; } catch (e) { CTF = []; }
+  CTF = CTF.filter(function (c) { var x = ctfMake(+c.n, c.u); if (x) TFS.push(x); return !!x; });
   /* candle start for a time (seconds), matching Binance: weeks start Monday, 3-day bars are offset by one day, months are calendar months */
   function bucket(sec) {
     if (tf[4]) { var d = new Date(sec * 1000), m = d.getUTCMonth(); return Date.UTC(d.getUTCFullYear(), m - (m % tf[4]), 1) / 1000; }
@@ -65,7 +72,7 @@
   }
   function nextB(t) { if (tf[4]) { var d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + tf[4], 1) / 1000; } return t + tf[1]; }
   function aggregate(bars) { /* 1M bars -> 3M / 6M / 1Y bars */
-    if (tf[4] <= 1) return bars; var out = [];
+    if (tf[4] <= 1 && !tf[7]) return bars; var out = [];
     bars.forEach(function (b) { var k = bucket(b.time), o = out[out.length - 1];
       if (o && o.time === k) { o.high = Math.max(o.high, b.high); o.low = Math.min(o.low, b.low); o.close = b.close; o.vol += b.vol; }
       else out.push({ time: k, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); });
@@ -83,7 +90,10 @@
   };
   var lang = store("qlc-lang") || "en"; if (!L[lang]) lang = "en";
   function t(k) { return (L[lang] && L[lang][k]) || L.en[k]; }
-  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  var SLOT; /* multi-chart cell number (live-chart-embed.html?slot=N): each cell keeps its own symbol, timeframe and indicators */
+  function slotK(k) { if (SLOT === undefined) { try { SLOT = new URLSearchParams(location.search).get("slot") || ""; } catch (e) { SLOT = ""; } if (!/^[1-8]$/.test(SLOT)) SLOT = ""; }
+    return SLOT && /^qlc-(sym|tf|ind|std|is|mig1|wlopen|legc)$/.test(k) ? k + "-s" + SLOT : k; }
+  function store(k, v) { k = slotK(k); try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- state ---------- */
   var qs = new URLSearchParams(location.search);
@@ -300,7 +310,7 @@
         '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="All timeframes"><span>More</span> ▾</button><div class="qlc-tfm" hidden>' +
         [["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
           return "<p>" + g[1] + "</p><div>" + TFS.filter(function (x) { return x[6] === g[0]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") + "</div>"; }).join("") +
-        "</div></div></div>" +
+        '<div class="qlc-ctfbox"></div></div></div></div>' +
       '<div class="qlc-indw"><button type="button" class="qlc-indb" aria-expanded="false"><i class="qlc-fx">ƒx</i> <span data-l="ind"></span></button><div class="qlc-indm" hidden>' +
         ["ema20", "ema50", "ema200", "bb", "vwap", "pdhl", "vol", "rsi", "macd"].map(function (x) { return '<div class="qlc-ir"><label><input type="checkbox" data-ind="' + x + '"> <span data-iname="' + x + '"></span></label><button type="button" data-iset="' + x + '" title="Settings" aria-label="Indicator settings">⚙</button></div>'; }).join("") +
       "</div></div>" +
@@ -361,6 +371,20 @@
       "#qlc .qlc-wlr button{border:0;background:none;color:var(--muted);opacity:0;cursor:pointer;padding:0;font-size:13px}#qlc .qlc-wlr:hover button{opacity:1}" +
       "#qlc .qlc-wld{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:2px}#qlc .qlc-wld small{color:var(--muted)}#qlc .qlc-wld .big{font:700 24px var(--f-mono);margin-top:4px}#qlc .qlc-wld .st{font-size:12px;color:var(--muted)}" +
       "@media(max-width:820px){#qlc .qlc-wl{width:auto;border-left:0;border-top:1px solid var(--line);max-height:300px}#qlc .qlc-bbar{font-size:12px}}" +
+      "#qlc .qlc-ctfbox{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}#qlc .qlc-ctfbox>div{display:flex;flex-wrap:wrap;gap:2px}#qlc .qlc-ctf{display:inline-flex;align-items:center}#qlc .qlc-ctf [data-ctfrm]{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:13px}" +
+      "#qlc .qlc-ctfadd{display:flex;gap:4px;align-items:center;padding:6px 4px}#qlc .qlc-ctfadd input{width:54px;font:500 13px var(--f-body);padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#qlc .qlc-ctfadd select{font:500 13px var(--f-body);padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#qlc .qlc-ctfadd button{border:1px solid var(--gold);background:none;color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer;font:600 12.5px var(--f-body)}" +
+      "#qlc .qlc-lpop{position:absolute;z-index:30;display:grid;gap:6px;padding:12px;width:min(320px,92%);max-height:70vh;overflow-y:auto}#qlc .qlc-lpop b{font:600 11px var(--f-mono);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:4px}" +
+      "#qlc .qlc-lrow{display:flex;gap:6px}#qlc .qlc-lrow input{flex:1;min-width:0;font:500 13px var(--f-body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#qlc .qlc-lrow .ok{border:0;border-radius:6px;padding:6px 12px;background:var(--ink);color:var(--surface);font:600 13px var(--f-body);cursor:pointer}" +
+      "#qlc .qlc-litem{display:flex;align-items:center}#qlc .qlc-litem>button:first-child{flex:1;display:grid;text-align:left;gap:2px;border:0;background:none;color:var(--ink);padding:7px 8px;border-radius:6px;cursor:pointer;font:600 13px var(--f-body)}#qlc .qlc-litem>button:first-child:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}#qlc .qlc-litem small{font:500 11.5px var(--f-body);color:var(--muted)}#qlc .qlc-litem [data-ldel],#qlc .qlc-litem [data-tdel]{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px 8px}" +
+      "#qlc .qlc-grids{display:flex;gap:4px}#qlc .qlc-grids button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;width:40px;height:34px;display:grid;place-items:center;cursor:pointer}#qlc .qlc-grids button.on{border-color:#2962ff;color:#2962ff}#qlc .qlc-grids svg{width:22px;height:22px}#qlc [data-act=lay] svg,#qlc .qlc-itplb svg{width:20px;height:20px}" +
+      "#qlc .qlc-itplb{display:grid;place-items:center;width:34px;height:32px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink);cursor:pointer;margin-left:-2px}#qlc .qlc-itplb:hover{border-color:var(--gold)}" +
+      ".qlc-grid{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.12);display:flex;flex-direction:column}.qlc-grid:fullscreen{border-radius:0;height:100vh}" +
+      ".qlc-gbar{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;font:500 13px var(--f-body);color:var(--ink)}.qlc-gbar b{font-weight:700}.qlc-gsel{display:flex;gap:4px}.qlc-gsel button,.qlc-gbar [data-gfs]{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;height:32px;min-width:38px;display:grid;place-items:center;cursor:pointer;font:600 12.5px var(--f-body);padding:0 8px}.qlc-gsel button.on{border-color:#2962ff;color:#2962ff}.qlc-gsel svg{width:20px;height:20px}.qlc-gtip{color:var(--muted);font-size:12px;flex:1}" +
+      ".qlc-gcells{display:grid;gap:2px;background:var(--line);height:min(88vh,920px)}.qlc-grid:fullscreen .qlc-gcells{flex:1;height:auto}.qlc-grid.g2 .qlc-gcells{grid-template-columns:1fr 1fr}.qlc-grid.g2v .qlc-gcells{grid-template-rows:1fr 1fr}.qlc-grid.g3 .qlc-gcells{grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr}.qlc-grid.g3 .qlc-gcell:first-child{grid-row:span 2}.qlc-grid.g4 .qlc-gcells{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}" +
+      ".qlc-gcell{background:var(--surface);min-height:0;min-width:0}.qlc-gcell iframe{width:100%;height:100%;border:0;display:block}" +
+      "@media(max-width:820px){.qlc-gcells{height:auto;grid-template-columns:1fr!important;grid-template-rows:none!important}.qlc-gcell{height:560px;grid-row:auto!important}.qlc-gtip{display:none}}" +
+      "#qlc.qlc-slot .qlc-lang,#qlc.qlc-slot [data-act=wl],#qlc.qlc-slot .qlc-tip,#qlc.qlc-slot .qlc-sync,#qlc.qlc-slot .qlc-wl{display:none!important}#qlc.qlc-slot .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;gap:4px;padding:4px 6px}#qlc.qlc-slot .qlc-top>*{flex:none}" +
+      "#qlc.qlc-slot .qlc-body{flex-direction:row!important;flex:1;min-height:0}#qlc.qlc-slot .qlc-tools{flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--line)!important;border-bottom:0!important;padding:2px!important}#qlc.qlc-slot .qlc-tools button{width:30px!important;height:30px!important}#qlc.qlc-slot .qlc-tools svg{width:21px!important;height:21px!important}#qlc.qlc-slot .qlc-bbar{padding:1px 4px}#qlc.qlc-slot .qlc-bbar button{padding:3px 5px}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
@@ -683,6 +707,9 @@
     try { if (rs) rs.priceScale().applyOptions({ autoScale: true }); } catch (e) {}
     try { chart.priceScale("vol").applyOptions({ autoScale: true }); } catch (e) {}
   }
+  function klinesN(bin, iv, pages) { var all = [];
+    function page(end, left) { return rest("/api/v3/klines?symbol=" + bin + "&interval=" + iv + "&limit=1000" + (end ? "&endTime=" + end : "")).then(function (rows) { all = rows.concat(all); if (left > 1 && rows.length === 1000) return page(rows[0][0] - 1, left - 1); return all; }); }
+    return page(0, pages || 1); }
   function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { return getJ(REST[0] + path).catch(function () { return getJ(REST[1] + path); }); }
   var tvBox = $(".qlc-tv");
@@ -714,7 +741,8 @@
     if (sym.tv) { tvEmbed(); return Promise.resolve(); }
     tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
     if (sym.der) { derLoad(my); return Promise.resolve(); }
-    return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000").then(function (rows) {
+    var bsec = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1];
+    return klinesN(sym.bin, tf[3], tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
       if (my !== gen) return;
       raw = rowsToBars(rows);
       resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff });
@@ -1789,11 +1817,11 @@
   var SYNC = { sb: null, on: false, busy: 0, LT: {}, timers: {}, last: 0 };
   var SB_URL = "https://ndnusskcokveqemgtlml.supabase.co", SB_KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", SB_TOK = "sb-ndnusskcokveqemgtlml-auth-token";
   try { SYNC.LT = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; } catch (e) { SYNC.LT = {}; }
-  function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty", "qlc-wl": "wl" }[k] || null; }
-  function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty", wl: "qlc-wl" }[sk]; }
+  function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty", "qlc-wl": "wl", "qlc-ctf": "ctf", "qlc-lay": "lay", "qlc-itpl": "itpl" }[k] || null; }
+  function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty", wl: "qlc-wl", ctf: "qlc-ctf", lay: "qlc-lay", itpl: "qlc-itpl" }[sk]; }
   function ltSave() { try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
   var store0 = store;
-  store = function (k, v) { var r = store0(k, v); if (v !== undefined) { var sk = syncKey(k); if (sk) { SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
+  store = function (k, v) { var r = store0(k, v); if (v !== undefined && !SLOT) { var sk = syncKey(k); if (sk) { SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
   var sybadge = document.createElement("p"); sybadge.className = "qlc-sync"; root.appendChild(sybadge);
   var SYT = { en: { out: "☁ Log in to the Student Portal to keep your drawings and indicators on every device", on: "☁ Drawings and indicators are saved to your account", saving: "☁ Saving…", err: "☁ Could not save to your account right now (saved on this device)" },
     ur: { out: "☁ اپنی ڈرائنگز اور انڈیکیٹرز ہر ڈیوائس پر رکھنے کے لیے سٹوڈنٹ پورٹل میں لاگ اِن کریں", on: "☁ ڈرائنگز اور انڈیکیٹرز آپ کے اکاؤنٹ میں محفوظ ہیں", saving: "☁ محفوظ ہو رہا ہے…", err: "☁ ابھی اکاؤنٹ میں محفوظ نہیں ہو سکا (اس ڈیوائس پر محفوظ ہے)" },
@@ -1819,6 +1847,7 @@
         if (v === null || (Array.isArray(v) && !v.length && !st2)) continue; if (!st2 || lt > st2.t) { if (!lt) { SYNC.LT[sk] = Date.now(); ltSave(); } syncPush(sk); } }
       syBadge("on"); }, function () { syBadge("err"); }); }
   function syncStart() {
+    if (SLOT) { sybadge.hidden = true; return; }
     var tok = null; try { tok = localStorage.getItem(SB_TOK); } catch (e) {}
     if (!tok) { syBadge("out"); return; }
     function go() { try { SYNC.sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }); } catch (e) { syBadge("out"); return; }
@@ -1916,6 +1945,82 @@
     b.addEventListener("click", function (e) { e.stopPropagation(); wlToggle(); }); b.classList.toggle("on2", wlOpen); })();
   wlRender(); wlStart();
   setInterval(function () { if (wlOpen && !document.hidden) { if (sym.gold) goldOff = off; if (raw.length && !sym.tv) { var lb = raw[raw.length - 1]; WQ[sym.id] = WQ[sym.id] || {}; WQ[sym.id].p = lb.close + off; if (ch24 != null) WQ[sym.id].ch = +ch24; } wlRender(); } }, 2000);
+  /* ---------- custom timeframes UI, saved chart layouts, indicator templates, multi-chart grid (TradingView paid features, free here) ---------- */
+  var ctfBox = $(".qlc-ctfbox");
+  function ctfRender() { if (!ctfBox) return; var L = TFS.filter(function (x) { return x[7]; });
+    ctfBox.innerHTML = "<p>Custom</p><div>" + L.map(function (x) { return '<span class="qlc-ctf"><button type="button" data-tfc="' + x[0] + '" title="' + x[5] + '"' + (tf[0] === x[0] ? ' class="on"' : "") + ">" + x[2] + '</button><button type="button" data-ctfrm="' + x[0] + '" aria-label="Remove ' + x[5] + '">×</button></span>'; }).join("") + "</div>" +
+      '<div class="qlc-ctfadd"><input type="number" min="1" max="999" value="7" aria-label="Interval number"><select aria-label="Interval unit"><option value="m">minutes</option><option value="h">hours</option><option value="d">days</option></select><button type="button" data-ctfadd>+ Add</button></div>'; }
+  if (ctfBox) { ctfRender();
+    ctfBox.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
+      if (b.hasAttribute("data-tfc")) { tf = findTf(b.getAttribute("data-tfc")); store("qlc-tf", tf[0]); tfMenu(false); load(); ctfRender(); }
+      else if (b.hasAttribute("data-ctfrm")) { var id = b.getAttribute("data-ctfrm"); CTF = CTF.filter(function (c) { return c.n + c.u !== id; }); store("qlc-ctf", JSON.stringify(CTF)); var j = TFS.findIndex(function (x) { return x[0] === id; }); if (j >= 0) TFS.splice(j, 1); if (tf[0] === id) { tf = findTf("15m"); store("qlc-tf", "15m"); load(); } ctfRender(); }
+      else if (b.hasAttribute("data-ctfadd")) { var n = Math.round(+ctfBox.querySelector("input").value), u = ctfBox.querySelector("select").value; if (!(n >= 1 && n <= 999)) return; var id2 = n + u, have = findTf(id2) || TFS.filter(function (x) { return x[1] === n * (u === "m" ? 60 : u === "h" ? 3600 : 86400) && !x[4]; })[0];
+        if (have) { tf = have; } else { var x = ctfMake(n, u); if (!x) { toastMsg("This interval cannot be built from the free data feed. Try another number."); return; } TFS.push(x); CTF.push({ n: n, u: u }); store("qlc-ctf", JSON.stringify(CTF)); tf = x; }
+        store("qlc-tf", tf[0]); tfMenu(false); load(); ctfRender(); } });
+    ctfBox.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") ctfBox.querySelector("[data-ctfadd]").click(); }); }
+  /* small popover helper */
+  var lpop = document.createElement("div"); lpop.className = "qlc-ftp list qlc-lpop"; lpop.hidden = true; root.appendChild(lpop);
+  function lpopOpen(btn, html, kind) { if (!lpop.hidden && lpop._k === kind) { lpop.hidden = true; return; } lpop._k = kind; lpop.innerHTML = html; lpop.hidden = false; var r = btn.getBoundingClientRect(), rr = root.getBoundingClientRect(); lpop.style.left = Math.max(4, Math.min(r.left - rr.left, root.clientWidth - lpop.offsetWidth - 4)) + "px"; lpop.style.top = (r.bottom - rr.top + 6) + "px"; var i = lpop.querySelector("input"); if (i) setTimeout(function () { i.focus(); }, 30); }
+  document.addEventListener("pointerdown", function (e) { if (!lpop.hidden && !lpop.contains(e.target) && !e.target.closest("[data-act=lay],[data-act=itpl]")) lpop.hidden = true; });
+  lpop.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") lpop.hidden = true; if (e.key === "Enter") { var b = lpop.querySelector("[data-lsave],[data-tsave]"); if (b) b.click(); } });
+  function jget(k, d) { try { return JSON.parse(store(k) || "null") || d; } catch (e) { return d; } }
+  /* saved chart layouts: symbol + timeframe + chart type + indicators */
+  function layNow() { return { sym: sym.id, tf: tf[0], ctype: SET.ctype, std: JSON.parse(JSON.stringify(STD)), ind: JSON.parse(JSON.stringify(ind)) }; }
+  function layApply(L) { if (!L) return; if (L.ctf && !findTf(L.tf)) { var p = /^(\d+)([mhd])$/.exec(L.tf); if (p) { var x = ctfMake(+p[1], p[2]); if (x) { TFS.push(x); CTF.push({ n: +p[1], u: p[2] }); store("qlc-ctf", JSON.stringify(CTF)); ctfRender(); } } }
+    STD.length = 0; (L.std || []).forEach(function (s) { if (SDEF[s.t]) { STD.push(s); stUid = Math.max(stUid, s.u || 0); } }); stSave();
+    if (L.ind) { Object.keys(ind).forEach(function (k) { ind[k] = !!L.ind[k]; }); store("qlc-ind", JSON.stringify(ind)); }
+    if (L.ctype) { SET.ctype = L.ctype; saveSet(); applySettings(); }
+    var s2 = findSym(L.sym); if (s2) { sym = s2; store("qlc-sym", sym.id); } var t2 = findTf(L.tf); if (t2) { tf = t2; store("qlc-tf", tf[0]); }
+    stOverlays(); paneKey = ""; load(); }
+  var GRIDS = [["1", "1 chart"], ["2", "2 charts side by side"], ["2v", "2 charts, one above the other"], ["3", "3 charts"], ["4", "4 charts (2 × 2)"]];
+  function gridIcon(g) { var R = { "1": [[3, 4, 18, 16]], "2": [[3, 4, 8.5, 16], [12.5, 4, 8.5, 16]], "2v": [[3, 4, 18, 7.5], [3, 12.5, 18, 7.5]], "3": [[3, 4, 9, 16], [13, 4, 8, 7.5], [13, 12.5, 8, 7.5]], "4": [[3, 4, 8.5, 7.5], [12.5, 4, 8.5, 7.5], [3, 12.5, 8.5, 7.5], [12.5, 12.5, 8.5, 7.5]] }[g];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">' + R.map(function (r) { return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" rx="1"/>'; }).join("") + "</svg>"; }
+  function layMenu(btn) { var LS = jget("qlc-lay", {}), names = Object.keys(LS);
+    lpopOpen(btn, (SLOT ? "" : '<b>Charts on screen</b><div class="qlc-grids">' + GRIDS.map(function (g) { return '<button type="button" data-grid="' + g[0] + '" title="' + g[1] + '"' + ((store("qlc-grid") || "1") === g[0] ? ' class="on"' : "") + ">" + gridIcon(g[0]) + "</button>"; }).join("") + "</div>") +
+      "<b>Save layout</b><div class=\"qlc-lrow\"><input type=\"text\" maxlength=\"40\" placeholder=\"Layout name, e.g. Gold H1 SMC\"><button type=\"button\" class=\"ok\" data-lsave>Save</button></div>" +
+      "<b>My layouts</b>" + (names.length ? names.map(function (n) { var L = LS[n]; return '<div class="qlc-litem"><button type="button" data-lload="' + QE(n) + '"><span>' + QE(n) + "</span><small>" + QE(L.sym.replace("SPOT", "")) + " · " + QE((findTf(L.tf) || [0, 0, L.tf])[2]) + " · " + (L.std || []).length + ' indicators</small></button><button type="button" data-ldel="' + QE(n) + '" aria-label="Delete ' + QE(n) + '">×</button></div>'; }).join("") : '<p class="qlc-snone">No saved layouts yet. Set up the chart, give it a name and press Save.</p>'), "lay"); }
+  function lpopClick(e) { var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
+    if (b.hasAttribute("data-grid")) { lpop.hidden = true; gridSet(b.getAttribute("data-grid")); return; }
+    if (b.hasAttribute("data-lsave")) { var n = (lpop.querySelector("input").value || "").trim().slice(0, 40); if (!n) { lpop.querySelector("input").focus(); return; } var LS = jget("qlc-lay", {}); LS[n] = layNow(); LS[n].ctf = !!tf[7]; store("qlc-lay", JSON.stringify(LS)); lpop.hidden = true; toastMsg("Layout “" + n + "” saved."); return; }
+    if (b.hasAttribute("data-lload")) { var LS2 = jget("qlc-lay", {}); layApply(LS2[b.getAttribute("data-lload")]); lpop.hidden = true; toastMsg("Layout “" + b.getAttribute("data-lload") + "” opened."); return; }
+    if (b.hasAttribute("data-ldel")) { var LS3 = jget("qlc-lay", {}); delete LS3[b.getAttribute("data-ldel")]; store("qlc-lay", JSON.stringify(LS3)); lpop._k = ""; layMenu(root.querySelector("[data-act=lay]")); return; }
+    if (b.hasAttribute("data-tsave")) { var n2 = (lpop.querySelector("input").value || "").trim().slice(0, 40); if (!n2) { lpop.querySelector("input").focus(); return; } var T = jget("qlc-itpl", {}); T[n2] = { std: JSON.parse(JSON.stringify(STD)), ind: JSON.parse(JSON.stringify(ind)) }; store("qlc-itpl", JSON.stringify(T)); lpop.hidden = true; toastMsg("Indicator template “" + n2 + "” saved."); return; }
+    if (b.hasAttribute("data-tload")) { var k = b.getAttribute("data-tload"), T2 = jget("qlc-itpl", {}), tp = k.indexOf("b:") === 0 ? tplBuilt(k.slice(2)) : T2[k]; if (!tp) return;
+      STD.length = 0; (tp.std || []).forEach(function (s) { if (SDEF[s.t]) STD.push(s); }); STD.forEach(function (s) { s.u = ++stUid; }); if (tp.ind) { Object.keys(ind).forEach(function (q) { ind[q] = !!tp.ind[q]; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; }); }
+      stRebuild(); lpop.hidden = true; toastMsg("Indicator template applied."); return; }
+    if (b.hasAttribute("data-tdel")) { var T3 = jget("qlc-itpl", {}); delete T3[b.getAttribute("data-tdel")]; store("qlc-itpl", JSON.stringify(T3)); lpop._k = ""; tplMenu(root.querySelector("[data-act=itpl]")); } }
+  lpop.addEventListener("click", lpopClick);
+  /* indicator templates (built-in sets + your own) */
+  function mkS(t, inp, pl) { var s = stNew(t); Object.assign(s.inp, inp || {}); if (pl) Object.keys(pl).forEach(function (k) { Object.assign(s.pl[k], pl[k]); }); return s; }
+  var TPLB = [["trend", "Trend: EMA 20 / 50 / 200"], ["mom", "Momentum: RSI + MACD"], ["vola", "Volatility: Bollinger Bands + ATR"], ["intra", "Intraday: VWAP + EMA 9/21 + Volume"], ["clean", "Clean chart (no indicators)"]];
+  function tplBuilt(k) { var vol = { ema20: false, ema50: false, ema200: false, vol: true, rsi: false, bb: false, vwap: false, macd: false, pdhl: false };
+    if (k === "trend") return { std: [mkS("ema", { len: 20 }, { ma: { c: "#2962ff" } }), mkS("ema", { len: 50 }, { ma: { c: "#ff9800" } }), mkS("ema", { len: 200 }, { ma: { c: "#9c27b0" } })], ind: vol };
+    if (k === "mom") return { std: [mkS("rsi"), mkS("macd")], ind: vol };
+    if (k === "vola") return { std: [mkS("bb"), mkS("atr")], ind: vol };
+    if (k === "intra") return { std: [mkS("vwap", { k: 1 }), mkS("ema", { len: 9 }, { ma: { c: "#00bcd4" } }), mkS("ema", { len: 21 }, { ma: { c: "#ff9800" } })], ind: vol };
+    return { std: [], ind: { ema20: false, ema50: false, ema200: false, vol: false, rsi: false, bb: false, vwap: false, macd: false, pdhl: false } }; }
+  function tplMenu(btn) { var T = jget("qlc-itpl", {}), names = Object.keys(T);
+    lpopOpen(btn, "<b>Save indicator template</b><div class=\"qlc-lrow\"><input type=\"text\" maxlength=\"40\" placeholder=\"Template name, e.g. My SMC set\"><button type=\"button\" class=\"ok\" data-tsave>Save</button></div>" +
+      "<b>My templates</b>" + (names.length ? names.map(function (n) { return '<div class="qlc-litem"><button type="button" data-tload="' + QE(n) + '"><span>' + QE(n) + "</span><small>" + (T[n].std || []).map(function (s) { return SDEF[s.t] ? SDEF[s.t].sh : ""; }).join(", ") + '</small></button><button type="button" data-tdel="' + QE(n) + '" aria-label="Delete ' + QE(n) + '">×</button></div>'; }).join("") : '<p class="qlc-snone">No templates yet. Add indicators, then save them here as a set.</p>') +
+      "<b>Ready-made</b>" + TPLB.map(function (t2) { return '<div class="qlc-litem"><button type="button" data-tload="b:' + t2[0] + '"><span>' + t2[1] + "</span></button></div>"; }).join(""), "itpl"); }
+  (function () { var ib = $(".qlc-indw"); if (!ib) return; var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-act", "itpl"); b.className = "qlc-itplb"; b.title = "Indicator templates"; b.setAttribute("aria-label", "Indicator templates"); b.innerHTML = svg("tpl");
+    ib.parentNode.insertBefore(b, ib.nextSibling); b.addEventListener("click", function (e) { e.stopPropagation(); tplMenu(b); });
+    var act = $(".qlc-act"); if (!act) return; var lb = document.createElement("button"); lb.type = "button"; lb.setAttribute("data-act", "lay"); lb.title = "Layouts and multi-chart"; lb.setAttribute("aria-label", "Layouts and multi-chart"); lb.innerHTML = gridIcon(store("qlc-grid") || "1");
+    act.insertBefore(lb, act.firstChild); lb.addEventListener("click", function (e) { e.stopPropagation(); layMenu(lb); }); })();
+  /* multi-chart grid: each cell is a full chart (own symbol, timeframe, drawings, indicators) */
+  var gridEl = null; if (SLOT) root.classList.add("qlc-slot");
+  function gridSet(g) { if (SLOT) return; store("qlc-grid", g); var lb = root.querySelector("[data-act=lay]"); if (lb) lb.innerHTML = gridIcon(g); if (gridEl) { gridEl.remove(); gridEl = null; } root.hidden = false;
+    if (g === "1") { try { chart.timeScale().scrollToRealTime(); } catch (e) {} if (!ws && !sym.tv) load(); return; }
+    var n = g === "2v" ? 2 : +g, TFD = { "2": ["1h", "15m"], "2v": ["1h", "15m"], "3": ["4h", "1h", "15m"], "4": ["4h", "1h", "15m", "5m"] }[g], th = document.documentElement.getAttribute("data-theme") || "dark";
+    gridEl = document.createElement("div"); gridEl.className = "qlc-grid g" + g;
+    gridEl.innerHTML = '<div class="qlc-gbar"><b>Multi-chart</b><span class="qlc-gsel">' + GRIDS.map(function (x) { return '<button type="button" data-gg="' + x[0] + '" title="' + x[1] + '"' + (x[0] === g ? ' class="on"' : "") + ">" + gridIcon(x[0]) + "</button>"; }).join("") +
+      '</span><span class="qlc-gtip">Each chart has its own symbol, timeframe, drawings and indicators.</span><button type="button" data-gfs>Full screen</button></div><div class="qlc-gcells">' +
+      Array.apply(null, Array(n)).map(function (_, i) { var slot = i + 1, has = false; try { has = !!localStorage.getItem("qlc-sym-s" + slot); } catch (e) {}
+        var src = "/live-chart-embed.html?slot=" + slot + "&theme=" + th + "&lang=" + lang + (has ? "" : "&symbol=" + encodeURIComponent(sym.id) + "&tf=" + TFD[i]);
+        return '<div class="qlc-gcell"><iframe src="' + src + '" title="Chart ' + slot + '" loading="lazy" allow="fullscreen"></iframe></div>'; }).join("") + "</div>";
+    root.parentNode.insertBefore(gridEl, root); root.hidden = true; closeWs();
+    gridEl.addEventListener("click", function (e) { var b = e.target.closest("[data-gg]"); if (b) { gridSet(b.getAttribute("data-gg")); return; } if (e.target.closest("[data-gfs]")) { if (document.fullscreenElement) document.exitFullscreen(); else if (gridEl.requestFullscreen) gridEl.requestFullscreen(); } }); }
+  if (!SLOT && store("qlc-grid") && store("qlc-grid") !== "1") setTimeout(function () { gridSet(store("qlc-grid")); }, 50);
   /* price alerts from the price scale / crosshair (Alt+A), like TradingView's "Add alert" */
   function addAlertAt(price) { if (price == null || isNaN(price) || !raw.length) return; snap(); var d = applyDef({ type: "hline", t1: raw[raw.length - 1].time, p1: price, alert: true, color: "#f23645" }); drawings.push(d); sel = drawings.length - 1; saveDrawings(); dirty = true;
     if (window.Notification && Notification.permission === "default") try { Notification.requestPermission(); } catch (e) {} toastMsg("🔔 Alert set at " + fmt(price) + ". You will be told when price crosses it (keep this page open)."); }
