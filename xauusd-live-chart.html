@@ -11,6 +11,9 @@
 <link rel="canonical" href="https://qaziforextips.com/xauusd-live-chart.html">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#7a1426">
+<link rel="manifest" href="live-chart.webmanifest">
+<link rel="apple-touch-icon" href="/img/pwa-192.png">
+<meta name="apple-mobile-web-app-title" content="QFT Chart">
 <meta name="geo.region" content="PK">
 <meta name="keywords" content="XAUUSD live chart, gold live chart, forex live chart, EURUSD live chart, live gold chart, xauusd chart, gold chart live, gold price live chart, bitcoin live chart, live trading chart, forex live chart, gold live chart urdu">
 <meta property="og:type" content="website">
@@ -520,7 +523,17 @@ footer a:hover{color:var(--ink)}
 </style>
 <style>
 /* QFT Live Market chart */
-.lm-hero{padding-block:30px 6px}
+.lm-hero{padding-block:22px 6px}
+.lm-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:12px;background:var(--card,rgba(127,127,127,.06))}
+.lm-act-t{font-size:14px;color:var(--muted);margin-right:4px}
+.lm-ab{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:9px;border:1px solid var(--line,rgba(127,127,127,.3));background:transparent;color:var(--ink);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.lm-ab svg{width:18px;height:18px;flex:none}
+.lm-ab:hover{border-color:var(--gold)}
+.lm-ab-g{background:var(--gold);border-color:var(--gold);color:#111}
+.lm-tip{position:relative;margin-top:8px;padding:12px 40px 12px 14px;border-radius:10px;border:1px solid var(--gold);background:var(--card,rgba(127,127,127,.08));font-size:15px;line-height:1.55}
+.lm-tip ol{margin:6px 0 0 18px;padding:0}
+.lm-tip-x{position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;background:transparent;color:var(--ink);font-size:22px;cursor:pointer}
+@media (max-width:600px){.lm-hm{display:none}.lm-ab{white-space:nowrap}.lm-act-t{width:100%}.lm-ab{flex:1 1 0;justify-content:center;padding:8px 8px;font-size:13px}}
 .lm-hero h1{font-size:clamp(30px,4.4vw,52px);text-transform:uppercase;margin-top:8px}
 .lm-hero .ls-lead{font-size:18px;margin-top:10px;max-width:80ch}
 .lm-wrap{padding-block:14px 8px}
@@ -634,16 +647,23 @@ footer a:hover{color:var(--ink)}
 </div></header>
 
 <main id="top">
-<section class="wrap lm-hero">
+<section class="wrap lm-wrap" aria-label="Live chart">
+  <div id="qlc" data-symbol="XAUUSD"><p style="padding:40px;text-align:center;color:var(--muted)">Loading the live chart… (JavaScript is needed)</p></div>
+  <div class="lm-act" id="lmAct" aria-label="Save this chart">
+    <span class="lm-act-t">Open it in one tap next time:</span>
+    <button type="button" class="lm-ab" id="lmBm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Bookmark</button>
+    <button type="button" class="lm-ab lm-ab-g" id="lmApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/></svg>Install <span class="lm-hm">free </span>app</button>
+    <button type="button" class="lm-ab" id="lmShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share</button>
+  </div>
+  <div class="lm-tip" id="lmTip" role="dialog" aria-live="polite" hidden><button type="button" class="lm-tip-x" aria-label="Close">×</button><div id="lmTipB"></div></div>
+  <p class="lm-cred">Chart engine: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright © 2026 TradingView, Inc. (Apache License 2.0). Market data: Binance public feed for gold and crypto (gold aligned to the spot XAU/USD price); Deriv public market-data feed for forex, metals and indices; oil, DXY, USDPKR and USDINR use the TradingView widget. Forex volume is not shown (no central exchange). Education only, not financial advice.</p>
+</section>
+
+<section class="wrap lm-hero" aria-label="About this chart">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a>›<span>Live Market</span></nav>
   <p class="ls-meta">Free · Live · TradingView style · English, اردو, हिंदी</p>
   <h1>XAUUSD Live Chart — Best Free Gold Live Chart</h1>
-  <p class="ls-lead">A free, TradingView-style <b>gold live chart</b>: XAU/USD candles move with every trade, in real time. Draw trend lines, rays, horizontal and vertical lines, boxes, Fibonacci, price-range measure and long/short positions, add EMA, Bollinger Bands, VWAP, RSI, MACD and previous-day high/low, see the time left on the running candle, change the chart type (candles, hollow, bars, Heikin Ashi, line, area, baseline) and every chart and indicator setting like on TradingView (EMA length and colour, Bollinger, RSI levels, MACD lengths, price scale left or right), and switch to <b>Bitcoin</b>, any of 390+ crypto coins, or <b>EURUSD, GBPUSD, silver, oil and US30</b> in one click. No sign-up, no app.</p>
-</section>
-
-<section class="wrap lm-wrap" aria-label="Live chart">
-  <div id="qlc" data-symbol="XAUUSD"><p style="padding:40px;text-align:center;color:var(--muted)">Loading the live chart… (JavaScript is needed)</p></div>
-  <p class="lm-cred">Chart engine: <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView Lightweight Charts™</a>, Copyright © 2026 TradingView, Inc. (Apache License 2.0). Market data: Binance public feed for gold and crypto (gold aligned to the spot XAU/USD price); Deriv public market-data feed for forex, metals and indices; oil, DXY, USDPKR and USDINR use the TradingView widget. Forex volume is not shown (no central exchange). Education only, not financial advice.</p>
+  <p class="ls-lead">A free, TradingView-style <b>gold live chart</b>: XAU/USD candles move with every trade, in real time. 90+ drawing tools, 55+ indicators (even an indicator on another indicator), up to 4 charts side by side, seconds and custom timeframes, compare symbols, price alerts that reach your phone, and your drawings saved to your free account. Switch to <b>Bitcoin</b>, 390+ crypto coins, or <b>EURUSD, GBPUSD, silver, oil and US30</b> in one click. No sign-up needed.</p>
 </section>
 
 <div class="wrap ls-body">
@@ -651,9 +671,10 @@ footer a:hover{color:var(--ink)}
     <div class="covers"><h2>What this live chart gives you</h2><ul>
       <li><b>Real-time candles</b>: every trade updates the current candle, faster than once per second.</li>
       <li><b>Gold that matches spot</b>: PAXG gold-token candles lined up every minute with the international XAU/USD price.</li>
-      <li><b>TradingView-style tools</b>: trend line, horizontal line, rectangle, Fibonacci, long and short positions with R:R.</li>
-      <li><b>Indicators</b>: EMA 20, 50, 200, volume and RSI 14.</li>
-      <li><b>18 timeframes</b>: from 1 minute to 1 year — 1m, 3m, 5m, 15m, 30m, 1H, 2H, 4H, 6H, 8H, 12H, 1D, 3D, weekly, monthly, 3M, 6M and yearly candles.</li>
+      <li><b>90+ TradingView-style drawing tools</b>: trend lines, channels, Fibonacci, Gann, patterns, long and short positions with R:R, text and icons, plus a favourites bar you can move anywhere.</li>
+      <li><b>55+ indicators</b>: EMA, SMA, Bollinger Bands, VWAP, RSI, MACD, Stochastic, Ichimoku, ATR, Supertrend and more, each with its own settings, and any indicator can be applied on another one.</li>
+      <li><b>Every timeframe</b>: 1, 5, 15 and 30 seconds, 1 minute to 1 year, and your own custom timeframes (for example 2m or 90m).</li>
+      <li><b>Multi-chart, compare and alerts</b>: up to 4 charts on one screen, compare up to 5 symbols, and price alerts on lines that reach your phone even when the page is closed (free account).</li>
       <li><b>390+ crypto coins too</b>: Bitcoin, Ethereum, Solana, BNB, XRP, Dogecoin, Pepe and every other major coin, with search.</li>
       <li><b>Forex, metals and indices</b>: 29 forex pairs (EURUSD, GBPUSD, USDJPY, GBPJPY, USDPKR, USDINR…), silver, platinum, WTI and Brent oil, DXY, US30, NAS100, S&amp;P 500, DAX, FTSE and Nikkei on the same chart with unlimited drawings and indicators (oil, DXY, USDPKR and USDINR through TradingView's free chart).</li>
       <li><b>Your language</b>: buttons and help in English, Urdu and Hindi; save a picture of your chart to share.</li>
@@ -767,5 +788,35 @@ footer a:hover{color:var(--ink)}
 })();
 </script>
 <!--WAM--><script src="wa-menu.js" defer></script><!--/WAM-->
+<script>
+(function(){
+  var tip=document.getElementById("lmTip"),tb=document.getElementById("lmTipB"),ev=null,ua=navigator.userAgent;
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var mob=/Android|Mobi/.test(ua)||ios, mac=/Mac/.test(navigator.platform);
+  var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  function show(h){tb.innerHTML=h;tip.hidden=false;}
+  tip.querySelector(".lm-tip-x").onclick=function(){tip.hidden=true;};
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;});
+  window.addEventListener("appinstalled",function(){show("<b>Installed.</b> Open <b>QFT Chart</b> from your home screen or app list.");});
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(function(){});}
+  if(standalone){document.getElementById("lmApp").style.display="none";}
+  var home=ios?"<b>Add to your iPhone home screen:</b><ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>"
+    :"<b>Add to your home screen:</b><ol><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>. The chart opens like an app.</li></ol>";
+  document.getElementById("lmBm").onclick=function(){
+    if(mob){show(home.replace("<b>Add to","<b>Bookmark tip:</b> on a phone the easiest way is an icon on your home screen. "+"<br><b>Add to"));return;}
+    show("<b>Press "+(mac?"⌘ + D":"Ctrl + D")+"</b> to bookmark this chart, then pick the <b>Bookmarks bar</b> so it is always one click away.");
+  };
+  document.getElementById("lmApp").onclick=function(){
+    if(ev){ev.prompt();ev.userChoice.then(function(){ev=null;});return;}
+    if(mob){show(home);return;}
+    show("<b>Install on your computer:</b> click the <b>install icon</b> at the right end of the Chrome or Edge address bar (or menu ⋮ → <b>Cast, save and share</b> → <b>Install page as app</b>). It opens in its own window, like an app.");
+  };
+  document.getElementById("lmShare").onclick=function(){
+    var u="https://qaziforextips.com/xauusd-live-chart.html",t="Free XAUUSD live chart (TradingView style)";
+    if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return;}
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){show("<b>Link copied.</b> Paste it in WhatsApp or anywhere: "+u);},function(){show("Copy this link: "+u);});
+  };
+})();
+</script>
 </body>
 </html>
