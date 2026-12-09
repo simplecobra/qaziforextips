@@ -856,7 +856,7 @@ footer a:hover{color:var(--ink)}
         var f = new File([blob], "qft-daily-" + day + ".png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], text: text }).catch(function(){}); return; }
         var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
-        try { navigator.clipboard.writeText(text); } catch (e) {}
+        try { navigator.clipboard.writeText(text).catch(function(){}); } catch (e) {}
         toast("Image saved and text copied. Paste it in WhatsApp or Facebook.", 6000);
       }, "image/png");
     }
