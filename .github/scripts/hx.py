@@ -83,7 +83,7 @@ def year_table(head, rows, sub_head):
     sh = "".join(f"<th>{h}</th>" for h in sub_head)
     body = ""
     for k, cells, subs in rows:
-        body += (f'<tr class="yr"><th scope="row"><button type="button" class="yr-b" aria-expanded="false" aria-controls="yr-{k}">{k}'
+        body += (f'<tr class="yr" id="y{k}"><th scope="row"><button type="button" class="yr-b" aria-expanded="false" aria-controls="yr-{k}">{k}'
                  f'<span class="yr-c" aria-hidden="true">▼</span></button></th>{"".join(cells)}</tr>'
                  f'<tr class="yr-sub" id="yr-{k}" hidden><td colspan="{n}"><table class="yr-m"><thead><tr>{sh}</tr></thead>'
                  f'<tbody>{"".join(subs)}</tbody></table></td></tr>')

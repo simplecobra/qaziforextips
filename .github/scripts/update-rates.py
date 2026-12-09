@@ -469,6 +469,10 @@ def usd_page(r, hist):
          "IMF and loan inflows, and the State Bank's interest rate policy."),
         ("How much is 100 dollars in Pakistani rupees?",
          f"At today's rate of Rs {u:.2f}, 100 US dollars is {rs(u * 100)} and 1,000 dollars is {rs(u * 1000)}."),
+        ('Is the dollar rate the same in Karachi, Lahore and Islamabad?',
+         'Yes. The interbank rate on this page is the same in every city of Pakistan. Open market exchange companies in Karachi, Lahore or Islamabad may quote a rupee or two more or less, and they have separate buying and selling prices.'),
+        ('How can I check the dollar rate on a past date?',
+         'Use the date box on this page or the USD to PKR history page: pick any date and it shows the rate for that day (daily rates from March 2024, monthly averages before that, back to 1947).'),
         ("How often is this dollar rate updated?",
          "Every 30 minutes on weekdays. Other currencies in the table are daily reference rates."),
     ]

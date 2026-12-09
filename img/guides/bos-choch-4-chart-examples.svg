@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" width="1200" height="960" role="img" aria-labelledby="t d" font-family="'Source Sans 3','Segoe UI',Roboto,Arial,sans-serif">
+<title id="t">BOS and CHoCH in trading: bullish and bearish examples</title>
+<desc id="d">Four swing charts. Bullish BOS: in an uptrend price closes above the last higher high. Bearish BOS: in a downtrend price closes below the last lower low. Bullish CHoCH: in a downtrend price closes above the last lower high. Bearish CHoCH: in an uptrend price closes below the last higher low.</desc>
+<rect width="1200" height="960" fill="#fbf6f0"/>
+<rect width="1200" height="78" fill="#7a1426"/>
+<text x="40" y="50" font-size="30" font-weight="700" fill="#fff">BOS vs CHoCH: 4 chart examples</text>
+<text x="1160" y="50" font-size="18" fill="#f3d27a" text-anchor="end">qaziforextips.com</text>
+<g transform="translate(30,100)">
+<rect width="560" height="400" rx="16" fill="#fff" stroke="#eadfd3"/>
+<text x="24" y="42" font-size="26" font-weight="700" fill="#1f8a4c">Bullish BOS</text>
+<text x="24" y="70" font-size="16" fill="#6f686a">Uptrend: close above the last HH (dashed)</text>
+<line x1="290" y1="170" x2="530" y2="170" stroke="#1f8a4c" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline fill="none" stroke="#1a1214" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="40,330 130,230 190,280 290,170 350,225"/>
+<polyline fill="none" stroke="#1f8a4c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="350,225 470,110"/>
+<circle cx="130" cy="230" r="4.5" fill="#1a1214"/>
+<text x="130" y="216" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HH</text>
+<circle cx="190" cy="280" r="4.5" fill="#1a1214"/>
+<text x="190" y="308" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HL</text>
+<circle cx="290" cy="170" r="4.5" fill="#1a1214"/>
+<text x="290" y="156" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HH</text>
+<circle cx="350" cy="225" r="4.5" fill="#1a1214"/>
+<text x="350" y="253" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HL</text>
+<path d="M461,122 L470,106 L479,122" fill="none" stroke="#1f8a4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="470" y="88" font-size="20" font-weight="800" fill="#1f8a4c" text-anchor="middle">BOS</text>
+</g>
+<g transform="translate(610,100)">
+<rect width="560" height="400" rx="16" fill="#fff" stroke="#eadfd3"/>
+<text x="24" y="42" font-size="26" font-weight="700" fill="#c0392b">Bearish BOS</text>
+<text x="24" y="70" font-size="16" fill="#6f686a">Downtrend: close below the last LL (dashed)</text>
+<line x1="290" y1="290" x2="530" y2="290" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline fill="none" stroke="#1a1214" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="40,130 130,230 190,180 290,290 350,235"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="350,235 470,350"/>
+<circle cx="130" cy="230" r="4.5" fill="#1a1214"/>
+<text x="130" y="258" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LL</text>
+<circle cx="190" cy="180" r="4.5" fill="#1a1214"/>
+<text x="190" y="166" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LH</text>
+<circle cx="290" cy="290" r="4.5" fill="#1a1214"/>
+<text x="290" y="318" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LL</text>
+<circle cx="350" cy="235" r="4.5" fill="#1a1214"/>
+<text x="350" y="221" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LH</text>
+<path d="M461,338 L470,354 L479,338" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="470" y="386" font-size="20" font-weight="800" fill="#c0392b" text-anchor="middle">BOS</text>
+</g>
+<g transform="translate(30,520)">
+<rect width="560" height="400" rx="16" fill="#fff" stroke="#eadfd3"/>
+<text x="24" y="42" font-size="26" font-weight="700" fill="#1f8a4c">Bullish CHoCH</text>
+<text x="24" y="70" font-size="16" fill="#6f686a">Downtrend: first close above the last LH (dashed)</text>
+<line x1="360" y1="245" x2="530" y2="245" stroke="#1f8a4c" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline fill="none" stroke="#1a1214" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="40,140 130,240 190,190 290,300 360,245 440,275"/>
+<polyline fill="none" stroke="#1f8a4c" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="440,275 520,160"/>
+<circle cx="130" cy="240" r="4.5" fill="#1a1214"/>
+<text x="130" y="268" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LL</text>
+<circle cx="190" cy="190" r="4.5" fill="#1a1214"/>
+<text x="190" y="176" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LH</text>
+<circle cx="290" cy="300" r="4.5" fill="#1a1214"/>
+<text x="290" y="328" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LL</text>
+<circle cx="360" cy="245" r="4.5" fill="#1a1214"/>
+<text x="360" y="231" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LH</text>
+<circle cx="440" cy="275" r="4.5" fill="#1a1214"/>
+<text x="440" y="303" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HL</text>
+<path d="M511,172 L520,156 L529,172" fill="none" stroke="#1f8a4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="520" y="138" font-size="20" font-weight="800" fill="#1f8a4c" text-anchor="middle">CHoCH</text>
+</g>
+<g transform="translate(610,520)">
+<rect width="560" height="400" rx="16" fill="#fff" stroke="#eadfd3"/>
+<text x="24" y="42" font-size="26" font-weight="700" fill="#c0392b">Bearish CHoCH</text>
+<text x="24" y="70" font-size="16" fill="#6f686a">Uptrend: first close below the last HL (dashed)</text>
+<line x1="360" y1="215" x2="530" y2="215" stroke="#c0392b" stroke-width="2" stroke-dasharray="7 6"/>
+<polyline fill="none" stroke="#1a1214" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="40,320 130,220 190,270 290,160 360,215 440,185"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="440,185 520,300"/>
+<circle cx="130" cy="220" r="4.5" fill="#1a1214"/>
+<text x="130" y="206" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HH</text>
+<circle cx="190" cy="270" r="4.5" fill="#1a1214"/>
+<text x="190" y="298" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HL</text>
+<circle cx="290" cy="160" r="4.5" fill="#1a1214"/>
+<text x="290" y="146" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HH</text>
+<circle cx="360" cy="215" r="4.5" fill="#1a1214"/>
+<text x="360" y="243" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">HL</text>
+<circle cx="440" cy="185" r="4.5" fill="#1a1214"/>
+<text x="440" y="171" font-size="15" font-weight="600" fill="#6f686a" text-anchor="middle">LH</text>
+<path d="M511,288 L520,304 L529,288" fill="none" stroke="#c0392b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="520" y="336" font-size="20" font-weight="800" fill="#c0392b" text-anchor="middle">CHoCH</text>
+</g>
+<text x="40" y="950" font-size="15" fill="#6f686a">BOS = trend continues · CHoCH = first warning the trend may reverse · use candle close, not wick</text>
+</svg>

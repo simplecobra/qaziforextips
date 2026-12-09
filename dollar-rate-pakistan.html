@@ -606,6 +606,15 @@ footer a:hover{color:var(--ink)}
   <div class="gr-res" id="cR" aria-live="polite">–<small>Market rate; banks and exchange companies add a spread.</small></div>
 </div>
 
+<h2 id="on-date">Dollar rate on any date</h2>
+<p>Want the dollar rate on a past day, like the day you sent or received money? Pick the date: you get the USD to PKR rate for that day, back to 1947.</p>
+<form class="gr-calc" action="usd-to-pkr-history.html#lookup" method="get" style="border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface);display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+<label for="odD" style="font-weight:600;flex-basis:100%">Pick a date</label>
+<input type="date" id="odD" name="d" min="1947-08-14" required style="padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
+<button class="btn gold" type="submit">Show the rate</button>
+</form>
+<script>(function(){var i=document.getElementById('odD');if(!i)return;var t=new Date(Date.now()-864e5),v=t.toISOString().slice(0,10);i.max=new Date().toISOString().slice(0,10);i.value=v;})();</script>
+<p style="font-size:14.5px;color:var(--muted)">Full year-wise and daily table: <a href="usd-to-pkr-history.html">USD to PKR history 1947–2026</a>.</p>
 <h2 id="others">Riyal, Dirham, Pound and Euro rates in Pakistan</h2>
 <p>Reference rates in Pakistani rupees for the currencies most used by overseas Pakistanis (updated daily).</p>
 <div class="gr-wrap"><table class="gr-tbl two">
@@ -686,6 +695,8 @@ footer a:hover{color:var(--ink)}
 <details><summary>What is the difference between the interbank and open market dollar rate?</summary><p>The interbank rate is the rate banks trade at with each other and is the rate shown here. The open market rate is what exchange companies charge in cash; it is usually a little higher and has separate buying and selling prices.</p></details>
 <details><summary>Why does the dollar rate change in Pakistan?</summary><p>The rupee moves with Pakistan's imports and exports, remittances from overseas Pakistanis, foreign exchange reserves, IMF and loan inflows, and the State Bank's interest rate policy.</p></details>
 <details><summary>How much is 100 dollars in Pakistani rupees?</summary><p>Multiply 100 by today's rate shown at the top of this page. The table above also shows 1, 10, 50, 500, 1,000 and more dollars in rupees.</p></details>
+<details><summary>Is the dollar rate the same in Karachi, Lahore and Islamabad?</summary><p>Yes. The interbank rate on this page is the same in every city of Pakistan. Open market exchange companies in Karachi, Lahore or Islamabad may quote a rupee or two more or less, and they have separate buying and selling prices.</p></details>
+<details><summary>How can I check the dollar rate on a past date?</summary><p>Use the <a href="#on-date">date box on this page</a> or the <a href="usd-to-pkr-history.html">USD to PKR history page</a>: pick any date and it shows the rate for that day (daily rates from March 2024, monthly averages before that, back to 1947).</p></details>
 <details><summary>How often is this dollar rate updated?</summary><p>Every 30 minutes on weekdays. Other currencies in the table are daily reference rates.</p></details>
 <details><summary>Aaj dollar ka rate kya hai? (Roman Urdu)</summary><p>Aaj ka dollar rate (USD to PKR) is page ke upar live diya gaya hai. Ye har 30 minute baad update hota hai. Open market (exchange company) ka rate thora zyada hota hai.</p></details>
 <details><summary lang="ur" style="font-family:var(--f-ur)">آج ڈالر کا ریٹ کیا ہے؟</summary><p lang="ur" dir="rtl" class="gr-ur">آج ڈالر کا ریٹ اس صفحے کے اوپر روپوں میں دیا گیا ہے، جو ہر 30 منٹ بعد اپ ڈیٹ ہوتا ہے۔ اوپن مارکیٹ کا ریٹ عام طور پر تھوڑا زیادہ ہوتا ہے۔</p></details>

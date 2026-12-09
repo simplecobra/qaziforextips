@@ -194,11 +194,9 @@ def main():
                 f'<figcaption style="color:var(--muted);font-size:14px;margin-top:6px">{E(cap)}</figcaption></figure>')
     svg2 = line_chart("t24", "#c9971f", "ghT2", f"Daily 24K gold price per tola in Pakistan since {fd(first_d)}",
                       f"Daily 24K gold price per tola in Pakistan, {fd(first_d)} to {fd(ld)}.", 100000)
-    title = f"Gold Rate History Pakistan: Year-wise Tola Price 1947–{cy}"
-    desc = (f"Gold rate history in Pakistan: 24K tola from about {rs(t47)} in 1947 to {rs(cur)} now. Year-wise and month-wise "
-            f"table, daily gold rates since 2024.")
-    if len(desc) > 155:
-        desc = f"Gold rate history in Pakistan: 24K tola from about {rs(t47)} in 1947 to {rs(cur)} now. Year-wise, monthly and daily gold rates."
+    title = f"Gold Rate in Pakistan by Year 1947–{cy} (Per Tola History)"
+    desc = (f"What was the gold rate in Pakistan in 1990, 2000 or 2010? 24K price per tola for every year 1947–{cy}, "
+            f"plus monthly rates and a date lookup.")
     h1 = f"Gold rate history in Pakistan: tola price from 1947 to {cy}"
     faq = [
         ("What was the gold rate in Pakistan in 1947?",
@@ -225,6 +223,11 @@ def main():
     mj = json.dumps({x["k"]: round(x["t24"]) for x in months}, separators=(",", ":"))
 
     body = hx.CSS + hx.YR_CSS + f'''<div class="qa"><b class="k">Quick answer</b><p>One tola of 24K gold in Pakistan was about <b>{rs(t47)} in 1947</b>, <b>{rs(t00)} in 2000</b>, <b>{rs(t10)} in 2010</b>, <b>{rs(t20)} in 2020</b>, <b>{rs(t25y)} in 2025</b> (yearly averages) and <b>{rs(cur)}</b> on {fd(ld)}. Find any date below: daily rates from {fd(first_d)}, and a year-wise table back to 1947 where every year opens to show its 12 months. Looking for chandi? See the <a href="silver-rate-history-pakistan.html">silver rate history</a>.</p></div>
+<h2 id="by-year">Gold rate in Pakistan by year: quick list</h2>
+<p>24K gold, yearly average price per tola. Tap a year to see its row and its 12 months in the full table.</p>
+<div class="gy-grid">''' + ''.join(f'<a href="#y{y}" class="gy"><b>{y}</b><span>{rs(Y[y]["t24"])}</span></a>' for y in [1950,1960,1970,1975,1980,1985,1990,1995,2000,2005,2010,2015,2020,2022,2024,2025] if y in Y) + f'''</div>
+<style>.gy-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0 24px}}.gy{{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink)}}.gy b{{font-size:15px}}.gy span{{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}}.gy:hover{{border-color:var(--gold)}}</style>
+<script>(function(){{function go(){{var m=/^#y(\\d{{4}})$/.exec(location.hash);if(!m)return;var b=document.querySelector('button[aria-controls="yr-'+m[1]+'"]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()}}window.addEventListener('hashchange',go);window.addEventListener('load',go)}})();</script>
 <h2 id="lookup">Gold rate on any date</h2>
 <div class="gr-calc" style="border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)"><label for="ghD" style="font-weight:600">Pick a date</label>
 <input type="date" id="ghD" min="1947-08-01" max="{last['d']}" value="{last['d']}" style="display:block;margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
