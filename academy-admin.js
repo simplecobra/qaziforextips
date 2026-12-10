@@ -112,7 +112,9 @@
     if (!c || c.st === "none") return '<td class="ad-c none"><span></span></td>';
     var t = { pass: n1(c.score), fail: n1(c.score), working: n1(c.score), missed: "✕", pending: "•" }[c.st];
     var tip = lecName(l) + " · " + l.title_en + " — " + ({ pass: "passed " + n1(c.score) + "/" + c.total, fail: "failed " + n1(c.score) + "/" + c.total, working: "answering (" + n1(c.score) + " so far)", missed: "missed (counts as fail)", pending: "open, not started" }[c.st]);
-    return '<td class="ad-c ' + c.st + '"><span title="' + esc(tip) + '">' + t + "</span></td>";
+    if (c.ovr) { t = c.ovr === "pass" ? "P" : "F"; tip = lecName(l) + " · " + l.title_en + " — marked " + c.ovr + " by teacher"; }
+    if (c.until && new Date(c.until) > new Date()) tip += " · extra time till " + when(c.until);
+    return '<td class="ad-c ' + c.st + (c.ovr ? " ovr" : "") + (c.until && new Date(c.until) > new Date() ? " ext" : "") + '"><span title="' + esc(tip) + '">' + t + "</span></td>";
   }
   function studentsTab() {
     var L = D.lectures || [], f = FILTER.toLowerCase();
@@ -126,21 +128,26 @@
     var html = '<div class="ad-card"><div class="ad-bar"><label class="ad-search">' + ic("search") + '<input id="adFind" type="search" placeholder="Search name, account, phone or email" value="' + esc(FILTER) + '"></label>' +
       '<div class="ad-chips">' + chips.map(function (c) { return '<button type="button" data-chip="' + c[0] + '" aria-pressed="' + (CHIP === c[0]) + '">' + c[1] + " <span>" + c[2] + "</span></button>"; }).join("") + "</div>" +
       '<button class="ad-btn" type="button" id="adCsv">' + ic("down") + "CSV</button></div>";
+    var waiting = (D.students || []).filter(function (s) { return !s.verified && !s.blocked; });
+    if (waiting.length) html += '<div class="ad-wait"><h4>' + ic("clock") + waiting.length + " student" + (waiting.length > 1 ? "s" : "") + ' waiting for verification</h4><p class="ad-mut">They can log in but cannot open any quiz until you verify them. Check the name and account number against the broker, then verify.</p>' +
+      waiting.map(function (s) { return '<div class="ad-rr"><span class="ad-av" style="--h:' + hue(s.name) + '">' + esc(initials(s.name)) + '</span><span><b>' + esc(s.name) + '</b><small dir="ltr">' + esc(s.account) + (s.broker ? " · " + esc(s.broker) : "") + (s.phone ? " · " + esc(s.phone) : "") + " · joined " + when(s.joined) + '</small></span><button class="ad-btn sm pri" type="button" data-vfy="' + s.user_id + '">' + ic("check") + 'Verify</button><button class="ad-btn sm" type="button" data-u2="' + s.user_id + '">Open</button></div>'; }).join("") + "</div>";
     if (!(D.students || []).length) html += '<div class="ad-empty">' + ic("users", "big") + "<h3>No students in batch " + (BATCH || "—") + " yet</h3><p>Share the batch code <b dir=\"ltr\">" + esc((D.codes || [])[0] || "—") + '</b> and the link <b>qaziforextips.com/academy-lectures.html</b> in the batch WhatsApp group. Students appear here as soon as they sign up.</p></div>';
     else if (!S.length) html += '<div class="ad-empty"><h3>No match</h3><p>Try another search or filter.</p></div>';
     else html += '<div class="ad-tw"><table class="ad-t"><thead><tr class="ad-gr"><th class="stk" rowspan="2">Student</th>' + groups.map(function (x) { return '<th colspan="' + x.ls.length + '" class="ad-gh ' + x.g[0] + '">' + x.g[1] + "</th>"; }).join("") + '<th rowspan="2">Status</th></tr><tr>' +
       groups.map(function (x) { return x.ls.map(function (l) { return '<th class="ad-lh" title="' + esc(l.title_en) + '">' + lecName(l) + "</th>"; }).join(""); }).join("") + "</tr></thead><tbody>" +
       S.map(function (s) {
-        var st = s.blocked ? '<span class="ad-pill gray">Blocked</span>' : s.cert ? '<a class="ad-pill gold" href="academy-certificate.html?id=' + esc(s.cert) + '" target="_blank" rel="noopener">' + ic("award") + "Certified</a>" : s.eligible ? '<span class="ad-pill green">On track</span>' : '<span class="ad-pill red">Not eligible</span>';
+        var st = s.blocked ? '<span class="ad-pill gray">Blocked</span>' : !s.verified ? '<span class="ad-pill blue">' + ic("clock") + "Waiting</span>" : s.cert ? '<a class="ad-pill gold" href="academy-certificate.html?id=' + esc(s.cert) + '" target="_blank" rel="noopener">' + ic("award") + "Certified</a>" : s.eligible ? '<span class="ad-pill green">On track</span>' : '<span class="ad-pill red">Not eligible</span>';
         return '<tr class="' + (s.blocked ? "blk" : "") + '"><td class="stk"><button class="ad-who" type="button" data-u="' + s.user_id + '"><span class="ad-av" style="--h:' + hue(s.name) + '">' + esc(initials(s.name)) + '</span><span><b>' + esc(s.name) + (s.verified ? ' <span class="ad-vf" title="Verified">' + ic("check") + "</span>" : "") + '</b><small dir="ltr">' + esc(s.account) + (s.broker ? " · " + esc(s.broker) : "") + "</small></span></button></td>" +
           groups.map(function (x) { return x.ls.map(function (l) { return cellHtml(s.cells && s.cells[l.code], l); }).join(""); }).join("") + "<td>" + st + (s.basic_fails ? '<small class="ad-fails">' + s.basic_fails + " basic fail" + (s.basic_fails > 1 ? "s" : "") + "</small>" : "") + "</td></tr>";
       }).join("") + "</tbody></table></div>" +
-      '<div class="ad-legend"><span><i class="pass"></i>Pass</span><span><i class="fail"></i>Fail</span><span><i class="missed"></i>Missed = fail</span><span><i class="working"></i>Answering</span><span><i class="pending"></i>Open, not started</span><span><i class="none"></i>Not open yet</span></div>';
+      '<div class="ad-legend"><span><b>P / F</b> = marked by you</span><span><b>⏱</b> = extra time</span><span><i class="pass"></i>Pass</span><span><i class="fail"></i>Fail</span><span><i class="missed"></i>Missed = fail</span><span><i class="working"></i>Answering</span><span><i class="pending"></i>Open, not started</span><span><i class="none"></i>Not open yet</span></div>';
     $("adBody").innerHTML = html + "</div>";
     var fi = $("adFind"); if (fi) fi.oninput = function () { FILTER = this.value; var p = this.selectionStart; studentsTab(); var n = $("adFind"); n.focus(); n.setSelectionRange(p, p); };
     $("adBody").querySelectorAll("[data-chip]").forEach(function (b) { b.onclick = function () { CHIP = b.dataset.chip; studentsTab(); }; });
     $("adCsv").onclick = function () { csv(L); };
     $("adBody").querySelectorAll(".ad-who").forEach(function (b) { b.onclick = function () { student(b.dataset.u); }; });
+    $("adBody").querySelectorAll("[data-u2]").forEach(function (b) { b.onclick = function () { student(b.dataset.u2); }; });
+    $("adBody").querySelectorAll("[data-vfy]").forEach(function (b) { b.onclick = function () { b.disabled = true; sb.rpc("lq_admin_student_set", { p_user: b.dataset.vfy, p_verified: true }).then(function (r) { if (r.error) { b.disabled = false; return toast(QA.err(r.error)); } toast("Verified. All quizzes are now open for this student.", true); load(); }); }; });
   }
 
   /* ---------- schedule tab ---------- */
@@ -220,9 +227,23 @@
         '<div class="ad-status">' + (row.eligible ? '<span class="ad-pill green">Eligible for Advance</span>' : '<span class="ad-pill red">Not eligible for Advance</span>') + '<span class="ad-pill gray">' + (row.basic_fails || 0) + " basic fail" + ((row.basic_fails || 0) === 1 ? "" : "s") + "</span>" +
         (row.cert ? '<a class="ad-pill gold" href="academy-certificate.html?id=' + esc(row.cert) + '" target="_blank" rel="noopener">' + ic("award") + esc(row.cert) + "</a>" : "") + "</div>" +
         (skipped.length ? '<p class="ad-warn">Missed: ' + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") + "</p>" : "") +
-        '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify name") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit</button>' +
-        (s.via === "account" ? '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" : "") + '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + "</button></div>" +
-        "<h3>Quizzes</h3>" + (A.map(function (a) {
+        (s.verified ? "" : '<p class="ad-warn">' + ic("clock") + " Not verified yet: this student can log in but cannot open any quiz.</p>") +
+        '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify student") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit details</button>' +
+        (s.via === "account" ? '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" : "") +
+        '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" +
+        '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
+        "<h3>Quiz control</h3><p class=\"ad-mut\">Mark any quiz pass or fail by hand, give extra time, or let the student take it again.</p><div class=\"ad-ctl\">" +
+        (D.lectures || []).map(function (l) {
+          var c = (row.cells && row.cells[l.code]) || { st: "none" }, att = A.filter(function (a) { return a.code === l.code; })[0];
+          var lab = { pass: "Pass", fail: "Fail", missed: "Missed", working: "Answering", pending: "Open", none: "Not open" }[c.st] + (c.score != null && !c.ovr ? " · " + n1(c.score) + "/" + c.total : "") + (c.ovr ? " (by you)" : "");
+          var ext = c.until && new Date(c.until) > new Date();
+          return '<div class="ad-cr"><span class="ad-num">' + lecName(l) + '</span><span class="ad-ct"><b>' + esc(l.title_en) + '</b><small><span class="ad-c ' + c.st + '"><span>' + lab + "</span></span>" + (ext ? " · ⏱ till " + when(c.until) : "") + "</small></span>" +
+            '<span class="ad-acts"><button class="ad-btn sm" type="button" data-ovr="pass" data-l="' + esc(l.code) + '" title="Mark pass">P</button><button class="ad-btn sm" type="button" data-ovr="fail" data-l="' + esc(l.code) + '" title="Mark fail">F</button>' +
+            (c.ovr ? '<button class="ad-btn sm ghost" type="button" data-ovr="" data-l="' + esc(l.code) + '" title="Remove your mark">' + ic("x") + "</button>" : "") +
+            '<button class="ad-btn sm" type="button" data-ext="' + esc(l.code) + '" title="Give extra time">' + ic("clock") + "</button>" +
+            (att ? '<button class="ad-btn sm ghost" type="button" data-reset="' + esc(l.code) + '" title="Delete attempt, take again">' + ic("redo") + "</button>" : "") + "</span></div>";
+        }).join("") + "</div>" +
+        "<h3>Question details</h3>" + (A.map(function (a) {
           var pct = a.total ? Math.round(100 * a.score / a.total) : 0, ok = pct >= D.pass;
           return '<details class="ad-att"><summary><span class="ad-ring ' + (a.submitted_at ? (ok ? "ok" : "no") : "wip") + '" style="--p:' + pct + '"><b>' + pct + '</b></span><span class="ad-at"><b>' + esc(a.title_en) + "</b><small>" + n1(a.score) + "/" + a.total + " · " + (a.submitted_at ? "submitted " + when(a.submitted_at) : "not submitted") + '</small></span><button class="ad-btn sm ghost" type="button" data-reset="' + esc(a.code) + '" title="Let them take it again">' + ic("redo") + "</button></summary><ol>" +
             a.qs.map(function (q) { var cl = q.pts == null ? (q.tries ? "no" : "") : Number(q.pts) >= 1 ? "ok" : "half"; return '<li class="' + cl + '"><span>' + esc(q.q_en) + '</span><small>' + (q.tries ? q.tries + " tr" + (q.tries > 1 ? "ies" : "y") : "not answered") + " · " + (q.pts == null ? "0" : q.pts) + " mark · video " + mmss(q.s) + "</small></li>"; }).join("") + "</ol></details>";
@@ -230,7 +251,27 @@
       var set = function (o) { o.p_user = uid; sb.rpc("lq_admin_student_set", o).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Saved.", true); load(); }); };
       $("aV").onclick = function () { set({ p_verified: !s.verified }); };
       $("aB").onclick = function () { if (!s.blocked && !confirm("Block " + s.broker_name + "? They will not be able to open quizzes.")) return; set({ p_blocked: !s.blocked }); };
-      $("aE").onclick = function () { var n = prompt("Name exactly as on the broker account:", s.broker_name); if (n == null) return; var a = prompt("Broker account number:", s.account); if (a == null) return; set({ p_name: n, p_account: a }); };
+      $("aE").onclick = function () {
+        var n = prompt("Name exactly as on the broker account:", s.broker_name); if (n == null) return;
+        var a = prompt("Broker account number:", s.account); if (a == null) return;
+        var br = prompt("Broker name:", s.broker || ""); if (br == null) return;
+        var ph = prompt("WhatsApp number:", s.phone || ""); if (ph == null) return;
+        var bt = prompt("Batch number:", s.batch); if (bt == null) return;
+        set({ p_name: n, p_account: a, p_broker: br, p_phone: ph, p_batch: +bt || null });
+      };
+      var call = function (fn, args, msg) { args.p_user = uid; sb.rpc(fn, args).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast(msg(r.data || {}), true); load(); setTimeout(function () { student(uid); }, 400); }); };
+      $("aC").onclick = function () {
+        if (row.cert) { if (!confirm("Take back certificate " + row.cert + "? Its verify link will stop working.")) return; return call("lq_admin_cert", { p_issue: false }, function () { return "Certificate taken back."; }); }
+        if (!confirm("Issue the Price Action Mastery certificate to " + s.broker_name + " now?")) return;
+        call("lq_admin_cert", { p_issue: true }, function (d) { return "Certificate issued: " + d.cert; });
+      };
+      $("aR").onclick = function () {
+        var t = prompt("Remove " + s.broker_name + " from the course? All quiz records and the certificate will be deleted. This cannot be undone.\n\nType the account number " + s.account + " to confirm:"); if (t == null) return;
+        if (t.trim() !== String(s.account)) return toast("Account number did not match. Nothing removed.");
+        sb.rpc("lq_admin_remove_student", { p_user: uid }).then(function (r) { if (r.error) return toast(QA.err(r.error)); closeDrawer(); toast(s.broker_name + " removed" + (r.data && r.data.login_deleted ? " (login deleted too)." : "."), true); load(); });
+      };
+      $("adDrawerBody").querySelectorAll("[data-ovr]").forEach(function (b) { b.onclick = function () { var v = b.dataset.ovr || null; call("lq_admin_override", { p_code: b.dataset.l, p_result: v }, function () { return v ? "Marked " + v + "." : "Your mark removed."; }); }; });
+      $("adDrawerBody").querySelectorAll("[data-ext]").forEach(function (b) { b.onclick = function () { var h = prompt("Extra time for this student, in hours from now (0 = remove extra time):", "24"); if (h == null) return; call("lq_admin_extend", { p_code: b.dataset.ext, p_hours: +h || 0 }, function (d) { return d.until ? "Open for this student till " + when(d.until) + "." : "Extra time removed."; }); }; });
       if ($("aP")) $("aP").onclick = function () {
         var pw = prompt("New password for " + s.broker_name + " (6+ characters). Send it to the student on WhatsApp:"); if (!pw) return;
         sb.auth.getSession().then(function (ss) {
