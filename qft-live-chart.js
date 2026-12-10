@@ -3391,7 +3391,7 @@
       if (hs.length >= 2 && ls.length >= 2) { var hh = hs[hs.length - 1].p > hs[hs.length - 2].p, hl = ls[ls.length - 1].p > ls[ls.length - 2].p; seq = hh && hl ? 1 : !hh && !hl ? -1 : 0; }
       /* key levels: swing points clustered within 0.5 ATR */
       var pts = SW.filter(function (s) { return s.i > n - 400; }).map(function (s) { return { p: s.p, i: s.i }; }).sort(function (a, b) { return a.p - b.p; }), cl = [];
-      pts.forEach(function (q) { var c = cl[cl.length - 1]; if (c && q.p - c.hiP <= atr * 0.5) { c.sum += q.p; c.t++; c.hiP = q.p; c.last = Math.max(c.last, q.i); } else cl.push({ sum: q.p, t: 1, hiP: q.p, last: q.i }); });
+      pts.forEach(function (q) { var c = cl[cl.length - 1]; if (c && q.p - c.loP <= atr * 0.6) { c.sum += q.p; c.t++; c.last = Math.max(c.last, q.i); } else cl.push({ sum: q.p, t: 1, loP: q.p, last: q.i }); });
       cl.forEach(function (c) { c.p = c.sum / c.t; });
       var R = cl.filter(function (c) { return c.p > px + atr * 0.15; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 3);
       var S = cl.filter(function (c) { return c.p < px - atr * 0.15; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
