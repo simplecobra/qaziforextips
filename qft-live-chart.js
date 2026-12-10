@@ -313,7 +313,7 @@
   var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["linem", "Line with markers"], ["step", "Step line"], ["area", "Area"], ["baseline", "Baseline"], ["columns", "Columns"], ["hilo", "High-low"]];
   function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
-    '<div class="qlc-top">' +
+    '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo.png" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + TFS.filter(function (x) { return QUICK.indexOf(x[0]) >= 0; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") +
         '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="All timeframes"><span>More</span> ▾</button><div class="qlc-tfm" hidden>' +
@@ -1097,7 +1097,7 @@
   function lockChart(on) { chart.applyOptions({ handleScroll: !on, handleScale: !on }); }
   box.addEventListener("pointerdown", function (e) {
     if (e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-cm,.qlc-favb")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg")) return;
     cmClose();
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     var tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
@@ -2732,7 +2732,15 @@
     so.onclose = function () { if (wlWs === so && wlOpen) setTimeout(wlDeriv, 5000); }; }
   var wlDirty = false; setInterval(function () { if (wlDirty && wlOpen && !document.hidden) { wlDirty = false; wlRender(); } }, 1000);
   function wlStart() { clearInterval(wlTimer); if (!wlOpen) { if (wlWs) { var o = wlWs; wlWs = null; try { o.close(); } catch (e) {} } return; } wlCrypto(); wlTimer = setInterval(function () { if (!document.hidden) wlCrypto(); }, 8000); wlDeriv(); }
-  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; store("qlc-wlopen", wlOpen ? "1" : "0"); wlRender(); wlStart(); var b = root.querySelector('[data-act="wl"]'); if (b) b.classList.toggle("on2", wlOpen); }
+  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; store("qlc-wlopen", wlOpen ? "1" : "0"); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
+  /* full-page chart (chart.html): TradingView-style right icon strip; the watchlist panel opens / hides from it */
+  if (root.getAttribute("data-home")) (function () { var rs = document.createElement("div"); rs.className = "qlc-rstrip"; rs.setAttribute("role", "toolbar"); rs.setAttribute("aria-label", "Panels");
+    rs.innerHTML = '<button type="button" data-rs="wl" title="Watchlist (show / hide)" aria-label="Watchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>' +
+      '<button type="button" data-rs="full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>';
+    $(".qlc-body").appendChild(rs);
+    rs.addEventListener("click", function (e) { var b = e.target.closest("[data-rs]"); if (!b) return; if (b.getAttribute("data-rs") === "wl") wlToggle(); else { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen(); } });
+    var st = document.createElement("style"); st.textContent = ".qlc-rstrip{width:40px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-left:1px solid var(--line);background:var(--surface)}.qlc-rstrip button{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}.qlc-rstrip button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-rstrip button.on2{color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}.qlc-rstrip svg{width:20px;height:20px}@media (max-width:760px){.qlc-rstrip{display:none}}";
+    document.head.appendChild(st); setTimeout(function () { var b = rs.querySelector('[data-rs="wl"]'); if (b) b.classList.toggle("on2", wlOpen); }, 0); })();
   function wlSave() { store("qlc-wl", JSON.stringify(WL)); wlRender(); wlStart(); }
   wlp.addEventListener("click", function (e) { var rm = e.target.closest("[data-wlrm]"); if (rm) { e.stopPropagation(); WL = WL.filter(function (x) { return x !== rm.getAttribute("data-wlrm"); }); wlSave(); return; }
     var r = e.target.closest("[data-wls]"); if (r) { choose(r.getAttribute("data-wls")); setTimeout(wlRender, 300); return; }
