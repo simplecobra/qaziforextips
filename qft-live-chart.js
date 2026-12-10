@@ -756,7 +756,15 @@
       withdateranges: true, save_image: true, calendar: false, details: false, hotlist: false, support_host: "https://www.tradingview.com" });
     w.appendChild(inner); w.appendChild(cr); w.appendChild(sc); tvBox.appendChild(w);
   }
+  /* candle cache: the last 400 bars of each symbol/timeframe are kept in this browser, so a returning visitor sees the chart at once while fresh data loads */
+  var cacheKey = null;
+  function cSave() { try { if (!cacheKey || raw.length < 20 || (curSt !== "live" && curSt !== "closed")) return; localStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), off: off, b: raw.slice(-400) }));
+      var ix = JSON.parse(localStorage.getItem("qlc-cidx") || "[]").filter(function (k) { return k !== cacheKey; }); ix.push(cacheKey); while (ix.length > 12) localStorage.removeItem(ix.shift()); localStorage.setItem("qlc-cidx", JSON.stringify(ix)); } catch (e) {} }
+  function cLoad() { try { var c = JSON.parse(localStorage.getItem(cacheKey) || "null"); if (!c || !c.b || c.b.length < 20 || Date.now() - c.t > 5 * 86400000) return;
+      raw = c.b; off = c.off || 0; resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().scrollToRealTime(); quote(); } catch (e) { raw = []; off = 0; } }
+  window.addEventListener("pagehide", cSave); document.addEventListener("visibilitychange", function () { if (document.hidden) cSave(); });
   function load() {
+    cSave(); cacheKey = null;
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
     tabTitle(null);
@@ -771,6 +779,7 @@
     if (typeof CMP !== "undefined" && CMP) setTimeout(cmpLoad, 0);
     if (sym.tv) { tvEmbed(); return Promise.resolve(); }
     tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
+    if (tf[1] >= 60 && !sym.calc) { cacheKey = "qlc-c:" + sym.id + ":" + tf[0] + (sym.gold && !sym.der ? ":" + (tf[1] < 86400 ? "f" : "p") : ""); cLoad(); }
     if (sym.der) { derLoad(my); return Promise.resolve(); }
     if (sym.calc) { dxyLoad(my); return Promise.resolve(); }
     /* gold: intraday on Binance XAUUSDT perpetual (about 40 trades a second, so the price moves like TradingView); daily and up on PAXG (longer history) */
