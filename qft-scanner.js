@@ -1,4 +1,4 @@
-/* QFT SMC Market Scanner: 12 markets x 3 timeframes, read with the same rules as the Live Chart's Chart Analysis panel.
+/* QFT SMC Market Scanner: 29 markets (7 majors, 16 minors, Gold, Silver, US30, NAS100, Bitcoin, Ethereum) x 3 timeframes, read with the same rules as the Live Chart's Chart Analysis panel.
    Data: Deriv public WebSocket (forex, Gold, Silver, US30, NAS100) and Binance (Bitcoin, Ethereum). Educational: no buy/sell signals.
    The analysis functions below (A_ema, A_rma, A_rsi, zones, core) are copied from qft-live-chart.js by build_scanner.py. */
 (function () {
@@ -84,33 +84,62 @@
     }
 
 
-  var MK = [["XAUUSD", "Gold", "d", "frxXAUUSD", 2], ["XAGUSD", "Silver", "d", "frxXAGUSD", 3], ["EURUSD", "Euro", "d", "frxEURUSD", 5], ["GBPUSD", "Pound", "d", "frxGBPUSD", 5],
-    ["USDJPY", "Yen", "d", "frxUSDJPY", 3], ["AUDUSD", "Aussie", "d", "frxAUDUSD", 5], ["USDCAD", "Loonie", "d", "frxUSDCAD", 5], ["GBPJPY", "Pound / Yen", "d", "frxGBPJPY", 3],
-    ["US30", "Dow Jones", "d", "OTC_DJI", 1], ["NAS100", "Nasdaq 100", "d", "OTC_NDX", 1], ["BTCUSD", "Bitcoin", "b", "BTCUSDT", 2], ["ETHUSD", "Ethereum", "b", "ETHUSDT", 2]];
+  /* [symbol, name, feed (d = Deriv, b = Binance), feed symbol, decimals, group: ma majors, mn minors, mi metals & indices, cr crypto] */
+  var MK = [["XAUUSD", "Gold", "d", "frxXAUUSD", 2, "mi"],
+    ["XAGUSD", "Silver", "d", "frxXAGUSD", 3, "mi"],
+    ["EURUSD", "Euro", "d", "frxEURUSD", 5, "ma"],
+    ["GBPUSD", "Pound", "d", "frxGBPUSD", 5, "ma"],
+    ["USDJPY", "Yen", "d", "frxUSDJPY", 3, "ma"],
+    ["USDCHF", "Swiss Franc", "d", "frxUSDCHF", 5, "ma"],
+    ["AUDUSD", "Aussie", "d", "frxAUDUSD", 5, "ma"],
+    ["USDCAD", "Loonie", "d", "frxUSDCAD", 5, "ma"],
+    ["NZDUSD", "Kiwi", "d", "frxNZDUSD", 5, "ma"],
+    ["EURJPY", "Euro / Yen", "d", "frxEURJPY", 3, "mn"],
+    ["GBPJPY", "Pound / Yen", "d", "frxGBPJPY", 3, "mn"],
+    ["EURGBP", "Euro / Pound", "d", "frxEURGBP", 5, "mn"],
+    ["AUDJPY", "Aussie / Yen", "d", "frxAUDJPY", 3, "mn"],
+    ["EURAUD", "Euro / Aussie", "d", "frxEURAUD", 5, "mn"],
+    ["EURCHF", "Euro / Franc", "d", "frxEURCHF", 5, "mn"],
+    ["EURCAD", "Euro / Loonie", "d", "frxEURCAD", 5, "mn"],
+    ["EURNZD", "Euro / Kiwi", "d", "frxEURNZD", 5, "mn"],
+    ["GBPAUD", "Pound / Aussie", "d", "frxGBPAUD", 5, "mn"],
+    ["GBPCAD", "Pound / Loonie", "d", "frxGBPCAD", 5, "mn"],
+    ["GBPCHF", "Pound / Franc", "d", "frxGBPCHF", 5, "mn"],
+    ["GBPNZD", "Pound / Kiwi", "d", "frxGBPNZD", 5, "mn"],
+    ["AUDCAD", "Aussie / Loonie", "d", "frxAUDCAD", 5, "mn"],
+    ["AUDCHF", "Aussie / Franc", "d", "frxAUDCHF", 5, "mn"],
+    ["AUDNZD", "Aussie / Kiwi", "d", "frxAUDNZD", 5, "mn"],
+    ["NZDJPY", "Kiwi / Yen", "d", "frxNZDJPY", 3, "mn"],
+    ["US30", "Dow Jones", "d", "OTC_DJI", 1, "mi"],
+    ["NAS100", "Nasdaq 100", "d", "OTC_NDX", 1, "mi"],
+    ["BTCUSD", "Bitcoin", "b", "BTCUSDT", 2, "cr"],
+    ["ETHUSD", "Ethereum", "b", "ETHUSDT", 2, "cr"]];
   var TF = { "5m": [300, "5m", "5m"], "15m": [900, "15m", "15m"], "1h": [3600, "1h", "1H"], "4h": [14400, "4h", "4H"], "1d": [86400, "1d", "1D"] };
   var PRE = { scalp: ["1h", "15m", "5m"], intra: ["4h", "1h", "15m"], swing: ["1d", "4h", "1h"] };
   var DWS = "wss://api.derivws.com/trading/v1/options/ws/public";
   var root = document.getElementById("scan"); if (!root) return;
   var pre = "intra"; try { var q = /[?&]tf=(scalp|intra|swing)/.exec(location.search); if (q) pre = q[1]; else { var sv = localStorage.getItem("qft-scan-pre"); if (PRE[sv]) pre = sv; } } catch (e) {}
-  var only = false, rows = {}, busy = false, lastT = 0, gen = 0;
+  var only = false, grp = "all", rows = {}, busy = false, lastT = 0, gen = 0;
   var fx = function (v, d) { return isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–"; };
 
   root.innerHTML = '<div class="sc-bar"><div class="sc-seg" role="group" aria-label="Timeframes">' +
     [["scalp", "Scalping · 1H / 15m / 5m"], ["intra", "Intraday · 4H / 1H / 15m"], ["swing", "Swing · 1D / 4H / 1H"]].map(function (p) { return '<button type="button" data-pre="' + p[0] + '">' + p[1] + "</button>"; }).join("") +
+    '</div><div class="sc-seg sc-grp" role="group" aria-label="Markets">' + [["all", "All"], ["ma", "Majors"], ["mn", "Minors"], ["mi", "Gold & indices"], ["cr", "Crypto"]].map(function (g) { return '<button type="button" data-grp="' + g[0] + '"' + (g[0] === "all" ? ' class="on"' : "") + ">" + g[1] + "</button>"; }).join("") +
     '</div><label class="sc-only"><input type="checkbox" id="scOnly"> Setups only</label><button type="button" class="btn sm" id="scRe">↻ Scan now</button><span class="sc-st" id="scSt">Starting…</span></div>' +
     '<div class="tbl sc-wrap"><table class="sc-t"><thead><tr><th>Market</th><th id="h0">4H</th><th id="h1">1H</th><th id="h2">15m</th><th>Structure</th><th>Zone</th><th>Range</th><th>RSI</th><th>Setup</th></tr></thead><tbody id="scB"></tbody></table></div>' +
     '<p class="sc-note">Bias, structure and zones use the same rules as the Chart Analysis panel on our <a href="xauusd-live-chart.html">live chart</a>. Click a market to open its chart with the analysis. Prices: Deriv / Binance (indicative). Educational only: not a buy or sell signal.</p>';
   var tb = document.getElementById("scB");
-  MK.forEach(function (m) { var tr = document.createElement("tr"); tr.id = "r_" + m[0]; tr.innerHTML = '<td class="sc-m"><a href="chart.html?symbol=' + m[0] + '&analysis=1"><b>' + m[0] + "</b><small>" + m[1] + '</small></a><span class="sc-px" id="p_' + m[0] + '">…</span></td><td colspan="8" class="sc-ld">Loading…</td>'; tb.appendChild(tr); });
+  MK.forEach(function (m) { var tr = document.createElement("tr"); tr.id = "r_" + m[0]; tr.setAttribute("data-g", m[5]); tr.innerHTML = '<td class="sc-m"><a href="chart.html?symbol=' + m[0] + '&analysis=1"><b>' + m[0] + "</b><small>" + m[1] + '</small></a><span class="sc-px" id="p_' + m[0] + '">…</span></td><td colspan="8" class="sc-ld">Loading…</td>'; tb.appendChild(tr); });
 
   function deriv(reqs) { /* reqs: [{sym, gran, count}] -> Promise of arrays of candles */
     return new Promise(function (res) { var out = reqs.map(function () { return null; }), left = reqs.length, ws, done = false, sent = 0, inflight = 0;
       var fin = function () { if (done) return; done = true; try { ws.close(); } catch (e) {} res(out); };
       try { ws = new WebSocket(DWS); } catch (e) { return fin(); }
-      var to = setTimeout(fin, 30000);
+      var to = setTimeout(fin, 45000);
       function pump() { while (inflight < 6 && sent < reqs.length) { var r = reqs[sent]; ws.send(JSON.stringify({ ticks_history: r.sym, style: "candles", granularity: r.gran, count: r.count, end: "latest", adjust_start_time: 1, req_id: sent + 1 })); sent++; inflight++; } }
       ws.onopen = pump;
       ws.onmessage = function (e) { var d = JSON.parse(e.data), i = (d.req_id || 1) - 1; inflight--;
+        if (d.error && /RateLimit|TooMany/i.test(d.error.code || "") && !(reqs[i].tries > 2)) { reqs[i].tries = (reqs[i].tries || 0) + 1; inflight++; setTimeout(function () { var r = reqs[i]; ws.send(JSON.stringify({ ticks_history: r.sym, style: "candles", granularity: r.gran, count: r.count, end: "latest", adjust_start_time: 1, req_id: i + 1 })); }, 1500 * reqs[i].tries); return; }
         if (d.candles) out[i] = d.candles.map(function (c) { return { time: +c.epoch, open: +c.open, high: +c.high, low: +c.low, close: +c.close }; });
         if (reqs[i] && reqs[i].cb) reqs[i].cb(out[i]);
         if (--left <= 0) { clearTimeout(to); fin(); } else pump(); };
@@ -154,14 +183,15 @@
       "<td>" + (Mi.seq > 0 ? "HH/HL" : Mi.seq < 0 ? "LH/LL" : "Mixed") + (ev ? '<small>' + ev.k + (ev.d > 0 ? " ▲ " : " ▼ ") + ev.evAgo0 + "</small>" : "") + "</td>" +
       '<td class="' + (a.z ? (a.z.z.d > 0 ? "zd" : "zs") : "") + '">' + zt + "</td><td>" + (Mi.pos < 0.5 ? "Discount" : "Premium") + " <small>" + Math.round(Mi.pos * 100) + "%</small></td><td>" + (Mi.rsi != null && isFinite(Mi.rsi) ? Mi.rsi.toFixed(0) : "–") + "</td>" +
       '<td><span class="sc-s ' + cls + '" title="' + a.why.join(" · ") + '">' + lbl + '</span><small class="sc-dots">' + stars + " " + a.sc + "/5</small></td>";
-    tr.setAttribute("data-sc", a.sc + (a.side !== 0 ? 0.5 : 0)); tr.hidden = only && a.sc < 3; sortRows();
+    tr.setAttribute("data-sc", a.sc + (a.side !== 0 ? 0.5 : 0)); vis(tr); sortRows();
   }
+  function vis(t) { t.hidden = (only && (+t.getAttribute("data-sc") || 0) < 3) || (grp !== "all" && t.getAttribute("data-g") !== grp); }
   function sortRows() { var trs = Array.prototype.slice.call(tb.children); trs.sort(function (x, y) { return (+y.getAttribute("data-sc") || 0) - (+x.getAttribute("data-sc") || 0); }); trs.forEach(function (t) { tb.appendChild(t); }); }
   function st(t) { document.getElementById("scSt").textContent = t; }
   function scan() {
     if (busy) return; busy = true; var my = ++gen, tri = PRE[pre], done = 0;
     ["h0", "h1", "h2"].forEach(function (id, i) { document.getElementById(id).textContent = TF[tri[i]][2]; });
-    st("Scanning 12 markets × 3 timeframes…");
+    st("Scanning " + MK.length + " markets × 3 timeframes…");
     var bars = {}; MK.forEach(function (m) { bars[m[0]] = [null, null, null]; });
     function one(m) { if (my !== gen) return; var a = null; try { a = analyse(m, bars[m[0]], tri); if (a && a.M.ev) a.M.ev.evAgo0 = a.M.evAgo < 1 ? "last candle" : a.M.evAgo === 1 ? "1 bar ago" : a.M.evAgo + " bars ago"; } catch (e) { if (window.console) console.warn("scan", m[0], e); }
       paint(m, a, tri); done++; if (done >= MK.length) { busy = false; lastT = Date.now(); st("Last scan " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " · refreshes every 3 minutes"); } }
@@ -172,8 +202,9 @@
     deriv(dq).then(function (out) { MK.forEach(function (m) { if (m[2] === "d" && bars[m[0]].some(function (x) { return x === null; })) { bars[m[0]] = bars[m[0]].map(function (x) { return x || []; }); one(m); } }); });
   }
   function setPre(p) { pre = p; try { localStorage.setItem("qft-scan-pre", p); } catch (e) {} Array.prototype.forEach.call(root.querySelectorAll("[data-pre]"), function (b) { b.classList.toggle("on", b.getAttribute("data-pre") === p); }); busy = false; scan(); }
-  root.addEventListener("click", function (e) { var b = e.target.closest("[data-pre]"); if (b) setPre(b.getAttribute("data-pre")); if (e.target.id === "scRe") { busy = false; scan(); } });
-  document.getElementById("scOnly").addEventListener("change", function (e) { only = e.target.checked; Array.prototype.forEach.call(tb.children, function (t) { t.hidden = only && (+t.getAttribute("data-sc") || 0) < 3; }); });
+  root.addEventListener("click", function (e) { var g = e.target.closest("[data-grp]"); if (g) { grp = g.getAttribute("data-grp"); Array.prototype.forEach.call(root.querySelectorAll("[data-grp]"), function (x) { x.classList.toggle("on", x === g); }); Array.prototype.forEach.call(tb.children, vis); return; }
+    var b = e.target.closest("[data-pre]"); if (b) setPre(b.getAttribute("data-pre")); if (e.target.id === "scRe") { busy = false; scan(); } });
+  document.getElementById("scOnly").addEventListener("change", function (e) { only = e.target.checked; Array.prototype.forEach.call(tb.children, vis); });
   setInterval(function () { if (!document.hidden && !busy && Date.now() - lastT > 180000) scan(); }, 15000);
   setPre(pre);
 })();
