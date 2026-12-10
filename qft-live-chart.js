@@ -3594,9 +3594,11 @@
     function zoneList(r) { var L0 = [], M = r.M, hl = M ? lab(M.tri[0]) : "";
       function row(z, t, d) { return "<tr><td class=" + (d > 0 ? "s" : "r") + ">" + t + " " + T(d > 0 ? "zD" : "zS") + "</td><td>" + RG(z.bot + off, z.top + off) + ' <small style="opacity:.6">' + (z.tests ? T("tested", { n: z.tests }) : T("fresh")) + "</small></td></tr>"; }
       if (M && M.res[0] && M.tri[0] !== tf[0]) { M.res[0].sz.forEach(function (z) { L0.push(row(z, hl, -1)); }); }
-      r.sz.forEach(function (z) { L0.push(row(z, tf[2], -1)); });
+      var HZ = M && M.res[0] && M.tri[0] !== tf[0] ? M.res[0].dz.concat(M.res[0].sz) : [];
+      function dup(z) { return HZ.some(function (q) { return q.d === z.d && z.bot < q.top && z.top > q.bot; }); }
+      r.sz.forEach(function (z) { if (!dup(z)) L0.push(row(z, tf[2], -1)); });
       L0.push('<tr><td class="p">' + T("price") + "</td><td>" + N(r.px + off) + "</td></tr>");
-      r.dz.forEach(function (z) { L0.push(row(z, tf[2], 1)); });
+      r.dz.forEach(function (z) { if (!dup(z)) L0.push(row(z, tf[2], 1)); });
       if (M && M.res[0] && M.tri[0] !== tf[0]) { M.res[0].dz.forEach(function (z) { L0.push(row(z, hl, 1)); }); }
       return '<table class="qlc-lvt">' + L0.join("") + "</table>"; }
     function paint(msg) {
