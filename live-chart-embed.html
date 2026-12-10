@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://fapi.binance.com" crossorigin>
+<link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
+<link rel="dns-prefetch" href="https://api.derivws.com">
+<script>try{window.__qlcDW=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public")}catch(e){}</script>
 <script>try{var qp=new URLSearchParams(location.search),th=qp.get("theme"),lg=qp.get("lang");if(th==="dark"||th==="light")localStorage.setItem("qft-theme",th);if(lg==="ur"||lg==="en"||lg==="hi")localStorage.setItem("qlc-lang",lg);}catch(e){}try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="logo.png" type="image/png">
@@ -634,6 +638,6 @@ html,body{height:100%;margin:0;background:var(--bg)}
 <body>
 <div id="qlc" data-symbol="XAUUSD"><p style="padding:40px;text-align:center;color:var(--muted)">Loading the live chart…</p></div>
 <script src="lightweight-charts-5.3.0.js" defer></script>
-<script src="qft-live-chart.js?v=39" defer></script>
+<script src="qft-live-chart.min.js?v=40" defer></script>
 </body>
 </html>

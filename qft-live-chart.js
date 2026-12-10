@@ -313,7 +313,7 @@
   var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["linem", "Line with markers"], ["step", "Step line"], ["area", "Area"], ["baseline", "Baseline"], ["columns", "Columns"], ["hilo", "High-low"]];
   function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
-    '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo.png" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
+    '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + TFS.filter(function (x) { return QUICK.indexOf(x[0]) >= 0; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join("") +
         '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="All timeframes"><span>More</span> ▾</button><div class="qlc-tfm" hidden>' +
@@ -787,6 +787,9 @@
   }
   /* ---------- Deriv public feed (forex, metals, indices) ---------- */
   var DWS = "wss://api.derivws.com/trading/v1/options/ws/public", GRAN = [60, 120, 180, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 86400], dBase = [];
+  /* the page opens a Deriv socket in <head> (window.__qlcDW) while the scripts download; the first Deriv chart reuses it, which saves the 1-2 s connect time */
+  function dws() { var w = window.__qlcDW; window.__qlcDW = null; if (w && w.readyState <= 1) { if (w.readyState === 1) setTimeout(function () { if (w.onopen) w.onopen(); }, 0); return w; } return new WebSocket(DWS); }
+  setTimeout(function () { var w = window.__qlcDW; if (w) { window.__qlcDW = null; try { w.close(); } catch (e) {} } }, 20000);
   function derGran() { if (tf[4] || tf[1] > 86400) return 86400; for (var i = GRAN.length - 1; i >= 0; i--) if (GRAN[i] <= tf[1] && tf[1] % GRAN[i] === 0) return GRAN[i]; return 60; }
   function derAgg(list) {
     var out = [];
@@ -798,7 +801,7 @@
   function derFresh() { var b = dBase[dBase.length - 1]; return b && Date.now() / 1000 - b.time < 1800 + derGran(); }
   function derTicks(my) { /* seconds charts on the Deriv feed: build 1s/5s/15s/30s candles from ticks (history pages + live ticks) */
     closeWs(); dBase = []; var sock, got = false, ticks = [], pages = 0, maxPages = { 1: 2, 5: 3, 15: 4, 30: 5 }[tf[1]] || 3;
-    try { sock = ws = new WebSocket(DWS); } catch (e) { return derFail(my); }
+    try { sock = ws = dws(); } catch (e) { return derFail(my); }
     var guard = setTimeout(function () { if (!got && my === gen) derFail(my); }, 12000);
     function hist(end) { sock.send(JSON.stringify({ ticks_history: sym.der, style: "ticks", count: 5000, end: end || "latest", req_id: 10 + pages })); }
     function build() { var out = [];
@@ -832,19 +835,24 @@
     if (tf[1] < 60) return derTicks(my);
     closeWs();
     var g = derGran(), cnt = Math.min(5000, Math.ceil(1100 * (tf[4] ? 31 * tf[4] : tf[1] / g))), got = false, sock;
-    try { sock = ws = new WebSocket(DWS); } catch (e) { return derFail(my); }
+    try { sock = ws = dws(); } catch (e) { return derFail(my); }
     var guard = setTimeout(function () { if (!got && my === gen) derFail(my); }, 12000);
-    sock.onopen = function () { sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: g, count: cnt, end: "latest", adjust_start_time: 1, subscribe: 1, req_id: 1 })); };
+    /* two steps: about 300 bars first so the chart shows fast, then the full history with the live subscription */
+    var quickN = Math.min(cnt, Math.ceil(300 * (tf[4] ? 31 * tf[4] : tf[1] / g)));
+    function full() { sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: g, count: cnt, end: "latest", adjust_start_time: 1, subscribe: 1, req_id: 1 })); }
+    sock.onopen = function () { if (quickN < cnt) sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: g, count: quickN, end: "latest", adjust_start_time: 1, req_id: 0 })); else full(); };
     sock.onmessage = function (e) {
       if (my !== gen) return; var d = JSON.parse(e.data); lastMsg = Date.now();
       if (d.error) { if (!got) { clearTimeout(guard); derFail(my); } return; }
       if (d.msg_type === "candles") {
         got = true; clearTimeout(guard);
         dBase = (d.candles || []).map(function (c) { return { time: +c.epoch, open: +c.open, high: +c.high, low: +c.low, close: +c.close }; });
-        var first = !raw.length; raw = derAgg(dBase); if (!raw.length) return derFail(my);
+        var first = !raw.length, sp = null; try { if (!first) sp = chart.timeScale().scrollPosition(); } catch (e2) {} raw = derAgg(dBase); if (!raw.length) return derFail(my);
         resetScales(); fullData();
+        if (sp != null) try { chart.timeScale().scrollToPosition(sp, false); } catch (e3) {}
+        if (d.req_id === 0) full();
         if (first) { chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime(); }
-        quote(); derCh24(); derPdhl(); status(derFresh() ? "live" : "closed");
+        quote(); if (d.req_id !== 0) { derCh24(); derPdhl(); } status(derFresh() ? "live" : "closed");
       } else if (d.msg_type === "ohlc" && d.ohlc && raw.length) {
         var o = d.ohlc, bt = +o.open_time, nb = { time: bt, open: +o.open, high: +o.high, low: +o.low, close: +o.close }, lb = dBase[dBase.length - 1];
         if (lb && lb.time === bt) dBase[dBase.length - 1] = nb; else if (!lb || bt > lb.time) dBase.push(nb); else return;
@@ -872,7 +880,7 @@
     closeWs(); dBase = []; if (!DXYN) { DXYN = 1; toastMsg("DXY is calculated live from EURUSD, USDJPY, GBPUSD, USDCAD, USDCHF and USDSEK (official ICE weights). It can differ slightly from your broker's DXY."); }
     var g = 60; if (tf[4] || tf[1] >= 604800) g = 86400; else for (var j = GRAN.length - 1; j >= 0; j--) if (GRAN[j] * 5 <= tf[1] && tf[1] % GRAN[j] === 0) { g = GRAN[j]; break; }
     var H = {}, got = 0, done = false, last = {}, sock;
-    try { sock = ws = new WebSocket(DWS); } catch (e) { return dxyFail(my); }
+    try { sock = ws = dws(); } catch (e) { return dxyFail(my); }
     var guard = setTimeout(function () { if (!done && my === gen) dxyFail(my); }, 15000);
     sock.onopen = function () { sekRate().then(function () { if (my !== gen) return; DXYW.forEach(function (w, i) { sock.send(JSON.stringify({ ticks_history: w[0], style: "candles", granularity: g, count: 5000, end: "latest", req_id: i + 1 })); }); }); };
     function build() { var t = {}; DXYW.forEach(function (w) { (H[w[0]] || []).forEach(function (c) { (t[c.epoch] = t[c.epoch] || {})[w[0]] = c; }); });
