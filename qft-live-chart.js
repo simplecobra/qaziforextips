@@ -3333,7 +3333,7 @@
         based: "Based on the last {n} candles of {s} · {tf}", bias: "Overall picture", bu: "Bullish bias", be: "Bearish bias", ne: "Neutral / range", mild: "mild", strong: "strong", votes: "{k} of 5 checks point the same way",
         trend: "Trend (EMA 21 / 50 / 200)", above: "Price is above", below: "Price is below", slopeU: "EMA 50 is rising", slopeD: "EMA 50 is falling", slopeF: "EMA 50 is flat", stack: "EMA 50 is {x} EMA 200", ab: "above", bl: "below", no200: "(not enough bars for EMA 200)",
         struct: "Market structure (SMC)", hhhl: "Higher highs and higher lows (uptrend structure)", lhll: "Lower highs and lower lows (downtrend structure)", mixed: "Mixed swings (no clean structure)",
-        ev: "Last {e} {d} at {p}, {b} candles ago (candle body close).", ev1: "Last {e} {d} at {p}, 1 candle ago (candle body close).", ev0: "Last {e} {d} at {p}, on the latest candle (candle body close).", evNone: "No body-close break of a swing yet in this window.", up: "upward", dn: "downward",
+        ev: "Last {e} {d} at {p}, {b} candles ago (candle body close).", ev1: "Last {e} {d} at {p}, 1 candle ago (candle body close).", ev0: "Last {e} {d} at {p}, on the last closed candle (candle body close).", evNone: "No body-close break of a swing yet in this window.", up: "upward", dn: "downward",
         levels: "Key levels", res: "Resistance", sup: "Support", price: "Price", touch: "{t} touches", touch1: "1 touch", liq: "Liquidity (equal highs / lows)", eqh: "Equal highs near {p}: buy-side liquidity often rests above.", eql: "Equal lows near {p}: sell-side liquidity often rests below.", liqNone: "No clear equal highs or lows nearby.",
         fvg: "Fair value gaps (unfilled)", fvgU: "Bullish FVG below: {a}", fvgD: "Bearish FVG above: {a}", fvgNone: "No unfilled gap near price.",
         mom: "Momentum and volatility", rsi: "RSI(14) = {v}", rsiOb: "overbought zone (above 70)", rsiOs: "oversold zone (below 30)", rsiU: "above 50: buyers have the edge", rsiD: "below 50: sellers have the edge",
@@ -3454,7 +3454,7 @@
         z.bos = evs.some(function (ev) { return ev.d === dir && ev.i >= i && ev.i <= e + 3; });
         var tests = 0, inT = false, broken = false;
         for (k = e + 1; k < n; k++) { var c = B[k], tch;
-          if (dir > 0) { if (c.close < z.bot) { broken = true; break; } tch = c.low <= z.top; } else { if (c.close > z.top) { broken = true; break; } tch = c.high >= z.bot; }
+          if (dir > 0) { if (k < n - 1 && c.close < z.bot) { broken = true; break; } tch = c.low <= z.top; } else { if (k < n - 1 && c.close > z.top) { broken = true; break; } tch = c.high >= z.bot; }
           if (tch && !inT) tests++; inT = tch; }
         if (broken || tests > 2) continue;
         z.tests = tests; out.push(z); i = e; }
@@ -3474,7 +3474,7 @@
         for (j = 1; j <= K; j++) { if (!(H[i] > H[i - j] && H[i] >= H[i + j])) isH = false; if (!(Lw[i] < Lw[i - j] && Lw[i] <= Lw[i + j])) isL = false; }
         if (isH) SW.push({ i: i, p: H[i], h: 1 }); if (isL) SW.push({ i: i, p: Lw[i], h: 0 }); }
       var state = 0, lH = null, lL = null, evs = [], si = 0;
-      for (i = 0; i < n; i++) {
+      for (i = 0; i < n - 1; i++) {
         while (si < SW.length && SW[si].i + K <= i) { if (SW[si].h) lH = { p: SW[si].p, used: false }; else lL = { p: SW[si].p, used: false }; si++; }
         if (lH && !lH.used && C[i] > lH.p) { evs.push({ k: state === -1 ? "CHoCH" : "BOS", d: 1, p: lH.p, i: i }); state = 1; lH.used = true; }
         if (lL && !lL.used && C[i] < lL.p) { evs.push({ k: state === 1 ? "CHoCH" : "BOS", d: -1, p: lL.p, i: i }); state = -1; lL.used = true; }
@@ -3507,7 +3507,7 @@
       v.push(rsi[last] > 55 ? 1 : rsi[last] < 45 ? -1 : 0);
       var sc = v.reduce(function (a, b) { return a + b; }, 0), k = Math.max(v.filter(function (x) { return x > 0; }).length, v.filter(function (x) { return x < 0; }).length);
       var Z = zones(B, atrA, evs);
-      return { n: n, px: px, atr: atr, atrR: atrR, e21: e21[last], e50: e50n, e200: e200 ? e200[last] : null, slope: slope, rsi: rsi[last], seq: seq, ev: evs[evs.length - 1] || null, evAgo: evs.length ? last - evs[evs.length - 1].i : 0,
+      return { n: n, px: px, atr: atr, atrR: atrR, e21: e21[last], e50: e50n, e200: e200 ? e200[last] : null, slope: slope, rsi: rsi[last], seq: seq, ev: evs[evs.length - 1] || null, evAgo: evs.length ? last - 1 - evs[evs.length - 1].i : 0,
         R: R, S: S, eqh: eqh, eql: eql, fU: fU, fD: fD, votes: v, sc: sc, k: k, bias: sc >= 2 ? 1 : sc <= -2 ? -1 : 0, rH: rH, rL: rL, pos: pos,
         dz: Z.filter(function (q) { return q.d > 0 && q.bot < px; }).sort(function (a, b) { return b.top - a.top; }).slice(0, 2),
         sz: Z.filter(function (q) { return q.d < 0 && q.top > px; }).sort(function (a, b) { return a.bot - b.bot; }).slice(0, 2) };
