@@ -106,45 +106,108 @@
     };
   }
 
-  /* ---------- lecture tabs ---------- */
-  function tile(l) {
-    var title = QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en, no = l.stage === "final" ? T("Final Exam · " + l.total + " questions · 3 days", "فائنل امتحان · " + l.total + " سوال · 3 دن") : ({ basic: T("Lecture ", "لیکچر "), advance: T("Advance ", "ایڈوانس "), strategy: T("Strategy ", "سٹریٹیجی ") }[l.stage] || "") + l.ord;
-    var sub = "", cls = "lq-tile", click = false, pass = OV.pass;
-    var res = l.score != null ? n1(l.score) + "/" + l.total : "";
-    var passed = l.score != null && l.score * 100 >= pass * l.total;
-    if (l.state === "open") {
-      click = true; cls += " open";
-      sub = l.submitted_at ? '<b class="' + (passed ? "ok" : "no") + '">' + res + " · " + (passed ? T("Pass", "پاس") : T("Fail", "فیل")) + "</b>" :
-        (l.started ? T("Continue · ", "جاری رکھیں · ") + res : T("Open now", "ابھی کھلا ہے")) + "<small>" + T("Closes ", "بند ہو گا ") + fmtWhen(l.closes_at) + "</small>";
-    } else if (l.state === "upcoming") { cls += " off"; sub = T("Opens ", "کھلے گا ") + fmtWhen(l.opens_at); }
-    else if (l.state === "closed") {
-      cls += " off done"; click = !!l.started;
-      sub = l.started ? '<b class="' + (passed ? "ok" : "no") + '">' + res + " · " + (passed ? T("Pass", "پاس") : T("Fail", "فیل")) + "</b>" : '<b class="no">' + T("Missed (Fail)", "مس ہو گیا (فیل)") + "</b>";
-    } else { cls += " off"; sub = T("Date not set yet", "تاریخ ابھی طے نہیں"); }
-    return '<button type="button" class="' + cls + '"' + (click ? ' data-code="' + esc(l.code) + '"' : " disabled") + '><span class="no">' + esc(no) + '</span><span class="tt">' + esc(title) + '</span><span class="sb">' + sub + "</span></button>";
+  /* ---------- student dashboard ---------- */
+  var RV = [], TICK = null;
+  var SI = {
+    check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    play: '<path d="m7 4 13 8-13 8z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', dot: '<circle cx="12" cy="12" r="3"/>', award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+    shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', yt: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'
+  };
+  function si(n, c) { return '<svg class="lq-ic' + (c ? " " + c : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SI[n] + "</svg>"; }
+  function lname(l) { return l.stage === "final" ? T("Final Exam", "فائنل امتحان") : ({ basic: T("Lecture ", "لیکچر "), advance: T("Advance ", "ایڈوانس "), strategy: T("Strategy ", "سٹریٹیجی ") }[l.stage] || "") + l.ord; }
+  function ltitle(l) { return QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en; }
+  function status(l) {
+    var passed = l.score != null && l.total && l.score * 100 >= OV.pass * l.total;
+    if (l.state === "open") return l.submitted_at ? (passed ? "pass" : "fail") : l.started ? "doing" : "open";
+    if (l.state === "closed") return l.started ? (passed ? "pass" : "fail") : "missed";
+    return l.state === "upcoming" ? "soon" : "unset";
+  }
+  function left(iso) {
+    var ms = new Date(iso) - new Date(); if (ms <= 0) return T("closed", "بند");
+    var h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    return h >= 24 ? Math.floor(h / 24) + T("d ", " دن ") + (h % 24) + T("h", " گھنٹے") : h + T("h ", " گھنٹے ") + m + T("m", " منٹ");
+  }
+  function ring(pct, size, label, sub) {
+    var r = 42, c = 2 * Math.PI * r, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+    return '<div class="lq-ring" style="width:' + size + "px;height:" + size + 'px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="' + r + '" class="tr"/><circle cx="50" cy="50" r="' + r + '" class="fg" stroke-dasharray="' + c + '" stroke-dashoffset="' + off + '"/></svg><div><b>' + label + "</b>" + (sub ? "<small>" + sub + "</small>" : "") + "</div></div>";
+  }
+  function node(l) {
+    var st = status(l), rv = RV.filter(function (x) { return x.code === l.code; })[0];
+    var icon = { pass: "check", fail: "x", missed: "x", open: "play", doing: "play", soon: "lock", unset: "lock" }[st];
+    var lab = { pass: T("Passed", "پاس"), fail: T("Failed", "فیل"), missed: T("Missed", "مس"), open: T("Open now", "ابھی کھلا ہے"), doing: T("In progress", "جاری ہے"), soon: T("Upcoming", "آنے والا"), unset: T("Not scheduled", "تاریخ طے نہیں") }[st];
+    var meta = "";
+    if (st === "pass" || st === "fail") meta = '<span class="lq-sc">' + n1(l.score) + "<small>/" + l.total + "</small></span>" + (rv ? '<span class="lq-ft">' + si("bolt") + Math.round(100 * rv.first_try / rv.total) + "% " + T("first try", "پہلی کوشش") + "</span>" : "");
+    else if (st === "open" || st === "doing") meta = '<span class="lq-cd" data-close="' + esc(l.closes_at) + '">' + si("clock") + left(l.closes_at) + "</span>";
+    else if (st === "soon") meta = '<span class="lq-when">' + si("cal") + fmtWhen(l.opens_at) + "</span>";
+    else if (st === "missed") meta = '<span class="lq-when">' + T("Counts as fail", "فیل گنا جائے گا") + "</span>";
+    var click = st === "open" || st === "doing" || ((st === "pass" || st === "fail") && l.started);
+    var bar = (st === "pass" || st === "fail") && l.total ? '<span class="lq-mbar"><i style="width:' + Math.round(100 * l.score / l.total) + '%"></i></span>' : "";
+    return '<button type="button" class="lq-node ' + st + '"' + (click ? ' data-code="' + esc(l.code) + '"' : " disabled") + '><span class="lq-dot">' + si(icon) + '</span><span class="lq-nb"><span class="lq-nt"><em>' + esc(lname(l)) + '</em><span class="lq-tag ' + st + '">' + lab + "</span></span><b>" + esc(ltitle(l)) + "</b>" + bar + '<span class="lq-nm">' + meta + "</span></span></button>";
   }
   function homeView() {
-    var L = OV.lectures || [], basic = L.filter(function (l) { return l.stage === "basic"; }), adv = L.filter(function (l) { return l.stage === "advance"; }),
-      strat = L.filter(function (l) { return l.stage === "strategy"; }), fin = L.filter(function (l) { return l.stage === "final"; });
-    var fails = basic.filter(function (l) { return l.state === "closed" && (!l.started || l.score * 100 < OV.pass * l.total); }).length;
-    root.innerHTML = '<div class="ac-card lq-me"><div class="ac-head"><div><h2>' + esc(OV.name) + '</h2><p class="ac-muted">' + T("Batch ", "بیچ ") + OV.batch + " · " + T("Account ", "اکاؤنٹ ") + esc(OV.account) + (OV.broker ? " · " + esc(OV.broker) : "") +
-      (OV.verified ? ' · <span class="lq-ok">✓ ' + T("Verified", "تصدیق شدہ") + "</span>" : "") + '</p></div><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + "</button></div>" +
-      '<details class="lq-rules"><summary>' + T("How the lecture quiz works", "لیکچر کوئز کیسے کام کرتا ہے") + "</summary><ul>" +
-      "<li>" + T("Each lecture's quiz opens on its day and stays open for 48 hours. Only the open lecture can be clicked.", "ہر لیکچر کا کوئز اسی دن کھلتا ہے اور 48 گھنٹے کھلا رہتا ہے۔ صرف کھلا ہوا لیکچر کلک ہوتا ہے۔") + "</li>" +
-      "<li>" + T("You get 20 random questions (every student gets different ones). 1 mark each, total 20.", "آپ کو 20 رینڈم سوال ملتے ہیں (ہر سٹوڈنٹ کے الگ)۔ ہر سوال 1 نمبر، کل 20 نمبر۔") + "</li>" +
-      "<li>" + T("Wrong answer? We show where the answer is in the video (a 2-minute window). Watch that part and try again: right on the 1st or 2nd try = full mark, 3rd try = half mark, 4th try = 0.", "غلط جواب؟ ہم بتاتے ہیں کہ جواب ویڈیو میں کہاں ہے (2 منٹ کا حصہ)۔ وہ حصہ دیکھ کر دوبارہ کوشش کریں: پہلی یا دوسری کوشش میں درست = پورا نمبر، تیسری میں = آدھا نمبر، چوتھی میں = 0۔") + "</li>" +
-      "<li>" + T("Final Exam: at least 100 random questions from the course, open for 3 days; pass it to get your certificate.", "فائنل امتحان: کورس میں سے کم از کم 100 رینڈم سوال، 3 دن کے لیے کھلا؛ پاس کرنے پر سرٹیفکیٹ ملے گا۔") + "</li>" +
-      "<li>" + T("Pass = 10 out of 20. A missed quiz counts as fail. Two failed basic quizzes = no admission to the Advance course.", "پاس = 20 میں سے 10۔ مس ہونے والا کوئز فیل گنا جائے گا۔ بیسک کے 2 کوئز فیل = ایڈوانس کورس میں داخلہ نہیں۔") + "</li>" +
-      "<li>" + T("No time limit. When done, press Submit to Teacher, then share your result on WhatsApp.", "کوئی ٹائم لمٹ نہیں۔ مکمل کر کے سبمٹ ٹو ٹیچر دبائیں، پھر اپنا رزلٹ واٹس ایپ پر شیئر کریں۔") + "</li></ul></details>" +
-      (fails ? '<p class="lq-warn">' + T("Failed / missed basic quizzes: ", "بیسک کے فیل / مس کوئز: ") + fails + " / " + 2 + (fails >= 2 ? " — " + T("not eligible for Advance", "ایڈوانس کے لیے اہل نہیں") : "") + "</p>" : "") + "</div>" +
-      '<div class="ac-card"><h2>' + T("Price Action Basic", "پرائس ایکشن بیسک") + '</h2><div class="lq-grid">' + basic.map(tile).join("") + "</div></div>" +
-      '<div class="ac-card"><h2>' + T("Price Action Advance", "پرائس ایکشن ایڈوانس") + '</h2><div class="lq-grid">' + adv.map(tile).join("") + "</div></div>" +
-      (strat.length ? '<div class="ac-card"><h2>' + T("Profitable Strategies", "پرافٹ ایبل سٹریٹیجیز") + '</h2><div class="lq-grid">' + strat.map(tile).join("") + "</div></div>" : "") +
-      (fin.length ? '<div class="ac-card lq-final"><h2>🎓 ' + T("Final Exam & Certificate", "فائنل امتحان اور سرٹیفکیٹ") + '</h2><p class="ac-muted">' + T("At least 100 random questions from the course, open for 3 days. Pass with 50% or more to get your free PAM certificate with your name and a verify link.", "کورس میں سے کم از کم 100 رینڈم سوال، 3 دن کے لیے کھلا۔ 50% یا زیادہ نمبر لیں اور اپنے نام کا فری پی اے ایم سرٹیفکیٹ حاصل کریں، ویریفائی لنک کے ساتھ۔") + "</p>" +
-        (OV.cert ? '<a class="btn gold" href="academy-certificate.html?id=' + esc(OV.cert) + '">🎓 ' + T("Open my certificate", "میرا سرٹیفکیٹ کھولیں") + "</a>" : "") + '<div class="lq-grid">' + fin.map(tile).join("") + "</div></div>" : "");
-    $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
-    root.querySelectorAll(".lq-tile[data-code]").forEach(function (b) { b.onclick = function () { openQuiz(b.dataset.code); }; });
-    if (OV.blocked) root.insertAdjacentHTML("afterbegin", '<div class="ac-msg no">' + T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔") + "</div>");
+    var L = OV.lectures || [], now = new Date(), name = OV.name || "";
+    var groups = [["basic", T("Price Action Basic", "پرائس ایکشن بیسک")], ["advance", T("Price Action Advance", "پرائس ایکشن ایڈوانس")], ["strategy", T("Profitable Strategies", "پرافٹ ایبل سٹریٹیجیز")]];
+    var quiz = L.filter(function (l) { return l.stage !== "final"; }), fin = L.filter(function (l) { return l.stage === "final"; })[0];
+    var done = quiz.filter(function (l) { var s = status(l); return s === "pass" || s === "fail"; }), passed = done.filter(function (l) { return status(l) === "pass"; });
+    var missed = quiz.filter(function (l) { return status(l) === "missed"; });
+    var avg = done.length ? Math.round(done.reduce(function (a, l) { return a + 100 * l.score / l.total; }, 0) / done.length) : null;
+    var ft = 0, ftn = 0; RV.forEach(function (x) { if (x.submitted_at && x.stage !== "final") { ft += x.first_try; ftn += x.total; } });
+    var bfails = L.filter(function (l) { return l.stage === "basic" && (status(l) === "fail" || status(l) === "missed"); }).length;
+    var elig = bfails >= 2 ? "no" : bfails === 1 ? "warn" : "ok";
+    var prog = quiz.length ? Math.round(100 * (done.length + missed.length) / quiz.length) : 0;
+    var openL = L.filter(function (l) { var s = status(l); return s === "open" || s === "doing"; }), nextL = L.filter(function (l) { return status(l) === "soon"; }).sort(function (a, b) { return new Date(a.opens_at) - new Date(b.opens_at); })[0];
+    var hero =
+      '<div class="lq-hero"><div class="lq-hl"><span class="lq-av">' + esc(name.split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase()) + '</span><div><p class="lq-kick">' + T("Price Action Mastery · Batch ", "پرائس ایکشن ماسٹری · بیچ ") + OV.batch + "</p><h2>" +
+      T("Assalam o Alaikum, ", "السلام علیکم، ") + esc(name) + (OV.verified ? ' <span class="lq-vf" title="' + T("Verified by teacher", "ٹیچر سے تصدیق شدہ") + '">' + si("check") + "</span>" : "") + '</h2><p class="lq-hm" dir="ltr">' + esc(OV.account) + (OV.broker ? " · " + esc(OV.broker) : "") + "</p></div></div>" +
+      '<div class="lq-hr">' + ring(prog, 112, prog + "%", T("course done", "کورس مکمل")) + '<button class="lq-out" type="button" id="lqOut" title="' + T("Log out", "لاگ آؤٹ") + '">' + si("out") + "</button></div></div>";
+    var stats = '<div class="lq-stats">' +
+      '<div class="lq-st"><span class="i">' + si("book") + "</span><p>" + T("Quizzes done", "مکمل کوئز") + "</p><b>" + done.length + "<small>/" + quiz.length + "</small></b><span class=\"s\">" + passed.length + T(" passed", " پاس") + "</span></div>" +
+      '<div class="lq-st"><span class="i">' + si("target") + "</span><p>" + T("Average score", "اوسط نمبر") + "</p><b>" + (avg == null ? "—" : avg + "%") + '</b><span class="s">' + T("pass mark ", "پاس مارک ") + OV.pass + "%</span></div>" +
+      '<div class="lq-st"><span class="i">' + si("bolt") + "</span><p>" + T("Right on first try", "پہلی کوشش میں درست") + "</p><b>" + (ftn ? Math.round(100 * ft / ftn) + "%" : "—") + '</b><span class="s">' + (ftn ? ft + "/" + ftn + T(" questions", " سوال") : T("after your first quiz", "پہلے کوئز کے بعد")) + "</span></div>" +
+      '<div class="lq-st ' + elig + '"><span class="i">' + si("shield") + "</span><p>" + T("Advance admission", "ایڈوانس میں داخلہ") + "</p><b>" + { ok: T("On track", "ٹھیک جا رہے ہیں"), warn: T("At risk", "خطرہ"), no: T("Not eligible", "اہل نہیں") }[elig] + '</b><span class="s">' + bfails + "/2 " + T("basic fails used", "بیسک فیل") + "</span></div></div>";
+    var act;
+    if (openL.length) {
+      var o = openL[0], doing = status(o) === "doing";
+      act = '<div class="lq-act on"><div><p class="lq-kick">' + (doing ? T("Continue your quiz", "اپنا کوئز جاری رکھیں") : T("Open now", "ابھی کھلا ہے")) + " · " + esc(lname(o)) + "</p><h3>" + esc(ltitle(o)) + '</h3><p class="lq-am">' + si("clock") + T("Closes in ", "بند ہونے میں ") + '<b class="lq-cd" data-close="' + esc(o.closes_at) + '">' + left(o.closes_at) + "</b> · " + o.total + T(" questions · no time limit", " سوال · کوئی ٹائم لمٹ نہیں") + "</p></div>" +
+        '<div class="lq-ab"><a class="lq-ghost" href="https://youtu.be/' + esc(o.video) + '" target="_blank" rel="noopener">' + si("yt") + T("Watch lecture", "لیکچر دیکھیں") + '</a><button class="lq-go sm" type="button" data-code="' + esc(o.code) + '">' + si("play") + (doing ? T("Continue", "جاری رکھیں") : T("Start quiz", "کوئز شروع کریں")) + "</button></div></div>";
+    } else if (nextL) {
+      act = '<div class="lq-act"><div><p class="lq-kick">' + T("Next quiz", "اگلا کوئز") + " · " + esc(lname(nextL)) + "</p><h3>" + esc(ltitle(nextL)) + '</h3><p class="lq-am">' + si("cal") + T("Opens ", "کھلے گا ") + "<b>" + fmtWhen(nextL.opens_at) + "</b> · " + T("watch the lecture before it opens", "کھلنے سے پہلے لیکچر دیکھ لیں") + "</p></div>" +
+        '<div class="lq-ab"><a class="lq-ghost" href="https://youtu.be/' + esc(nextL.video) + '" target="_blank" rel="noopener">' + si("yt") + T("Watch lecture", "لیکچر دیکھیں") + "</a></div></div>";
+    } else act = '<div class="lq-act"><div><p class="lq-kick">' + T("All caught up", "سب مکمل") + "</p><h3>" + T("No quiz is open right now", "ابھی کوئی کوئز کھلا نہیں") + '</h3><p class="lq-am">' + T("Your teacher will open the next quiz on its lecture day.", "اگلا کوئز لیکچر والے دن کھلے گا۔") + "</p></div></div>";
+    var path = groups.map(function (g) {
+      var ls = L.filter(function (l) { return l.stage === g[0]; }); if (!ls.length) return "";
+      var d = ls.filter(function (l) { var s = status(l); return s === "pass" || s === "fail" || s === "missed"; }).length;
+      var any = ls.some(function (l) { return status(l) !== "unset"; });
+      return '<details class="lq-card lq-grp"' + (any ? " open" : "") + '><summary class="lq-ch"><h3>' + g[1] + '</h3><span class="lq-cp">' + (any ? "" : '<span class="lq-mut">' + T("dates not set yet", "تاریخیں ابھی طے نہیں") + "</span>") + '<span class="lq-pb"><i style="width:' + Math.round(100 * d / ls.length) + '%"></i></span>' + d + "/" + ls.length + '<span class="lq-chev">▾</span></span></summary><div class="lq-path">' + ls.map(node).join("") + "</div></details>";
+    }).join("");
+    var finHtml = "";
+    if (fin) {
+      var fs = status(fin), fpct = fin.score != null && fin.total ? Math.round(100 * fin.score / fin.total) : null;
+      finHtml = '<div class="lq-fin' + (OV.cert ? " won" : "") + '"><div class="lq-fi">' + si("award") + "</div><div class=\"lq-fb\"><p class=\"lq-kick\">" + T("Final Exam & Certificate", "فائنل امتحان اور سرٹیفکیٹ") + "</p><h3>" +
+        (OV.cert ? T("Congratulations, you are a PAM graduate!", "مبارک ہو، آپ پی اے ایم گریجویٹ ہیں!") : T("Earn your Price Action Mastery certificate", "اپنا پرائس ایکشن ماسٹری سرٹیفکیٹ حاصل کریں")) + "</h3><p>" +
+        (OV.cert ? T("Your certificate has your name and a link anyone can use to verify it.", "آپ کے سرٹیفکیٹ پر آپ کا نام اور ویریفائی لنک ہے۔") : T("At least 100 random questions from the 7 weekly live sessions, open for 3 days. Score 50% or more to get your free certificate.", "7 ویکلی لائیو سیشنز میں سے کم از کم 100 رینڈم سوال، 3 دن کے لیے کھلا۔ 50% یا زیادہ نمبر لیں اور فری سرٹیفکیٹ حاصل کریں۔")) + "</p>" +
+        '<p class="lq-am">' + (fs === "open" || fs === "doing" ? si("clock") + T("Open now · closes in ", "ابھی کھلا ہے · بند ہونے میں ") + '<b class="lq-cd" data-close="' + esc(fin.closes_at) + '">' + left(fin.closes_at) + "</b>" : fs === "soon" ? si("cal") + T("Opens ", "کھلے گا ") + "<b>" + fmtWhen(fin.opens_at) + "</b>" : fpct != null ? T("Your score: ", "آپ کے نمبر: ") + "<b>" + fpct + "%</b>" : fs === "missed" ? T("Missed", "مس ہو گیا") : si("lock") + T("Opens at the end of the course", "کورس کے آخر میں کھلے گا")) + "</p></div><div class=\"lq-ab\">" +
+        (OV.cert ? '<a class="lq-go sm" href="academy-certificate.html?id=' + esc(OV.cert) + '">' + si("award") + T("Open my certificate", "میرا سرٹیفکیٹ کھولیں") + "</a>" : fs === "open" || fs === "doing" ? '<button class="lq-go sm" type="button" data-code="' + esc(fin.code) + '">' + si("play") + (fs === "doing" ? T("Continue exam", "امتحان جاری رکھیں") : T("Start final exam", "فائنل امتحان شروع کریں")) + "</button>" : "") + "</div></div>";
+    }
+    var res = RV.filter(function (x) { return x.submitted_at; }), revise = [];
+    RV.forEach(function (x) { (x.revise || []).forEach(function (q) { revise.push({ l: x, q: q }); }); });
+    var report = res.length ? '<div class="lq-card"><div class="lq-ch"><h3>' + T("My results", "میرے رزلٹ") + '</h3></div><div class="lq-tw"><table class="lq-tb"><thead><tr><th>' + T("Quiz", "کوئز") + "</th><th>" + T("Marks", "نمبر") + "</th><th>" + T("First try", "پہلی کوشش") + "</th><th>" + T("Extra tries", "اضافی کوششیں") + "</th><th>" + T("Submitted", "جمع کروایا") + "</th><th>" + T("Result", "رزلٹ") + "</th></tr></thead><tbody>" +
+      res.map(function (x) { var p = x.total ? Math.round(100 * x.score / x.total) : 0, ok = p >= OV.pass; return "<tr><td><b>" + esc(lname(x)) + "</b><small>" + esc(ltitle(x)) + '</small></td><td class="n">' + n1(x.score) + "/" + x.total + '</td><td class="n">' + x.first_try + "/" + x.total + '</td><td class="n">' + x.retries + "</td><td>" + fmtWhen(x.submitted_at) + '</td><td><span class="lq-tag ' + (ok ? "pass" : "fail") + '">' + (ok ? T("Pass", "پاس") : T("Fail", "فیل")) + " · " + p + "%</span></td></tr>"; }).join("") + "</tbody></table></div></div>" : "";
+    var rev = revise.length ? '<div class="lq-card"><div class="lq-ch"><h3>' + T("Revise these parts", "یہ حصے دوبارہ دیکھیں") + '</h3><span class="lq-mut">' + revise.length + T(" questions you missed on the first try", " سوال جو پہلی کوشش میں غلط ہوئے") + '</span></div><div class="lq-rev">' +
+      revise.slice(0, 40).map(function (r) { return '<a class="lq-rv" href="https://youtu.be/' + esc(r.q.v) + "?t=" + r.q.s + '" target="_blank" rel="noopener"><span class="lq-rt" dir="ltr">' + mmss(r.q.s) + '</span><span><b>' + esc(QA.lang() === "ur" ? r.q.q_ur : r.q.q_en) + "</b><small>" + esc(lname(r.l)) + " · " + (r.q.tries ? T("tries: ", "کوششیں: ") + r.q.tries : T("not answered", "جواب نہیں دیا")) + "</small></span>" + si("yt") + "</a>"; }).join("") + "</div></div>" : "";
+    var rules = '<details class="lq-card lq-rules"><summary>' + si("info") + T("How the lecture quizzes work", "لیکچر کوئز کیسے کام کرتے ہیں") + "</summary><ul>" +
+      "<li>" + T("Each lecture's quiz opens on its day and stays open for 48 hours.", "ہر لیکچر کا کوئز اسی دن کھلتا ہے اور 48 گھنٹے کھلا رہتا ہے۔") + "</li>" +
+      "<li>" + T("You get 20 random questions (every student gets different ones). 1 mark each.", "آپ کو 20 رینڈم سوال ملتے ہیں (ہر سٹوڈنٹ کے الگ)۔ ہر سوال 1 نمبر۔") + "</li>" +
+      "<li>" + T("Wrong answer? We show where it is in the video. Right on the 1st or 2nd try = full mark, 3rd try = half, 4th = 0.", "غلط جواب؟ ہم بتاتے ہیں کہ ویڈیو میں کہاں ہے۔ پہلی یا دوسری کوشش میں درست = پورا نمبر، تیسری میں آدھا، چوتھی میں 0۔") + "</li>" +
+      "<li>" + T("Pass = 50%. A missed quiz counts as fail. Two failed basic quizzes = no admission to Advance.", "پاس = 50%۔ مس ہونے والا کوئز فیل گنا جائے گا۔ بیسک کے 2 کوئز فیل = ایڈوانس میں داخلہ نہیں۔") + "</li>" +
+      "<li>" + T("Final Exam: 100 random questions, 3 days. Pass it to get your certificate.", "فائنل امتحان: 100 رینڈم سوال، 3 دن۔ پاس کرنے پر سرٹیفکیٹ۔") + "</li></ul></details>";
+    root.innerHTML = '<div class="lq-dash">' + (OV.blocked ? '<div class="ac-msg no">' + T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔") + "</div>" : "") +
+      hero + stats + act + '<div class="lq-cols"><div>' + path + "</div><aside>" + finHtml + rev + "</aside></div>" + report + rules + "</div>";
+    $("lqOut").onclick = function () { if (confirm(T("Log out?", "لاگ آؤٹ کریں؟"))) sb.auth.signOut().then(load); };
+    root.querySelectorAll("[data-code]").forEach(function (b) { b.onclick = function () { openQuiz(b.dataset.code); }; });
+    clearInterval(TICK); TICK = setInterval(function () { var els = root.querySelectorAll(".lq-cd[data-close]"); if (!els.length) return clearInterval(TICK); els.forEach(function (e) { var t = e.querySelector("svg"); e.innerHTML = (t ? t.outerHTML : "") + left(e.dataset.close); }); }, 30000);
   }
 
   /* ---------- quiz ---------- */
@@ -221,9 +284,9 @@
   function load() {
     sb.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return authView();
-      sb.rpc("lq_overview").then(function (r) {
-        if (r.error) { root.innerHTML = '<div class="ac-card"><div class="ac-msg no">' + esc(err(r.error)) + "</div></div>"; return; }
-        OV = r.data; if (!OV.joined) return joinView(); homeView();
+      Promise.all([sb.rpc("lq_overview"), sb.rpc("lq_my_review")]).then(function (rr) {
+        var r = rr[0]; if (r.error) { root.innerHTML = '<div class="ac-card"><div class="ac-msg no">' + esc(err(r.error)) + "</div></div>"; return; }
+        OV = r.data; RV = (rr[1] && rr[1].data) || []; if (!OV.joined) return joinView(); homeView();
       });
     });
   }
