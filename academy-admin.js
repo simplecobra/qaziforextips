@@ -1,142 +1,257 @@
-/* QFT Academy: teacher's admin panel for PAM lecture quizzes. Needs academy-core.js (window.QA). Dec 2026 */
+/* QFT Academy: teacher's admin panel for PAM lecture quizzes (v3 design). Needs academy-core.js (window.QA). Dec 2026 */
 (function () {
   var sb = QA.sb, esc = QA.esc, $ = function (id) { return document.getElementById(id); };
   var FN = "https://ndnusskcokveqemgtlml.supabase.co/functions/v1/pam-auth";
-  var root = $("adApp"), D = null, BATCH = null, FILTER = "", SEL = null;
-  try { BATCH = +localStorage.getItem("lq-admin-batch") || null; } catch (e) {}
-
+  var root = $("adApp"), D = null, BATCH = null, FILTER = "", CHIP = "all", TAB = "students", SEL = null, RPT = null, EMAIL = "";
+  try { BATCH = +localStorage.getItem("lq-admin-batch") || null; TAB = localStorage.getItem("lq-admin-tab") || "students"; } catch (e) {}
+  var STAGES = [["basic", "Price Action Basic", "L"], ["advance", "Price Action Advance", "A"], ["strategy", "Profitable Strategies", "S"], ["final", "Final Exam", "F"]];
+  var IC = {
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>', chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>', award: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', bar: '<path d="M12 20V10M18 20V4M6 20v-4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    play: '<path d="m6 4 14 8-14 8z"/>', wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>', redo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'
+  };
+  function ic(n, c) { return '<svg class="ad-i' + (c ? " " + c : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + "</svg>"; }
   function n1(x) { x = Number(x) || 0; return Math.round(x * 10) / 10; }
   function mmss(s) { s = s | 0; return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-  function when(iso) { if (!iso) return "—"; var d = new Date(iso); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
+  function when(iso) { if (!iso) return "—"; var d = new Date(iso); return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); }
   function local(iso) { if (!iso) return ""; var d = new Date(iso), p = function (n) { return String(n).padStart(2, "0"); }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "T" + p(d.getHours()) + ":" + p(d.getMinutes()); }
-  function note(t, ok) { var m = $("adMsg"); m.hidden = false; m.className = "ac-msg " + (ok ? "ok" : "no"); m.textContent = t; clearTimeout(note.t); note.t = setTimeout(function () { m.hidden = true; }, 5000); }
   function lecName(l) { return l.stage === "final" ? "FINAL" : ({ basic: "L", advance: "A", strategy: "S" }[l.stage] || "") + l.ord; }
+  function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+  function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 360; return h; }
+  function toast(t, ok) {
+    var el = document.createElement("div"); el.className = "ad-toast " + (ok ? "ok" : "no"); el.setAttribute("role", "status"); el.textContent = t;
+    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add("on"); });
+    setTimeout(function () { el.classList.remove("on"); setTimeout(function () { el.remove(); }, 300); }, 4200);
+  }
+  function busy(on) { root.classList.toggle("ad-busy", !!on); }
 
+  /* ---------- gate ---------- */
+  function shell(inner) { root.innerHTML = '<div class="adm">' + inner + "</div>"; }
+  function gateCard(title, text, btn) {
+    shell('<div class="ad-gate"><img src="/logo.png" alt="Qazi Forex Tips" width="72" height="72"><p class="ad-kicker">QFT Academy</p><h1>' + title + "</h1><p>" + text + "</p>" + (btn || "") + "</div>");
+  }
   function gate() {
     sb.auth.getSession().then(function (s) {
-      if (!s.data || !s.data.session) { root.innerHTML = '<div class="ac-card"><h2>Teacher panel</h2><p>Please <a href="academy.html?next=/academy-admin.html">log in</a> with your teacher account.</p></div>'; return; }
+      if (!s.data || !s.data.session) return gateCard("Teacher Panel", "Sign in with your teacher account to see students, marks, schedules and reports.", '<a class="ad-btn pri lg" href="academy.html?next=/academy-admin.html">Sign in</a>');
+      EMAIL = (s.data.session.user && s.data.session.user.email) || "";
       sb.rpc("lq_is_admin").then(function (r) {
-        if (r.data !== true) { root.innerHTML = '<div class="ac-card"><h2>Teacher panel</h2><div class="ac-msg no">This account is not a teacher account.</div></div>'; return; }
+        if (r.data !== true) return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This account does not have teacher access.", '<button class="ad-btn" type="button" id="adOut0">' + ic("out") + "Sign out</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
         load();
       });
     });
   }
   function load() {
+    busy(true);
     sb.rpc("lq_admin_students", { p_batch: BATCH || 0 }).then(function (r) {
-      if (r.error) return note(QA.err(r.error));
+      busy(false);
+      if (r.error) return toast(QA.err(r.error));
       D = r.data;
       if (!BATCH) { var bs = (D.batches || []).filter(Boolean).sort(function (a, b) { return b - a; }); if (bs.length) { BATCH = bs[0]; return load(); } }
       render();
     });
   }
-  function cell(c, l) {
-    if (!c) return "<td></td>";
-    var t = { pass: n1(c.score) + "", fail: n1(c.score) + "", working: n1(c.score) + "…", missed: "✗", pending: "·", none: "" }[c.st];
-    return '<td class="c ' + c.st + '" title="' + esc(lecName(l) + " " + l.title_en + ": " + c.st) + '">' + t + "</td>";
+
+  /* ---------- numbers for the top cards ---------- */
+  function kpis() {
+    var S = D.students || [], tot = 0, n = 0, pass = 0, sub = 0;
+    S.forEach(function (s) { Object.keys(s.cells || {}).forEach(function (k) { var c = s.cells[k]; if ((c.st === "pass" || c.st === "fail") && c.total) { tot += 100 * c.score / c.total; n++; sub++; if (c.st === "pass") pass++; } }); });
+    return { students: S.length, verified: S.filter(function (s) { return s.verified; }).length, avg: n ? Math.round(tot / n) : null,
+      passRate: sub ? Math.round(100 * pass / sub) : null, eligible: S.filter(function (s) { return s.eligible; }).length, certs: S.filter(function (s) { return s.cert; }).length };
   }
+  function kcard(icn, label, val, sub, tone) { return '<div class="ad-kpi ' + (tone || "") + '"><span class="ad-kic">' + ic(icn) + '</span><div><p class="ad-kl">' + label + '</p><p class="ad-kv">' + val + "</p>" + (sub ? '<p class="ad-ks">' + sub + "</p>" : "") + "</div></div>"; }
+
+  /* ---------- main ---------- */
   function render() {
-    var L = D.lectures || [], S = (D.students || []).filter(function (s) { var f = FILTER.toLowerCase(); return !f || (s.name + " " + s.account + " " + (s.phone || "") + " " + (s.email || "")).toLowerCase().indexOf(f) >= 0; });
-    var openL = L.filter(function (l) { return l.opens_at && new Date(l.opens_at) <= new Date() && new Date(l.closes_at) > new Date(); });
-    var notDone = openL.length ? (D.students || []).filter(function (s) { var c = s.cells && s.cells[openL[0].code]; return c && (c.st === "pending" || c.st === "working"); }) : [];
-    var bs = (D.batches || []).filter(Boolean).sort(function (a, b) { return b - a; });
-    root.innerHTML =
-      '<div class="ac-card"><div class="ac-head"><h2>Teacher panel · PAM lecture quizzes</h2><div class="ad-row">' +
-      '<label>Batch <select id="adBatch">' + bs.map(function (b) { return "<option" + (b === BATCH ? " selected" : "") + ">" + b + "</option>"; }).join("") + "</select></label>" +
-      '<button class="btn sm" type="button" id="adNewBatch">+ New batch code</button></div></div>' +
-      '<p class="ac-muted">Batch code: <b dir="ltr">' + esc((D.codes || []).join(", ") || "—") + "</b> · Students: <b>" + (D.students || []).length + "</b> · Pass mark: " + D.pass + "% · " + D.max_fails + " failed/missed basic quizzes = not eligible for Advance.</p>" +
-      (openL.length ? '<p class="ad-open">Open now: <b>' + esc(lecName(openL[0]) + " " + openL[0].title_en) + "</b> (closes " + when(openL[0].closes_at) + ") · not submitted yet: <b>" + notDone.length + "</b>" +
-        (notDone.length ? ' <button class="link" type="button" id="adNotDone">show list</button>' : "") + "</p>" : "") +
-      '<div id="adMsg" class="ac-msg" hidden></div></div>' +
-      '<div class="ac-card"><div class="ac-head"><h2>Students</h2><div class="ad-row"><input id="adFind" placeholder="Search name / account / phone" value="' + esc(FILTER) + '"><button class="btn sm" type="button" id="adCsv">Download CSV</button></div></div>' +
-      '<div class="ad-scroll"><table class="ad-t"><thead><tr><th>Name (as on broker)</th><th>Account</th>' + L.map(function (l) { return '<th title="' + esc(l.title_en) + '">' + lecName(l) + "</th>"; }).join("") + "<th>Basic fails</th><th>Advance</th><th>Certificate</th></tr></thead><tbody>" +
-      S.map(function (s) {
-        return '<tr data-u="' + s.user_id + '"' + (s.blocked ? ' class="blk"' : "") + '><td><button class="link" type="button" data-u="' + s.user_id + '">' + esc(s.name) + "</button>" + (s.verified ? ' <span class="lq-ok" title="verified">✓</span>' : ' <small class="ad-pend">verify</small>') + "</td><td dir=\"ltr\">" + esc(s.account) + "</td>" +
-          L.map(function (l) { return cell(s.cells && s.cells[l.code], l); }).join("") + '<td class="' + (s.basic_fails ? "no" : "") + '">' + s.basic_fails + "</td><td>" + (s.eligible ? '<span class="lq-ok">Eligible</span>' : '<b class="no">Not eligible</b>') + "</td><td>" + (s.cert ? '<a href="academy-certificate.html?id=' + esc(s.cert) + '" target="_blank" rel="noopener">' + esc(s.cert) + "</a>" : "") + "</td></tr>";
-      }).join("") + "</tbody></table></div>" +
-      '<p class="ac-muted">Green = pass, red = fail, ✗ = missed (counts as fail), … = still answering, · = open but not started.</p></div>' +
-      '<div class="ac-card" id="adDetail" hidden></div>' +
-      '<div class="ac-card"><h2>Quiz schedule for batch ' + BATCH + '</h2><p class="ac-muted">Set when each lecture quiz opens (your local time). It stays open for the hours shown (48 by default). Leave empty = not scheduled.</p>' +
-      '<div class="ad-row" style="margin:8px 0 12px"><b>Quick fill:</b> one lecture a day from <input type="date" id="qfDate"> at <input type="time" id="qfTime" value="17:30"> for <select id="qfStage"><option value="basic">Basic</option><option value="advance">Advance</option><option value="strategy">Strategies</option></select> <label><input type="checkbox" id="qfSun"> skip Sundays</label> <button class="btn sm" type="button" id="qfGo">Fill dates</button></div><div class="ad-scroll"><table class="ad-t ad-sch"><thead><tr><th>#</th><th>Lecture</th><th>Questions</th><th>Opens</th><th>Hours</th><th></th><th>Report</th></tr></thead><tbody>' +
-      L.map(function (l) {
-        return '<tr data-code="' + esc(l.code) + '"><td>' + lecName(l) + "</td><td>" + esc(l.title_en) + ' <a href="https://youtu.be/' + esc(l.video) + '" target="_blank" rel="noopener">▶</a></td><td>' + (l.stage === "final" ? l.gives + " of " + l.nq : l.nq) + '</td><td><input type="datetime-local" value="' + local(l.opens_at) + '"></td><td><input type="number" min="1" max="720" value="' + (l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48)) + '" style="width:70px"></td>' +
-          '<td><button class="btn sm" type="button" data-act="save">Save</button> <button class="link" type="button" data-act="clear">clear</button></td><td><button class="link" type="button" data-act="stats">hard questions</button></td></tr>';
-      }).join("") + "</tbody></table></div></div>";
+    var L = D.lectures || [], K = kpis(), bs = (D.batches || []).filter(Boolean).sort(function (a, b) { return b - a; }), now = new Date();
+    var openL = L.filter(function (l) { return l.opens_at && new Date(l.opens_at) <= now && new Date(l.closes_at) > now; });
+    var banner = "";
+    if (openL.length) {
+      var o = openL[0], all = D.students || [], done = all.filter(function (s) { var c = s.cells && s.cells[o.code]; return c && (c.st === "pass" || c.st === "fail"); }).length;
+      var pct = all.length ? Math.round(100 * done / all.length) : 0, hrs = Math.max(0, Math.round((new Date(o.closes_at) - now) / 36e5));
+      banner = '<div class="ad-open"><div class="ad-open-l"><span class="ad-live"></span><div><p class="ad-kicker">Open now · ' + lecName(o) + '</p><h3>' + esc(o.title_en) + '</h3><p class="ad-mut">' + ic("clock") + " closes " + when(o.closes_at) + " · " + hrs + " h left</p></div></div>" +
+        '<div class="ad-open-r"><div class="ad-prog"><span style="width:' + pct + '%"></span></div><p><b>' + done + "</b> of " + all.length + " submitted</p>" + (all.length - done > 0 ? '<button class="ad-btn sm" type="button" id="adRemind">' + ic("wa") + "Remind " + (all.length - done) + "</button>" : "") + "</div></div>";
+    }
+    shell(
+      '<header class="ad-top"><div class="ad-brand"><img src="/logo.png" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1></div></div>' +
+      '<div class="ad-tools"><label class="ad-sel"><span>Batch</span><select id="adBatch">' + (bs.length ? bs.map(function (b) { return "<option" + (b === BATCH ? " selected" : "") + ">" + b + "</option>"; }).join("") : "<option>—</option>") + "</select></label>" +
+      '<span class="ad-code" title="Batch code for the WhatsApp group">' + ic("key") + '<b dir="ltr">' + esc((D.codes || []).join(", ") || "no code") + "</b></span>" +
+      '<button class="ad-btn" type="button" id="adNewBatch">' + ic("plus") + "New batch</button>" +
+      '<button class="ad-btn ghost" type="button" id="adOut" title="' + esc(EMAIL) + '">' + ic("out") + "</button></div></header>" +
+      '<div class="ad-kpis">' +
+        kcard("users", "Students", K.students, K.verified + " verified") +
+        kcard("chart", "Average score", K.avg == null ? "—" : K.avg + "%", "submitted quizzes") +
+        kcard("target", "Pass rate", K.passRate == null ? "—" : K.passRate + "%", "pass mark " + D.pass + "%", K.passRate != null && K.passRate < 60 ? "warn" : "") +
+        kcard("shield", "Eligible for Advance", K.eligible + "/" + K.students, "≥ " + D.max_fails + " basic fails = not eligible", K.students && K.eligible < K.students ? "warn" : "ok") +
+        kcard("award", "Certificates", K.certs, "final exam passed", "gold") +
+      "</div>" + banner +
+      '<nav class="ad-tabs" role="tablist">' + [["students", "users", "Students"], ["schedule", "cal", "Schedule"], ["reports", "bar", "Reports"]].map(function (t) {
+        return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + ic(t[1]) + t[2] + "</button>"; }).join("") + "</nav>" +
+      '<div id="adBody"></div><div id="adDrawer" class="ad-drawer" hidden><div class="ad-scrim" data-close></div><aside class="ad-panel" role="dialog" aria-modal="true" aria-label="Details"><button class="ad-x" type="button" data-close aria-label="Close">' + ic("x") + '</button><div id="adDrawerBody"></div></aside></div>');
 
     $("adBatch").onchange = function () { BATCH = +this.value; try { localStorage.setItem("lq-admin-batch", BATCH); } catch (e) {} SEL = null; load(); };
     $("adNewBatch").onclick = function () {
       var b = prompt("New batch number (e.g. 67):"); if (!b || !/^\d+$/.test(b)) return;
-      sb.rpc("lq_admin_new_batch", { p_batch: +b }).then(function (r) { if (r.error) return note(QA.err(r.error)); note("Batch " + b + " code: " + r.data.code, true); BATCH = +b; load(); });
+      sb.rpc("lq_admin_new_batch", { p_batch: +b }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Batch " + b + " code: " + r.data.code, true); BATCH = +b; try { localStorage.setItem("lq-admin-batch", BATCH); } catch (e) {} load(); });
     };
-    var fi = $("adFind"); fi.oninput = function () { FILTER = this.value; var p = this.selectionStart; render(); var n = $("adFind"); n.focus(); n.setSelectionRange(p, p); };
-    $("adCsv").onclick = function () { csv(L); };
-    if ($("adNotDone")) $("adNotDone").onclick = function () {
-      detail('<h2>Not submitted yet: ' + esc(openL[0].title_en) + "</h2><ul>" + notDone.map(function (s) {
-        var ph = (s.phone || "").replace(/\D/g, "").replace(/^0/, "92");
-        return "<li>" + esc(s.name) + " · " + esc(s.account) + (ph ? ' · <a href="https://wa.me/' + ph + "?text=" + encodeURIComponent("Assalam o Alaikum " + s.name + ", aaj ke lecture ka quiz abhi baqi hai. Student Portal par jaa kar 48 ghante ke andar mukammal karein: https://qaziforextips.com/academy-lectures.html") + '" target="_blank" rel="noopener">WhatsApp reminder</a>' : "") + "</li>";
-      }).join("") + "</ul>");
-    };
-    root.querySelectorAll(".ad-t button.link[data-u]").forEach(function (b) { b.onclick = function () { student(b.dataset.u); }; });
-    root.querySelectorAll(".ad-sch tr[data-code]").forEach(function (tr) {
-      var code = tr.dataset.code, ins = tr.querySelectorAll("input");
-      tr.querySelector('[data-act="save"]').onclick = function () {
-        if (!ins[0].value) return note("Pick a date and time first.");
-        sb.rpc("lq_admin_schedule", { p_batch: BATCH, p_code: code, p_opens: new Date(ins[0].value).toISOString(), p_hours: +ins[1].value || 48 }).then(function (r) { if (r.error) return note(QA.err(r.error)); note("Saved.", true); load(); });
-      };
-      tr.querySelector('[data-act="clear"]').onclick = function () { sb.rpc("lq_admin_schedule", { p_batch: BATCH, p_code: code, p_opens: null }).then(function (r) { if (r.error) return note(QA.err(r.error)); load(); }); };
-      tr.querySelector('[data-act="stats"]').onclick = function () { stats(code); };
-    });
-    $("qfGo").onclick = function () {
-      var d = $("qfDate").value, tm = $("qfTime").value || "17:30", stg = $("qfStage").value; if (!d) return note("Pick the first date.");
-      var list = L.filter(function (l) { return l.stage === stg; }), day = new Date(d + "T" + tm), jobs = [];
-      list.forEach(function (l) { if ($("qfSun").checked) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
-      if (!confirm("Set " + jobs.length + " " + stg + " lecture dates for batch " + BATCH + "?")) return;
-      Promise.all(jobs.map(function (j) { return sb.rpc("lq_admin_schedule", j); })).then(function () { note("Dates filled.", true); load(); });
-    };
+    $("adOut").onclick = function () { if (confirm("Sign out of the teacher panel?")) sb.auth.signOut().then(gate); };
+    root.querySelectorAll(".ad-tabs button").forEach(function (b) { b.onclick = function () { TAB = b.dataset.tab; try { localStorage.setItem("lq-admin-tab", TAB); } catch (e) {} root.querySelectorAll(".ad-tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); }); body(); }; });
+    root.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
+    if ($("adRemind")) $("adRemind").onclick = function () { remind(openL[0]); };
+    body();
     if (SEL) student(SEL);
   }
-  function detail(html) { var d = $("adDetail"); d.hidden = false; d.innerHTML = '<button class="link ad-x" type="button" id="adX">close ✕</button>' + html; $("adX").onclick = function () { d.hidden = true; SEL = null; }; d.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function body() { ({ students: studentsTab, schedule: scheduleTab, reports: reportsTab }[TAB] || studentsTab)(); }
+
+  /* ---------- students tab ---------- */
+  function cellHtml(c, l) {
+    if (!c || c.st === "none") return '<td class="ad-c none"><span></span></td>';
+    var t = { pass: n1(c.score), fail: n1(c.score), working: n1(c.score), missed: "✕", pending: "•" }[c.st];
+    var tip = lecName(l) + " · " + l.title_en + " — " + ({ pass: "passed " + n1(c.score) + "/" + c.total, fail: "failed " + n1(c.score) + "/" + c.total, working: "answering (" + n1(c.score) + " so far)", missed: "missed (counts as fail)", pending: "open, not started" }[c.st]);
+    return '<td class="ad-c ' + c.st + '"><span title="' + esc(tip) + '">' + t + "</span></td>";
+  }
+  function studentsTab() {
+    var L = D.lectures || [], f = FILTER.toLowerCase();
+    var S = (D.students || []).filter(function (s) {
+      if (f && (s.name + " " + s.account + " " + (s.phone || "") + " " + (s.email || "")).toLowerCase().indexOf(f) < 0) return false;
+      return CHIP === "all" || (CHIP === "unverified" && !s.verified) || (CHIP === "risk" && !s.eligible) || (CHIP === "blocked" && s.blocked) || (CHIP === "cert" && s.cert);
+    });
+    var cnt = function (fn) { return (D.students || []).filter(fn).length; };
+    var chips = [["all", "All", (D.students || []).length], ["unverified", "Not verified", cnt(function (s) { return !s.verified; })], ["risk", "Not eligible", cnt(function (s) { return !s.eligible; })], ["blocked", "Blocked", cnt(function (s) { return s.blocked; })], ["cert", "Certified", cnt(function (s) { return s.cert; })]];
+    var groups = STAGES.map(function (g) { return { g: g, ls: L.filter(function (l) { return l.stage === g[0]; }) }; }).filter(function (x) { return x.ls.length; });
+    var html = '<div class="ad-card"><div class="ad-bar"><label class="ad-search">' + ic("search") + '<input id="adFind" type="search" placeholder="Search name, account, phone or email" value="' + esc(FILTER) + '"></label>' +
+      '<div class="ad-chips">' + chips.map(function (c) { return '<button type="button" data-chip="' + c[0] + '" aria-pressed="' + (CHIP === c[0]) + '">' + c[1] + " <span>" + c[2] + "</span></button>"; }).join("") + "</div>" +
+      '<button class="ad-btn" type="button" id="adCsv">' + ic("down") + "CSV</button></div>";
+    if (!(D.students || []).length) html += '<div class="ad-empty">' + ic("users", "big") + "<h3>No students in batch " + (BATCH || "—") + " yet</h3><p>Share the batch code <b dir=\"ltr\">" + esc((D.codes || [])[0] || "—") + '</b> and the link <b>qaziforextips.com/academy-lectures.html</b> in the batch WhatsApp group. Students appear here as soon as they sign up.</p></div>';
+    else if (!S.length) html += '<div class="ad-empty"><h3>No match</h3><p>Try another search or filter.</p></div>';
+    else html += '<div class="ad-tw"><table class="ad-t"><thead><tr class="ad-gr"><th class="stk" rowspan="2">Student</th>' + groups.map(function (x) { return '<th colspan="' + x.ls.length + '" class="ad-gh ' + x.g[0] + '">' + x.g[1] + "</th>"; }).join("") + '<th rowspan="2">Status</th></tr><tr>' +
+      groups.map(function (x) { return x.ls.map(function (l) { return '<th class="ad-lh" title="' + esc(l.title_en) + '">' + lecName(l) + "</th>"; }).join(""); }).join("") + "</tr></thead><tbody>" +
+      S.map(function (s) {
+        var st = s.blocked ? '<span class="ad-pill gray">Blocked</span>' : s.cert ? '<a class="ad-pill gold" href="academy-certificate.html?id=' + esc(s.cert) + '" target="_blank" rel="noopener">' + ic("award") + "Certified</a>" : s.eligible ? '<span class="ad-pill green">On track</span>' : '<span class="ad-pill red">Not eligible</span>';
+        return '<tr class="' + (s.blocked ? "blk" : "") + '"><td class="stk"><button class="ad-who" type="button" data-u="' + s.user_id + '"><span class="ad-av" style="--h:' + hue(s.name) + '">' + esc(initials(s.name)) + '</span><span><b>' + esc(s.name) + (s.verified ? ' <span class="ad-vf" title="Verified">' + ic("check") + "</span>" : "") + '</b><small dir="ltr">' + esc(s.account) + (s.broker ? " · " + esc(s.broker) : "") + "</small></span></button></td>" +
+          groups.map(function (x) { return x.ls.map(function (l) { return cellHtml(s.cells && s.cells[l.code], l); }).join(""); }).join("") + "<td>" + st + (s.basic_fails ? '<small class="ad-fails">' + s.basic_fails + " basic fail" + (s.basic_fails > 1 ? "s" : "") + "</small>" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      '<div class="ad-legend"><span><i class="pass"></i>Pass</span><span><i class="fail"></i>Fail</span><span><i class="missed"></i>Missed = fail</span><span><i class="working"></i>Answering</span><span><i class="pending"></i>Open, not started</span><span><i class="none"></i>Not open yet</span></div>';
+    $("adBody").innerHTML = html + "</div>";
+    var fi = $("adFind"); if (fi) fi.oninput = function () { FILTER = this.value; var p = this.selectionStart; studentsTab(); var n = $("adFind"); n.focus(); n.setSelectionRange(p, p); };
+    $("adBody").querySelectorAll("[data-chip]").forEach(function (b) { b.onclick = function () { CHIP = b.dataset.chip; studentsTab(); }; });
+    $("adCsv").onclick = function () { csv(L); };
+    $("adBody").querySelectorAll(".ad-who").forEach(function (b) { b.onclick = function () { student(b.dataset.u); }; });
+  }
+
+  /* ---------- schedule tab ---------- */
+  function scheduleTab() {
+    var L = D.lectures || [], now = new Date();
+    var html = '<div class="ad-card ad-qf"><div><h3>' + ic("cal") + "Quick fill</h3><p class=\"ad-mut\">One lecture a day, in course order. Each quiz stays open 48 hours (Final Exam 72).</p></div>" +
+      '<div class="ad-qf-f"><label>First day<input type="date" id="qfDate"></label><label>Time<input type="time" id="qfTime" value="17:30"></label><label>Part<select id="qfStage"><option value="basic">Basic</option><option value="advance">Advance</option><option value="strategy">Strategies</option></select></label>' +
+      '<label class="ad-chk"><input type="checkbox" id="qfSun"> Skip Sundays</label><button class="ad-btn pri" type="button" id="qfGo">Fill dates</button></div></div>';
+    STAGES.forEach(function (g) {
+      var ls = L.filter(function (l) { return l.stage === g[0]; }); if (!ls.length) return;
+      html += '<div class="ad-card"><h3 class="ad-sh ' + g[0] + '">' + g[1] + ' <span class="ad-mut">' + ls.length + " quiz" + (ls.length > 1 ? "zes" : "") + "</span></h3><div class=\"ad-sched\">" + ls.map(function (l) {
+        var state = !l.opens_at ? "unset" : now < new Date(l.opens_at) ? "soon" : now < new Date(l.closes_at) ? "open" : "done";
+        var lab = { unset: "Not set", soon: "Upcoming", open: "Open now", done: "Closed" }[state];
+        var hrs = l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48);
+        return '<div class="ad-row-s ' + state + '" data-code="' + esc(l.code) + '"><span class="ad-num">' + lecName(l) + '</span><div class="ad-lt"><b>' + esc(l.title_en) + '</b><small>' + (l.stage === "final" ? l.gives + " random of " + l.nq + " questions" : l.nq + " questions · 20 per student") +
+          ' · <a href="https://youtu.be/' + esc(l.video) + '" target="_blank" rel="noopener">' + ic("play") + "video</a></small></div>" +
+          '<span class="ad-pill ' + { unset: "gray", soon: "blue", open: "green", done: "dark" }[state] + '">' + lab + "</span>" +
+          '<input type="datetime-local" value="' + local(l.opens_at) + '" aria-label="Opens"><label class="ad-h"><input type="number" min="1" max="720" value="' + hrs + '" aria-label="Hours open">h</label>' +
+          '<div class="ad-acts"><button class="ad-btn sm pri" type="button" data-act="save">Save</button>' + (l.opens_at ? '<button class="ad-btn sm ghost" type="button" data-act="clear" title="Remove date">' + ic("x") + "</button>" : "") + "</div></div>";
+      }).join("") + "</div></div>";
+    });
+    $("adBody").innerHTML = html;
+    $("adBody").querySelectorAll(".ad-row-s").forEach(function (row) {
+      var code = row.dataset.code, ins = row.querySelectorAll("input");
+      row.querySelector('[data-act="save"]').onclick = function () {
+        if (!ins[0].value) return toast("Pick a date and time first.");
+        sb.rpc("lq_admin_schedule", { p_batch: BATCH, p_code: code, p_opens: new Date(ins[0].value).toISOString(), p_hours: +ins[1].value || 48 }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Saved.", true); load(); });
+      };
+      var c = row.querySelector('[data-act="clear"]'); if (c) c.onclick = function () { sb.rpc("lq_admin_schedule", { p_batch: BATCH, p_code: code, p_opens: null }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Date removed.", true); load(); }); };
+    });
+    $("qfGo").onclick = function () {
+      var d = $("qfDate").value, tm = $("qfTime").value || "17:30", stg = $("qfStage").value; if (!d) return toast("Pick the first day.");
+      var list = L.filter(function (l) { return l.stage === stg; }), day = new Date(d + "T" + tm), jobs = [];
+      list.forEach(function (l) { if ($("qfSun").checked) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
+      if (!confirm("Set " + jobs.length + " " + stg + " quiz dates for batch " + BATCH + "?")) return;
+      Promise.all(jobs.map(function (j) { return sb.rpc("lq_admin_schedule", j); })).then(function () { toast("Dates filled.", true); load(); });
+    };
+  }
+
+  /* ---------- reports tab ---------- */
+  function reportsTab() {
+    var L = (D.lectures || []).filter(function (l) { return l.opens_at; });
+    var started = L.filter(function (l) { return new Date(l.opens_at) <= new Date(); }); if (!RPT || !L.some(function (l) { return l.code === RPT; })) RPT = started.length ? started[started.length - 1].code : (L.length ? L[0].code : null);
+    var S = D.students || [];
+    var html = '<div class="ad-card"><div class="ad-bar"><h3>' + ic("bar") + 'Lecture report</h3><label class="ad-sel"><span>Lecture</span><select id="rpSel">' +
+      (L.length ? L.map(function (l) { return '<option value="' + esc(l.code) + '"' + (l.code === RPT ? " selected" : "") + ">" + lecName(l) + " · " + esc(l.title_en) + "</option>"; }).join("") : "<option>No scheduled quiz yet</option>") + "</select></label></div>";
+    if (!RPT) { $("adBody").innerHTML = html + '<div class="ad-empty">' + ic("bar", "big") + "<h3>No reports yet</h3><p>Reports appear once a quiz is scheduled and students start answering.</p></div></div>"; return; }
+    var st = { pass: 0, fail: 0, missed: 0, working: 0, pending: 0 }, sum = 0, n = 0;
+    S.forEach(function (s) { var c = s.cells && s.cells[RPT]; if (c && st[c.st] != null) st[c.st]++; if (c && (c.st === "pass" || c.st === "fail")) { sum += 100 * c.score / c.total; n++; } });
+    var tot = S.length || 1;
+    html += '<div class="ad-split">' + [["pass", "Passed"], ["fail", "Failed"], ["missed", "Missed"], ["working", "Answering"], ["pending", "Not started"]].map(function (k) { return '<div class="ad-sp ' + k[0] + '"><b>' + st[k[0]] + "</b><span>" + k[1] + "</span></div>"; }).join("") +
+      '<div class="ad-sp avg"><b>' + (n ? Math.round(sum / n) + "%" : "—") + "</b><span>Average</span></div></div>" +
+      '<div class="ad-stack">' + ["pass", "fail", "missed", "working", "pending"].map(function (k) { return st[k] ? '<span class="' + k + '" style="width:' + (100 * st[k] / tot) + '%"></span>' : ""; }).join("") + "</div>" +
+      '<h4>Questions students got wrong most</h4><p class="ad-mut">Explain the top ones again in the next class.</p><div id="rpQ" class="ad-qs"><p class="ad-mut">Loading…</p></div></div>';
+    $("adBody").innerHTML = html;
+    $("rpSel").onchange = function () { RPT = this.value; reportsTab(); };
+    sb.rpc("lq_admin_qstats", { p_batch: BATCH, p_code: RPT }).then(function (r) {
+      var q = (r.data || []).slice(0, 25), el = $("rpQ"); if (!el) return;
+      el.innerHTML = q.length ? q.map(function (x, i) { return '<div class="ad-q"><span class="ad-qn">' + (i + 1) + '</span><div><p>' + esc(x.q_en) + '</p><div class="ad-qbar"><span style="width:' + x.wrong_rate + '%"></span></div><small>' + x.wrong_rate + "% wrong (" + x.wrong + " of " + x.seen + ") · video " + mmss(x.s) + "–" + mmss(x.e) + "</small></div></div>"; }).join("") : '<p class="ad-mut">No answers yet.</p>';
+    });
+  }
+
+  /* ---------- drawer: one student ---------- */
+  function openDrawer(html) { $("adDrawerBody").innerHTML = html; var d = $("adDrawer"); d.hidden = false; document.body.style.overflow = "hidden"; requestAnimationFrame(function () { d.classList.add("on"); }); }
+  function closeDrawer() { var d = $("adDrawer"); if (!d) return; d.classList.remove("on"); document.body.style.overflow = ""; SEL = null; setTimeout(function () { d.hidden = true; }, 220); }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
   function student(uid) {
     SEL = uid;
     sb.rpc("lq_admin_student", { p_user: uid }).then(function (r) {
-      if (r.error) return note(QA.err(r.error));
+      if (r.error) return toast(QA.err(r.error));
       var s = r.data.student || {}, A = r.data.attempts || [], row = (D.students || []).filter(function (x) { return x.user_id === uid; })[0] || {};
       var skipped = (D.lectures || []).filter(function (l) { var c = row.cells && row.cells[l.code]; return c && c.st === "missed"; });
-      detail("<h2>" + esc(s.broker_name) + '</h2><p class="ac-muted">Account <b dir="ltr">' + esc(s.account) + "</b> · " + esc(s.broker || "") + " · WhatsApp " + esc(s.phone || "—") + " · login: " + esc(s.email || "") + " · joined " + when(s.created_at) + "</p>" +
-        (row.google_name && row.google_name !== s.broker_name ? '<p class="ac-muted">Portal / Google name: ' + esc(row.google_name) + "</p>" : "") +
-        '<p>Basic fails: <b>' + (row.basic_fails || 0) + "</b> · " + (row.eligible ? '<span class="lq-ok">Eligible for Advance</span>' : '<b class="no">Not eligible for Advance</b>') +
-        (skipped.length ? " · Missed: " + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") : "") + "</p>" +
-        '<div class="ad-row"><button class="btn sm" type="button" id="aV">' + (s.verified ? "Unverify" : "✓ Verify (name matches broker)") + '</button><button class="btn sm" type="button" id="aB">' + (s.blocked ? "Unblock" : "Block") + '</button><button class="btn sm" type="button" id="aE">Edit name / account</button>' +
-        (s.via === "account" ? '<button class="btn sm" type="button" id="aP">Set new password</button>' : "") + "</div>" +
-        A.map(function (a) {
-          return '<details class="ad-att"><summary><b>' + esc(a.title_en) + "</b> · " + n1(a.score) + "/" + a.total + " · " + (a.submitted_at ? "submitted " + when(a.submitted_at) : "not submitted") +
-            ' <button class="link" type="button" data-reset="' + esc(a.code) + '">let them retake</button></summary><ol>' +
-            a.qs.map(function (q) { return '<li class="' + (q.pts == null ? (q.tries ? "no" : "") : Number(q.pts) >= 1 ? "ok" : "half") + '">' + esc(q.q_en) + ' <small>tries ' + q.tries + ", marks " + (q.pts == null ? "–" : q.pts) + ", video " + mmss(q.s) + "–" + mmss(q.e) + "</small></li>"; }).join("") + "</ol></details>";
-        }).join("") || '<p class="ac-muted">No quiz started yet.</p>');
-      var set = function (o) { o.p_user = uid; sb.rpc("lq_admin_student_set", o).then(function (r) { if (r.error) return note(QA.err(r.error)); note("Saved.", true); load(); }); };
+      var ph = (s.phone || "").replace(/\D/g, "").replace(/^0/, "92");
+      openDrawer('<div class="ad-dh"><span class="ad-av lg" style="--h:' + hue(s.broker_name || "") + '">' + esc(initials(s.broker_name)) + '</span><div><h2>' + esc(s.broker_name) + (s.verified ? ' <span class="ad-vf">' + ic("check") + "</span>" : "") + "</h2><p class=\"ad-mut\">Batch " + s.batch + " · joined " + when(s.created_at) + "</p></div></div>" +
+        '<dl class="ad-dl"><div><dt>Account</dt><dd dir="ltr">' + esc(s.account) + "</dd></div><div><dt>Broker</dt><dd>" + esc(s.broker || "—") + "</dd></div><div><dt>WhatsApp</dt><dd dir=\"ltr\">" + (ph ? '<a href="https://wa.me/' + ph + '" target="_blank" rel="noopener">' + esc(s.phone) + "</a>" : "—") + "</dd></div><div><dt>Login</dt><dd>" + esc(s.via === "account" ? "Account number + password" : s.email || "—") + "</dd></div>" +
+        (row.google_name && row.google_name !== s.broker_name ? "<div><dt>Portal name</dt><dd>" + esc(row.google_name) + "</dd></div>" : "") + "</dl>" +
+        '<div class="ad-status">' + (row.eligible ? '<span class="ad-pill green">Eligible for Advance</span>' : '<span class="ad-pill red">Not eligible for Advance</span>') + '<span class="ad-pill gray">' + (row.basic_fails || 0) + " basic fail" + ((row.basic_fails || 0) === 1 ? "" : "s") + "</span>" +
+        (row.cert ? '<a class="ad-pill gold" href="academy-certificate.html?id=' + esc(row.cert) + '" target="_blank" rel="noopener">' + ic("award") + esc(row.cert) + "</a>" : "") + "</div>" +
+        (skipped.length ? '<p class="ad-warn">Missed: ' + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") + "</p>" : "") +
+        '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify name") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit</button>' +
+        (s.via === "account" ? '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" : "") + '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + "</button></div>" +
+        "<h3>Quizzes</h3>" + (A.map(function (a) {
+          var pct = a.total ? Math.round(100 * a.score / a.total) : 0, ok = pct >= D.pass;
+          return '<details class="ad-att"><summary><span class="ad-ring ' + (a.submitted_at ? (ok ? "ok" : "no") : "wip") + '" style="--p:' + pct + '"><b>' + pct + '</b></span><span class="ad-at"><b>' + esc(a.title_en) + "</b><small>" + n1(a.score) + "/" + a.total + " · " + (a.submitted_at ? "submitted " + when(a.submitted_at) : "not submitted") + '</small></span><button class="ad-btn sm ghost" type="button" data-reset="' + esc(a.code) + '" title="Let them take it again">' + ic("redo") + "</button></summary><ol>" +
+            a.qs.map(function (q) { var cl = q.pts == null ? (q.tries ? "no" : "") : Number(q.pts) >= 1 ? "ok" : "half"; return '<li class="' + cl + '"><span>' + esc(q.q_en) + '</span><small>' + (q.tries ? q.tries + " tr" + (q.tries > 1 ? "ies" : "y") : "not answered") + " · " + (q.pts == null ? "0" : q.pts) + " mark · video " + mmss(q.s) + "</small></li>"; }).join("") + "</ol></details>";
+        }).join("") || '<p class="ad-mut">No quiz started yet.</p>'));
+      var set = function (o) { o.p_user = uid; sb.rpc("lq_admin_student_set", o).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Saved.", true); load(); }); };
       $("aV").onclick = function () { set({ p_verified: !s.verified }); };
-      $("aB").onclick = function () { set({ p_blocked: !s.blocked }); };
-      $("aE").onclick = function () { var n = prompt("Name exactly as on broker account:", s.broker_name); if (n == null) return; var a = prompt("Broker account number:", s.account); if (a == null) return; set({ p_name: n, p_account: a }); };
+      $("aB").onclick = function () { if (!s.blocked && !confirm("Block " + s.broker_name + "? They will not be able to open quizzes.")) return; set({ p_blocked: !s.blocked }); };
+      $("aE").onclick = function () { var n = prompt("Name exactly as on the broker account:", s.broker_name); if (n == null) return; var a = prompt("Broker account number:", s.account); if (a == null) return; set({ p_name: n, p_account: a }); };
       if ($("aP")) $("aP").onclick = function () {
         var pw = prompt("New password for " + s.broker_name + " (6+ characters). Send it to the student on WhatsApp:"); if (!pw) return;
         sb.auth.getSession().then(function (ss) {
           fetch(FN, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + ss.data.session.access_token }, body: JSON.stringify({ action: "reset", user_id: uid, password: pw }) })
-            .then(function (r) { return r.json(); }).then(function (d) { if (d.error) return note(d.error); note("Password changed. Login: account " + s.account + " + the new password.", true); });
+            .then(function (r) { return r.json(); }).then(function (d) { if (d.error) return toast(d.error); toast("Password changed. Login: account " + s.account + " + the new password.", true); });
         });
       };
-      $("adDetail").querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); if (!confirm("Delete this attempt so the student can take this quiz again (only while it is open)?")) return; sb.rpc("lq_admin_reset_attempt", { p_user: uid, p_code: b.dataset.reset }).then(function (r) { if (r.error) return note(QA.err(r.error)); note("Done.", true); load(); }); }; });
+      $("adDrawerBody").querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!confirm("Delete this attempt so the student can take this quiz again (only while it is open)?")) return; sb.rpc("lq_admin_reset_attempt", { p_user: uid, p_code: b.dataset.reset }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Done. They can start again.", true); load(); }); }; });
     });
   }
-  function stats(code) {
-    sb.rpc("lq_admin_qstats", { p_batch: BATCH, p_code: code }).then(function (r) {
-      if (r.error) return note(QA.err(r.error));
-      var l = (D.lectures || []).filter(function (x) { return x.code === code; })[0] || {};
-      detail("<h2>Hardest questions · " + esc(l.title_en || code) + '</h2><p class="ac-muted">% of students who got it wrong at least once. Explain the top ones again in class.</p><ol>' +
-        (r.data || []).slice(0, 25).map(function (q) { return "<li><b>" + q.wrong_rate + "%</b> (" + q.wrong + "/" + q.seen + ") " + esc(q.q_en) + ' <small>video ' + mmss(q.s) + "–" + mmss(q.e) + "</small></li>"; }).join("") + "</ol>" + ((r.data || []).length ? "" : '<p class="ac-muted">No answers yet.</p>'));
-    });
+  function remind(o) {
+    var list = (D.students || []).filter(function (s) { var c = s.cells && s.cells[o.code]; return c && (c.st === "pending" || c.st === "working"); });
+    openDrawer("<h2>Not submitted yet</h2><p class=\"ad-mut\">" + esc(lecName(o) + " · " + o.title_en) + " · closes " + when(o.closes_at) + "</p><div class=\"ad-rem\">" + list.map(function (s) {
+      var ph = (s.phone || "").replace(/\D/g, "").replace(/^0/, "92");
+      return '<div class="ad-rr"><span class="ad-av" style="--h:' + hue(s.name) + '">' + esc(initials(s.name)) + "</span><span><b>" + esc(s.name) + '</b><small dir="ltr">' + esc(s.account) + "</small></span>" +
+        (ph ? '<a class="ad-btn sm wa" href="https://wa.me/' + ph + "?text=" + encodeURIComponent("Assalam o Alaikum " + s.name + ", aaj ke lecture ka quiz abhi baqi hai. Student Portal par jaa kar band hone se pehle mukammal karein: https://qaziforextips.com/academy-lectures.html") + '" target="_blank" rel="noopener">' + ic("wa") + "Remind</a>" : '<span class="ad-mut">no number</span>') + "</div>";
+    }).join("") + "</div>");
   }
   function csv(L) {
-    var rows = [["Name", "Account", "Broker", "WhatsApp", "Verified"].concat(L.map(function (l) { return lecName(l) + " " + l.title_en; })).concat(["Basic fails", "Eligible for Advance"])];
-    (D.students || []).forEach(function (s) { rows.push([s.name, s.account, s.broker, s.phone, s.verified ? "yes" : "no"].concat(L.map(function (l) { var c = s.cells && s.cells[l.code]; return !c ? "" : c.st === "missed" ? "missed" : c.score == null ? "" : n1(c.score); })).concat([s.basic_fails, s.eligible ? "yes" : "no"])); });
+    var rows = [["Name", "Account", "Broker", "WhatsApp", "Verified"].concat(L.map(function (l) { return lecName(l) + " " + l.title_en; })).concat(["Basic fails", "Eligible for Advance", "Certificate"])];
+    (D.students || []).forEach(function (s) { rows.push([s.name, s.account, s.broker, s.phone, s.verified ? "yes" : "no"].concat(L.map(function (l) { var c = s.cells && s.cells[l.code]; return !c ? "" : c.st === "missed" ? "missed" : c.score == null ? "" : n1(c.score); })).concat([s.basic_fails, s.eligible ? "yes" : "no", s.cert || ""])); });
     var t = rows.map(function (r) { return r.map(function (x) { x = String(x == null ? "" : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(","); }).join("\n");
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + t], { type: "text/csv" })); a.download = "PAM-batch-" + BATCH + "-results.csv"; a.click();
   }
