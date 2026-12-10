@@ -859,7 +859,9 @@
   /* DXY calculated live: 50.14348112 × EURUSD^-0.576 × USDJPY^0.136 × GBPUSD^-0.119 × USDCAD^0.091 × USDSEK^0.042 × USDCHF^0.036.
      Deriv has no USDSEK, so USDSEK = EURSEK (daily ECB rate) / EURUSD. */
   var DXYW = [["frxEURUSD", -0.576], ["frxUSDJPY", 0.136], ["frxGBPUSD", -0.119], ["frxUSDCAD", 0.091], ["frxUSDCHF", 0.036]], EURSEK = null, FUTN = 0, DXYN = 0;
-  function sekRate() { if (EURSEK) return Promise.resolve(EURSEK); return getJ("https://api.frankfurter.app/latest?from=EUR&to=SEK").then(function (j) { EURSEK = +(j && j.rates && j.rates.SEK) || 11; return EURSEK; }).catch(function () { EURSEK = 11; return EURSEK; }); }
+  function sekRate() { if (EURSEK) return Promise.resolve(EURSEK); return getJ("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=SEK").then(function (j) { return +(j && j.rates && j.rates.SEK); })
+      .catch(function () { return getJ("https://open.er-api.com/v6/latest/EUR").then(function (j) { return +(j && j.rates && j.rates.SEK); }); }).catch(function () { return 0; })
+      .then(function (v) { EURSEK = v > 5 && v < 20 ? v : 11.2; return EURSEK; }); }
   function dxyOf(px) { var v = 50.14348112 * Math.pow((EURSEK || 11) / px.frxEURUSD, 0.042); for (var i = 0; i < DXYW.length; i++) { var p = px[DXYW[i][0]]; if (!p) return null; v *= Math.pow(p, DXYW[i][1]); } return v; }
   function dxyLoad(my) {
     closeWs(); dBase = []; if (!DXYN) { DXYN = 1; toastMsg("DXY is calculated live from EURUSD, USDJPY, GBPUSD, USDCAD, USDCHF and USDSEK (official ICE weights). It can differ slightly from your broker's DXY."); }
