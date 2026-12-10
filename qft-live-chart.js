@@ -348,7 +348,7 @@
       ".qlc-smain{display:grid;grid-template-columns:190px 1fr;min-height:0}.qlc-snav{border-right:1px solid var(--line);padding:8px;overflow-y:auto;display:grid;align-content:start;gap:1px}.qlc-snav p{margin:10px 8px 4px;font:600 10.5px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted)}" +
       ".qlc-snav button{display:flex;align-items:center;gap:8px;text-align:left;font:500 14px/1 var(--f-body);color:var(--ink);background:none;border:0;border-radius:7px;padding:9px 10px;cursor:pointer}.qlc-snav button:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.qlc-snav button.on{background:color-mix(in srgb,var(--gold) 20%,transparent);font-weight:600}.qlc-snav svg{width:16px;height:16px}.qlc-snav button span{flex:1}" +
       ".qlc-slist{display:grid;grid-template-rows:auto 1fr;min-height:0}.qlc-shead{padding:8px 16px 6px 46px;font:600 10.5px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}.qlc-srows{overflow-y:auto;padding:4px 6px}" +
-      ".qlc-srow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;font:500 14px/1.2 var(--f-body);color:var(--ink)}.qlc-srow:hover,.qlc-srow:focus{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:0}.qlc-srow span{flex:1}.qlc-srow b{font:600 11px var(--f-mono);color:var(--gold-t,var(--gold));border:1px solid var(--gold);border-radius:9px;padding:1px 7px}.qlc-srow.added{background:color-mix(in srgb,#089981 22%,transparent)}" +
+      ".qlc-srow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;font:500 14px/1.2 var(--f-body);color:var(--ink)}.qlc-srow:hover,.qlc-srow:focus{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:0}.qlc-srow span{flex:1}.qlc-srow small{display:block;margin-top:2px;font:400 12px/1.3 var(--f-body);color:var(--muted)}.qlc-topi{color:#f5b301;font-size:14px;width:16px;text-align:center;font-style:normal}.qlc-srow b{font:600 11px var(--f-mono);color:var(--gold-t,var(--gold));border:1px solid var(--gold);border-radius:9px;padding:1px 7px}.qlc-srow.added{background:color-mix(in srgb,#089981 22%,transparent)}" +
       ".qlc-sstar{display:grid;place-items:center;width:20px;height:20px;color:var(--muted);opacity:.35;font-style:normal}.qlc-srow:hover .qlc-sstar{opacity:.8}.qlc-sstar.on{opacity:1;color:#f5a623}.qlc-sstar.on svg{fill:#f5a623}.qlc-sstar svg{width:16px;height:16px}.qlc-snone{padding:18px;color:var(--muted);font-size:14px}" +
       ".qlc-ebox{width:min(460px,100%);grid-template-rows:auto auto 1fr auto}.qlc-htabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}.qlc-htabs button{font:600 14px var(--f-body);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:11px 10px;cursor:pointer}.qlc-htabs button.on{color:var(--ink);border-bottom-color:var(--ink)}.qlc-ebox .qlc-dpane{min-height:220px}" +
       ".qlc-plegs{position:absolute;left:0;top:0;width:0;height:0;z-index:4}.qlc-pl{position:absolute;left:10px;white-space:nowrap}.qlc-sleg{margin-top:1px}.qlc-ileg .r button[data-sa=more]{font-size:15px}" +
@@ -939,7 +939,7 @@
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
-    stCloud(); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && (!d.vis || d.vis[tb0] !== false)) { paint(d, i === sel);
+    stCloud(); stShapes(); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && (!d.vis || d.vis[tb0] !== false)) { paint(d, i === sel);
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
@@ -1729,7 +1729,297 @@
     ppo: { n: "Price Oscillator", sh: "PPO", c: "osc", p: 1, i: [["f", "Short length", 10, [1, 500, 1]], ["s", "Long length", 21, [1, 500, 1]]], o: [["p", "OSC", "#089981", 1.5]], lv: [["Zero", 0, "#787b86"]], f: function (I, D) { var a = A_ema(D.C, I.f), b = A_ema(D.C, I.s); return { p: A_op(a, b, function (x, y) { return y ? 100 * (x - y) / y : null; }) }; } },
     pvol: { n: "Volume (separate pane)", sh: "Vol", c: "vol", p: 1, i: [["ma", "MA length", 20, [1, 500, 1]]], o: [["v", "Volume", "#26a69a", 1, "h"], ["m", "Volume MA", "#2962ff", 1]], f: function (I, D) { return { v: D.V.slice(), m: A_sma(D.V, I.ma) }; }, hc: "vol" }
   };
-  var SCAT = [["fav", "Favorites"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"]];
+  /* ===== Concept indicators: SMC, ICT, VSA, Supply & Demand, key levels =====
+     f() may return _z: shapes drawn on the chart (box / line / mark). Plots of kind "z" only hold the colours
+     (so students can change them in the Style tab); they do not create a line series. */
+  var YN = [["yes", "Yes"], ["no", "No"]];
+  var TZC = {}, TZF = {};
+  function tzOff(zone, t) { var k = zone + Math.floor(t / 10800); if (TZC[k] !== undefined) return TZC[k];
+    var o = 0; try { var fm = TZF[zone] || (TZF[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })), p = fm.formatToParts(new Date(t * 1000)), g = {};
+      p.forEach(function (x) { g[x.type] = +x.value; }); o = Math.round((Date.UTC(g.year, g.month - 1, g.day, g.hour % 24, g.minute) / 1000 - t) / 60) * 60; } catch (e) {}
+    TZC[k] = o; return o; }
+  function nyT(t) { return t + tzOff("America/New_York", t); }
+  function fxDay(t) { return Math.floor((nyT(t) + 7 * 3600) / 86400); } /* forex day starts 17:00 New York */
+  function fxWeek(t) { return Math.floor((nyT(t) + 7 * 3600 - 4 * 86400) / 604800); }
+  function fxMonth(t) { var d = new Date((nyT(t) + 7 * 3600) * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); }
+  function ATR14(D) { return A_rma(A_tr(D), 14); }
+  function pivH(H, n, i) { if (i < n || i + n >= H.length) return false; for (var j = i - n; j <= i + n; j++) if (j !== i && H[j] > H[i]) return false; for (j = i - n; j < i; j++) if (H[j] === H[i]) return false; return true; }
+  function pivL(L, n, i) { if (i < n || i + n >= L.length) return false; for (var j = i - n; j <= i + n; j++) if (j !== i && L[j] < L[i]) return false; for (j = i - n; j < i; j++) if (L[j] === L[i]) return false; return true; }
+  function tEnd(D, i) { return D.T[i] + tf[1]; }
+  function lastN(a, n) { return a.length > n ? a.slice(a.length - n) : a; }
+  function smallTf() { return tf[1] <= 3600; }
+  /* market structure: confirmed swings (no repaint after confirmation), BOS / CHoCH on candle close */
+  function msCore(D, len) {
+    var n = D.C.length, sh = null, sl = null, trend = 0, ev = [], sw = [], prevH = null, prevL = null;
+    for (var i = 0; i < n; i++) {
+      var j = i - len;
+      if (j >= 0 && pivH(D.H, len, j)) { var tg = prevH === null ? "H" : D.H[j] > prevH ? "HH" : "LH"; prevH = D.H[j]; sh = { p: D.H[j], i: j, br: false }; sw.push({ i: j, p: D.H[j], hi: true, tag: tg }); }
+      if (j >= 0 && pivL(D.L, len, j)) { var tg2 = prevL === null ? "L" : D.L[j] < prevL ? "LL" : "HL"; prevL = D.L[j]; sl = { p: D.L[j], i: j, br: false }; sw.push({ i: j, p: D.L[j], hi: false, tag: tg2 }); }
+      if (sh && !sh.br && D.C[i] > sh.p) { sh.br = true; ev.push({ i: i, dir: 1, k: trend < 0 ? "CHoCH" : "BOS", from: sh.i, p: sh.p, leg: sl ? sl.i : Math.max(0, sh.i - len) }); trend = 1; }
+      if (sl && !sl.br && D.C[i] < sl.p) { sl.br = true; ev.push({ i: i, dir: -1, k: trend > 0 ? "CHoCH" : "BOS", from: sl.i, p: sl.p, leg: sh ? sh.i : Math.max(0, sl.i - len) }); trend = -1; }
+    }
+    return { ev: ev, sw: sw, trend: trend };
+  }
+  /* order blocks: the last opposite candle at the origin of the move that broke structure */
+  function obCore(D, len) {
+    var ms = msCore(D, len), out = [], n = D.C.length;
+    ms.ev.forEach(function (e) {
+      var a = Math.min(e.leg, e.from), best = -1;
+      for (var k = e.i - 1; k >= a; k--) { if (e.dir > 0 ? D.C[k] < D.O[k] : D.C[k] > D.O[k]) { if (best < 0 || (e.dir > 0 ? D.L[k] < D.L[best] : D.H[k] > D.H[best])) best = k; } }
+      if (best < 0) return;
+      var ob = { dir: e.dir, i: best, top: D.H[best], bot: D.L[best], made: e.i, end: null, tested: false, brk: null };
+      for (var q = e.i + 1; q < n; q++) {
+        if (ob.dir > 0) { if (D.C[q] < ob.bot) { ob.end = q; break; } if (D.L[q] <= ob.top) ob.tested = true; }
+        else { if (D.C[q] > ob.top) { ob.end = q; break; } if (D.H[q] >= ob.bot) ob.tested = true; }
+      }
+      out.push(ob);
+    });
+    return out;
+  }
+  function fvgCore(D, minAtr) {
+    var a = ATR14(D), n = D.C.length, out = [];
+    for (var i = 2; i < n; i++) {
+      var m = (a[i] || 0) * minAtr;
+      if (D.L[i] > D.H[i - 2] && D.L[i] - D.H[i - 2] >= m) out.push({ dir: 1, i: i - 2, top: D.L[i], bot: D.H[i - 2] });
+      else if (D.H[i] < D.L[i - 2] && D.L[i - 2] - D.H[i] >= m) out.push({ dir: -1, i: i - 2, top: D.L[i - 2], bot: D.H[i] });
+    }
+    out.forEach(function (g) { g.end = null; g.inv = null; g.touch = false;
+      for (var q = g.i + 3; q < n; q++) {
+        if (g.dir > 0) { if (D.L[q] < g.top) g.touch = true; if (D.L[q] <= g.bot) { g.end = q; if (D.C[q] < g.bot) g.inv = q; break; } }
+        else { if (D.H[q] > g.bot) g.touch = true; if (D.H[q] >= g.top) { g.end = q; if (D.C[q] > g.top) g.inv = q; break; } }
+      } });
+    return out;
+  }
+  function boxZ(D, i0, i1, top, bot, col, txt, extra) { var z = { k: "box", t1: D.T[i0], t2: i1 === null ? null : tEnd(D, i1), p1: top, p2: bot, c: col, txt: txt }; for (var x in extra || {}) z[x] = extra[x]; return z; }
+  /* sessions in a time zone: [startMin, endMin) local; returns boxes with high/low */
+  function sessZ(D, zone, s0, s1, col, txt, keep) {
+    var n = D.C.length, cur = null, out = [];
+    for (var i = 0; i < n; i++) {
+      var lt = D.T[i] + tzOff(zone, D.T[i]), m = ((lt % 86400) + 86400) % 86400 / 60, inS = s0 < s1 ? m >= s0 && m < s1 : m >= s0 || m < s1;
+      var key = Math.floor(lt / 86400) - (s0 > s1 && m < s1 ? 1 : 0);
+      if (inS) { if (!cur || cur.key !== key) { cur = { key: key, a: i, b: i, hi: D.H[i], lo: D.L[i] }; out.push(cur); } else { cur.b = i; cur.hi = Math.max(cur.hi, D.H[i]); cur.lo = Math.min(cur.lo, D.L[i]); } }
+      else cur = null;
+    }
+    return lastN(out, keep).map(function (s) { return { k: "box", t1: D.T[s.a], t2: tEnd(D, s.b), p1: s.hi, p2: s.lo, c: col, txt: txt, a: 0.1 }; });
+  }
+  function niceStep(r) { var e = Math.pow(10, Math.floor(Math.log10(r))), f = r / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; }
+  function periodOf(t, per) { return per === "W" ? fxWeek(t) : per === "M" ? fxMonth(t) : fxDay(t); }
+  function periods(D, per) { var P = [], cur = null; for (var i = 0; i < D.C.length; i++) { var k = periodOf(D.T[i], per); if (!cur || cur.k !== k) { cur = { k: k, a: i, b: i, o: D.O[i], h: D.H[i], l: D.L[i], c: D.C[i] }; P.push(cur); } else { cur.b = i; cur.h = Math.max(cur.h, D.H[i]); cur.l = Math.min(cur.l, D.L[i]); cur.c = D.C[i]; } } return P; }
+  var PERS = [["D", "Daily"], ["W", "Weekly"], ["M", "Monthly"]];
+
+  Object.assign(SDEF, {
+    /* ---------- SMC ---------- */
+    smc_ms: { n: "SMC Market Structure (BOS / CHoCH)", sh: "BOS/CHoCH", c: "smc", p: 0, ds: "Break of Structure and Change of Character on candle close: trend continuation or reversal.",
+      i: [["len", "Swing length", 5, [2, 50, 1]], ["sw", "Show HH / HL / LH / LL", "yes", YN], ["keep", "Show last", 30, [5, 300, 1]]],
+      o: [["bu", "Bullish", "#089981", 1, "z"], ["be", "Bearish", "#f23645", 1, "z"], ["sw", "Swing labels", "#787b86", 1, "z"]],
+      f: function (I, D) { var m = msCore(D, I.len), z = [];
+        lastN(m.ev, I.keep).forEach(function (e) { z.push({ k: "line", t1: D.T[e.from], t2: D.T[e.i], p: e.p, c: e.dir > 0 ? "bu" : "be", dash: e.k === "BOS" ? [4, 3] : [], txt: e.k, w: e.k === "CHoCH" ? 1.6 : 1 }); });
+        if (I.sw === "yes") lastN(m.sw, I.keep * 2).forEach(function (s) { z.push({ k: "mark", t: D.T[s.i], p: s.p, up: !s.hi, txt: s.tag, c: "sw", plain: true }); });
+        return { _z: z }; } },
+    smc_ob: { n: "SMC Order Blocks", sh: "Order Blocks", c: "smc", p: 0, ds: "Last opposite candle before the move that broke structure. Breaks into a Breaker Block when price closes through it.",
+      i: [["len", "Swing length", 5, [2, 50, 1]], ["keep", "Active blocks per side", 4, [1, 30, 1]], ["brk", "Show broken / breaker blocks", "yes", YN]],
+      o: [["bu", "Bullish OB", "#089981", 1, "z"], ["be", "Bearish OB", "#f23645", 1, "z"], ["bk", "Breaker", "#787b86", 1, "z"]],
+      f: function (I, D) { var all = obCore(D, I.len), z = [], act = function (d) { return lastN(all.filter(function (o) { return o.dir === d && o.end === null; }), I.keep); };
+        act(1).concat(act(-1)).forEach(function (o) { z.push(boxZ(D, o.i, null, o.top, o.bot, o.dir > 0 ? "bu" : "be", (o.dir > 0 ? "Bull OB" : "Bear OB") + (o.tested ? "" : " · fresh"), { a: o.tested ? 0.12 : 0.2 })); });
+        if (I.brk === "yes") lastN(all.filter(function (o) { return o.end !== null; }), I.keep).forEach(function (o) { z.push(boxZ(D, o.i, o.end, o.top, o.bot, "bk", "", { a: 0.08 })); z.push(boxZ(D, o.end, null, o.top, o.bot, o.dir > 0 ? "be" : "bu", "Breaker", { a: 0.07, dash: [3, 3] })); });
+        return { _z: z }; } },
+    smc_fvg: { n: "SMC Fair Value Gaps (FVG)", sh: "FVG", c: "smc", p: 0, ds: "Three-candle imbalance: gap between candle 1 and candle 3 wicks. Price often returns to fill it.",
+      i: [["min", "Minimum size (× ATR)", 0.1, [0, 5, 0.05]], ["keep", "Open gaps per side", 6, [1, 50, 1]], ["fill", "Show filled gaps", "no", YN]],
+      o: [["bu", "Bullish FVG", "#089981", 1, "z"], ["be", "Bearish FVG", "#f23645", 1, "z"]],
+      f: function (I, D) { var g = fvgCore(D, I.min), z = [], op = function (d) { return lastN(g.filter(function (x) { return x.dir === d && x.end === null; }), I.keep); };
+        op(1).concat(op(-1)).forEach(function (x) { z.push(boxZ(D, x.i, null, x.top, x.bot, x.dir > 0 ? "bu" : "be", x.dir > 0 ? "FVG +" : "FVG −", { a: x.touch ? 0.12 : 0.22 })); });
+        if (I.fill === "yes") lastN(g.filter(function (x) { return x.end !== null; }), I.keep * 2).forEach(function (x) { z.push(boxZ(D, x.i, x.end, x.top, x.bot, x.dir > 0 ? "bu" : "be", "", { a: 0.06 })); });
+        return { _z: z }; } },
+    smc_ifvg: { n: "SMC Inverse FVG (IFVG)", sh: "IFVG", c: "smc", p: 0, ds: "A Fair Value Gap that price closed through. It flips side: old support becomes resistance and the other way round.",
+      i: [["min", "Minimum size (× ATR)", 0.1, [0, 5, 0.05]], ["keep", "Show last", 6, [1, 50, 1]]],
+      o: [["bu", "Bullish IFVG", "#089981", 1, "z"], ["be", "Bearish IFVG", "#f23645", 1, "z"]],
+      f: function (I, D) { var g = fvgCore(D, I.min).filter(function (x) { return x.inv !== null; }), n = D.C.length, z = [];
+        g.forEach(function (x) { x.e2 = null; for (var q = x.inv + 1; q < n; q++) { if (x.dir > 0 ? D.C[q] > x.top : D.C[q] < x.bot) { x.e2 = q; break; } } });
+        lastN(g.filter(function (x) { return x.e2 === null; }), I.keep).forEach(function (x) { z.push(boxZ(D, x.inv, null, x.top, x.bot, x.dir > 0 ? "be" : "bu", x.dir > 0 ? "IFVG −" : "IFVG +", { a: 0.18, dash: [4, 3] })); });
+        return { _z: z }; } },
+    smc_liq: { n: "SMC Liquidity: Equal Highs / Lows", sh: "EQH/EQL", c: "smc", p: 0, ds: "Two swing highs (or lows) at almost the same price: stop losses rest there, so price often sweeps them.",
+      i: [["len", "Swing length", 3, [1, 30, 1]], ["thr", "Equal within (× ATR)", 0.15, [0.01, 2, 0.01]], ["keep", "Show last", 8, [1, 50, 1]]],
+      o: [["eh", "Equal highs", "#f23645", 1, "z"], ["el", "Equal lows", "#089981", 1, "z"]],
+      f: function (I, D) { var a = ATR14(D), n = D.C.length, H = [], Lw = [], out = [];
+        for (var i = I.len; i < n - I.len; i++) {
+          if (pivH(D.H, I.len, i)) { if (H.length) { var p = H[H.length - 1]; if (Math.abs(D.H[i] - p.p) <= (a[i] || 0) * I.thr) out.push({ hi: true, a: p.i, b: i, p: Math.max(p.p, D.H[i]) }); } H.push({ i: i, p: D.H[i] }); }
+          if (pivL(D.L, I.len, i)) { if (Lw.length) { var q = Lw[Lw.length - 1]; if (Math.abs(D.L[i] - q.p) <= (a[i] || 0) * I.thr) out.push({ hi: false, a: q.i, b: i, p: Math.min(q.p, D.L[i]) }); } Lw.push({ i: i, p: D.L[i] }); }
+        }
+        var z = []; lastN(out, I.keep).forEach(function (e) { var sw = null; for (var k = e.b + 1; k < n; k++) if (e.hi ? D.H[k] > e.p : D.L[k] < e.p) { sw = k; break; }
+          z.push({ k: "line", t1: D.T[e.a], t2: sw === null ? null : D.T[sw], p: e.p, c: e.hi ? "eh" : "el", dash: [2, 3], txt: (e.hi ? "EQH" : "EQL") + (sw === null ? " $$$" : " swept"), w: 1.4 }); });
+        return { _z: z }; } },
+    smc_sweep: { n: "SMC Liquidity Sweeps", sh: "Sweeps", c: "smc", p: 0, ds: "Wick runs above a swing high (or below a swing low) and the candle closes back inside: a stop hunt.",
+      i: [["len", "Swing length", 5, [1, 50, 1]], ["keep", "Show last", 20, [1, 200, 1]]],
+      o: [["bu", "Sell-side sweep (bullish)", "#089981", 1, "z"], ["be", "Buy-side sweep (bearish)", "#f23645", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, sh = null, sl = null, out = [];
+        for (var i = 0; i < n; i++) { var j = i - I.len;
+          if (j >= 0 && pivH(D.H, I.len, j)) sh = { p: D.H[j], i: j }; if (j >= 0 && pivL(D.L, I.len, j)) sl = { p: D.L[j], i: j };
+          if (sh && D.H[i] > sh.p) { if (D.C[i] < sh.p) out.push({ k: "line", t1: D.T[sh.i], t2: D.T[i], p: sh.p, c: "be", dash: [2, 2], txt: "Sweep", up: false, mi: i }); sh = null; }
+          if (sl && D.L[i] < sl.p) { if (D.C[i] > sl.p) out.push({ k: "line", t1: D.T[sl.i], t2: D.T[i], p: sl.p, c: "bu", dash: [2, 2], txt: "Sweep", up: true, mi: i }); sl = null; } }
+        var z = []; lastN(out, I.keep).forEach(function (e) { z.push(e); z.push({ k: "mark", t: D.T[e.mi], p: e.up ? D.L[e.mi] : D.H[e.mi], up: e.up, txt: "✕", c: e.c }); });
+        return { _z: z }; } },
+    smc_pd: { n: "SMC Premium / Discount Zones", sh: "Prem/Disc", c: "smc", p: 0, ds: "Upper half of the current range = premium (look to sell), lower half = discount (look to buy), middle = equilibrium.",
+      i: [["len", "Range bars", 100, [20, 2000, 1]]],
+      o: [["pr", "Premium", "#f23645", 1, "z"], ["eq", "Equilibrium", "#787b86", 1, "z"], ["di", "Discount", "#089981", 1, "z"]],
+      f: function (I, D) { var n = D.C.length; if (n < 5) return {}; var a = Math.max(0, n - I.len), hi = -Infinity, lo = Infinity; for (var i = a; i < n; i++) { hi = Math.max(hi, D.H[i]); lo = Math.min(lo, D.L[i]); } var md = (hi + lo) / 2, r = hi - lo;
+        return { _z: [boxZ(D, a, null, hi, md + r * 0.025, "pr", "Premium", { a: 0.08 }), boxZ(D, a, null, md + r * 0.025, md - r * 0.025, "eq", "Equilibrium", { a: 0.1 }), boxZ(D, a, null, md - r * 0.025, lo, "di", "Discount", { a: 0.08 })] }; } },
+    smc_swing: { n: "SMC Strong / Weak Highs & Lows", sh: "Strong/Weak", c: "smc", p: 0, ds: "The high that made a lower low is a strong high (protect it); the opposite high is weak and likely to be taken.",
+      i: [["len", "Swing length", 10, [2, 100, 1]]],
+      o: [["st", "Strong level", "#2962ff", 1, "z"], ["wk", "Weak level", "#ff9800", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, sh = null, sl = null; for (var i = 0; i < n; i++) { var j = i - I.len; if (j >= 0 && pivH(D.H, I.len, j)) sh = j; if (j >= 0 && pivL(D.L, I.len, j)) sl = j; }
+        if (sh === null || sl === null) return {}; var m = msCore(D, I.len), up = m.trend >= 0, z = [];
+        z.push({ k: "line", t1: D.T[sh], t2: null, p: D.H[sh], c: up ? "wk" : "st", txt: up ? "Weak High" : "Strong High", w: 1.5 });
+        z.push({ k: "line", t1: D.T[sl], t2: null, p: D.L[sl], c: up ? "st" : "wk", txt: up ? "Strong Low" : "Weak Low", w: 1.5 });
+        return { _z: z }; } },
+
+    /* ---------- ICT ---------- */
+    ict_kz: { n: "ICT Killzones (New York time)", sh: "Killzones", c: "ict", p: 0, ds: "Asia 20:00–00:00, London 02:00–05:00, New York 07:00–10:00, London close 10:00–12:00 (New York time, auto summer/winter). Intraday charts only.",
+      i: [["keep", "Days to show", 10, [1, 60, 1]]],
+      o: [["as", "Asia", "#7e57c2", 1, "z"], ["lo", "London", "#2962ff", 1, "z"], ["ny", "New York", "#089981", 1, "z"], ["lc", "London close", "#ff9800", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; var N = "America/New_York";
+        return { _z: sessZ(D, N, 1200, 0, "as", "Asia KZ", I.keep).concat(sessZ(D, N, 120, 300, "lo", "London KZ", I.keep), sessZ(D, N, 420, 600, "ny", "NY KZ", I.keep), sessZ(D, N, 600, 720, "lc", "London Close", I.keep)) }; } },
+    ict_sess: { n: "Trading Sessions (Tokyo / London / New York)", sh: "Sessions", c: "ict", p: 0, ds: "Tokyo 09:00–18:00 Tokyo time, London 08:00–16:30 London time, New York 08:00–17:00 New York time, with each session's high and low.",
+      i: [["keep", "Days to show", 10, [1, 60, 1]]],
+      o: [["tk", "Tokyo", "#e91e63", 1, "z"], ["ld", "London", "#2962ff", 1, "z"], ["ny", "New York", "#ff9800", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; return { _z: sessZ(D, "Asia/Tokyo", 540, 1080, "tk", "Tokyo", I.keep).concat(sessZ(D, "Europe/London", 480, 990, "ld", "London", I.keep), sessZ(D, "America/New_York", 480, 1020, "ny", "New York", I.keep)) }; } },
+    ict_sb: { n: "ICT Silver Bullet windows", sh: "Silver Bullet", c: "ict", p: 0, ds: "One-hour windows 03:00–04:00, 10:00–11:00 and 14:00–15:00 New York time where ICT looks for an FVG entry.",
+      i: [["keep", "Days to show", 5, [1, 60, 1]]], o: [["sb", "Window", "#ffb300", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; var N = "America/New_York"; return { _z: sessZ(D, N, 180, 240, "sb", "SB London", I.keep).concat(sessZ(D, N, 600, 660, "sb", "SB AM", I.keep), sessZ(D, N, 840, 900, "sb", "SB PM", I.keep)) }; } },
+    ict_mo: { n: "ICT Midnight Open & 08:30 Open", sh: "Midnight Open", c: "ict", p: 0, ds: "New York midnight open price: above it = premium for the day, below it = discount. Plus the 08:30 New York open.",
+      i: [["keep", "Days to show", 5, [1, 60, 1]], ["o830", "Show 08:30 open", "yes", YN]],
+      o: [["mo", "Midnight open", "#2962ff", 1.5, "z"], ["o8", "08:30 open", "#9c27b0", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; var n = D.C.length, out = [], last = null, l8 = null;
+        for (var i = 0; i < n; i++) { var lt = nyT(D.T[i]), day = Math.floor(lt / 86400), m = ((lt % 86400) + 86400) % 86400 / 60;
+          if (m >= 0 && m < 1440 && day !== last && m < tf[1] / 60 + 0.01) { last = day; out.push({ k: "line", t1: D.T[i], t2: D.T[i] + 17 * 3600, p: D.O[i], c: "mo", txt: "Midnight Open", w: 1.5 }); }
+          if (I.o830 === "yes" && m >= 510 && m < 510 + tf[1] / 60 && day !== l8) { l8 = day; out.push({ k: "line", t1: D.T[i], t2: D.T[i] + 8.5 * 3600, p: D.O[i], c: "o8", dash: [4, 3], txt: "08:30" }); } }
+        return { _z: lastN(out, I.keep * 2) }; } },
+    ict_cbdr: { n: "ICT CBDR + Standard Deviations", sh: "CBDR", c: "ict", p: 0, ds: "Central Bank Dealers Range 14:00–20:00 New York; its size projected 1, 2 and 3 times above and below for next day targets.",
+      i: [["keep", "Days to show", 3, [1, 30, 1]], ["sd", "Projections", 3, [0, 5, 1]]],
+      o: [["bx", "CBDR box", "#00bcd4", 1, "z"], ["sd", "Projection", "#787b86", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; var b = sessZ(D, "America/New_York", 840, 1200, "bx", "CBDR", I.keep), z = [];
+        b.forEach(function (x) { z.push(x); var r = x.p1 - x.p2; for (var k = 1; k <= I.sd; k++) { z.push({ k: "line", t1: x.t2, t2: x.t2 + 21 * 3600, p: x.p1 + r * k, c: "sd", dash: [3, 3], txt: "+" + k + " SD" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 21 * 3600, p: x.p2 - r * k, c: "sd", dash: [3, 3], txt: "−" + k + " SD" }); } });
+        return { _z: z }; } },
+    ict_gaps: { n: "ICT Opening Gaps (NWOG / NDOG)", sh: "NWOG/NDOG", c: "ict", p: 0, ds: "New Week Opening Gap (Friday close to Sunday open) and New Day Opening Gap: price reacts to these levels.",
+      i: [["wk", "Weekly gaps to show", 3, [0, 20, 1]], ["dy", "Daily gaps to show", 3, [0, 20, 1]]],
+      o: [["w", "NWOG", "#e91e63", 1, "z"], ["d", "NDOG", "#7e57c2", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, W = [], Dg = [];
+        for (var i = 1; i < n; i++) { var gap = D.T[i] - D.T[i - 1]; if (gap <= tf[1] * 1.5 || D.O[i] === D.C[i - 1]) continue; var g = { i: i, top: Math.max(D.O[i], D.C[i - 1]), bot: Math.min(D.O[i], D.C[i - 1]) }; if (gap > 36 * 3600) W.push(g); else if (gap >= 1800) Dg.push(g); }
+        var z = []; lastN(W, I.wk).forEach(function (g) { z.push(boxZ(D, g.i, null, g.top, g.bot, "w", "NWOG", { a: 0.18 })); }); lastN(Dg, I.dy).forEach(function (g) { z.push(boxZ(D, g.i, null, g.top, g.bot, "d", "NDOG", { a: 0.14 })); });
+        return { _z: z }; } },
+    ict_ote: { n: "ICT OTE Zone (62%–79%)", sh: "OTE", c: "ict", p: 0, ds: "Optimal Trade Entry: 62%–79% retracement of the last swing leg, with the 70.5% sweet spot.",
+      i: [["len", "Swing length", 10, [2, 100, 1]]], o: [["z", "OTE zone", "#ff9800", 1, "z"], ["l", "Leg", "#787b86", 1, "z"]],
+      f: function (I, D) { var m = msCore(D, I.len).sw; if (m.length < 2) return {}; var b = m[m.length - 1], a = null; for (var k = m.length - 2; k >= 0; k--) if (m[k].hi !== b.hi) { a = m[k]; break; } if (!a) return {};
+        var r = b.p - a.p, lv = function (f) { return b.p - r * f; };
+        return { _z: [{ k: "line", t1: D.T[a.i], t2: D.T[b.i], p: a.p, p2: b.p, c: "l", dash: [3, 3] }, boxZ(D, b.i, null, Math.max(lv(0.62), lv(0.79)), Math.min(lv(0.62), lv(0.79)), "z", "OTE 62–79%", { a: 0.16 }), { k: "line", t1: D.T[b.i], t2: null, p: lv(0.705), c: "z", dash: [2, 2], txt: "70.5%" }] }; } },
+    ict_pwl: { n: "Previous Day / Week / Month High & Low", sh: "PDH/PWH/PMH", c: "ict", p: 0, ds: "Yesterday's, last week's and last month's high and low: the liquidity pools ICT traders target.",
+      i: [["d", "Previous day", "yes", YN], ["w", "Previous week", "yes", YN], ["m", "Previous month", "yes", YN]],
+      o: [["d", "Day", "#089981", 1, "z"], ["w", "Week", "#2962ff", 1.5, "z"], ["m", "Month", "#9c27b0", 2, "z"]],
+      f: function (I, D) { var z = []; [["d", "D", "PD"], ["w", "W", "PW"], ["m", "M", "PM"]].forEach(function (x) { if (I[x[0]] !== "yes") return; var P = periods(D, x[1]); if (P.length < 2) return; var pv = P[P.length - 2], cu = P[P.length - 1];
+          z.push({ k: "line", t1: D.T[cu.a], t2: null, p: pv.h, c: x[0], txt: x[2] + "H", w: 1.4 }); z.push({ k: "line", t1: D.T[cu.a], t2: null, p: pv.l, c: x[0], txt: x[2] + "L", w: 1.4 }); });
+        return { _z: z }; } },
+
+    /* ---------- VSA ---------- */
+    vsa_sig: { n: "VSA Signals (Climax, Upthrust, No Demand, No Supply, Test)", sh: "VSA", c: "vsa", p: 0, ds: "Volume Spread Analysis on every bar: SC/SV/NS/T = strength (green), BC/UT/ND = weakness (red).",
+      i: [["len", "Average length", 20, [5, 200, 1]], ["show", "Show", "all", [["all", "All signals"], ["str", "Strength only"], ["wk", "Weakness only"]]]],
+      o: [["st", "Strength", "#089981", 1, "z"], ["wk", "Weakness", "#f23645", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, av = A_sma(D.V, I.len), sp = D.H.map(function (h, i) { return h - D.L[i]; }), as = A_sma(sp, I.len), ma = A_sma(D.C, I.len), hh = A_hi(D.H, I.len), ll = A_lo(D.L, I.len), z = [];
+        for (var i = 2; i < n; i++) { if (!av[i] || !as[i] || !D.V[i]) continue; var rv = D.V[i] / av[i], rs = sp[i] / as[i], cp = sp[i] ? (D.C[i] - D.L[i]) / sp[i] : 0.5, upB = D.C[i] > D.C[i - 1], dnB = D.C[i] < D.C[i - 1], lowV = D.V[i] < D.V[i - 1] && D.V[i] < D.V[i - 2], t = null, s = 0;
+          if (rv > 2 && rs > 1.2 && D.L[i] <= ll[i] && cp >= 0.4) { t = "SC"; s = 1; }
+          else if (rv > 2 && rs > 1.2 && D.H[i] >= hh[i] && cp <= 0.6) { t = "BC"; s = -1; }
+          else if (D.H[i] > D.H[i - 1] && D.H[i] >= hh[i] && cp <= 0.25 && rv > 1.2) { t = "UT"; s = -1; }
+          else if (dnB && rv > 1.5 && cp >= 0.5 && ma[i] && D.C[i] < ma[i]) { t = "SV"; s = 1; }
+          else if (D.L[i] < D.L[i - 1] && cp >= 0.6 && lowV && rs < 0.8) { t = "T"; s = 1; }
+          else if (upB && rs < 0.7 && lowV && ma[i] && D.C[i] > ma[i]) { t = "ND"; s = -1; }
+          else if (dnB && rs < 0.7 && lowV && ma[i] && D.C[i] < ma[i]) { t = "NS"; s = 1; }
+          if (!t || (I.show === "str" && s < 0) || (I.show === "wk" && s > 0)) continue;
+          z.push({ k: "mark", t: D.T[i], p: s > 0 ? D.L[i] : D.H[i], up: s > 0, txt: t, c: s > 0 ? "st" : "wk" }); }
+        return { _z: lastN(z, 400) }; } },
+    vsa_vol: { n: "VSA Volume (relative volume colours)", sh: "VSA Vol", c: "vsa", p: 1, ds: "Volume bars coloured by size vs average: purple = ultra high, strong colour = high, pale = average, grey = low.",
+      i: [["len", "Average length", 20, [5, 200, 1]]], o: [["v", "Volume", "#26a69a", 1, "h"], ["m", "Average", "#2962ff", 1]],
+      f: function (I, D) { return { v: D.V.slice(), m: A_sma(D.V, I.len) }; },
+      hc: function (v, i, s) { var r = stRes[s.u], m = r && r.m && r.m[i], up = D_last && D_last.C[i] >= D_last.O[i]; if (!m) return hexA("#787b86", 0.5); var x = v / m;
+        return x > 2 ? "#9c27b0" : x > 1.4 ? (up ? "#089981" : "#f23645") : x < 0.7 ? hexA("#787b86", 0.55) : (up ? hexA("#089981", 0.5) : hexA("#f23645", 0.5)); } },
+    rvol: { n: "Relative Volume (RVOL)", sh: "RVOL", c: "vsa", p: 1, ds: "Volume divided by its average: above 1.5 = unusual activity, above 2 = climax volume.",
+      i: [["len", "Average length", 20, [2, 500, 1]]], o: [["r", "RVOL", "#ff9800", 1.5]], lv: [["Normal", 1, "#787b86"], ["High", 1.5, "#787b86"], ["Climax", 2, "#787b86"]],
+      f: function (I, D) { var a = A_sma(D.V, I.len); return { r: D.V.map(function (v, i) { return a[i] ? v / a[i] : null; }) }; } },
+    wwv: { n: "Weis Wave Volume", sh: "Weis Wave", c: "vsa", p: 1, ds: "Adds up volume for each up and down wave (Wyckoff). Big waves show effort; small waves against the trend show no interest.",
+      i: [["k", "Wave reversal (× ATR)", 0.6, [0.05, 10, 0.05]]], o: [["w", "Wave volume", "#26a69a", 1, "h"]],
+      f: function (I, D) { var a = ATR14(D), n = D.C.length, o = [], dir = 1, ext = D.C[0], sum = 0;
+        for (var i = 0; i < n; i++) { var r = (a[i] || 0) * I.k;
+          if (dir > 0) { if (D.C[i] > ext) ext = D.C[i]; else if (ext - D.C[i] >= r && r > 0) { dir = -1; ext = D.C[i]; sum = 0; } }
+          else { if (D.C[i] < ext) ext = D.C[i]; else if (D.C[i] - ext >= r && r > 0) { dir = 1; ext = D.C[i]; sum = 0; } }
+          sum += D.V[i] || 0; o.push(dir * sum); }
+        return { w: o }; },
+      hc: function (v) { return v >= 0 ? hexA("#089981", 0.75) : hexA("#f23645", 0.75); } },
+    evr: { n: "Effort vs Result (Absorption)", sh: "Effort/Result", c: "vsa", p: 1, ds: "Relative volume divided by relative spread. High value = big effort, small result: absorption by big players.",
+      i: [["len", "Average length", 20, [5, 200, 1]]], o: [["e", "Effort / Result", "#e91e63", 1.5]], lv: [["Balanced", 1, "#787b86"], ["Absorption", 2, "#787b86"]],
+      f: function (I, D) { var av = A_sma(D.V, I.len), sp = D.H.map(function (h, i) { return h - D.L[i]; }), as = A_sma(sp, I.len);
+        return { e: D.V.map(function (v, i) { if (!av[i] || !as[i] || !sp[i]) return null; return Math.min(10, (v / av[i]) / (sp[i] / as[i])); }) }; } },
+
+    /* ---------- Supply & Demand / key levels ---------- */
+    snd_z: { n: "Supply & Demand Zones (RBR / DBR / RBD / DBD)", sh: "S&D Zones", c: "snd", p: 0, ds: "Base candles between two strong legs. Fresh zones (never touched) are the strongest; a close beyond the zone breaks it.",
+      i: [["mb", "Max base candles", 3, [1, 6, 1]], ["leg", "Leg strength (× ATR)", 1.2, [0.3, 5, 0.1]], ["keep", "Zones per side", 4, [1, 30, 1]], ["fr", "Only fresh zones", "no", YN]],
+      o: [["dm", "Demand", "#089981", 1, "z"], ["sp", "Supply", "#f23645", 1, "z"]],
+      f: function (I, D) { var a = ATR14(D), n = D.C.length, Z = [];
+        var body = function (i) { return Math.abs(D.C[i] - D.O[i]); }, rng = function (i) { return D.H[i] - D.L[i]; };
+        var base = function (i) { return rng(i) > 0 && body(i) <= 0.5 * rng(i); }, leg = function (i) { return a[i] && rng(i) >= I.leg * a[i] && body(i) >= 0.6 * rng(i); };
+        for (var i = 3; i < n; i++) { if (!leg(i)) continue; var c = 0; while (c < I.mb && i - 1 - c > 0 && base(i - 1 - c)) c++; if (!c) continue; var li = i - 1 - c; if (!leg(li)) continue;
+          var outUp = D.C[i] > D.O[i], inUp = D.C[li] > D.O[li], b0 = li + 1, b1 = i - 1, top, bot;
+          if (outUp) { top = -Infinity; bot = D.L[i]; for (var k = b0; k <= b1; k++) { top = Math.max(top, D.O[k], D.C[k]); bot = Math.min(bot, D.L[k]); } }
+          else { bot = Infinity; top = D.H[i]; for (k = b0; k <= b1; k++) { bot = Math.min(bot, D.O[k], D.C[k]); top = Math.max(top, D.H[k]); } }
+          if (!(top > bot)) continue;
+          var zz = { dm: outUp, a: b0, top: top, bot: bot, t: (inUp ? "R" : "D") + "B" + (outUp ? "R" : "D"), touch: 0, end: null, inZ: false };
+          for (var q = i + 1; q < n; q++) { if (outUp ? D.C[q] < bot : D.C[q] > top) { zz.end = q; break; } var inn = outUp ? D.L[q] <= top : D.H[q] >= bot; if (inn && !zz.inZ) zz.touch++; zz.inZ = inn; }
+          Z.push(zz); }
+        var z = [], pick = function (d) { return lastN(Z.filter(function (x) { return x.dm === d && x.end === null && (I.fr !== "yes" || !x.touch); }), I.keep); };
+        pick(true).concat(pick(false)).forEach(function (x) { z.push(boxZ(D, x.a, null, x.top, x.bot, x.dm ? "dm" : "sp", x.t + " · " + (x.touch ? "tested ×" + x.touch : "fresh"), { a: x.touch ? 0.12 : 0.22 })); });
+        return { _z: z }; } },
+    snd_sr: { n: "Support & Resistance (auto levels)", sh: "Auto S/R", c: "snd", p: 0, ds: "Swing highs and lows grouped into levels; the more touches, the thicker the line.",
+      i: [["len", "Swing length", 8, [2, 50, 1]], ["tol", "Group within (× ATR)", 0.5, [0.05, 3, 0.05]], ["keep", "Levels to show", 8, [2, 30, 1]]],
+      o: [["r", "Resistance", "#f23645", 1, "z"], ["s", "Support", "#089981", 1, "z"]],
+      f: function (I, D) { var a = ATR14(D), n = D.C.length, P = [], tol = (a[n - 1] || 0) * I.tol, last = D.C[n - 1];
+        for (var i = I.len; i < n - I.len; i++) { if (pivH(D.H, I.len, i)) P.push({ p: D.H[i], i: i }); if (pivL(D.L, I.len, i)) P.push({ p: D.L[i], i: i }); }
+        var G = []; P.forEach(function (x) { var g = G.filter(function (y) { return Math.abs(y.p - x.p) <= tol; })[0]; if (g) { g.p = (g.p * g.n + x.p) / (g.n + 1); g.n++; g.i = Math.min(g.i, x.i); } else G.push({ p: x.p, n: 1, i: x.i }); });
+        G.sort(function (x, y) { return Math.abs(x.p - last) - Math.abs(y.p - last); });
+        return { _z: G.slice(0, I.keep).map(function (g) { return { k: "line", t1: D.T[g.i], t2: null, p: g.p, c: g.p >= last ? "r" : "s", w: Math.min(4, 0.8 + g.n * 0.5), txt: (g.p >= last ? "R" : "S") + " ×" + g.n }; }) }; } },
+    piv: { n: "Pivot Points (Traditional / Fibonacci / Camarilla)", sh: "Pivots", c: "snd", p: 0, ds: "Floor-trader pivot P with support S1–S3 and resistance R1–R3 from the previous day, week or month.",
+      i: [["t", "Type", "trad", [["trad", "Traditional"], ["fib", "Fibonacci"], ["cam", "Camarilla"]]], ["per", "Period", "D", PERS], ["keep", "Periods to show", 3, [1, 20, 1]]],
+      o: [["p", "P", "#ff9800", 1.5, "z"], ["r", "Resistance", "#f23645", 1, "z"], ["s", "Support", "#089981", 1, "z"]],
+      f: function (I, D) { var P = periods(D, I.per), z = [];
+        for (var k = Math.max(1, P.length - I.keep); k < P.length; k++) { var pv = P[k - 1], cu = P[k], H = pv.h, L = pv.l, C = pv.c, p = (H + L + C) / 3, r = H - L, t1 = D.T[cu.a], t2 = k === P.length - 1 ? null : tEnd(D, cu.b), lv;
+          if (I.t === "fib") lv = [["R3", p + r], ["R2", p + 0.618 * r], ["R1", p + 0.382 * r], ["S1", p - 0.382 * r], ["S2", p - 0.618 * r], ["S3", p - r]];
+          else if (I.t === "cam") lv = [["R4", C + r * 1.1 / 2], ["R3", C + r * 1.1 / 4], ["R2", C + r * 1.1 / 6], ["R1", C + r * 1.1 / 12], ["S1", C - r * 1.1 / 12], ["S2", C - r * 1.1 / 6], ["S3", C - r * 1.1 / 4], ["S4", C - r * 1.1 / 2]];
+          else lv = [["R3", H + 2 * (p - L)], ["R2", p + r], ["R1", 2 * p - L], ["S1", 2 * p - H], ["S2", p - r], ["S3", L - 2 * (H - p)]];
+          z.push({ k: "line", t1: t1, t2: t2, p: p, c: "p", txt: "P", w: 1.5 }); lv.forEach(function (x) { z.push({ k: "line", t1: t1, t2: t2, p: x[1], c: x[0][0] === "R" ? "r" : "s", txt: x[0] }); }); }
+        return { _z: z }; } },
+    afib: { n: "Auto Fibonacci Retracement", sh: "Auto Fib", c: "snd", p: 0, ds: "Fibonacci levels drawn automatically on the last swing leg: 23.6, 38.2, 50, 61.8, 78.6% and the 1.618 extension.",
+      i: [["len", "Swing length", 10, [2, 100, 1]], ["ext", "Show 1.272 / 1.618 extension", "yes", YN]], o: [["f", "Levels", "#ff9800", 1, "z"], ["g", "Golden zone", "#ffb300", 1, "z"]],
+      f: function (I, D) { var m = msCore(D, I.len).sw; if (m.length < 2) return {}; var b = m[m.length - 1], a = null; for (var k = m.length - 2; k >= 0; k--) if (m[k].hi !== b.hi) { a = m[k]; break; } if (!a) return {};
+        var r = b.p - a.p, F = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].concat(I.ext === "yes" ? [1.272, 1.618] : []), z = [];
+        F.forEach(function (f) { var p = b.p - r * f; z.push({ k: "line", t1: D.T[a.i], t2: null, p: p, c: "f", txt: (f * 100).toFixed(1) + "%", dash: f === 0 || f === 1 ? [] : [3, 3] }); });
+        z.push(boxZ(D, a.i, null, Math.max(b.p - r * 0.5, b.p - r * 0.618), Math.min(b.p - r * 0.5, b.p - r * 0.618), "g", "Golden zone", { a: 0.1 }));
+        return { _z: z }; } },
+    rnd: { n: "Round Numbers (psychological levels)", sh: "Round #", c: "snd", p: 0, ds: "Big round prices (like 3700, 3750) where many orders sit. Step is automatic or your own.",
+      i: [["st", "Step (0 = auto)", 0, [0, 100000, 0.0001]], ["cnt", "Levels each side", 6, [1, 30, 1]]], o: [["l", "Level", "#787b86", 1, "z"]],
+      f: function (I, D) { var n = D.C.length; if (!n) return {}; var a = Math.max(0, n - 300), hi = -Infinity, lo = Infinity; for (var i = a; i < n; i++) { hi = Math.max(hi, D.H[i]); lo = Math.min(lo, D.L[i]); }
+        var st = I.st > 0 ? I.st : niceStep((hi - lo) / 6 || D.C[n - 1] * 0.001), c = Math.round(D.C[n - 1] / st) * st, z = [], dp = Math.max(0, -Math.floor(Math.log10(st)));
+        for (var k = -I.cnt; k <= I.cnt; k++) { var p = c + k * st; z.push({ k: "line", t1: D.T[a], t2: null, p: p, c: "l", dash: [6, 4], txt: p.toFixed(dp) }); }
+        return { _z: z }; } },
+    dwo: { n: "Daily / Weekly / Monthly Open", sh: "D/W/M Open", c: "snd", p: 0, ds: "Opening price of the current day, week and month: price above it = buyers in control for that period.",
+      i: [["d", "Daily open", "yes", YN], ["w", "Weekly open", "yes", YN], ["m", "Monthly open", "yes", YN]], o: [["d", "Day", "#00bcd4", 1, "z"], ["w", "Week", "#2962ff", 1.5, "z"], ["m", "Month", "#9c27b0", 2, "z"]],
+      f: function (I, D) { var z = []; [["d", "D", "DO"], ["w", "W", "WO"], ["m", "M", "MO"]].forEach(function (x) { if (I[x[0]] !== "yes") return; var P = periods(D, x[1]); if (!P.length) return; var cu = P[P.length - 1]; z.push({ k: "line", t1: D.T[cu.a], t2: null, p: cu.o, c: x[0], txt: x[2], dash: [5, 3] }); });
+        return { _z: z }; } },
+    adr: { n: "Average Daily Range (ADR) levels", sh: "ADR", c: "snd", p: 0, ds: "Average size of the last days projected from today's open: shows how far price can usually travel today.",
+      i: [["len", "Days", 14, [2, 100, 1]]], o: [["h", "ADR high", "#f23645", 1, "z"], ["l", "ADR low", "#089981", 1, "z"]],
+      f: function (I, D) { var P = periods(D, "D"); if (P.length < 3) return {}; var cu = P[P.length - 1], prev = P.slice(Math.max(0, P.length - 1 - I.len), P.length - 1), avg = prev.reduce(function (s, x) { return s + x.h - x.l; }, 0) / prev.length;
+        return { _z: [{ k: "line", t1: D.T[cu.a], t2: null, p: cu.l + avg, c: "h", txt: "ADR High", dash: [4, 3] }, { k: "line", t1: D.T[cu.a], t2: null, p: cu.h - avg, c: "l", txt: "ADR Low", dash: [4, 3] }] }; } }
+  });
+  /* Top indicators: the most used tools of professional traders, in the order a student should learn them */
+  var TOPL = [["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
+    ["bb", "Volatility squeeze and mean reversion."], ["vwap", "Intraday fair price used by institutions."], ["st", "Simple trend-following stop and direction."], ["atr", "Stop loss and position size by volatility."],
+    ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
+    ["piv", "Daily support and resistance levels."], ["ict_pwl", "Previous day / week high and low: liquidity."], ["srsi", "Fast entries in a trend."], ["adx", "Is there a trend at all? Above 25 = trending."], ["ichi", "Complete trend system in one indicator."], ["vsa_sig", "Smart money footprints in volume."], ["afib", "Pullback levels on the last swing."]];
+  var SCAT = [["fav", "Favorites"], ["top", "Top Indicators"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"], ["smc", "SMC"], ["ict", "ICT"], ["vsa", "VSA / Wyckoff"], ["snd", "Supply & Demand / Levels"]];
   var LEGI = [["l_vol", "Volume", "vol"], ["l_pdhl", "Previous Day High / Low (PDH, PDL)", "trend"]];
   var STD = [], STSER = {}, stUid = 0, stSeen = "", stLast = 0;
   try { STD = JSON.parse(store("qlc-std") || "[]") || []; } catch (e) { STD = []; }
@@ -1751,17 +2041,18 @@
   function stCalc(s, D) { var I = {}; SDEF[s.t].i.forEach(function (r) { var v = s.inp[r[0]]; I[r[0]] = Array.isArray(r[3]) && typeof r[3][0] === "number" ? +v : v; }); var D2 = D; if (stSrcOf(s)) { D2 = Object.create(D); D2.S = function (k) { if (typeof k === "string" && k.indexOf("st:") === 0) { var p = k.split(":"), r = stRes[p[1]], a = r && r[p[2]]; return a ? a.map(function (x) { return nz(x); }) : D.C.map(function () { return null; }); } return D.S(k); }; }
     try { return SDEF[s.t].f(I, D2); } catch (e) { return {}; } }
   function hcol(s, key, arr, i) { var d = SDEF[s.t], c = s.pl[key].c, v = arr[i], pv = i ? arr[i - 1] : null;
+    if (typeof d.hc === "function") return d.hc(v, i, s);
     if (d.hc === "macd") return v >= 0 ? (pv !== null && v < pv ? hexA("#26a69a", 0.5) : "#26a69a") : (pv !== null && v > pv ? hexA("#ef5350", 0.5) : "#ef5350");
     if (d.hc === "ao") return pv === null || v >= pv ? "#089981" : "#f23645";
     if (d.hc === "vol") return D_last && D_last.C[i] >= D_last.O[i] ? hexA("#26a69a", 0.6) : hexA("#ef5350", 0.6);
     return hexA(c, 0.85); }
   var D_last = null, stRes = {};
   function stMkSeries(s, pane) { var d = SDEF[s.t], show = stShow(s), out = { pane: pane, p: {} };
-    d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l", base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: false, lastValueVisible: s.scale !== false && kind !== "h" && show && st.on, title: "" };
+    d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l"; if (kind === "z") return; var base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: false, lastValueVisible: s.scale !== false && kind !== "h" && show && st.on, title: "" };
       var ser = kind === "h" ? chart.addSeries(LC.HistogramSeries, Object.assign(base, { color: st.c, priceFormat: { type: "price", precision: Math.max(2, DP()), minMove: Math.pow(10, -Math.max(2, DP())) } }), pane)
         : chart.addSeries(LC.LineSeries, Object.assign(base, { color: st.c, lineWidth: +st.w, crosshairMarkerVisible: kind !== "d", lineVisible: kind !== "d", pointMarkersVisible: kind === "d", pointMarkersRadius: 1.5, priceFormat: pane ? { type: "price", precision: 2, minMove: 0.01 } : pfmt() }), pane);
       out.p[o[0]] = ser; });
-    var first = out.p[d.o[0][0]]; if (first && d.lv) d.lv.forEach(function (l, j) { var L = s.lv[j]; if (L && L.on && show) first.createPriceLine({ price: +L.v, color: L.c, lineStyle: 2, lineWidth: 1, axisLabelVisible: false }); });
+    var fo = d.o.filter(function (o) { return o[4] !== "z"; })[0], first = fo && out.p[fo[0]]; if (first && d.lv) d.lv.forEach(function (l, j) { var L = s.lv[j]; if (L && L.on && show) first.createPriceLine({ price: +L.v, color: L.c, lineStyle: 2, lineWidth: 1, axisLabelVisible: false }); });
     STSER[s.u] = out; }
   function stDropSeries(onlyPane) { Object.keys(STSER).forEach(function (u) { var o = STSER[u]; if (onlyPane !== undefined && !!o.pane !== onlyPane) return; Object.keys(o.p).forEach(function (k) { try { chart.removeSeries(o.p[k]); } catch (e) {} }); delete STSER[u]; }); }
   function stPaneKey() { return JSON.stringify(STD.filter(function (s) { return (SDEF[s.t].p && stShow(s)) || stHost(s); }).map(function (s) { return [s.u, s.pl, s.lv, s.scale, s.inp.src || "", s.hid, s.vis]; })); }
@@ -1778,6 +2069,23 @@
       var i0 = Math.max(1, Math.floor(vr.from) - 1), i1 = Math.min(A.length - 1, Math.ceil(vr.to) + 1), cu = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.a.c) ? s.pl.a.c : "#43a047", 0.22), cd = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.b2.c) ? s.pl.b2.c : "#f23645", 0.22);
       for (var i = i0; i <= i1; i++) { if ([A[i - 1], B[i - 1], A[i], B[i]].some(function (v) { return v === null || v === undefined; })) continue; var xa = lgx(i - 1), xb = lgx(i), a0 = p2y(A[i - 1]), b0 = p2y(B[i - 1]), a1 = p2y(A[i]), b1 = p2y(B[i]); if ([xa, xb, a0, b0, a1, b1].some(function (v) { return v === null; })) continue;
         cx.fillStyle = A[i] >= B[i] ? cu : cd; cx.beginPath(); cx.moveTo(xa, a0); cx.lineTo(xb, a1); cx.lineTo(xb, b1); cx.lineTo(xa, b0); cx.closePath(); cx.fill(); } }); }
+  /* concept indicators: zones, levels and labels drawn on the overlay canvas */
+  function stShapes() { try { stShapes0(); } catch (e) {} }
+  function stShapes0() { var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr || !raw.length) return; var tmin = l2t(vr.from - 2), tmax = l2t(vr.to + 2), W = paneW();
+    STD.forEach(function (s) { var r = stRes[s.u]; if (!r || !r._z || !stShow(s)) return;
+      var col = function (k) { return s.pl[k] ? s.pl[k].c : k; }, on = function (k) { return !s.pl[k] || s.pl[k].on !== false; };
+      r._z.forEach(function (z) { if (!on(z.c)) return; var c = col(z.c);
+        if (z.k === "mark") { if (z.t < tmin || z.t > tmax) return; var x = t2x(z.t), y = p2y(z.p); if (x === null || y === null) return; cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center";
+          var yy = z.up ? y + 9 : y - 9; if (!z.plain) { cx.fillStyle = c; cx.beginPath(); if (z.up) { cx.moveTo(x, y + 3); cx.lineTo(x - 4, y + 9); cx.lineTo(x + 4, y + 9); } else { cx.moveTo(x, y - 3); cx.lineTo(x - 4, y - 9); cx.lineTo(x + 4, y - 9); } cx.fill(); yy = z.up ? y + 19 : y - 12; }
+          cx.fillStyle = c; cx.fillText(z.txt, x, yy); cx.textAlign = "left"; return; }
+        if (z.t2 !== null && z.t2 !== undefined && z.t2 < tmin) return; if (z.t1 > tmax) return;
+        var x1 = t2x(z.t1), x2 = z.t2 === null || z.t2 === undefined ? W : t2x(z.t2); if (x1 === null || x2 === null) return; x1 = Math.max(-5, x1); x2 = Math.min(W + 5, x2);
+        if (z.k === "box") { var y1 = p2y(z.p1), y2 = p2y(z.p2); if (y1 === null || y2 === null) return; var ty = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1));
+          cx.fillStyle = hexA(c, z.a === undefined ? 0.15 : z.a); cx.fillRect(x1, ty, x2 - x1, h); cx.strokeStyle = hexA(c, 0.55); cx.lineWidth = 1; cx.setLineDash(z.dash || []); cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); cx.setLineDash([]);
+          if (z.txt && h >= 9) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; cx.fillText(z.txt, Math.max(x1, 0) + 4, ty + Math.min(11, h - 1)); } return; }
+        if (z.k === "line") { var ya = p2y(z.p), yb = z.p2 !== undefined ? p2y(z.p2) : ya; if (ya === null || yb === null) return;
+          cx.strokeStyle = c; cx.lineWidth = z.w || 1; cx.setLineDash(z.dash || []); cx.beginPath(); cx.moveTo(x1, ya); cx.lineTo(x2, yb); cx.stroke(); cx.setLineDash([]);
+          if (z.txt) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var tw = cx.measureText(z.txt).width, tx = z.t2 === null || z.t2 === undefined ? W - tw - 6 : (x1 + x2) / 2 - tw / 2; cx.fillText(z.txt, Math.max(2, tx), ya - 3); } } }); }); }
   function stRebuild() { stSave(); stOverlays(); paneKey = ""; if (raw.length) fullData(); else setPanes(); dirty = true; }
   /* legends: overlay studies under the main legend; pane studies at the top-left of their own pane */
   var sleg = document.createElement("div"); sleg.className = "qlc-ileg qlc-sleg"; lw.appendChild(sleg);
@@ -1812,16 +2120,18 @@
   var sdlg = document.createElement("div"); sdlg.className = "qlc-dlg qlc-sdlg"; sdlg.hidden = true; sdlg.setAttribute("role", "dialog"); sdlg.setAttribute("aria-modal", "true"); sdlg.setAttribute("aria-label", "Indicators, metrics and strategies"); root.appendChild(sdlg);
   var sCat = "all", sQ = "";
   function iList() { var L = Object.keys(SDEF).map(function (k) { return [k, SDEF[k].n, SDEF[k].c]; }).concat(LEGI); L.sort(function (a, b) { return a[1].localeCompare(b[1]); }); return L; }
-  function sdRows() { var q = sQ.trim().toLowerCase(), L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat); });
+  function sdRows() { var q = sQ.trim().toLowerCase(), L;
+    if (sCat === "top" && !q) L = TOPL.filter(function (x) { return SDEF[x[0]]; }).map(function (x, j) { return [x[0], SDEF[x[0]].n, SDEF[x[0]].c, (j + 1) + ". " + x[1]]; });
+    else L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh + " " + SDEF[x[0]].c + " " + (SDEF[x[0]].ds || "") : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat); });
     if (!L.length) return '<p class="qlc-snone">' + (sCat === "fav" && !q ? "Click the star next to an indicator to add it to your favorites." : "No indicators match your search.") + "</p>";
-    return L.map(function (x) { var f = IFAV.indexOf(x[0]) >= 0, cnt = SDEF[x[0]] ? STD.filter(function (s) { return s.t === x[0]; }).length : (ind[x[0].slice(2)] ? 1 : 0); return '<div class="qlc-srow" data-sk="' + x[0] + '" role="button" tabindex="0"><i class="qlc-sstar' + (f ? " on" : "") + '" data-sf="' + x[0] + '" title="' + (f ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + '</i><span>' + x[1] + "</span>" + (cnt ? '<b title="On the chart">' + cnt + "</b>" : "") + "</div>"; }).join(""); }
+    return L.map(function (x) { var f = IFAV.indexOf(x[0]) >= 0, cnt = SDEF[x[0]] ? STD.filter(function (s) { return s.t === x[0]; }).length : (ind[x[0].slice(2)] ? 1 : 0); return '<div class="qlc-srow" data-sk="' + x[0] + '" role="button" tabindex="0"><i class="qlc-sstar' + (f ? " on" : "") + '" data-sf="' + x[0] + '" title="' + (f ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + '</i><span>' + x[1] + (x[3] || (SDEF[x[0]] && SDEF[x[0]].ds) ? '<small>' + (x[3] || SDEF[x[0]].ds) + "</small>" : "") + "</span>" + (cnt ? '<b title="On the chart">' + cnt + "</b>" : "") + "</div>"; }).join(""); }
   function sdRender(keepQ) {
     if (!keepQ || !sdlg.firstChild) sdlg.innerHTML = '<div class="qlc-dbox qlc-sbox"><div class="qlc-dhd"><span>Indicators, metrics &amp; strategies</span><button type="button" data-sx="close" aria-label="Close">×</button></div>' +
       '<div class="qlc-ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Search" aria-label="Search indicators" autocomplete="off"></div>' +
-      '<div class="qlc-smain"><nav class="qlc-snav"><p>Personal</p>' + SCAT.slice(0, 1).map(sdCat).join("") + "<p>Built-in</p>" + SCAT.slice(1).map(sdCat).join("") + '</nav><div class="qlc-slist"><div class="qlc-shead">Script name</div><div class="qlc-srows"></div></div></div></div>';
+      '<div class="qlc-smain"><nav class="qlc-snav"><p>Personal</p>' + SCAT.slice(0, 1).map(sdCat).join("") + "<p>Built-in</p>" + SCAT.slice(1, 8).map(sdCat).join("") + "<p>Concepts</p>" + SCAT.slice(8).map(sdCat).join("") + '</nav><div class="qlc-slist"><div class="qlc-shead">Script name</div><div class="qlc-srows"></div></div></div></div>';
     sdlg.querySelectorAll("[data-sc]").forEach(function (b) { b.classList.toggle("on", !sQ && b.getAttribute("data-sc") === sCat); });
     sdlg.querySelector(".qlc-srows").innerHTML = sdRows(); }
-  function sdCat(c) { return '<button type="button" data-sc="' + c[0] + '">' + (c[0] === "fav" ? svg("star") : c[0] === "all" ? svg("line") : "") + "<span>" + c[1] + "</span></button>"; }
+  function sdCat(c) { return '<button type="button" data-sc="' + c[0] + '">' + (c[0] === "fav" ? svg("star") : c[0] === "all" ? svg("line") : c[0] === "top" ? '<b class="qlc-topi">★</b>' : "") + "<span>" + c[1] + "</span></button>"; }
   var sdOn = null;
   function sdOpenList() { sQ = ""; sdRender(); sdlg.hidden = false; var hd = sdlg.querySelector(".qlc-dhd span"); if (hd) hd.textContent = sdOn ? "Add indicator on " + stName(sdOn) : "Indicators, metrics & strategies"; setTimeout(function () { var i = sdlg.querySelector("input"); if (i) i.focus(); }, 30); }
   function sdAdd(k) {
