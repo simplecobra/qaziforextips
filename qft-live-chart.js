@@ -930,7 +930,7 @@
     if (sym.der) { derLoad(my); return; }
     if (sym.calc) { dxyLoad(my); return; }
     closeWs();
-    var url = (sym.fut ? "wss://fstream.binance.com/ws/" : WSS[wsTry % 2]) + sym.bin.toLowerCase() + "@aggTrade";
+    var url = (sym.fut ? "wss://fstream.binance.com/market/ws/" : WSS[wsTry % 2]) + sym.bin.toLowerCase() + "@aggTrade";
     try { ws = new WebSocket(url); } catch (e) { return retry(my); }
     ws.onopen = function () { if (my !== gen) return; wsTry = 0; status(sym.gold && goldClosed() ? "closed" : "live"); };
     ws.onmessage = function (e) {
