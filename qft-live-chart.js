@@ -2756,7 +2756,7 @@
     so.onclose = function () { if (wlWs === so && wlOpen) setTimeout(wlDeriv, 5000); }; }
   var wlDirty = false; setInterval(function () { if (wlDirty && wlOpen && !document.hidden) { wlDirty = false; wlRender(); } }, 1000);
   function wlStart() { clearInterval(wlTimer); if (!wlOpen) { if (wlWs) { var o = wlWs; wlWs = null; try { o.close(); } catch (e) {} } return; } wlCrypto(); wlTimer = setInterval(function () { if (!document.hidden) wlCrypto(); }, 8000); wlDeriv(); }
-  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; store("qlc-wlopen", wlOpen ? "1" : "0"); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
+  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; store("qlc-wlopen", wlOpen ? "1" : "0"); if (wlOpen && window.__qlcAnHide) window.__qlcAnHide(); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
   /* full-page chart (chart.html): TradingView-style right icon strip; the watchlist panel opens / hides from it */
   if (root.getAttribute("data-home")) (function () { var rs = document.createElement("div"); rs.className = "qlc-rstrip"; rs.setAttribute("role", "toolbar"); rs.setAttribute("aria-label", "Panels");
     rs.innerHTML = '<button type="button" data-rs="wl" title="Watchlist (show / hide)" aria-label="Watchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>' +
@@ -3292,6 +3292,193 @@
     var lwl = (XO() + 10) + "px"; if (lw.style.left !== lwl) lw.style.left = lwl;
     if (pending === false && raw.length) { var nowS = Date.now(); if (nowS - cdT > 250) { cdT = nowS; countdown(); } }
     requestAnimationFrame(frame);
+  })();
+
+  /* ---------- QFT Chart Analyst: rule-based, educational read of the open chart (no AI, no signals) ---------- */
+  (function () {
+    var AO = false, aLines = [], aCs = null, aKey = "", aLang = "", aRes = null, showLv = store("qlc-anl") !== "0";
+    var ap = document.createElement("aside"); ap.className = "qlc-an"; ap.hidden = true; ap.setAttribute("aria-label", "Chart analysis");
+    var bodyEl = $(".qlc-body"); bodyEl.insertBefore(ap, bodyEl.querySelector(".qlc-rstrip"));
+    var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>';
+    var tb = document.createElement("button"); tb.type = "button"; tb.className = "qlc-anb"; tb.title = "Chart analysis (free, educational)"; tb.innerHTML = ICO + "<span>Analysis</span>";
+    var iw = $(".qlc-indw"); if (iw && iw.parentNode) iw.parentNode.insertBefore(tb, iw.nextSibling);
+    tb.addEventListener("click", function (e) { e.stopPropagation(); show(!AO); });
+    var rs = bodyEl.querySelector(".qlc-rstrip"), rb = null;
+    if (rs) { rb = document.createElement("button"); rb.type = "button"; rb.setAttribute("data-rs", "an"); rb.title = "Chart analysis"; rb.setAttribute("aria-label", "Chart analysis"); rb.innerHTML = ICO; rs.insertBefore(rb, rs.children[1] || null);
+      rb.addEventListener("click", function (e) { e.stopPropagation(); show(!AO); }); }
+    window.__qlcAnHide = function () { if (AO) show(false); };
+    var st = document.createElement("style");
+    st.textContent = "#qlc .qlc-an{width:300px;flex:none;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;min-height:0;font:500 13px/1.5 var(--f-body)}#qlc .qlc-an[hidden]{display:none}" +
+      "#qlc .qlc-anh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:700}#qlc .qlc-anh b{flex:1}#qlc .qlc-anh button{border:0;background:none;color:var(--ink);cursor:pointer;font-size:16px;width:28px;height:28px;border-radius:6px}#qlc .qlc-anh button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}" +
+      "#qlc .qlc-anc{overflow:auto;padding:10px 12px 14px;flex:1}#qlc .qlc-anc h5{margin:12px 0 4px;font:700 11px/1.2 var(--f-body);letter-spacing:.04em;text-transform:uppercase;opacity:.65}#qlc .qlc-anc[dir=rtl] h5{letter-spacing:0;text-transform:none;font-size:13px}" +
+      "#qlc .qlc-bias{border-radius:10px;padding:10px 12px;margin:2px 0 6px;background:color-mix(in srgb,var(--ink) 6%,transparent)}#qlc .qlc-bias strong{display:block;font-size:16px}#qlc .qlc-bias.up{background:color-mix(in srgb,#089981 14%,transparent)}#qlc .qlc-bias.up strong{color:#089981}#qlc .qlc-bias.dn{background:color-mix(in srgb,#f23645 12%,transparent)}#qlc .qlc-bias.dn strong{color:#f23645}" +
+      "#qlc .qlc-meter{display:flex;gap:3px;margin-top:6px}#qlc .qlc-meter i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 15%,transparent)}#qlc .qlc-meter i.u{background:#089981}#qlc .qlc-meter i.d{background:#f23645}" +
+      "#qlc .qlc-anc ul{list-style:none;margin:0;padding:0}#qlc .qlc-anc li{padding:3px 0;display:flex;gap:6px}#qlc .qlc-anc li em{font-style:normal;opacity:.7;flex:none;min-width:24px}#qlc .qlc-anc .num{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;font-weight:600}" +
+      "#qlc .qlc-lvt{width:100%;border-collapse:collapse;font-size:12.5px}#qlc .qlc-lvt td{padding:3px 2px;border-bottom:1px dashed var(--line)}#qlc .qlc-lvt td:nth-child(2){text-align:right}#qlc .qlc-lvt .r{color:#f23645;font-weight:700}#qlc .qlc-lvt .s{color:#089981;font-weight:700}#qlc .qlc-lvt .p{color:var(--gold);font-weight:700}" +
+      "#qlc .qlc-anc p{margin:4px 0}#qlc .qlc-anc a{color:var(--gold)}#qlc .qlc-anf{font-size:11.5px;opacity:.7;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#qlc .qlc-ant{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:8px 0 2px;cursor:pointer}" +
+      "#qlc .qlc-anb{display:inline-flex;align-items:center;gap:5px}#qlc .qlc-anb svg{width:17px;height:17px}#qlc .qlc-anb.on2{color:var(--gold)}#qlc.qlc-slot .qlc-anb,#qlc.qlc-slot .qlc-an{display:none!important}" +
+      "@media (max-width:760px){#qlc .qlc-an{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}#qlc .qlc-anb span{display:none}}";
+    document.head.appendChild(st);
+
+    var TX = {
+      en: { title: "Chart analysis", sub: "Free, rule-based · educational", wait: "Waiting for chart data…", few: "Not enough candles yet. Load a few more bars or pick a higher timeframe.", tv: "Analysis works on charts with our own live data (crypto, gold, forex, oil, DXY). This symbol uses the TradingView widget.",
+        based: "Based on the last {n} candles of {s} · {tf}", bias: "Overall picture", bu: "Bullish bias", be: "Bearish bias", ne: "Neutral / range", mild: "mild", strong: "strong", votes: "{k} of 5 checks point the same way",
+        trend: "Trend (EMA 21 / 50 / 200)", above: "Price is above", below: "Price is below", slopeU: "EMA 50 is rising", slopeD: "EMA 50 is falling", slopeF: "EMA 50 is flat", stack: "EMA 50 is {x} EMA 200", ab: "above", bl: "below", no200: "(not enough bars for EMA 200)",
+        struct: "Market structure (SMC)", hhhl: "Higher highs and higher lows (uptrend structure)", lhll: "Lower highs and lower lows (downtrend structure)", mixed: "Mixed swings (no clean structure)",
+        ev: "Last {e} {d} at {p}, {b} candles ago (candle body close).", ev1: "Last {e} {d} at {p}, 1 candle ago (candle body close).", ev0: "Last {e} {d} at {p}, on the latest candle (candle body close).", evNone: "No body-close break of a swing yet in this window.", up: "upward", dn: "downward",
+        levels: "Key levels", res: "Resistance", sup: "Support", price: "Price", touch: "{t} touches", touch1: "1 touch", liq: "Liquidity (equal highs / lows)", eqh: "Equal highs near {p}: buy-side liquidity often rests above.", eql: "Equal lows near {p}: sell-side liquidity often rests below.", liqNone: "No clear equal highs or lows nearby.",
+        fvg: "Fair value gaps (unfilled)", fvgU: "Bullish FVG below: {a} – {b}", fvgD: "Bearish FVG above: {a} – {b}", fvgNone: "No unfilled gap near price.",
+        mom: "Momentum and volatility", rsi: "RSI(14) = {v}", rsiOb: "overbought zone (above 70)", rsiOs: "oversold zone (below 30)", rsiU: "above 50: buyers have the edge", rsiD: "below 50: sellers have the edge",
+        atr: "ATR(14) = {v} per candle", atrX: "Volatility is expanding (ATR {r}× its recent average).", atrC: "Volatility is contracting (ATR {r}× its recent average); a breakout often follows a squeeze.", atrN: "Volatility is normal.",
+        scen: "Scenarios to watch (not a signal)", scU: "If a candle body closes above {r}, the next area to watch is {n}.", scD: "If a candle body closes below {s}, the next area to watch is {n}.", scR: "Between {s} and {r} the market can stay in a range; wait for a clear close outside it.",
+        risk: "Risk lesson: a stop loss tighter than about 1× ATR ({a}) is often hit by normal noise on this timeframe. Size your lot from the stop distance and risk 1–2% per trade.",
+        learn: "Learn the concepts", show: "Show levels on chart", refresh: "Refresh", close: "Close",
+        disc: "Educational analysis made by fixed rules from price data. It is not financial advice and not a buy or sell signal. Always confirm on your own chart and manage risk.",
+        L: [["smc-market-structure-hh-hl-lh-ll-en.html", "Market structure: HH, HL, LH, LL"], ["smc-bos-break-of-structure-en.html", "BOS (break of structure)"], ["smc-choch-change-of-character-en.html", "CHoCH (change of character)"], ["smc-fair-value-gap-fvg-en.html", "Fair value gap (FVG)"], ["smc-equal-highs-lows-trendline-liquidity-en.html", "Equal highs / lows liquidity"]] },
+      ur: { title: "چارٹ اینالیسس", sub: "فری، رولز پر مبنی · تعلیمی", wait: "چارٹ کا ڈیٹا آ رہا ہے…", few: "ابھی کینڈلز کم ہیں۔ بڑا ٹائم فریم منتخب کریں۔", tv: "اینالیسس اُن چارٹس پر چلتا ہے جن کا لائیو ڈیٹا ہمارا اپنا ہے (کرپٹو، گولڈ، فاریکس، آئل، DXY)۔ یہ سمبل ٹریڈنگ ویو وجٹ پر ہے۔",
+        based: "{s} · {tf} کی آخری {n} کینڈلز کی بنیاد پر", bias: "مجموعی تصویر", bu: "بُلش بائس", be: "بیئرش بائس", ne: "نیوٹرل / رینج", mild: "ہلکا", strong: "مضبوط", votes: "پانچ میں سے {k} چیکس ایک ہی سمت بتا رہے ہیں",
+        trend: "ٹرینڈ (EMA 21 / 50 / 200)", above: "پرائس اوپر ہے:", below: "پرائس نیچے ہے:", slopeU: "EMA 50 اوپر جا رہی ہے", slopeD: "EMA 50 نیچے جا رہی ہے", slopeF: "EMA 50 فلیٹ ہے", stack: "EMA 50، EMA 200 سے {x} ہے", ab: "اوپر", bl: "نیچے", no200: "(EMA 200 کے لیے کینڈلز کم ہیں)",
+        struct: "مارکیٹ سٹرکچر (SMC)", hhhl: "ہائر ہائی اور ہائر لو (اَپ ٹرینڈ سٹرکچر)", lhll: "لوئر ہائی اور لوئر لو (ڈاؤن ٹرینڈ سٹرکچر)", mixed: "سوِنگز ملی جلی ہیں (سٹرکچر صاف نہیں)",
+        ev: "آخری {e} ({d}) لیول {p} پر، {b} کینڈلز پہلے (کینڈل باڈی کلوز)۔", evNone: "اس حصے میں ابھی کسی سوِنگ کا باڈی کلوز بریک نہیں ہوا۔", up: "اوپر کی طرف", dn: "نیچے کی طرف",
+        levels: "اہم لیولز", res: "ریزسٹنس", sup: "سپورٹ", price: "پرائس", touch: "{t} ٹچ", liq: "لیکویڈیٹی (ایکول ہائیز / لوز)", eqh: "ایکول ہائیز تقریباً {p} پر: ان کے اوپر بائے سائیڈ لیکویڈیٹی ہوتی ہے۔", eql: "ایکول لوز تقریباً {p} پر: ان کے نیچے سیل سائیڈ لیکویڈیٹی ہوتی ہے۔", liqNone: "قریب کوئی واضح ایکول ہائی یا لو نہیں۔",
+        fvg: "فیئر ویلیو گیپ (جو ابھی بھرے نہیں)", fvgU: "نیچے بُلش FVG: {a} – {b}", fvgD: "اوپر بیئرش FVG: {a} – {b}", fvgNone: "پرائس کے قریب کوئی کھلا گیپ نہیں۔",
+        mom: "مومینٹم اور والیٹیلیٹی", rsi: "RSI(14) = {v}", rsiOb: "اوور باٹ زون (70 سے اوپر)", rsiOs: "اوور سولڈ زون (30 سے نیچے)", rsiU: "50 سے اوپر: بائرز کا زور ہے", rsiD: "50 سے نیچے: سیلرز کا زور ہے",
+        atr: "ATR(14) = {v} فی کینڈل", atrX: "والیٹیلیٹی بڑھ رہی ہے (ATR اپنی حالیہ اوسط کا {r} گنا)۔", atrC: "والیٹیلیٹی کم ہو رہی ہے (ATR اپنی اوسط کا {r} گنا)؛ ایسی خاموشی کے بعد اکثر بریک آؤٹ آتا ہے۔", atrN: "والیٹیلیٹی نارمل ہے۔",
+        scen: "دیکھنے والے منظرنامے (سگنل نہیں)", scU: "اگر کوئی کینڈل باڈی {r} کے اوپر کلوز کرے تو اگلا دیکھنے والا ایریا {n} ہے۔", scD: "اگر کوئی کینڈل باڈی {s} کے نیچے کلوز کرے تو اگلا دیکھنے والا ایریا {n} ہے۔", scR: "{s} اور {r} کے درمیان مارکیٹ رینج میں رہ سکتی ہے؛ باہر واضح کلوز کا انتظار کریں۔",
+        risk: "رسک کا سبق: اس ٹائم فریم پر تقریباً 1× ATR ({a}) سے چھوٹا سٹاپ لاس عام ہلچل میں ہی لگ جاتا ہے۔ لاٹ سائز سٹاپ کے فاصلے سے نکالیں اور ہر ٹریڈ پر 1–2% رسک رکھیں۔",
+        learn: "یہ کانسیپٹس سیکھیں", show: "لیولز چارٹ پر دکھائیں", refresh: "ریفریش", close: "بند کریں",
+        disc: "یہ تعلیمی اینالیسس پرائس ڈیٹا سے مقررہ رولز کے ذریعے بنا ہے۔ یہ فنانشل ایڈوائس یا بائے/سیل سگنل نہیں۔ ہمیشہ اپنے چارٹ پر خود کنفرم کریں اور رسک مینج کریں۔",
+        L: [["smc-market-structure-hh-hl-lh-ll.html", "مارکیٹ سٹرکچر: HH, HL, LH, LL"], ["smc-bos-break-of-structure.html", "BOS (بریک آف سٹرکچر)"], ["smc-choch-change-of-character.html", "CHoCH (چینج آف کیریکٹر)"], ["smc-fair-value-gap-fvg.html", "فیئر ویلیو گیپ (FVG)"], ["smc-equal-highs-lows-trendline-liquidity.html", "ایکول ہائیز / لوز لیکویڈیٹی"]] }
+    };
+    function T(k, o) { var L0 = TX[lang === "ur" ? "ur" : "en"], s = L0[k] != null ? L0[k] : TX.en[k]; if (o) Object.keys(o).forEach(function (x) { s = s.split("{" + x + "}").join(o[x]); }); return s; }
+    function N(p) { return '<span class="num">' + fmt(p) + "</span>"; }
+
+    function show(on) {
+      AO = on; ap.hidden = !on; tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
+      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); aKey = ""; tick(); } else clearLines();
+      dirty = true;
+    }
+    function clearLines() { if (aCs) aLines.forEach(function (l) { try { aCs.removePriceLine(l); } catch (e) {} }); aLines = []; aCs = null; }
+    function drawLines() {
+      clearLines(); if (!showLv || !aRes || !cs) return; aCs = cs;
+      function L(p, c, ttl, ls) { aLines.push(cs.createPriceLine({ price: p + off, color: c, lineStyle: ls, lineWidth: 1, axisLabelVisible: true, title: ttl })); }
+      aRes.R.slice(0, 2).forEach(function (l, i) { L(l.p, "#f23645", "R" + (i + 1), 2); });
+      aRes.S.slice(0, 2).forEach(function (l, i) { L(l.p, "#089981", "S" + (i + 1), 2); });
+      if (aRes.eqh) L(aRes.eqh, "#f5a623", "EQH", 3); if (aRes.eql) L(aRes.eql, "#f5a623", "EQL", 3);
+    }
+
+    function analyze() {
+      var B = raw.slice(-600), n = B.length; if (n < 60) return null;
+      var C = B.map(function (b) { return b.close; }), H = B.map(function (b) { return b.high; }), Lw = B.map(function (b) { return b.low; }), O = B.map(function (b) { return b.open; });
+      var e21 = A_ema(C, 21), e50 = A_ema(C, 50), e200 = n >= 220 ? A_ema(C, 200) : null, rsi = A_rsi(C, 14);
+      var tr = H.map(function (h, i) { return i ? Math.max(h - Lw[i], Math.abs(h - C[i - 1]), Math.abs(Lw[i] - C[i - 1])) : h - Lw[i]; }), atrA = A_rma(tr, 14);
+      var last = n - 1, px = C[last], atr = atrA[last] || (H[last] - Lw[last]) || px * 0.001;
+      var aw = atrA.slice(-60, -10).filter(function (v) { return v != null; }), atrAvg = aw.length ? aw.reduce(function (a, b) { return a + b; }, 0) / aw.length : atr, atrR = atr / atrAvg;
+      /* swings: fractal with 3 bars each side, known 3 bars after the pivot */
+      var K = 3, SW = [];
+      for (var i = K; i < n - K; i++) { var isH = true, isL = true;
+        for (var j = 1; j <= K; j++) { if (!(H[i] > H[i - j] && H[i] >= H[i + j])) isH = false; if (!(Lw[i] < Lw[i - j] && Lw[i] <= Lw[i + j])) isL = false; }
+        if (isH) SW.push({ i: i, p: H[i], h: 1 }); if (isL) SW.push({ i: i, p: Lw[i], h: 0 }); }
+      /* BOS / CHoCH on candle body close */
+      var state = 0, lH = null, lL = null, evs = [], si = 0;
+      for (i = 0; i < n; i++) {
+        while (si < SW.length && SW[si].i + K <= i) { if (SW[si].h) lH = { p: SW[si].p, used: false }; else lL = { p: SW[si].p, used: false }; si++; }
+        if (lH && !lH.used && C[i] > lH.p) { evs.push({ k: state === -1 ? "CHoCH" : "BOS", d: 1, p: lH.p, i: i }); state = 1; lH.used = true; }
+        if (lL && !lL.used && C[i] < lL.p) { evs.push({ k: state === 1 ? "CHoCH" : "BOS", d: -1, p: lL.p, i: i }); state = -1; lL.used = true; }
+      }
+      var hs = SW.filter(function (s) { return s.h; }), ls = SW.filter(function (s) { return !s.h; }), seq = 0;
+      if (hs.length >= 2 && ls.length >= 2) { var hh = hs[hs.length - 1].p > hs[hs.length - 2].p, hl = ls[ls.length - 1].p > ls[ls.length - 2].p; seq = hh && hl ? 1 : !hh && !hl ? -1 : 0; }
+      /* key levels: swing points clustered within 0.5 ATR */
+      var pts = SW.filter(function (s) { return s.i > n - 400; }).map(function (s) { return { p: s.p, i: s.i }; }).sort(function (a, b) { return a.p - b.p; }), cl = [];
+      pts.forEach(function (q) { var c = cl[cl.length - 1]; if (c && q.p - c.hiP <= atr * 0.5) { c.sum += q.p; c.t++; c.hiP = q.p; c.last = Math.max(c.last, q.i); } else cl.push({ sum: q.p, t: 1, hiP: q.p, last: q.i }); });
+      cl.forEach(function (c) { c.p = c.sum / c.t; });
+      var R = cl.filter(function (c) { return c.p > px + atr * 0.15; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 3);
+      var S = cl.filter(function (c) { return c.p < px - atr * 0.15; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 3);
+      /* equal highs / lows that price has not closed through since */
+      function eq(list, up) { var best = null; for (var a = list.length - 1; a >= Math.max(1, list.length - 10); a--) for (var b = a - 1; b >= Math.max(0, list.length - 12); b--) {
+          if (Math.abs(list[a].p - list[b].p) <= atr * 0.15) { var lvl = up ? Math.max(list[a].p, list[b].p) : Math.min(list[a].p, list[b].p), ok = true;
+            for (var z = list[a].i + 1; z < n; z++) if (up ? C[z] > lvl : C[z] < lvl) { ok = false; break; }
+            if (ok && (up ? lvl > px : lvl < px) && (!best || Math.abs(lvl - px) < Math.abs(best - px))) best = lvl; } } return best; }
+      var eqh = eq(hs, true), eql = eq(ls, false);
+      /* nearest unfilled fair value gaps */
+      var fU = null, fD = null, z;
+      for (i = Math.max(2, n - 150); i < n; i++) {
+        if (Lw[i] > H[i - 2] && Lw[i] - H[i - 2] > atr * 0.2) { var top = Lw[i], bot = H[i - 2], fill = false; for (z = i + 1; z < n; z++) if (Lw[z] <= bot) { fill = true; break; }
+          if (!fill && top < px) { var mn = top; for (z = i + 1; z < n; z++) mn = Math.min(mn, Lw[z]); fU = { a: bot, b: Math.min(top, mn) }; } }
+        if (H[i] < Lw[i - 2] && Lw[i - 2] - H[i] > atr * 0.2) { var bt = H[i], tp = Lw[i - 2], fl = false; for (z = i + 1; z < n; z++) if (H[z] >= tp) { fl = true; break; }
+          if (!fl && bt > px) { var mx = bt; for (z = i + 1; z < n; z++) mx = Math.max(mx, H[z]); fD = { a: Math.max(bt, mx), b: tp }; } }
+      }
+      /* five checks */
+      var e50n = e50[last], e50o = e50[last - 10], slope = e50o ? (e50n - e50o) / atr : 0, v = [];
+      v.push(px > e50n ? 1 : -1);
+      v.push(e200 ? (e50n > e200[last] ? 1 : -1) : (e21[last] > e50n ? 1 : -1));
+      v.push(slope > 0.3 ? 1 : slope < -0.3 ? -1 : 0);
+      v.push(state || seq);
+      v.push(rsi[last] > 55 ? 1 : rsi[last] < 45 ? -1 : 0);
+      var sc = v.reduce(function (a, b) { return a + b; }, 0), k = Math.max(v.filter(function (x) { return x > 0; }).length, v.filter(function (x) { return x < 0; }).length);
+      return { n: n, px: px, atr: atr, atrR: atrR, e21: e21[last], e50: e50n, e200: e200 ? e200[last] : null, slope: slope, rsi: rsi[last], seq: seq, ev: evs[evs.length - 1] || null, evAgo: evs.length ? last - evs[evs.length - 1].i : 0,
+        R: R, S: S, eqh: eqh, eql: eql, fU: fU, fD: fD, votes: v, sc: sc, k: k };
+    }
+
+    function html(r) {
+      var dir = lang === "ur" ? "rtl" : "ltr", o = [];
+      o.push('<p style="opacity:.7;font-size:12px">' + T("based", { n: r.n, s: sym.id, tf: tf[2] }) + "</p>");
+      var cls = r.sc >= 2 ? "up" : r.sc <= -2 ? "dn" : "", lbl = r.sc >= 2 ? T("bu") : r.sc <= -2 ? T("be") : T("ne");
+      if (cls) lbl += " (" + (Math.abs(r.sc) >= 3 ? T("strong") : T("mild")) + ")";
+      o.push("<h5>" + T("bias") + '</h5><div class="qlc-bias ' + cls + '"><strong>' + lbl + "</strong>" + T("votes", { k: r.k }) + '<div class="qlc-meter">' + r.votes.map(function (x) { return "<i class=" + (x > 0 ? "u" : x < 0 ? "d" : "") + "></i>"; }).join("") + "</div></div>");
+      var tl = [];
+      tl.push((r.px > r.e21 ? T("above") : T("below")) + " EMA 21 " + N(r.e21 + off));
+      tl.push((r.px > r.e50 ? T("above") : T("below")) + " EMA 50 " + N(r.e50 + off));
+      tl.push(r.slope > 0.3 ? T("slopeU") : r.slope < -0.3 ? T("slopeD") : T("slopeF"));
+      tl.push(r.e200 != null ? T("stack", { x: r.e50 > r.e200 ? T("ab") : T("bl") }) + " " + N(r.e200 + off) : T("no200"));
+      o.push("<h5>" + T("trend") + "</h5><ul>" + tl.map(function (x) { return "<li>• <span>" + x + "</span></li>"; }).join("") + "</ul>");
+      o.push("<h5>" + T("struct") + "</h5><p>" + (r.seq > 0 ? T("hhhl") : r.seq < 0 ? T("lhll") : T("mixed")) + "</p><p>" +
+        (r.ev ? T(lang === "ur" || r.evAgo > 1 ? "ev" : "ev" + r.evAgo, { e: "<b>" + r.ev.k + "</b>", d: r.ev.d > 0 ? T("up") : T("dn"), p: N(r.ev.p + off), b: r.evAgo }) : T("evNone")) + "</p>");
+      var rows = [];
+      r.R.slice().reverse().forEach(function (l, i, a) { rows.push('<tr><td class="r">R' + (a.length - i) + " · " + T("res") + "</td><td>" + N(l.p + off) + ' <small style="opacity:.6">' + (l.t === 1 && lang !== "ur" ? T("touch1") : T("touch", { t: l.t })) + "</small></td></tr>"); });
+      rows.push('<tr><td class="p">' + T("price") + "</td><td>" + N(r.px + off) + "</td></tr>");
+      r.S.forEach(function (l, i) { rows.push('<tr><td class="s">S' + (i + 1) + " · " + T("sup") + "</td><td>" + N(l.p + off) + ' <small style="opacity:.6">' + (l.t === 1 && lang !== "ur" ? T("touch1") : T("touch", { t: l.t })) + "</small></td></tr>"); });
+      o.push("<h5>" + T("levels") + '</h5><table class="qlc-lvt">' + rows.join("") + "</table>");
+      o.push('<label class="qlc-ant"><input type="checkbox" data-an="lv"' + (showLv ? " checked" : "") + "> " + T("show") + "</label>");
+      var lq = []; if (r.eqh) lq.push(T("eqh", { p: N(r.eqh + off) })); if (r.eql) lq.push(T("eql", { p: N(r.eql + off) }));
+      o.push("<h5>" + T("liq") + "</h5><p>" + (lq.length ? lq.join("</p><p>") : T("liqNone")) + "</p>");
+      var fv = []; if (r.fD) fv.push(T("fvgD", { a: N(r.fD.a + off), b: N(r.fD.b + off) })); if (r.fU) fv.push(T("fvgU", { a: N(r.fU.a + off), b: N(r.fU.b + off) }));
+      o.push("<h5>" + T("fvg") + "</h5><p>" + (fv.length ? fv.join("</p><p>") : T("fvgNone")) + "</p>");
+      var rz = r.rsi > 70 ? T("rsiOb") : r.rsi < 30 ? T("rsiOs") : r.rsi >= 50 ? T("rsiU") : T("rsiD");
+      o.push("<h5>" + T("mom") + "</h5><p>" + T("rsi", { v: '<span class="num">' + r.rsi.toFixed(1) + "</span>" }) + ": " + rz + "</p><p>" + T("atr", { v: N(r.atr) }) + "</p><p>" +
+        (r.atrR > 1.3 ? T("atrX", { r: '<span class="num">' + r.atrR.toFixed(2) + "</span>" }) : r.atrR < 0.75 ? T("atrC", { r: '<span class="num">' + r.atrR.toFixed(2) + "</span>" }) : T("atrN")) + "</p>");
+      var sc = [];
+      if (r.R[0]) sc.push(T("scU", { r: N(r.R[0].p + off), n: r.R[1] ? N(r.R[1].p + off) : r.eqh ? N(r.eqh + off) : "—" }));
+      if (r.S[0]) sc.push(T("scD", { s: N(r.S[0].p + off), n: r.S[1] ? N(r.S[1].p + off) : r.eql ? N(r.eql + off) : "—" }));
+      if (r.R[0] && r.S[0]) sc.push(T("scR", { s: N(r.S[0].p + off), r: N(r.R[0].p + off) }));
+      o.push("<h5>" + T("scen") + "</h5><ul>" + sc.map(function (x) { return "<li>• <span>" + x + "</span></li>"; }).join("") + "</ul><p>" + T("risk", { a: N(r.atr) }) + "</p>");
+      o.push("<h5>" + T("learn") + "</h5><ul>" + T("L").map(function (l) { return '<li>• <a href="/' + l[0] + '" target="_blank" rel="noopener">' + l[1] + "</a></li>"; }).join("") + "</ul>");
+      o.push('<p class="qlc-anf">' + T("disc") + "</p>");
+      return '<div class="qlc-anc" dir="' + dir + '">' + o.join("") + "</div>";
+    }
+
+    function paint(msg) {
+      ap.innerHTML = '<div class="qlc-anh">' + ICO.replace("<svg", '<svg width="18" height="18"') + "<b>" + T("title") + '<br><small style="font-weight:500;opacity:.65">' + T("sub") + '</small></b><button type="button" data-an="re" title="' + T("refresh") + '">⟳</button><button type="button" data-an="x" title="' + T("close") + '">×</button></div>' +
+        (msg ? '<div class="qlc-anc" dir="' + (lang === "ur" ? "rtl" : "ltr") + '"><p>' + msg + '</p><p class="qlc-anf">' + T("disc") + "</p></div>" : html(aRes));
+    }
+    function run() {
+      aLang = lang; aKey = sym.id + "|" + tf[0] + "|" + (raw.length ? raw[raw.length - 1].time : 0);
+      if (sym.tv) { aRes = null; clearLines(); return paint(T("tv")); }
+      if (!raw.length || curSt === "load") { aRes = null; clearLines(); return paint(T("wait")); }
+      try { aRes = analyze(); } catch (e) { aRes = null; if (window.console) console.warn("qlc analysis", e); }
+      if (!aRes) { clearLines(); return paint(T("few")); }
+      paint(); drawLines();
+    }
+    function tick() {
+      if (!AO) return;
+      var key = sym.id + "|" + tf[0] + "|" + (raw.length ? raw[raw.length - 1].time : 0);
+      if (key !== aKey || lang !== aLang || (curSt !== "load" && !aRes && raw.length) || (aRes && cs !== aCs && showLv)) run();
+    }
+    setInterval(function () { if (!document.hidden) tick(); }, 1500);
+    ap.addEventListener("click", function (e) { var b = e.target.closest("[data-an]"); if (!b) return; var a = b.getAttribute("data-an");
+      if (a === "x") show(false); else if (a === "re") run(); });
+    ap.addEventListener("change", function (e) { if (e.target.getAttribute("data-an") === "lv") { showLv = e.target.checked; store("qlc-anl", showLv ? "1" : "0"); if (showLv) drawLines(); else clearLines(); } });
+    if (/[?&]analysis=1/.test(location.search)) setTimeout(function () { show(true); }, 0);
   })();
 
   applySettings(); setTool("cursor"); setLang(lang);
