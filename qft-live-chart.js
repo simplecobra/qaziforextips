@@ -393,6 +393,7 @@
       "#qlc .qlc-cmpb{display:grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink);cursor:pointer;margin-left:-2px}#qlc .qlc-cmpb:hover{border-color:var(--gold)}#qlc .qlc-cmpb svg{width:20px;height:20px}" +
       "#qlc .qlc-cmpl .r{display:flex;align-items:center;gap:8px;font:500 12px var(--f-mono);pointer-events:auto;width:max-content;padding:1px 4px;border-radius:4px}#qlc .qlc-cmpl .r:hover{background:color-mix(in srgb,var(--surface) 85%,transparent)}#qlc .qlc-cmpl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}#qlc .qlc-cmpl button{border:0;background:none;color:var(--muted);cursor:pointer;opacity:0;font-size:12px}#qlc .qlc-cmpl .r:hover button{opacity:1}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
+      ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:rgba(255,255,255,.74)}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
       ".qlc-ctw{position:relative}.qlc-ctb svg,.qlc-act svg{width:18px;height:18px;display:block}.qlc-ctb{padding:6px 8px!important}" +
@@ -1221,15 +1222,29 @@
   /* ---------- candle countdown ---------- */
   var cd = $(".qlc-cd");
   function two(n) { return (n < 10 ? "0" : "") + n; }
+  /* TradingView style: last price and the time left on the candle share one label on the price scale
+     (price on top, countdown below in a lighter colour). Our label replaces the library's own last-value label while it shows. */
+  function lastLbl(on) { if (!cs) return; try { if (cs.options().lastValueVisible !== on) cs.applyOptions({ lastValueVisible: on }); } catch (e) {} }
+  function cdHide() { cd.hidden = true; lastLbl(!!SET.lastLbl); }
   function countdown() {
     var b = raw[raw.length - 1];
-    if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cd.hidden = true; return; }
-    var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), y = p2y(b.close + off), pw = paneW();
-    if (y === null || y < 0 || y > paneH() - 30) { cd.hidden = true; return; }
+    if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
+    var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), px = b.close + off, y = p2y(px), pw = paneW();
+    if (y === null || y < 0 || y > paneH() - 30) { cdHide(); return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
-    cd.textContent = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
+    var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
+    var join = !!SET.lastLbl, fs = +SET.fs || 12, rh = Math.round(fs + 5);
     cd.style.background = b.close >= b.open ? upc() : dnc();
-    var xo = XO(); cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px"; cd.style.top = (y + 11) + "px";
+    var xo = XO(); cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px";
+    if (join) {
+      var ps = px; try { ps = cs.priceFormatter().format(px); } catch (e) { ps = px.toFixed(2); }
+      cd.className = "qlc-cd jn"; cd.style.fontSize = fs + "px";
+      cd.innerHTML = '<b style="line-height:' + rh + 'px">' + ps + '</b><i style="line-height:' + (rh - 3) + "px;font-size:" + (fs - 1) + 'px">' + tt + "</i>";
+      cd.style.top = Math.round(y - rh / 2) + "px";
+    } else {
+      cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt; cd.style.top = (y + 11) + "px";
+    }
+    lastLbl(!join);
     cd.hidden = false;
   }
   setInterval(function () { if (!document.hidden) countdown(); }, 1000);
@@ -1401,7 +1416,7 @@
   function rmDrawings() { if (drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); dirty = true; } }
   function rmIndicators() { STD.length = 0; stRebuild(); Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
   function paste() { if (!clip) return; snap(); var c2 = JSON.parse(clip), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); drawings.push(c2); sel = drawings.length - 1; clip = JSON.stringify(c2); saveDrawings(); dirty = true; }
-  function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); }
+  function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); countdown(); }
   function cmShow(it, q) {
     cm.innerHTML = it.map(function (x) {
       if (x === "-") return "<hr>"; if (typeof x === "string") return '<p class="h">' + x + "</p>";
