@@ -135,9 +135,10 @@
       if (Mi.bias === side) { sc++; why.push(TF[tri[1]][2] + " agrees"); }
       if (side > 0 ? Mi.pos < 0.5 : Mi.pos > 0.5) { sc++; why.push(side > 0 ? "in discount" : "in premium"); }
       if (z && z.z.d === side) { sc++; why.push((z.inside ? "inside " : "near ") + TF[z.tf][2] + (side > 0 ? " demand" : " supply")); }
+      else if (z && z.z.d === -side) { sc--; why.push("against: price is " + (z.inside ? "inside " : "near ") + TF[z.tf][2] + (side > 0 ? " supply" : " demand") + ", wait"); }
       if (L && L.ev && L.ev.d === side && L.evAgo <= 20) { sc++; why.push(TF[tri[2]][2] + " " + L.ev.k + (side > 0 ? " up" : " down")); }
     }
-    return { H: H, M: Mi, L: L, px: px, z: z, sc: sc, side: side, why: why };
+    return { H: H, M: Mi, L: L, px: px, z: z, sc: Math.max(0, sc), side: side, why: why };
   }
   function paint(m, a, tri) {
     var tr = document.getElementById("r_" + m[0]); if (!tr) return;
