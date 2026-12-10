@@ -408,6 +408,32 @@ LQCSS = """<style>
 .ad-t td.c{text-align:center;font-weight:700}.ad-t td.pass{background:color-mix(in srgb,#1f9d55 18%,transparent)}.ad-t td.fail,.ad-t td.missed{background:color-mix(in srgb,#d23c3c 18%,transparent);color:#d23c3c}.ad-t td.working{color:#b36b00}
 .ad-t tr.blk{opacity:.45}.ad-pend{color:#b36b00}.ad-open{background:color-mix(in srgb,var(--gold) 14%,transparent);padding:8px 12px;border-radius:8px}
 .ad-att{margin:8px 0}.ad-att li{margin:4px 0}.ad-att li.ok{color:#1f9d55}.ad-att li.no{color:#d23c3c}.ad-att li.half{color:#b36b00}.ad-x{float:right}
+.lq-login{display:grid;grid-template-columns:minmax(260px,380px) 1fr;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:0 24px 60px rgba(122,20,38,.12);max-width:1040px;margin:8px auto 30px}
+.lq-side{position:relative;padding:34px 30px;color:#fff;background:radial-gradient(120% 80% at 0 0,#a51c35 0,transparent 60%),linear-gradient(160deg,#3d0a14,#7a1426 60%,#4a0c18)}
+.lq-side img{border-radius:50%;background:#fff;padding:3px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.lq-kick{margin:18px 0 4px;font:600 12px var(--f-mono,monospace);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)}
+.lq-side h2{color:#fff;font-size:30px;margin:0 0 18px}.lq-side ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.lq-side li{display:flex;gap:12px;align-items:flex-start;line-height:1.6;font-size:15px;color:rgba(255,255,255,.92)}
+.lq-side li svg{flex:none;width:30px;height:30px;padding:6px;border-radius:9px;background:rgba(255,255,255,.12);color:var(--gold)}
+.lq-box{padding:30px 34px}
+.lq-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--surface));border:1px solid var(--line);margin-bottom:22px}
+.lq-seg button{flex:1;padding:10px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.lq-seg button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.lq-box h3{font-size:24px;margin:0 0 4px}.lq-sub{color:var(--muted);margin:0 0 18px;line-height:1.7}
+.lq-f{margin-bottom:14px}.lq-f label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.lq-in{display:flex;align-items:center;gap:10px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .15s,box-shadow .15s}
+.lq-in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+.lq-in>svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.lq-in input{flex:1;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:var(--ink);font:inherit;font-size:16px;padding:13px 0!important;box-shadow:none!important}
+.lq-in input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.lq-eye{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px;display:grid}.lq-eye svg{width:20px;height:20px}
+.lq-hintx{display:block;margin-top:5px;color:var(--muted);font-size:13px}
+.lq-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lq-go{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:12px;background:linear-gradient(135deg,#e0b13a,#c4911f);color:#1a1206;font:inherit;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 10px 24px rgba(196,145,31,.35);transition:transform .1s,filter .15s}
+.lq-go:hover{filter:brightness(1.05)}.lq-go:active{transform:translateY(1px)}.lq-go[disabled]{opacity:.6;cursor:wait}
+.lq-small{color:var(--muted);font-size:14px;line-height:1.7;margin:12px 0 0}.lq-alt{padding-top:14px;border-top:1px solid var(--line);margin-top:18px}
+@media (max-width:820px){.lq-login{grid-template-columns:1fr}.lq-box{order:-1}.lq-side{padding:22px}.lq-side ul{grid-template-columns:1fr 1fr;gap:10px}.lq-side li{font-size:13px}.lq-side h2{font-size:24px;margin-bottom:12px}.lq-box{padding:22px 18px}}
+@media (max-width:520px){.lq-2{grid-template-columns:1fr;gap:0}.lq-side ul{grid-template-columns:1fr}}
 </style>
 """
 URL4 = "https://qaziforextips.com/academy-lectures.html"
@@ -420,7 +446,7 @@ MAIN4 = """<main id="top"><section class="wrap ac">
   <div id="lqApp"><div class="ac-card"><p class="ac-muted">⟦Loading…‖لوڈ ہو رہا ہے…⟧</p></div></div>
 </section></main>
 """
-open("academy-lectures.html", "w", encoding="utf-8").write(page_head(T4, D4, URL4, "noindex, nofollow", LD4).replace(SBJS, SBJS + LQCSS + '<script src="academy-lectures.js?v=2" defer></script>\n') + L(MAIN4) + foot + FOOTJS)
+open("academy-lectures.html", "w", encoding="utf-8").write(page_head(T4, D4, URL4, "noindex, nofollow", LD4).replace(SBJS, SBJS + LQCSS + '<script src="academy-lectures.js?v=3" defer></script>\n') + L(MAIN4) + foot + FOOTJS)
 URL5 = "https://qaziforextips.com/academy-admin.html"
 T5 = "Teacher Panel | QFT Academy"
 D5 = "Teacher panel for PAM lecture quizzes."

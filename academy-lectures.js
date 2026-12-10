@@ -27,35 +27,60 @@
     return QA.err(e);
   }
 
+  /* ---------- shared form pieces ---------- */
+  var LIC = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    bank: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/>', phone: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
+    key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', check: '<path d="M20 6 9 17l-5-5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', video: '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>'
+  };
+  function lic(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + LIC[n] + "</svg>"; }
+  function fld(id, icon, label, o) {
+    o = o || {};
+    return '<div class="lq-f"><label for="' + id + '">' + label + '</label><div class="lq-in">' + lic(icon) +
+      '<input id="' + id + '" type="' + (o.type || "text") + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : "") + (o.max ? ' maxlength="' + o.max + '"' : "") + (o.min ? ' minlength="' + o.min + '"' : "") +
+      (o.mode ? ' inputmode="' + o.mode + '"' : "") + (o.ac ? ' autocomplete="' + o.ac + '"' : "") + (o.ltr ? ' dir="ltr"' : "") + (o.req ? " required" : "") + ">" +
+      (o.type === "password" ? '<button type="button" class="lq-eye" aria-label="' + T("Show password", "پاس ورڈ دکھائیں") + '">' + lic("eye") + "</button>" : "") + "</div>" +
+      (o.hint ? '<small class="lq-hintx">' + o.hint + "</small>" : "") + "</div>";
+  }
+  function wireEyes() { root.querySelectorAll(".lq-eye").forEach(function (b) { b.onclick = function () { var i = b.parentNode.querySelector("input"); i.type = i.type === "password" ? "text" : "password"; }; }); }
+  function brokerFld(id) { return fld(id, "bank", T("Broker name", "بروکر کا نام (Broker Name)"), { ph: "e.g. FP Markets", max: 40, ltr: true, hint: T("e.g. FP Markets, IC Markets, XM, Exness", "مثال: FP Markets، IC Markets، XM، Exness") }); }
+  function side() {
+    return '<aside class="lq-side"><img src="/logo.png" alt="Qazi Forex Tips" width="64" height="64"><p class="lq-kick">Price Action Mastery</p><h2>' + T("Lecture quizzes", "لیکچر کوئز") + "</h2><ul>" +
+      "<li>" + lic("video") + T("A short quiz after every lecture", "ہر لیکچر کے بعد چھوٹا سا کوئز") + "</li>" +
+      "<li>" + lic("check") + T("Wrong answer? We show where it is in the video", "غلط جواب؟ ہم بتاتے ہیں ویڈیو میں کہاں ہے") + "</li>" +
+      "<li>" + lic("clock") + T("No time limit, open for 48 hours", "کوئی ٹائم لمٹ نہیں، 48 گھنٹے کھلا") + "</li>" +
+      "<li>" + lic("key") + T("Pass the Final Exam, get your certificate", "فائنل امتحان پاس کریں، سرٹیفکیٹ حاصل کریں") + "</li></ul></aside>";
+  }
+
   /* ---------- not logged in: account-number login / sign up ---------- */
   function authView() {
     root.innerHTML =
-      '<div class="ac-card lq-auth"><h2>' + T("PAM student login", "پی اے ایم سٹوڈنٹ لاگ ان") + '</h2>' +
-      '<p class="ac-muted">' + T("Log in with your broker account number. New student? Make your login once with the batch code from your WhatsApp group.", "اپنے بروکر اکاؤنٹ نمبر سے لاگ ان کریں۔ نئے سٹوڈنٹ ہیں؟ واٹس ایپ گروپ والے بیچ کوڈ سے ایک بار اپنا لاگ ان بنائیں۔") + '</p>' +
-      '<div class="ac-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="in">' + T("Log in", "لاگ ان") + '</button><button type="button" role="tab" aria-selected="false" data-t="up">' + T("New student", "نیا سٹوڈنٹ") + '</button></div>' +
-      '<form id="lqIn"><label for="lqAcc">' + T("Broker account number (or your email)", "بروکر اکاؤنٹ نمبر (یا اپنی ای میل)") + '</label><input id="lqAcc" inputmode="text" autocomplete="username" required>' +
-      '<label for="lqPw">' + T("Password", "پاس ورڈ") + '</label><input id="lqPw" type="password" autocomplete="current-password" required>' +
-      '<button class="btn gold full" type="submit">' + T("Log in", "لاگ ان") + '</button>' +
-      '<p class="ac-muted" style="margin-top:8px">' + T("Forgot your password? Message your teacher on WhatsApp; he will set a new one for you.", "پاس ورڈ بھول گئے؟ ٹیچر کو واٹس ایپ کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") + '</p></form>' +
-      '<form id="lqUp" hidden>' +
-      '<label for="uName">' + T("Full name exactly as on your broker account", "پورا نام، بالکل ویسا جیسا بروکر اکاؤنٹ پر ہے") + '</label><input id="uName" maxlength="60" required>' +
-      '<div class="g2"><div><label for="uAcc">' + T("Broker account number", "بروکر اکاؤنٹ نمبر") + '</label><input id="uAcc" inputmode="numeric" maxlength="20" required></div>' +
-      '<div><label for="uBroker">' + T("Broker", "بروکر") + '</label><input id="uBroker" maxlength="40" placeholder="FP Markets"></div></div>' +
-      '<div class="g2"><div><label for="uPhone">' + T("WhatsApp number", "واٹس ایپ نمبر") + '</label><input id="uPhone" inputmode="tel" maxlength="20" placeholder="03xx xxxxxxx"></div>' +
-      '<div><label for="uCode">' + T("Batch code", "بیچ کوڈ") + '</label><input id="uCode" maxlength="20" placeholder="PAM66-XXXX" dir="ltr" required></div></div>' +
-      '<label for="uPw">' + T("Make a password (6+ characters)", "پاس ورڈ بنائیں (کم از کم 6 حروف)") + '</label><input id="uPw" type="password" minlength="6" autocomplete="new-password" required>' +
-      '<p class="lq-note">⚠️ ' + T("Never type your MT4/MT5 or broker password here. Make a new password only for this portal.", "یہاں اپنا MT4/MT5 یا بروکر کا پاس ورڈ کبھی نہ لکھیں۔ صرف اس پورٹل کے لیے نیا پاس ورڈ بنائیں۔") + '</p>' +
-      '<button class="btn gold full" type="submit">' + T("Make my login", "میرا لاگ ان بنائیں") + '</button></form>' +
+      '<div class="lq-login">' + side() + '<div class="lq-box">' +
+      '<div class="lq-seg" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="in">' + T("Log in", "لاگ ان") + '</button><button type="button" role="tab" aria-selected="false" data-t="up">' + T("New student", "نیا سٹوڈنٹ") + "</button></div>" +
+      '<form id="lqIn"><h3>' + T("Welcome back", "خوش آمدید") + '</h3><p class="lq-sub">' + T("Log in with your broker account number and your portal password.", "اپنے بروکر اکاؤنٹ نمبر اور پورٹل والے پاس ورڈ سے لاگ ان کریں۔") + "</p>" +
+      fld("lqAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", ac: "username", ltr: true, req: true, hint: T("Already use the portal with email? Type your email here.", "اگر پورٹل ای میل سے استعمال کرتے ہیں تو یہاں ای میل لکھیں۔") }) +
+      fld("lqPw", "lock", T("Password", "پاس ورڈ"), { type: "password", ac: "current-password", req: true }) +
+      '<button class="lq-go" type="submit">' + T("Log in", "لاگ ان") + "</button>" +
+      '<p class="lq-small">' + T("Forgot your password? Message your teacher on WhatsApp; he will set a new one for you.", "پاس ورڈ بھول گئے؟ ٹیچر کو واٹس ایپ کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") + "</p></form>" +
+      '<form id="lqUp" hidden><h3>' + T("Make your login", "اپنا لاگ ان بنائیں") + '</h3><p class="lq-sub">' + T("Only once. Use the batch code from your batch WhatsApp group.", "صرف ایک بار۔ بیچ کے واٹس ایپ گروپ والا بیچ کوڈ استعمال کریں۔") + "</p>" +
+      fld("uName", "user", T("Full name exactly as on your broker account", "پورا نام، بالکل ویسا جیسا بروکر اکاؤنٹ پر ہے"), { ph: "e.g. Muhammad Ali", max: 60, req: true }) +
+      '<div class="lq-2">' + fld("uAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", max: 20, mode: "numeric", ltr: true, req: true }) + brokerFld("uBroker") + "</div>" +
+      '<div class="lq-2">' + fld("uPhone", "phone", T("WhatsApp number", "واٹس ایپ نمبر"), { ph: "03xx xxxxxxx", max: 20, mode: "tel", ltr: true }) + fld("uCode", "key", T("Batch code", "بیچ کوڈ"), { ph: "PAM66-XXXX", max: 20, ltr: true, req: true }) + "</div>" +
+      fld("uPw", "lock", T("Make a password (6+ characters)", "پاس ورڈ بنائیں (کم از کم 6 حروف)"), { type: "password", min: 6, ac: "new-password", req: true }) +
+      '<p class="lq-note">⚠️ ' + T("Never type your MT4/MT5 or broker password here. Make a new password only for this portal.", "یہاں اپنا MT4/MT5 یا بروکر کا پاس ورڈ کبھی نہ لکھیں۔ صرف اس پورٹل کے لیے نیا پاس ورڈ بنائیں۔") + "</p>" +
+      '<button class="lq-go" type="submit">' + T("Make my login", "میرا لاگ ان بنائیں") + "</button></form>" +
       '<div id="lqMsg" class="ac-msg" hidden aria-live="polite"></div>' +
-      '<p class="ac-muted" style="margin-top:12px">' + T('Already use the Student Portal with Google or email? <a href="academy.html?next=/academy-lectures.html">Log in there</a> and come back, then join your batch.', 'کیا آپ سٹوڈنٹ پورٹل گوگل یا ای میل سے استعمال کرتے ہیں؟ <a href="academy.html?next=/academy-lectures.html">وہاں لاگ ان کریں</a> اور واپس آ کر اپنا بیچ جوائن کریں۔') + '</p></div>';
-    var tabs = root.querySelectorAll(".ac-tabs button");
+      '<p class="lq-small lq-alt">' + T('Use the Student Portal with Google? <a href="academy.html?next=/academy-lectures.html">Log in there</a>, then come back and join your batch.', 'سٹوڈنٹ پورٹل گوگل سے استعمال کرتے ہیں؟ <a href="academy.html?next=/academy-lectures.html">وہاں لاگ ان کریں</a>، پھر واپس آ کر اپنا بیچ جوائن کریں۔') + "</p></div></div>";
+    wireEyes();
+    var tabs = root.querySelectorAll(".lq-seg button");
     tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); }); $("lqIn").hidden = b.dataset.t !== "in"; $("lqUp").hidden = b.dataset.t !== "up"; $("lqMsg").hidden = true; }; });
     $("lqIn").onsubmit = function (e) {
-      e.preventDefault(); var v = $("lqAcc").value.trim(), em = v.indexOf("@") > 0 ? v : v.replace(/\s/g, "").toLowerCase() + ACC_DOMAIN;
-      sb.auth.signInWithPassword({ email: em, password: $("lqPw").value }).then(function (r) { if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
+      e.preventDefault(); var v = $("lqAcc").value.trim(), em = v.indexOf("@") > 0 ? v : v.replace(/\s/g, "").toLowerCase() + ACC_DOMAIN, bt = this.querySelector(".lq-go"); bt.disabled = true;
+      sb.auth.signInWithPassword({ email: em, password: $("lqPw").value }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
     };
     $("lqUp").onsubmit = function (e) {
-      e.preventDefault(); var f = this, bt = f.querySelector("button[type=submit]"); bt.disabled = true;
+      e.preventDefault(); var f = this, bt = f.querySelector(".lq-go"); bt.disabled = true;
       var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: $("uCode").value.trim(), password: $("uPw").value };
       fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (d) {
         if (d.error) { bt.disabled = false; return msgBox($("lqMsg"), err(d)); }
@@ -66,15 +91,13 @@
 
   /* ---------- logged in but not in a batch: join form ---------- */
   function joinView() {
-    root.innerHTML = '<div class="ac-card lq-auth"><h2>' + T("Join your PAM batch", "اپنا پی اے ایم بیچ جوائن کریں") + '</h2>' +
-      '<p class="ac-muted">' + T("Your name here must be exactly the name on your broker account (not your Google name). Your teacher matches it with the broker.", "یہاں نام بالکل وہی لکھیں جو بروکر اکاؤنٹ پر ہے (گوگل والا نام نہیں)۔ ٹیچر اسے بروکر سے ملاتے ہیں۔") + '</p>' +
-      '<form id="lqJoin"><label for="jName">' + T("Full name as on your broker account", "پورا نام جیسا بروکر اکاؤنٹ پر ہے") + '</label><input id="jName" maxlength="60" required>' +
-      '<div class="g2"><div><label for="jAcc">' + T("Broker account number", "بروکر اکاؤنٹ نمبر") + '</label><input id="jAcc" maxlength="20" required></div>' +
-      '<div><label for="jBroker">' + T("Broker", "بروکر") + '</label><input id="jBroker" maxlength="40" placeholder="FP Markets"></div></div>' +
-      '<div class="g2"><div><label for="jPhone">' + T("WhatsApp number", "واٹس ایپ نمبر") + '</label><input id="jPhone" maxlength="20"></div>' +
-      '<div><label for="jCode">' + T("Batch code", "بیچ کوڈ") + '</label><input id="jCode" maxlength="20" placeholder="PAM66-XXXX" dir="ltr" required></div></div>' +
-      '<button class="btn gold full" type="submit">' + T("Join batch", "بیچ جوائن کریں") + '</button></form><div id="lqMsg" class="ac-msg" hidden></div>' +
-      '<p class="ac-muted" style="margin-top:10px"><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + '</button></p></div>';
+    root.innerHTML = '<div class="lq-login">' + side() + '<div class="lq-box"><form id="lqJoin"><h3>' + T("Join your PAM batch", "اپنا پی اے ایم بیچ جوائن کریں") + '</h3><p class="lq-sub">' +
+      T("Write your name exactly as on your broker account (not your Google name). Your teacher matches it with the broker.", "نام بالکل وہی لکھیں جو بروکر اکاؤنٹ پر ہے (گوگل والا نام نہیں)۔ ٹیچر اسے بروکر سے ملاتے ہیں۔") + "</p>" +
+      fld("jName", "user", T("Full name as on your broker account", "پورا نام جیسا بروکر اکاؤنٹ پر ہے"), { ph: "e.g. Muhammad Ali", max: 60, req: true }) +
+      '<div class="lq-2">' + fld("jAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", max: 20, ltr: true, req: true }) + brokerFld("jBroker") + "</div>" +
+      '<div class="lq-2">' + fld("jPhone", "phone", T("WhatsApp number", "واٹس ایپ نمبر"), { ph: "03xx xxxxxxx", max: 20, mode: "tel", ltr: true }) + fld("jCode", "key", T("Batch code", "بیچ کوڈ"), { ph: "PAM66-XXXX", max: 20, ltr: true, req: true }) + "</div>" +
+      '<button class="lq-go" type="submit">' + T("Join batch", "بیچ جوائن کریں") + '</button></form><div id="lqMsg" class="ac-msg" hidden></div>' +
+      '<p class="lq-small lq-alt"><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + "</button></p></div></div>";
     $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
     $("lqJoin").onsubmit = function (e) {
       e.preventDefault();
