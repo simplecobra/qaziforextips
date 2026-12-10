@@ -3354,6 +3354,7 @@
     function N(p) { return '<span class="num">' + fmt(p) + "</span>"; }
 
     function show(on) {
+      if (on && root.classList.contains("qlc-slot")) return;
       AO = on; ap.hidden = !on; tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
       if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); aKey = ""; tick(); } else clearLines();
       dirty = true;
