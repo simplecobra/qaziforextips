@@ -18,3 +18,6 @@ insert into lq_lectures(code,stage,ord,video,title_en,title_ur,dur,pool,nq) valu
   on conflict (code) do update set stage=excluded.stage, ord=excluded.ord, pool=excluded.pool, nq=excluded.nq, title_en=excluded.title_en, title_ur=excluded.title_ur;
 update lq_lectures set ord=ord+1 where code in ('B10','B11');
 with r as (select code, row_number() over (order by ord, code) rn from lq_lectures where stage='strategy') update lq_lectures l set ord=r.rn from r where l.code=r.code;
+-- 11 Dec 2026: Money Management Plan has no quiz in the course -> removed. Removed lectures (S09, S10, S11, B10) are in no pool.
+update lq_lectures set stage='live' where code='B10';
+with r as (select code, row_number() over (order by ord, code) rn from lq_lectures where stage='strategy') update lq_lectures l set ord=r.rn from r where l.code=r.code;
