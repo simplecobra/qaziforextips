@@ -153,12 +153,13 @@
   /* ---------- schedule tab ---------- */
   function scheduleTab() {
     var L = D.lectures || [], now = new Date();
-    var html = '<div class="ad-card ad-qf"><div><h3>' + ic("cal") + "Quick fill</h3><p class=\"ad-mut\">One lecture a day, in course order. Each quiz stays open 48 hours (Final Exam 72).</p></div>" +
-      '<div class="ad-qf-f"><label>First day<input type="date" id="qfDate"></label><label>Time<input type="time" id="qfTime" value="17:30"></label><label>Part<select id="qfStage"><option value="basic">Basic</option><option value="advance">Advance</option><option value="strategy">Strategies</option></select></label>' +
-      '<label class="ad-chk"><input type="checkbox" id="qfSun"> Skip Sundays</label><button class="ad-btn pri" type="button" id="qfGo">Fill dates</button></div></div>';
+    var html = '';
     STAGES.forEach(function (g) {
       var ls = L.filter(function (l) { return l.stage === g[0]; }); if (!ls.length) return;
-      html += '<div class="ad-card"><h3 class="ad-sh ' + g[0] + '">' + g[1] + ' <span class="ad-mut">' + ls.length + " quiz" + (ls.length > 1 ? "zes" : "") + "</span></h3><div class=\"ad-sched\">" + ls.map(function (l) {
+      var qf = g[0] === "final" ? "" : '<div class="ad-qf ad-qf-in" data-stg="' + g[0] + '"><div><b>' + ic("cal") + "Quick fill · " + g[1] + '</b><p class="ad-mut">One lecture a day, in order. Each quiz stays open 48 hours.</p></div>' +
+        '<div class="ad-qf-f"><label>First day<input type="date" class="qfDate"></label><label>Time<input type="time" class="qfTime" value="17:30"></label>' +
+        '<label class="ad-chk"><input type="checkbox" class="qfSun"> Skip Sundays</label><button class="ad-btn pri" type="button" data-qf="' + g[0] + '">Fill ' + g[1].replace("Price Action ", "") + ' dates</button></div></div>';
+      html += '<div class="ad-card"><h3 class="ad-sh ' + g[0] + '">' + g[1] + ' <span class="ad-mut">' + ls.length + " quiz" + (ls.length > 1 ? "zes" : "") + "</span></h3>" + qf + "<div class=\"ad-sched\">" + ls.map(function (l) {
         var state = !l.opens_at ? "unset" : now < new Date(l.opens_at) ? "soon" : now < new Date(l.closes_at) ? "open" : "done";
         var lab = { unset: "Not set", soon: "Upcoming", open: "Open now", done: "Closed" }[state];
         var hrs = l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48);
@@ -178,13 +179,15 @@
       };
       var c = row.querySelector('[data-act="clear"]'); if (c) c.onclick = function () { sb.rpc("lq_admin_schedule", { p_batch: BATCH, p_code: code, p_opens: null }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Date removed.", true); load(); }); };
     });
-    $("qfGo").onclick = function () {
-      var d = $("qfDate").value, tm = $("qfTime").value || "17:30", stg = $("qfStage").value; if (!d) return toast("Pick the first day.");
+    $("adBody").querySelectorAll("[data-qf]").forEach(function (btn) { btn.onclick = function () {
+      var box = btn.closest(".ad-qf-in"), stg = btn.dataset.qf, d = box.querySelector(".qfDate").value, tm = box.querySelector(".qfTime").value || "17:30", sun = box.querySelector(".qfSun").checked;
+      if (!d) return toast("Pick the first day.");
       var list = L.filter(function (l) { return l.stage === stg; }), day = new Date(d + "T" + tm), jobs = [];
-      list.forEach(function (l) { if ($("qfSun").checked) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
-      if (!confirm("Set " + jobs.length + " " + stg + " quiz dates for batch " + BATCH + "?")) return;
-      Promise.all(jobs.map(function (j) { return sb.rpc("lq_admin_schedule", j); })).then(function () { toast("Dates filled.", true); load(); });
-    };
+      list.forEach(function (l) { if (sun) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
+      var name = { basic: "Basic", advance: "Advance", strategy: "Strategies" }[stg] || stg;
+      if (!confirm("Set " + jobs.length + " " + name + " quiz dates for batch " + BATCH + "?")) return;
+      Promise.all(jobs.map(function (j) { return sb.rpc("lq_admin_schedule", j); })).then(function () { toast(name + " dates filled.", true); load(); });
+    }; });
   }
 
   /* ---------- reports tab ---------- */
