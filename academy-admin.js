@@ -2,7 +2,7 @@
 (function () {
   var sb = QA.sb, esc = QA.esc, $ = function (id) { return document.getElementById(id); };
   var FN = "https://ndnusskcokveqemgtlml.supabase.co/functions/v1/pam-auth";
-  var root = $("adApp"), D = null, BATCH = null, FILTER = "", CHIP = "all", TAB = "students", SEL = null, RPT = null, EMAIL = "";
+  var root = $("adApp"), D = null, BATCH = null, FILTER = "", CHIP = "all", TAB = "students", SEL = null, RPT = null, EMAIL = "", ROLE = null;
   try { BATCH = +localStorage.getItem("lq-admin-batch") || null; TAB = localStorage.getItem("lq-admin-tab") || "students"; } catch (e) {}
   var STAGES = [["basic", "Price Action Basic", "L"], ["advance", "Price Action Advance", "A"], ["strategy", "Profitable Strategies", "S"], ["final", "Final Exam", "F"]];
   var IC = {
@@ -39,8 +39,9 @@
     sb.auth.getSession().then(function (s) {
       if (!s.data || !s.data.session) return gateCard("Teacher Panel", "Sign in with your teacher account to see students, marks, schedules and reports.", '<a class="ad-btn pri lg" href="academy.html?next=/academy-admin.html">Sign in</a>');
       EMAIL = (s.data.session.user && s.data.session.user.email) || "";
-      sb.rpc("lq_is_admin").then(function (r) {
-        if (r.data !== true) return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This account does not have teacher access.", '<button class="ad-btn" type="button" id="adOut0">' + ic("out") + "Sign out</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
+      sb.rpc("lq_my_role").then(function (r) {
+        ROLE = r.data || null;
+        if (ROLE !== "owner" && ROLE !== "staff") return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This account does not have teacher access.", '<button class="ad-btn" type="button" id="adOut0">' + ic("out") + "Sign out</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
         load();
       });
     });
@@ -77,7 +78,7 @@
         '<div class="ad-open-r"><div class="ad-prog"><span style="width:' + pct + '%"></span></div><p><b>' + done + "</b> of " + all.length + " submitted</p>" + (all.length - done > 0 ? '<button class="ad-btn sm" type="button" id="adRemind">' + ic("wa") + "Remind " + (all.length - done) + "</button>" : "") + "</div></div>";
     }
     shell(
-      '<header class="ad-top"><div class="ad-brand"><img src="/logo.png" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1></div></div>' +
+      '<header class="ad-top"><div class="ad-brand"><img src="/logo.png" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1>' + (ROLE === "staff" ? '<span class="ad-pill gray" title="Pass/fail, retake and certificates are only for Dr. Qazi">Assistant teacher</span>' : "") + '</div></div>' +
       '<div class="ad-tools"><label class="ad-sel"><span>Batch</span><select id="adBatch">' + (bs.length ? bs.map(function (b) { return "<option" + (b === BATCH ? " selected" : "") + ">" + b + "</option>"; }).join("") : "<option>—</option>") + "</select></label>" +
       '<span class="ad-code" title="Batch code for the WhatsApp group">' + ic("key") + '<b dir="ltr">' + esc((D.codes || []).join(", ") || "no code") + "</b></span>" +
       '<button class="ad-btn" type="button" id="adNewBatch">' + ic("plus") + "New batch</button>" +
@@ -89,7 +90,7 @@
         kcard("shield", "Eligible for Advance", K.eligible + "/" + K.students, "≥ " + D.max_fails + " basic fails = not eligible", K.students && K.eligible < K.students ? "warn" : "ok") +
         kcard("award", "Certificates", K.certs, "final exam passed", "gold") +
       "</div>" + banner +
-      '<nav class="ad-tabs" role="tablist">' + [["students", "users", "Students"], ["schedule", "cal", "Schedule"], ["reports", "bar", "Reports"]].map(function (t) {
+      '<nav class="ad-tabs" role="tablist">' + [["students", "users", "Students"], ["schedule", "cal", "Schedule"], ["reports", "bar", "Reports"]].concat(ROLE === "owner" ? [["teachers", "shield", "Teachers"]] : []).map(function (t) {
         return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + ic(t[1]) + t[2] + "</button>"; }).join("") + "</nav>" +
       '<div id="adBody"></div><div id="adDrawer" class="ad-drawer" hidden><div class="ad-scrim" data-close></div><aside class="ad-panel" role="dialog" aria-modal="true" aria-label="Details"><button class="ad-x" type="button" data-close aria-label="Close">' + ic("x") + '</button><div id="adDrawerBody"></div></aside></div>');
 
@@ -105,7 +106,8 @@
     body();
     if (SEL) student(SEL);
   }
-  function body() { ({ students: studentsTab, schedule: scheduleTab, reports: reportsTab }[TAB] || studentsTab)(); }
+  function body() { if (TAB === "teachers" && ROLE !== "owner") TAB = "students";
+    ({ students: studentsTab, schedule: scheduleTab, reports: reportsTab, teachers: teachersTab }[TAB] || studentsTab)(); }
 
   /* ---------- students tab ---------- */
   function cellHtml(c, l) {
@@ -222,6 +224,25 @@
     });
   }
 
+  /* ---------- teachers (owner only) ---------- */
+  function teachersTab() {
+    $("adBody").innerHTML = '<div class="ad-card"><h3 class="ad-sh">Assistant teachers</h3><p class="ad-mut">They can see every student and report, verify and remove students, edit details, reset passwords, set quiz dates and give extra time. Only you can mark pass/fail by hand, let a student retake a quiz, and issue or take back certificates.</p>' +
+      '<div class="ad-rr"><input class="ad-in" id="tN" placeholder="Name (e.g. Irfan Bhutto)" style="flex:1;min-width:140px"><input class="ad-in" id="tE" type="email" dir="ltr" placeholder="Gmail / email they sign in with" style="flex:2;min-width:200px"><button class="ad-btn pri" type="button" id="tAdd">' + ic("plus") + 'Add teacher</button></div><div id="tList"><p class="ad-mut">Loading…</p></div></div>';
+    var list = function () {
+      sb.rpc("lq_admin_staff").then(function (r) {
+        if (r.error) return toast(QA.err(r.error));
+        var L = r.data || [];
+        $("tList").innerHTML = L.length ? L.map(function (t) { return '<div class="ad-rr"><span class="ad-av" style="--h:' + hue(t.email) + '">' + esc(initials(t.name || t.email)) + '</span><span><b>' + esc(t.name || "—") + '</b><small dir="ltr">' + esc(t.email) + " · " + (t.joined ? "signed in, has access" : "not signed in yet") + '</small></span><button class="ad-btn sm danger" type="button" data-del="' + esc(t.email) + '">' + ic("x") + "Remove</button></div>"; }).join("") : '<p class="ad-mut">No assistant teacher yet.</p>';
+        $("tList").querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { if (!confirm("Remove teacher access for " + b.dataset.del + "?")) return; sb.rpc("lq_admin_staff_set", { p_email: b.dataset.del, p_add: false }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Teacher access removed.", true); list(); }); }; });
+      });
+    };
+    $("tAdd").onclick = function () {
+      var e = $("tE").value.trim(); if (!e) return toast("Enter the teacher's email.");
+      sb.rpc("lq_admin_staff_set", { p_email: e, p_name: $("tN").value.trim(), p_add: true }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Added. They sign in at qaziforextips.com/academy-admin.html with " + e + ".", true); $("tE").value = ""; $("tN").value = ""; list(); });
+    };
+    list();
+  }
+
   /* ---------- drawer: one student ---------- */
   function openDrawer(html) { $("adDrawerBody").innerHTML = html; var d = $("adDrawer"); d.hidden = false; document.body.style.overflow = "hidden"; requestAnimationFrame(function () { d.classList.add("on"); }); }
   function closeDrawer() { var d = $("adDrawer"); if (!d) return; d.classList.remove("on"); document.body.style.overflow = ""; SEL = null; setTimeout(function () { d.hidden = true; }, 220); }
@@ -242,22 +263,22 @@
         (s.verified ? "" : '<p class="ad-warn">' + ic("clock") + " Not verified yet: this student can log in but cannot open any quiz.</p>") +
         '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify student") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit details</button>' +
         (s.via === "account" ? '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" : "") +
-        '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" +
+        (ROLE === "owner" ? '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" : "") +
         '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
-        "<h3>Quiz control</h3><p class=\"ad-mut\">Mark any quiz pass or fail by hand, give extra time, or let the student take it again.</p><div class=\"ad-ctl\">" +
+        "<h3>Quiz control</h3><p class=\"ad-mut\">" + (ROLE === "owner" ? "Mark any quiz pass or fail by hand, give extra time, or let the student take it again." : "Give a student extra time on a quiz. Pass/fail by hand, retake and certificates are only for Dr. Qazi.") + "</p><div class=\"ad-ctl\">" +
         (D.lectures || []).filter(function (l) { return l.nq !== 0; }).map(function (l) {
           var c = (row.cells && row.cells[l.code]) || { st: "none" }, att = A.filter(function (a) { return a.code === l.code; })[0];
           var lab = { pass: "Pass", fail: "Fail", missed: "Missed", working: "Answering", pending: "Open", none: "Not open" }[c.st] + (c.score != null && !c.ovr ? " · " + n1(c.score) + "/" + c.total : "") + (c.ovr ? " (by you)" : "");
           var ext = c.until && new Date(c.until) > new Date();
           return '<div class="ad-cr"><span class="ad-num">' + lecName(l) + '</span><span class="ad-ct"><b>' + esc(l.title_en) + '</b><small><span class="ad-c ' + c.st + '"><span>' + lab + "</span></span>" + (ext ? " · ⏱ till " + when(c.until) : "") + "</small></span>" +
-            '<span class="ad-acts"><button class="ad-btn sm" type="button" data-ovr="pass" data-l="' + esc(l.code) + '" title="Mark pass">P</button><button class="ad-btn sm" type="button" data-ovr="fail" data-l="' + esc(l.code) + '" title="Mark fail">F</button>' +
-            (c.ovr ? '<button class="ad-btn sm ghost" type="button" data-ovr="" data-l="' + esc(l.code) + '" title="Remove your mark">' + ic("x") + "</button>" : "") +
+            '<span class="ad-acts">' + (ROLE === "owner" ? '<button class="ad-btn sm" type="button" data-ovr="pass" data-l="' + esc(l.code) + '" title="Mark pass">P</button><button class="ad-btn sm" type="button" data-ovr="fail" data-l="' + esc(l.code) + '" title="Mark fail">F</button>' : "") +
+            (c.ovr && ROLE === "owner" ? '<button class="ad-btn sm ghost" type="button" data-ovr="" data-l="' + esc(l.code) + '" title="Remove your mark">' + ic("x") + "</button>" : "") +
             '<button class="ad-btn sm" type="button" data-ext="' + esc(l.code) + '" title="Give extra time">' + ic("clock") + "</button>" +
-            (att ? '<button class="ad-btn sm ghost" type="button" data-reset="' + esc(l.code) + '" title="Delete attempt, take again">' + ic("redo") + "</button>" : "") + "</span></div>";
+            (att && ROLE === "owner" ? '<button class="ad-btn sm ghost" type="button" data-reset="' + esc(l.code) + '" title="Delete attempt, take again">' + ic("redo") + "</button>" : "") + "</span></div>";
         }).join("") + "</div>" +
         "<h3>Question details</h3>" + (A.map(function (a) {
           var pct = a.total ? Math.round(100 * a.score / a.total) : 0, ok = pct >= D.pass;
-          return '<details class="ad-att"><summary><span class="ad-ring ' + (a.submitted_at ? (ok ? "ok" : "no") : "wip") + '" style="--p:' + pct + '"><b>' + pct + '</b></span><span class="ad-at"><b>' + esc(a.title_en) + "</b><small>" + n1(a.score) + "/" + a.total + " · " + (a.submitted_at ? "submitted " + when(a.submitted_at) : "not submitted") + '</small></span><button class="ad-btn sm ghost" type="button" data-reset="' + esc(a.code) + '" title="Let them take it again">' + ic("redo") + "</button></summary><ol>" +
+          return '<details class="ad-att"><summary><span class="ad-ring ' + (a.submitted_at ? (ok ? "ok" : "no") : "wip") + '" style="--p:' + pct + '"><b>' + pct + '</b></span><span class="ad-at"><b>' + esc(a.title_en) + "</b><small>" + n1(a.score) + "/" + a.total + " · " + (a.submitted_at ? "submitted " + when(a.submitted_at) : "not submitted") + '</small></span>' + (ROLE === "owner" ? '<button class="ad-btn sm ghost" type="button" data-reset="' + esc(a.code) + '" title="Let them take it again">' + ic("redo") + "</button>" : "") + "</summary><ol>" +
             a.qs.map(function (q) { var cl = q.pts == null ? (q.tries ? "no" : "") : Number(q.pts) >= 1 ? "ok" : "half"; return '<li class="' + cl + '"><span>' + esc(q.q_en) + '</span><small>' + (q.tries ? q.tries + " tr" + (q.tries > 1 ? "ies" : "y") : "not answered") + " · " + (q.pts == null ? "0" : q.pts) + " mark · video " + mmss(q.s) + "</small></li>"; }).join("") + "</ol></details>";
         }).join("") || '<p class="ad-mut">No quiz started yet.</p>'));
       var set = function (o) { o.p_user = uid; sb.rpc("lq_admin_student_set", o).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Saved.", true); load(); }); };
@@ -272,7 +293,7 @@
         set({ p_name: n, p_account: a, p_broker: br, p_phone: ph, p_batch: +bt || null });
       };
       var call = function (fn, args, msg) { args.p_user = uid; sb.rpc(fn, args).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast(msg(r.data || {}), true); load(); setTimeout(function () { student(uid); }, 400); }); };
-      $("aC").onclick = function () {
+      if ($("aC")) $("aC").onclick = function () {
         if (row.cert) { if (!confirm("Take back certificate " + row.cert + "? Its verify link will stop working.")) return; return call("lq_admin_cert", { p_issue: false }, function () { return "Certificate taken back."; }); }
         if (!confirm("Issue the Price Action Mastery certificate to " + s.broker_name + " now?")) return;
         call("lq_admin_cert", { p_issue: true }, function (d) { return "Certificate issued: " + d.cert; });
