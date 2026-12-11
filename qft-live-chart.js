@@ -1059,6 +1059,15 @@
   function handle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
   var CURF = null, CURFO, TCOL = null, TFSZ = null;
   function fillA(col, a) { return hexA(CURF || col, CURFO === undefined ? a : CURFO); }
+  /* text written on a line / inside a rectangle; it moves and tilts with the drawing */
+  function dLabel(d, x1, y1, x2, y2, col) {
+    if (!d.text) return; var lines = String(d.text).split(/\n/), fs = d.fs || 14, lh = Math.round(fs * 1.35);
+    cx.save(); cx.setLineDash([]); cx.font = "600 " + fs + "px 'Source Sans 3','Segoe UI','Noto Nastaliq Urdu',Arial,sans-serif"; cx.fillStyle = d.tc || col; cx.textAlign = "center";
+    if (d.type === "rect") { var cxm = (x1 + x2) / 2, cym = (y1 + y2) / 2 - (lines.length - 1) * lh / 2; cx.textBaseline = "middle"; lines.forEach(function (t, i) { cx.fillText(t, cxm, cym + i * lh); }); cx.restore(); return; }
+    var a = Math.atan2(y2 - y1, x2 - x1); if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
+    cx.translate((x1 + x2) / 2, (y1 + y2) / 2); cx.rotate(a); cx.textBaseline = "bottom";
+    lines.forEach(function (t, i) { cx.fillText(t, 0, -6 - (lines.length - 1 - i) * lh); }); cx.restore();
+  }
   function paint(d, on) {
     CURF = d.fill || null; CURFO = d.fo; TCOL = d.tc || null; TFSZ = d.fs || null;
     if (NEWT[d.type]) return paintN(d, on);
@@ -1068,19 +1077,19 @@
     cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.type === "hline") {
       cx.beginPath(); cx.moveTo(0, y1); cx.lineTo(pw, y1); cx.stroke();
-      lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, 0, y1, pw - 90, y1, col); lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
     }
     if (d.type === "hray") {
       cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(pw, y1); cx.stroke();
-      lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, x1, y1, pw - 90, y1, col); lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
     }
     if (d.type === "vline") {
       cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, paneH()); cx.stroke(); if (on) handle(x1, y1); return;
     }
     if (x2 === null) return;
     if (y2 === null && d.type !== "long" && d.type !== "short") return;
-    if (d.type === "trend") { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); if (on) { handle(x1, y1); handle(x2, y2); } return; }
-    if (d.type === "ray") { var re = rayEnd(x1, y1, x2, y2); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(re[0], re[1]); cx.stroke(); if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    if (d.type === "trend") { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    if (d.type === "ray") { var re = rayEnd(x1, y1, x2, y2); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(re[0], re[1]); cx.stroke(); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "measure") {
       var upm = d.p2 >= d.p1, cm = upm ? "rgba(41,98,255," : "rgba(242,54,69,", bars = Math.round(Math.abs(t2l(d.t2) - t2l(d.t1))), dpm = d.p2 - d.p1;
       cx.fillStyle = cm + ".16)"; cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
@@ -1088,7 +1097,7 @@
       lbl((dpm >= 0 ? "+" : "") + fmt(dpm) + "  (" + (dpm / d.p1 * 100).toFixed(2) + "%)  " + bars + " bars", Math.min(x1, x2), upm ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14, cm + ".95)", "#fff");
       if (on) { handle(x1, y1); handle(x2, y2); } return;
     }
-    if (d.type === "rect") { cx.fillStyle = fillA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
+    if (d.type === "rect") { cx.fillStyle = fillA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
     if (d.type === "fib") {
       var lx = Math.min(x1, x2), rx = Math.max(x1, x2), cols = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
       FIB.forEach(function (f, i) { var p = d.p2 + (d.p1 - d.p2) * f, y = p2y(p); if (y === null) return; cx.strokeStyle = cols[i]; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, y); cx.lineTo(rx, y); cx.stroke();
@@ -1412,6 +1421,7 @@
   function dcol(d) { return d.color || (dark() ? "#e7b94f" : "#2962ff"); }
   /* floating drawing toolbar like TradingView: grip, templates, line colour, fill, text colour, width, style, settings, alert, lock, delete, more */
   var FILLT = { rect: 1, circle: 1, ellipse: 1, triangle: 1, channel: 1, flattop: 1, disjoint: 1, regression: 1, rotrect: 1, polyline: 1, arc: 1, gannbox: 1, gannsq: 1, gannsqfixed: 1, xabcd: 1, cypher: 1, pitchfork: 1, schiff: 1, mschiff: 1, inside: 1, pricerange: 1, daterange: 1, projection: 1, arrowmarker: 1, callout: 1, comment: 1, signpost: 1, note: 1 };
+  var LBLT = { trend: 1, ray: 1, hline: 1, hray: 1, rect: 1 };
   var TXTT = { text: 1, anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, callout: 1 };
   var ALT = { hline: 1, hray: 1, trend: 1, ray: 1, extline: 1, crossline: 1, info: 1 };
   var PAL = (function () { var g = ["#ffffff", "#d1d4dc", "#b2b5be", "#9598a1", "#787b86", "#5d606b", "#434651", "#2a2e39", "#131722", "#000000"], h = ["#f23645", "#ff9800", "#ffeb3b", "#4caf50", "#089981", "#00bcd4", "#2962ff", "#673ab7", "#9c27b0", "#e91e63"];
@@ -1434,7 +1444,7 @@
     var d = drawings[sel], c = dcol(d), w = d.w || 1.5, st = d.st || 0, lk = !!d.lock, wl = w <= 1 ? 1 : w <= 1.5 ? 2 : w <= 2.5 ? 3 : 4;
     ftb.innerHTML = '<span class="qlc-fgrip" title="Drag">' + '<svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/></g></svg></span>' +
       '<button type="button" data-fp="tpl" title="Templates" aria-label="Templates">' + svg("tpl") + "</button>" +
-      bar("pen", c, "Line tool colour", "col") + (FILLT[d.type] ? bar("bucket", d.fill || hexA(c, 0.25), "Background colour", "fill") : "") + (TXTT[d.type] ? bar("tcol", d.tc || (d.type === "text" ? c : "#ffffff"), "Text colour", "tc") : "") +
+      bar("pen", c, "Line tool colour", "col") + (FILLT[d.type] ? bar("bucket", d.fill || hexA(c, 0.25), "Background colour", "fill") : "") + (LBLT[d.type] ? '<button type="button" data-fp="txt" class="' + (d.text ? "on" : "") + '" title="Add text" aria-label="Add text"><b style="font:700 16px/1 Georgia,serif">T</b></button>' : "") + (TXTT[d.type] || (LBLT[d.type] && d.text) ? bar("tcol", d.tc || (d.type === "text" || LBLT[d.type] ? c : "#ffffff"), "Text colour", "tc") : "") +
       '<button type="button" class="qlc-fw" data-fp="w" title="Line width">' + lineSvg(0, wl) + "<span>" + wl + "px</span></button>" +
       '<button type="button" class="qlc-fw" data-fp="st" title="Line style">' + lineSvg(st, 1.5) + "</button>" +
       '<button type="button" data-fp="set" title="Settings" aria-label="Settings">' + svg("hexset") + "</button>" +
@@ -1463,6 +1473,7 @@
     if (a === "del") { snap(); drawings.splice(sel, 1); sel = -1; saveDrawings(); }
     else if (a === "lock") setD(function (x) { x.lock = !x.lock; });
     else if (a === "set") { dsOpen(sel); return; }
+    else if (a === "txt") { var dd = drawings[sel], tx = t2x(dd.t1), ty = p2y(dd.p1), tx2 = dd.t2 !== undefined ? t2x(dd.t2) : null, ty2 = dd.p2 !== undefined ? p2y(dd.p2) : ty; if (tx === null) tx = paneW() / 2; if (tx2 === null || dd.type === "hline" || dd.type === "hray") tx2 = dd.type === "hline" ? paneW() - 90 : tx2 === null ? paneW() - 90 : tx2; textIn({ x: (tx + tx2) / 2 - 80, y: ((ty || 0) + (ty2 || ty || 0)) / 2 - 22 }, 0, 0, sel, false); return; }
     else if (a === "alert") { setD(function (x) { x.alert = !x.alert; x._side = undefined; }); if (d.alert && window.Notification && Notification.permission === "default") try { Notification.requestPermission(); } catch (x2) {} toastMsg(d.alert ? (HZ[d.type] && SYNC.on ? "Alert set." : HZ[d.type] ? "Alert set (works while this page is open). Log in to the Student Portal to also get it when the page is closed." : "Alert set. Sloped-line alerts work while this page is open.") : "Alert removed."); }
     else if (a === "more") { var r = b.getBoundingClientRect(), br = box.getBoundingClientRect(); cmHit = { i: sel }; cmShow([(TNAME[d.type] || "Drawing"), ["d_set", "Settings…"], ["d_front", "Bring to front"], ["d_back", "Send to back"], "-", ["clone", "Clone"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-", ["tree", "Object tree…"]], { x: r.left - br.left - XO() - 180, y: r.bottom - br.top + 6 }); return; }
     ftbFor = -2; dirty = true;
@@ -1496,7 +1507,7 @@
   var dsI = -1, dsBak = null, dsTab = "style";
   function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = "style"; dsRender(); ddlg.hidden = false; }
   function dsPts(d) { var L = []; if (d.pts) d.pts.forEach(function (v, j) { L.push(["pts." + j, "Point " + (j + 1), v.p]); }); else { if (d.p1 !== undefined) L.push(["p1", d.p2 !== undefined ? "Point 1" : "Price", d.p1]); if (d.p2 !== undefined) L.push(["p2", "Point 2", d.p2]); if (d.tp !== undefined) L.push(["tp", "Take profit", d.tp]); if (d.sl !== undefined) L.push(["sl", "Stop loss", d.sl]); } return L; }
-  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = [["style", "Style"]].concat(TXTT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
+  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = [["style", "Style"]].concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
     if (dsTab === "style") h = '<div class="qlc-row"><span>Line</span><span class="c2"><input type="color" data-dk="color" value="' + (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff") + '"><select data-dn="w">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (String(d.w || 1.5) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select><select data-dn="st"><option value="0"' + (!d.st ? " selected" : "") + '>Solid</option><option value="1"' + (d.st === 1 ? " selected" : "") + '>Dashed</option><option value="2"' + (d.st === 2 ? " selected" : "") + ">Dotted</option></select></span></div>" +
       (FILLT[d.type] ? '<div class="qlc-row"><label><input type="checkbox" data-dfill' + (d.fo === 0 ? "" : " checked") + '> Background</label><span class="c2"><input type="color" data-dk="fill" value="' + (/^#[0-9a-f]{6}$/i.test(d.fill || "") ? d.fill : (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff")) + '"><input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '" aria-label="Background opacity"></span></div>' : "");
     else if (dsTab === "text") h = '<div class="qlc-row"><span>Text colour</span><span class="c2"><input type="color" data-dk="tc" value="' + (/^#[0-9a-f]{6}$/i.test(d.tc || "") ? d.tc : "#ffffff") + '"><select data-dn="fs">' + [10, 11, 12, 14, 16, 20, 24, 28, 32, 40].map(function (s) { return '<option value="' + s + '"' + ((d.fs || (d.type === "text" ? 14 : 13)) === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></span></div>" +
@@ -2978,7 +2989,8 @@
     box.appendChild(inp); inp.focus(); setTimeout(function () { inp.focus(); }, 0);
     function commit(ok) {
       if (done) return; done = true; var v = inp.value.trim(); inp.remove();
-      if (ok && v) { if (!fresh) snap(); if (idx >= 0) drawings[idx].text = v; else { drawings.push({ type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
+      if (ok && !v && !fresh && idx >= 0 && drawings[idx] && LBLT[drawings[idx].type] && drawings[idx].text) { snap(); delete drawings[idx].text; saveDrawings(); ftbFor = -2; }
+      else if (ok && v) { if (!fresh) snap(); if (idx >= 0) { drawings[idx].text = v; ftbFor = -2; } else { drawings.push({ type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
       else if (fresh && idx >= 0 && drawings[idx] && drawings[idx].type !== "callout" && drawings[idx].type !== "note" && drawings[idx].type !== "pin") { drawings.splice(idx, 1); sel = -1; undoS.pop(); saveDrawings(); }
       if (idx < 0 || fresh) afterDraw(); dirty = true;
     }
