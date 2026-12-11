@@ -601,7 +601,12 @@ html[data-ql=en] .np h1,html[data-ql=en] .np h2,html[data-ql=en] .np h3,html[dat
 .np-note svg{width:20px;height:20px;flex:none;margin-top:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .np-note.gold{background:rgba(217,168,60,.12);border:1px solid rgba(217,168,60,.45)}.np-note.blue{background:rgba(37,99,184,.10);border:1px solid rgba(37,99,184,.35)}
 .np-note p{margin:0;color:var(--tx)!important}
-.np-sec{padding:30px 0 0}
+.np-sec{padding:44px 0}
+.np-sec+.np-sec{border-top:1px solid var(--line)}
+.np-dots{background-color:var(--bg2);background-image:radial-gradient(rgba(217,168,60,.22) 1.2px,transparent 1.6px);background-size:24px 24px}
+.np-glow{background:radial-gradient(700px 380px at 0% 40%,rgba(217,168,60,.18),transparent 70%),radial-gradient(700px 380px at 100% 60%,rgba(29,54,112,.16),transparent 70%)}
+.np-faqb{padding:44px 0;margin-top:0!important;border-top:1px solid var(--line)}
+@media (min-width:1500px){.np .wrap,.np-faqb>.wrap{max-width:1480px}}
 .np-sec>.wrap>h2{margin:0 0 14px;font-size:26px;color:var(--tx)}
 .np-steps{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
 .np-step{flex:1 1 220px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
@@ -683,7 +688,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   </div>
 </div></section>
 
-<section class="np-sec"><div class="wrap">
+<section class="np-sec np-dots"><div class="wrap">
   <h2><span class="L-en">Chart challenge in 3 steps</span><span class="L-ur" lang="ur">چارٹ چیلنج 3 قدم میں</span></h2>
   <div class="np-steps">
     <div class="np-step"><span class="n">01</span><h3><span class="L-en">Read the chart</span><span class="L-ur" lang="ur">چارٹ پڑھیں</span></h3><p><span class="L-en">A real Gold chart on H4, H1 and M15, with the date hidden.</span><span class="L-ur" lang="ur">گولڈ کا اصلی چارٹ H4، H1 اور M15 پر، تاریخ چھپی ہوئی۔</span></p></div>
@@ -694,7 +699,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   </div>
 </div></section>
 
-<section class="np-sec"><div class="wrap">
+<section class="np-sec np-glow"><div class="wrap">
   <div class="np-row">
     <div class="np-lv">
       <h2><span class="L-en">Your level journey</span><span class="L-ur" lang="ur">لیول کا سفر</span></h2>
@@ -726,7 +731,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   </div>
 </div></section>
 
-<section class="np-sec" id="join"><div class="wrap">
+<section class="np-sec np-dots" id="join"><div class="wrap">
   <div class="np-join">
     <div class="ac-card" id="authCard">
         <div class="ac-tabs" role="tablist">
@@ -762,7 +767,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
 </div></section>
 </div>
 
-<div class="wrap" style="margin-top:26px">
+<div class="np-faqb np-glow"><div class="wrap">
   <div class="ac-card faq">
     <h2><span class="L-en">Questions</span><span class="L-ur" lang="ur">سوال جواب</span></h2>
     <div class="L-en">
@@ -785,7 +790,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
     <details><summary>کیا سرٹیفکیٹ ملتا ہے؟</summary><p>جی ہاں، فری۔ لیول 10 (2,250 XP) تک پہنچیں اور کم از کم 40 چارٹ کریں تو اپنے نام کا کیو ایف ٹی اکیڈمی چارٹ پریکٹس سرٹیفکیٹ لیں، جسے کوئی بھی لنک سے ویریفائی کر سکتا ہے۔ یہ پریکٹس کا سرٹیفکیٹ ہے، لائسنس یا پرافٹ کا ثبوت نہیں۔</p></details>
     </div>
   </div>
-</div></section>
+</div></div></section>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
