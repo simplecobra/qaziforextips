@@ -27,6 +27,9 @@
   var DER = {};
   "AUDCAD AUDCHF AUDJPY AUDNZD AUDUSD EURAUD EURCAD EURCHF EURGBP EURJPY EURNZD EURUSD GBPAUD GBPCAD GBPCHF GBPJPY GBPNZD GBPUSD NZDJPY NZDUSD USDCAD USDCHF USDJPY".split(" ").forEach(function (k) { DER[k] = "frx" + k; });
   DER.XAUUSDSPOT = "frxXAUUSD"; DER.XAGUSD = "frxXAGUSD"; DER.XPTUSD = "frxXPTUSD";
+  /* cTrader (FP Markets) feed through our own relay: set window.QLC_FEED_WS before this script loads.
+     Without it nothing changes and the chart keeps using Deriv. The relay also has three crosses Deriv lacks. */
+  if (window.QLC_FEED_WS) "CADJPY CHFJPY CADCHF".split(" ").forEach(function (k) { DER[k] = "frx" + k; });
   DER.US30 = "OTC_DJI"; DER.NAS100 = "OTC_NDX"; DER.SPX500 = "OTC_SPC"; DER.GER40 = "OTC_GDAXI"; DER.UK100 = "OTC_FTSE"; DER.JPN225 = "OTC_N225";
   function derDp(id) { return /JPY$/.test(id) ? 3 : id === "XAGUSD" ? 4 : /^X(AU|PT)/.test(id) ? 2 : /^(US30|NAS100|SPX500|GER40|UK100|JPN225)$/.test(id) ? 1 : 5; }
   var FUTB_ID = { USOIL: "CLUSDT", UKOIL: "BZUSDT" };
@@ -795,7 +798,7 @@
     }).then(function () { if (my !== gen) return; openWs(my); tick24(); loadPdhl(my); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
   /* ---------- Deriv public feed (forex, metals, indices) ---------- */
-  var DWS = "wss://api.derivws.com/trading/v1/options/ws/public", GRAN = [60, 120, 180, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 86400], dBase = [];
+  var DWS = window.QLC_FEED_WS || "wss://api.derivws.com/trading/v1/options/ws/public", GRAN = [60, 120, 180, 300, 600, 900, 1800, 3600, 7200, 14400, 28800, 86400], dBase = [];
   /* the page opens a Deriv socket in <head> (window.__qlcDW) while the scripts download; the first Deriv chart reuses it, which saves the 1-2 s connect time */
   function dws() { var w = window.__qlcDW; window.__qlcDW = null; if (w && w.readyState <= 1) { if (w.readyState === 1) setTimeout(function () { if (w.onopen) w.onopen(); }, 0); return w; } return new WebSocket(DWS); }
   setTimeout(function () { var w = window.__qlcDW; if (w) { window.__qlcDW = null; try { w.close(); } catch (e) {} } }, 20000);
