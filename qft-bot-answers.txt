@@ -356,6 +356,29 @@ LINK: lesson-how-to-make-money-in-forex.html | How to Make Money in Forex: Who W
 LINK: lesson-what-is-forex-trading.html | What is Forex Trading? (Lesson 1.1)
 LINK: forex-roadmap.html | Forex Roadmap for Beginners: 6 Steps
 LINK: contact.html | Contact Qazi Forex Tips
+LINK: forex-calculators.html | Forex Calculators: Lot Size, Pip, Margin & Profit – Free
+LINK: pip-value-calculator.html | Pip Value Calculator for Forex & Gold (XAUUSD) – Free
+LINK: margin-calculator.html | Forex Margin Calculator: Gold, Leverage & Stop Out – Free
+LINK: profit-calculator.html | Forex Profit Calculator for Gold (XAUUSD) & Pairs – Free
+LINK: risk-reward-calculator.html | Risk Reward Calculator: Ratio & Break-even Win Rate
+LINK: drawdown-calculator.html | Drawdown Calculator: Recovery Gain & Losing Streaks
+LINK: pivot-point-calculator.html | Pivot Point Calculator: Classic, Camarilla, Woodie, Fib
+LINK: fibonacci-calculator.html | Fibonacci Calculator: Retracement, OTE & Extensions
+LINK: smc-market-scanner.html | SMC Market Scanner: Free Forex & Gold Scanner
+LINK: xauusd-live-chart.html | XAUUSD Live Chart – Best Free Gold Live Chart (TV Style)
+LINK: chart.html | Live Chart (Supercharts)
+LINK: free-mt5-tools.html | Best Free MT5 Indicators: FVG, ICT Killzones & Forex Tools
+LINK: free-trading-journal-mt5.html | Best Free MT5 Trading Journal: Automatic Mistake Finder
+LINK: smc-trading-journal.html | Trading Journal in Urdu: Kya Likhein aur Kaise Parhein
+LINK: tradingview-chart-for-mt5.html | Best Free TradingView Chart for MT5 – 38 TV Drawing Tools
+LINK: fvg-indicator-mt5.html | Best Free FVG Indicator for MT5 & MT4 – Fair Value Gap Tool
+LINK: ict-killzones-indicator-mt5.html | Best Free ICT Killzones Indicator MT4 & MT5 – PKT & IST
+LINK: smc-indicator-mt5.html | Best Free SMC Indicator for MT5 – Teacher Mode, BOS, CHoCH
+LINK: smc-course.html | Best Free SMC Course in Urdu: Smart Money Concepts Roadmap
+LINK: smc-course-en.html | Best Free SMC Course: Smart Money Concepts (38 Lessons)
+LINK: group-qa.html | Forex Sawal Jawab Urdu Mein – Forex Questions (Urdu/Hindi)
+LINK: free-forex-course-price-action-batch.html | Best Free Forex Course in Pakistan: Price Action (Urdu)
+LINK: smc-certificate.html | Best Free SMC Course with Certificate in Urdu: Final Exam
 
 Q: detail kahan | detail kaha | detail kahan se | detail kahan sy | detail kaha sy | detail kahan milegi | poori detail | puri detail | mukammal detail | tafseel | detail mein kahan | main points | notes kahan | full lesson kahan
 A: Jo **main points / khulasa** aap ne parha hai, us ki poori detail usi lesson ke page par hai:
