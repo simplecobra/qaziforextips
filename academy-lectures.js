@@ -127,6 +127,7 @@
     if (l.total === 0) return "noquiz";   // lecture only, no quiz
     if (l.ovr) return l.ovr;
     var passed = l.score != null && l.total && l.score * 100 >= OV.pass * l.total;
+    if (l.submitted_at && l.state !== "open") return passed ? "pass" : "fail";   // e.g. Basic credited for B66
     if (l.state === "open") return l.submitted_at ? (passed ? "pass" : "fail") : l.started ? "doing" : "open";
     if (l.state === "closed") return l.started ? (passed ? "pass" : "fail") : "missed";
     return l.state === "upcoming" ? "soon" : "unset";
