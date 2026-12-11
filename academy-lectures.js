@@ -1,7 +1,7 @@
 /* QFT Academy: PAM lecture quizzes (student side). Needs academy-core.js (window.QA). Dec 2026 */
 (function () {
   var sb = QA.sb, T = QA.t, esc = QA.esc, $ = function (id) { return document.getElementById(id); };
-  var TEACHER_WA = "923236700010", ACC_DOMAIN = "@pam.qaziforextips.com", FN = "https://ndnusskcokveqemgtlml.supabase.co/functions/v1/pam-auth";
+  var TEACHER_WA = "923236700010", RESULT_WA = "923332073201", ACC_DOMAIN = "@pam.qaziforextips.com", FN = "https://ndnusskcokveqemgtlml.supabase.co/functions/v1/pam-auth";
   var root = $("lqApp"), OV = null, QZ = null, cur = 0, busy = false;
 
   function fmtWhen(iso) {
@@ -211,7 +211,9 @@
       "<li>" + T("You get 20 random questions (every student gets different ones). 1 mark each.", "آپ کو 20 رینڈم سوال ملتے ہیں (ہر سٹوڈنٹ کے الگ)۔ ہر سوال 1 نمبر۔") + "</li>" +
       "<li>" + T("Wrong answer? We show the video link and the exact part where it is taught. Right on the 1st try = full mark, 2nd try = half mark, 3rd try or later = 0.", "غلط جواب؟ ہم ویڈیو کا لنک اور وہ حصہ بتاتے ہیں جہاں یہ پڑھایا گیا ہے۔ پہلی کوشش میں درست = پورا نمبر، دوسری کوشش میں آدھا نمبر، تیسری یا اس کے بعد = 0۔") + "</li>" +
       "<li>" + T("Pass = " + OV.pass + "%. A missed quiz counts as fail. Two failed basic quizzes = no admission to Advance.", "پاس = " + OV.pass + "%۔ مس ہونے والا کوئز فیل گنا جائے گا۔ بیسک کے 2 کوئز فیل = ایڈوانس میں داخلہ نہیں۔") + "</li>" +
-      "<li>" + T("Final Exam: 100 random questions, 3 days. Pass it to get your certificate.", "فائنل امتحان: 100 رینڈم سوال، 3 دن۔ پاس کرنے پر سرٹیفکیٹ۔") + "</li></ul></details>";
+      "<li>" + T("Advance Final (after Flag Pattern): 100 questions from all Advance lectures, 48 hours. Strategies Final (one day after the FVG lecture): 100 questions from all strategy lectures, 46 hours. Pass = " + OV.pass + "%.", "ایڈوانس فائنل (فلیگ پیٹرن کے بعد): تمام ایڈوانس لیکچرز سے 100 سوال، 48 گھنٹے۔ سٹریٹیجیز فائنل (FVG لیکچر کے ایک دن بعد): تمام سٹریٹیجی لیکچرز سے 100 سوال، 46 گھنٹے۔ پاس = " + OV.pass + "%۔") + "</li>" +
+      "<li>" + T("After every quiz, tap Share result on WhatsApp: it goes to Irfan Bhutto (0333-2073201). This is required. Practical chart work goes to Dr. Qazi as before.", "ہر کوئز کے بعد رزلٹ واٹس ایپ پر شیئر کریں: یہ عرفان بھٹو بھائی (0333-2073201) کو جائے گا، یہ لازمی ہے۔ پریکٹیکل چارٹ ورک پہلے کی طرح ڈاکٹر قاضی کو بھیجیں۔") + "</li>" +
+      "<li>" + T("PAM Final Exam: 100 random questions from the weekly live sessions, 3 days. Pass it to get your certificate.", "پی اے ایم فائنل امتحان: ویکلی لائیو سیشنز سے 100 رینڈم سوال، 3 دن۔ پاس کرنے پر سرٹیفکیٹ۔") + "</li></ul></details>";
     var body = stats + act + '<div class="lq-cols"><div>' + path + "</div><aside>" + finHtml + rev + "</aside></div>" + report + rules;
     var gate = "";
     if (OV.blocked || !OV.verified) {
@@ -299,7 +301,7 @@
         '<p class="ac-muted">' + esc(title) + " · " + T("right on first try: ", "پہلی کوشش میں درست: ") + d.first_try + "/" + d.total + "</p>" +
         '<div class="ac-msg ok">' + T("Your result has reached your teacher's panel. Also share it on WhatsApp as your submission:", "آپ کا رزلٹ ٹیچر کے پینل میں پہنچ گیا ہے۔ اپنی اسائنمنٹ کے طور پر واٹس ایپ پر بھی شیئر کریں:") + "</div>" +
         (d.cert ? '<a class="btn gold full" href="academy-certificate.html?id=' + esc(d.cert) + '" style="margin-bottom:8px">🎓 ' + T("Open my PAM certificate", "میرا پی اے ایم سرٹیفکیٹ کھولیں") + "</a>" : "") +
-        '<a class="btn gold full lq-wa" href="https://wa.me/' + TEACHER_WA + "?text=" + encodeURIComponent(txt) + '" target="_blank" rel="noopener">' + T("Share result on WhatsApp", "رزلٹ واٹس ایپ پر شیئر کریں") + "</a>" +
+        '<a class="btn gold full lq-wa" href="https://wa.me/' + RESULT_WA + "?text=" + encodeURIComponent(txt) + '" target="_blank" rel="noopener">' + T("Share result on WhatsApp", "رزلٹ واٹس ایپ پر شیئر کریں") + "</a>" +
         '<button class="btn full" type="button" id="lqBack" style="margin-top:8px">' + T("All lectures", "تمام لیکچر") + "</button></div>";
       $("lqBack").onclick = load;
     };
