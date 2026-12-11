@@ -26,12 +26,12 @@
  },
  "board": {
   "date": "2026-12-11",
-  "time": "15:40",
-  "tola": 405500,
-  "g10": 347657,
+  "time": "17:07",
+  "tola": 406500,
+  "g10": 348514,
   "source": "Karachi Sarafa board",
   "url": "https://gold.pk/",
   "via": "gold.pk",
-  "chg": -1500
+  "chg": -500
  }
 }
