@@ -3,7 +3,7 @@ name: Site theme
 on:
   push:
     branches: [main]
-    paths: ["**.html", ".github/scripts/apply-theme.py"]
+    paths: ["**.html", ".github/scripts/apply-theme.py", ".github/scripts/apply-mentor-links.py"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply the theme
         run: python3 .github/scripts/apply-theme.py
+      - name: Add the mentor, group and course links
+        run: python3 .github/scripts/apply-mentor-links.py
       - name: Commit
         run: |
           git config user.name "qft-theme-bot"
