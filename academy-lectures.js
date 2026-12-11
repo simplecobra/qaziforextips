@@ -75,6 +75,7 @@
     wireEyes();
     var tabs = root.querySelectorAll(".lq-seg button");
     tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); }); $("lqIn").hidden = b.dataset.t !== "in"; $("lqUp").hidden = b.dataset.t !== "up"; $("lqMsg").hidden = true; }; });
+    try { if (new URLSearchParams(location.search).get("tab") === "new") root.querySelector('.lq-seg button[data-t="up"]').click(); } catch (e) {}
     $("lqIn").onsubmit = function (e) {
       e.preventDefault(); var v = $("lqAcc").value.trim(), em = v.indexOf("@") > 0 ? v : v.replace(/\s/g, "").toLowerCase() + ACC_DOMAIN, bt = this.querySelector(".lq-go"); bt.disabled = true;
       sb.auth.signInWithPassword({ email: em, password: $("lqPw").value }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
