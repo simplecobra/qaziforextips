@@ -64,6 +64,9 @@
       '<button class="lq-go" type="submit">' + T("Log in", "لاگ ان") + "</button>" +
       '<p class="lq-small">' + T("Forgot your password? Message your teacher on WhatsApp; he will set a new one for you.", "پاس ورڈ بھول گئے؟ ٹیچر کو واٹس ایپ کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") + "</p></form>" +
       '<form id="lqUp" hidden><h3>' + T("Make your login", "اپنا لاگ ان بنائیں") + '</h3><p class="lq-sub">' + T("Only once. Use the batch code from your batch WhatsApp group.", "صرف ایک بار۔ بیچ کے واٹس ایپ گروپ والا بیچ کوڈ استعمال کریں۔") + "</p>" +
+      '<ol class="lq-steps"><li>' + T("Get the batch code from your batch WhatsApp group (e.g. PAM67-XXXX).", "بیچ کوڈ اپنے بیچ کے واٹس ایپ گروپ سے لیں (مثلاً PAM67-XXXX)۔") + "</li><li>" +
+      T("Fill the form: full name exactly as on your broker account, account number, broker, WhatsApp, batch code and a new password.", "فارم بھریں: پورا نام بالکل بروکر اکاؤنٹ والا، اکاؤنٹ نمبر، بروکر، واٹس ایپ، بیچ کوڈ اور نیا پاس ورڈ۔") + "</li><li>" +
+      T("Your teacher verifies you; then your lecture quizzes open.", "ٹیچر ویریفائی کریں گے، پھر لیکچر کوئز کھل جائیں گے۔") + "</li></ol>" +
       fld("uName", "user", T("Full name exactly as on your broker account", "پورا نام، بالکل ویسا جیسا بروکر اکاؤنٹ پر ہے"), { ph: "e.g. Muhammad Ali", max: 60, req: true }) +
       '<div class="lq-2">' + fld("uAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", max: 20, mode: "numeric", ltr: true, req: true }) + brokerFld("uBroker") + "</div>" +
       '<div class="lq-2">' + fld("uPhone", "phone", T("WhatsApp number", "واٹس ایپ نمبر"), { ph: "03xx xxxxxxx", max: 20, mode: "tel", ltr: true }) + fld("uCode", "key", T("Batch code", "بیچ کوڈ"), { ph: "PAM66-XXXX", max: 20, ltr: true, req: true }) + "</div>" +
