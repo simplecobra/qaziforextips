@@ -486,6 +486,42 @@
       return fmtT(ts, { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }); } },
     crosshair: { mode: LC.CrosshairMode.Normal }
   });
+  /* ---------- future time axis (like TradingView) ----------
+     Empty "whitespace" points after the last candle, kept on their own empty series, so the crosshair
+     date/time label, the vertical crosshair line and the axis dates also work in the empty space on the
+     right. The candle series itself is untouched, so live updates, auto-scroll and indicators work as before.
+     Hours when the market had no candles (forex weekend, daily breaks) are skipped, learned from the chart's
+     own recent candles; with too little history, forex/metals/indices skip Fri 17:00 to Sun 17:00 New York. */
+  var futS = chart.addSeries(LC.LineSeries, { color: "rgba(0,0,0,0)", lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, pointMarkersVisible: false, priceScaleId: "qlc-fut" }, 0), fut = [], futK = "";
+  var nyF = null; try { nyF = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", hourCycle: "h23" }); } catch (e) {}
+  function nyClosed(t) { /* forex week: closed from Friday 17:00 to Sunday 17:00 New York time */
+    var d, h; if (nyF) { var p = nyF.formatToParts(new Date(t * 1000)), o = {}; p.forEach(function (x) { o[x.type] = x.value; }); d = o.weekday; h = +o.hour % 24; }
+    else { var u = new Date((t - 5 * 3600) * 1000); d = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][u.getUTCDay()]; h = u.getUTCHours(); }
+    return d === "Sat" || (d === "Fri" && h >= 17) || (d === "Sun" && h < 17); }
+  function futOpen() { /* -> function(barTime) telling if the market normally has a candle then */
+    var n = raw.length, s = tf[1], last = raw[n - 1].time, W = 604800, i;
+    if (tf[4] || s >= W || s % 86400 === 0 && s > 86400) return function () { return true; };
+    if (s === 86400) { var days = {}, c = 0; for (i = n - 1; i >= 0 && c < 60; i--, c++) days[new Date(raw[i].time * 1000).getUTCDay()] = 1;
+      if (c < 15) { if (!sym.der) return function () { return true; }; days = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }; }
+      return function (t) { return !!days[new Date(t * 1000).getUTCDay()]; }; }
+    if (W % s === 0 && last - raw[0].time >= 14 * 86400) { /* learn the open hours of the week from the last 4 weeks */
+      var seen = {}; for (i = n - 1; i >= 0 && raw[i].time > last - 28 * 86400; i--) seen[((raw[i].time % W) + W) % W] = 1;
+      return function (t) { return !!seen[((t % W) + W) % W]; }; }
+    var wkEnd = false; for (i = n - 1; i >= 0 && i > n - 3000; i--) { var g = new Date(raw[i].time * 1000).getUTCDay(); if (g === 6) { wkEnd = true; break; } }
+    if (wkEnd || (!sym.der && !sym.calc)) return function () { return true; };
+    return function (t) { return !nyClosed(t) || !nyClosed(t + s - 1); }; }
+  function futNext(t) { if (tf[4]) { var d = new Date(t * 1000); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + tf[4], 1) / 1000; } return t + tf[1]; }
+  function futMake() {
+    var n = raw.length; fut = []; if (!n || sym.tv) { futK = ""; try { futS.setData([]); } catch (e) {} return; }
+    var last = raw[n - 1].time, N = tf[4] ? Math.max(24, Math.ceil(120 / tf[4])) : tf[1] >= 86400 ? 400 : 1200, ok = futOpen(), t = last, guard = 0;
+    while (fut.length < N && guard++ < N * 8) { t = futNext(t); if (ok(t)) fut.push(t); }
+    futK = sym.id + "|" + tf[0] + "|" + last;
+    try { futS.setData(fut.map(function (x) { return { time: x }; })); } catch (e) { fut = []; }
+  }
+  function futChk() { var n = raw.length; if (n && futK !== sym.id + "|" + tf[0] + "|" + raw[n - 1].time) futMake(); }
+  function fitC() { /* fitContent() without the empty future part */
+    var ts = chart.timeScale(), n = raw.length; if (!n) return ts.fitContent();
+    var ro = ts.options().rightOffset || 0; ts.setVisibleLogicalRange({ from: -0.5, to: n - 0.5 + ro }); }
   var cs = null, hlL = [], hlKey = "";
   function upc() { return SET.upC || P.up; }
   function dnc() { return SET.dnC || P.down; }
@@ -658,7 +694,7 @@
     setPanes(); setPdhl();
     if (mc) { var md = macdAll(); mdArr = md; var hd = [], ml = [], sl = []; md.forEach(function (v, i) { var t0 = raw[i].time; hd.push({ time: t0, value: v[2], color: histC(v[2], i ? md[i - 1][2] : null) }); ml.push({ time: t0, value: v[0] }); sl.push({ time: t0, value: v[1] }); }); mc.h.setData(hd); mc.m.setData(ml); mc.s.setData(sl); }
     if (rs) { rsiAll(); rs.setData(raw.map(function (b, i) { return rsiArr[i] === null ? { time: b.time } : { time: b.time, value: rsiArr[i] }; })); }
-    stData(); showLegend(); dirty = true; if (pendRange) setTimeout(rangeApply, 0);
+    stData(); futMake(); showLegend(); dirty = true; if (pendRange) setTimeout(rangeApply, 0);
   }
   function lastUpdate() {
     var b = raw[raw.length - 1]; if (!b) return;
@@ -668,7 +704,7 @@
     if (ind.bb) { var bv = bbAt(raw.length - 1); if (bv) { bbS.u.update({ time: b.time, value: bv[0] }); bbS.m.update({ time: b.time, value: bv[1] }); bbS.l.update({ time: b.time, value: bv[2] }); } }
     if (ind.vwap && vwCum.length) { var w = vwapLast(); if (w !== null) { vwS.update({ time: b.time, value: w }); vwArr[raw.length - 1] = w; } }
     if (mc && mcSt.length) { var mv = macdLast(); if (mv) { var ph = mcSt.length > 1 ? null : null; mc.h.update({ time: b.time, value: mv[2], color: histC(mv[2], mdArr[raw.length - 2] ? mdArr[raw.length - 2][2] : null) }); mdArr[raw.length - 1] = mv; mc.m.update({ time: b.time, value: mv[0] }); mc.s.update({ time: b.time, value: mv[1] }); } }
-    stTick(); alertCheck();
+    stTick(); alertCheck(); futChk();
   }
 
   /* ---------- quote, legend, status ---------- */
@@ -793,7 +829,7 @@
       if (my !== gen) return;
       raw = rowsToBars(rows);
       resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff });
-      if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime(); quote();
+      if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime(); quote();
       return align();
     }).then(function () { if (my !== gen) return; openWs(my); tick24(); loadPdhl(my); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
@@ -822,7 +858,7 @@
         else { if (o && k - o.time > tf[1] && k - o.time <= tf[1] * 120) for (var g = o.time + tf[1]; g < k; g += tf[1]) out.push({ time: g, open: o.close, high: o.close, low: o.close, close: o.close, vol: 0 }); out.push({ time: k, open: x[1], high: x[1], low: x[1], close: x[1], vol: 0 }); } });
       return out; }
     function start() { raw = build(); if (!raw.length) return derFail(my); var first = true; resetScales(); fullData();
-      chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime();
+      chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime();
       quote(); status(Date.now() / 1000 - ticks[ticks.length - 1][0] < 600 ? "live" : "closed");
       sock.send(JSON.stringify({ ticks: sym.der, subscribe: 1, req_id: 2 }));
       sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: 86400, count: 3, end: "latest", req_id: 3 })); }
@@ -863,7 +899,7 @@
         resetScales(); fullData();
         if (sp != null) try { chart.timeScale().scrollToPosition(sp, false); } catch (e3) {}
         if (d.req_id === 0) full();
-        if (first) { chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime(); }
+        if (first) { chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime(); }
         quote(); if (d.req_id !== 0) { derCh24(); derPdhl(); } status(derFresh() ? "live" : "closed");
       } else if (d.msg_type === "ohlc" && d.ohlc && raw.length) {
         var o = d.ohlc, bt = +o.open_time, nb = { time: bt, open: +o.open, high: +o.high, low: +o.low, close: +o.close }, lb = dBase[dBase.length - 1];
@@ -904,7 +940,7 @@
       if (d.error) { if (!done) { clearTimeout(guard); dxyFail(my); } return; }
       if (d.msg_type === "candles") { H[d.echo_req.ticks_history] = d.candles || []; if (++got < DXYW.length) return;
         done = true; clearTimeout(guard); dBase = build(); raw = derAgg(dBase); if (!raw.length) return dxyFail(my);
-        resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) chart.timeScale().fitContent(); else chart.timeScale().scrollToRealTime();
+        resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime();
         quote(); derCh24(); derPdhl(); status(derFresh() ? "live" : "closed");
         DXYW.forEach(function (w, i) { sock.send(JSON.stringify({ ticks: w[0], subscribe: 1, req_id: 20 + i })); }); return; }
       if (d.msg_type === "tick" && d.tick && raw.length) { last[d.tick.symbol] = +d.tick.quote; var p = dxyOf(last); if (p === null) return;
@@ -985,14 +1021,20 @@
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
     if (tm <= raw[0].time) return (tm - raw[0].time) / tf[1];
-    if (tm >= raw[n - 1].time) return n - 1 + (tm - raw[n - 1].time) / tf[1];
+    if (tm >= raw[n - 1].time) { var F = fut.length; if (!F || tm <= raw[n - 1].time) return n - 1 + (tm - raw[n - 1].time) / tf[1];
+      if (tm >= fut[F - 1]) return n - 1 + F + (tm - fut[F - 1]) / tf[1];
+      var a = -1, z = F - 1; while (z - a > 1) { var md = (a + z) >> 1; if (fut[md] <= tm) a = md; else z = md; }
+      var t0 = a < 0 ? raw[n - 1].time : fut[a]; return n + a + (tm - t0) / (fut[z] - t0); }
     var lo = 0, hi = n - 1; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (raw[mid].time <= tm) lo = mid; else hi = mid; }
     return lo + (tm - raw[lo].time) / (raw[hi].time - raw[lo].time);
   }
   function l2t(lg) {
     var n = raw.length; if (!n) return null;
     if (lg <= 0) return raw[0].time + lg * tf[1];
-    if (lg >= n - 1) return raw[n - 1].time + (lg - (n - 1)) * tf[1];
+    if (lg >= n - 1) { var d = lg - (n - 1), F = fut.length; if (!F) return raw[n - 1].time + d * tf[1];
+      var T = function (j) { return j ? fut[j - 1] : raw[n - 1].time; };
+      if (d >= F) return fut[F - 1] + (d - F) * tf[1];
+      var j0 = Math.floor(d); return T(j0) + (d - j0) * (T(j0 + 1) - T(j0)); }
     var i = Math.floor(lg); return raw[i].time + (lg - i) * (raw[i + 1].time - raw[i].time);
   }
   function t2x(tm) { var lg = t2l(tm); return lg === null ? null : chart.timeScale().logicalToCoordinate(lg); }
@@ -2697,7 +2739,7 @@
     c.textContent = now.toLocaleTimeString("en-GB", { timeZone: z, hourCycle: SET.h12 === "1" ? "h12" : "h23" }) + " (" + (off || z) + ")"; }
   setInterval(function () { if (!document.hidden) clockTick(); }, 1000); clockTick();
   function rangeApply() { if (!pendRange || !raw.length) return; var r = pendRange; pendRange = null; var last = raw[raw.length - 1].time, from;
-    if (r[2] === 0) { chart.timeScale().fitContent(); return; }
+    if (r[2] === 0) { fitC(); return; }
     if (r[2] === -1) { var y = new Date(last * 1000).getUTCFullYear(); from = Date.UTC(y, 0, 1) / 1000; } else from = last - r[2];
     if (from < raw[0].time) toastMsg("Only " + Math.round((last - raw[0].time) / 86400) + " days of history are available on this timeframe.");
     try { chart.timeScale().setVisibleRange({ from: Math.max(from, raw[0].time), to: last }); } catch (e) {} }
