@@ -366,7 +366,7 @@
     groupcheck: CHECK([
       "It promises a fixed daily or monthly profit",
       "It asks for your MT5 login/password or offers to manage your account",
-      "You can only join after opening a broker account through their link",
+      "It asks you to send money to a personal account or wallet to invest for you",
       "It shows only winning screenshots, never losses",
       "It pushes you to trade more or to deposit more",
       "It sells a 'no loss' indicator, robot or strategy"
