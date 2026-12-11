@@ -597,6 +597,30 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
 .bj-row{display:flex;gap:8px;flex-wrap:wrap}.bj-row input{flex:1;min-width:160px}
 @font-face{font-family:'Lalezar';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/lalezar-arabic-400.woff2) format('woff2')}
 .dz-off{display:none!important}
+.dz-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.dz-sh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;min-height:34px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dz-sh svg,.dz-mecard .btn svg,.dz-b svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dz-sh.on-navy{background:#F2C45F;color:#0B1733;border-color:#F2C45F;margin-inline-start:8px}.dz-sh:hover{filter:brightness(1.06)}
+.dz-t5 .dz-rh>span{margin-inline-start:auto}
+.dz-mecard{position:relative;overflow:hidden;border-radius:18px;padding:18px;display:flex;gap:16px;align-items:center;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#2A3F7A 0,#0B1733 55%),#0B1733;border:1px solid #D9A83C}
+.dz-mecard::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(242,196,95,.28),transparent 70%);pointer-events:none}
+.dz-medal{flex:none;width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(from 200deg,#F7E2A9,#D9A83C,#8A5A0B,#F2C45F,#F7E2A9);box-shadow:0 8px 24px rgba(217,168,60,.35)}
+.dz-medal span{width:74px;height:74px;border-radius:50%;background:#0B1733;color:#F2C45F;display:flex;align-items:center;justify-content:center;font:800 28px var(--f-mono)}
+.dz-mct{display:flex;flex-direction:column;gap:4px;min-width:0;position:relative;z-index:1}.dz-mct b{font-size:20px;color:#F2C45F}.dz-mct p{margin:0;font-size:14px;color:#DDE3F3}.dz-mct .btn{align-self:flex-start;margin-top:6px}
+html:not([data-ql=en]) .dz-mct b{font-family:'Lalezar',var(--f-ur),serif;font-weight:400}
+.dz-modal{position:fixed;inset:0;z-index:200;background:rgba(5,10,25,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.dz-modal[hidden]{display:none}
+.dz-mbox{position:relative;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(920px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:8px 20px;align-items:start}
+.dz-mbox h3{grid-column:1/-1;margin:0 36px 4px 0;font-size:20px}
+html:not([data-ql=en]) .dz-mbox h3{font-family:'Lalezar',var(--f-ur),serif;font-weight:400;margin:0 0 4px 36px}
+.dz-x{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.dz-prev{grid-row:2/span 2;background:#0B1733;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}.dz-prev img{display:block;width:100%;height:auto}
+.dz-shb{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.dz-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:inherit;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+.dz-b svg{width:20px;height:20px}.dz-b.wa{background:#25D366;color:#fff;border-color:#25D366}.dz-b.wa svg{fill:#fff;stroke:none}.dz-b.fb{background:#1877F2;color:#fff;border-color:#1877F2}.dz-b.fb svg{fill:#fff;stroke:none}.dz-b.x{background:#111;color:#fff;border-color:#111}
+.dz-b.native{grid-column:1/-1;background:#D9A83C;color:#0B1733;border-color:#D9A83C}
+@media (max-width:640px){.dz-mbox{grid-template-columns:1fr}.dz-prev{grid-row:auto;max-width:240px;margin:0 auto}}
+
 html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-ql=en]) .dz-rh h2,html:not([data-ql=en]) .dz-lvt>b,html:not([data-ql=en]) #app .ac-card>h2{font-family:'Lalezar',var(--f-ur),serif;font-weight:400;line-height:1.6}
 .dz-hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;margin:0 0 16px}
 .dz-hero>.dz-lv{grid-column:1;grid-row:1}.dz-hero>.dz-cert{grid-column:1;grid-row:2;display:flex;flex-direction:column;justify-content:center}.dz-hero>.dz-st{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;justify-content:center}
@@ -691,6 +715,20 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
       <div class="ac-card dz-cert"><h3><span class="L-en">Certificate journey</span><span class="L-ur" lang="ur">سرٹیفکیٹ کا سفر</span></h3><p><span class="L-en">Free certificate at Level 10 (2,250 XP) and 40 charts</span><span class="L-ur" lang="ur">لیول 10 (2,250 XP) اور 40 چارٹ پر فری سرٹیفکیٹ</span></p><div class="dz-bar g"><i id="cBar"></i></div><span class="dz-num" id="cTxt" dir="ltr"></span><div id="lvCert"></div></div>
     </div>
     <div class="qs-toast" id="toast" role="status" hidden></div>
+    <div class="dz-modal" id="shModal" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"><div class="dz-mbox">
+      <button class="dz-x" type="button" id="shClose" aria-label="Close">×</button>
+      <h3 id="shTitle"><span class="L-en">Share and invite your friends</span><span class="L-ur" lang="ur">شیئر کریں، دوستوں کو بھی بلائیں</span></h3>
+      <div class="dz-prev"><img id="shImg" alt="Ranking card preview" width="1080" height="1350"></div>
+      <div class="dz-shb">
+        <button type="button" class="dz-b native" id="shNative" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="L-en">Share image</span><span class="L-ur" lang="ur">تصویر شیئر کریں</span></button>
+        <a class="dz-b wa" id="shWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg>WhatsApp</a>
+        <a class="dz-b fb" id="shFb" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.8 3-4.8 4.9v2.1H6.5v4h2.7V22.5H14V12.5h3.3l.4-4H14Z"/></svg>Facebook</a>
+        <a class="dz-b x" id="shX" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20"/></svg>X</a>
+        <button type="button" class="dz-b" id="shSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="L-en">Save image</span><span class="L-ur" lang="ur">تصویر محفوظ کریں</span></button>
+        <button type="button" class="dz-b" id="shCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg><span class="L-en">Copy text</span><span class="L-ur" lang="ur">ٹیکسٹ کاپی کریں</span></button>
+      </div>
+      <p class="ac-muted" style="font-size:13px;margin:8px 0 0"><span class="L-en">Tip: save the image and post it on your WhatsApp status or Facebook with the copied text.</span><span class="L-ur" lang="ur">مشورہ: تصویر محفوظ کر کے اپنے واٹس ایپ سٹیٹس یا فیس بک پر کاپی کیے گئے ٹیکسٹ کے ساتھ لگائیں۔</span></p>
+    </div></div>
     <nav class="dz-tabs" id="dzTabs" role="tablist" aria-label="Dashboard"><button type="button" data-t="today" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="L-en">Today</span><span class="L-ur" lang="ur">آج</span></button><button type="button" data-t="rank" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span class="L-en">Ranking</span><span class="L-ur" lang="ur">رینکنگ</span></button><button type="button" data-t="stats" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="L-en">My stats</span><span class="L-ur" lang="ur">میرے سٹیٹس</span></button><button type="button" data-t="prof" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span class="L-en">Profile</span><span class="L-ur" lang="ur">پروفائل</span></button></nav>
 
     <div class="dz-pane" data-tab="today">
@@ -741,8 +779,10 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
 
     <div class="dz-pane" data-tab="rank" hidden>
       <div class="dz-rk">
-        <div class="dz-navy dz-t5"><div class="dz-rh"><i class="dz-live" aria-hidden="true"></i><h2><span class="L-en">Today's top 5</span><span class="L-ur" lang="ur">آج کے ٹاپ 5</span></h2><span><span class="L-en">Live</span><span class="L-ur" lang="ur">لائیو</span></span></div><ol id="rkToday"></ol><p><span class="L-en">A new day starts at 12 midnight, Pakistan time.</span><span class="L-ur" lang="ur">رات 12 بجے (پاکستان ٹائم) نیا دن شروع ہوتا ہے۔</span></p></div>
-        <div class="ac-card dz-pd"><div class="dz-rh"><h2 id="rkHead"></h2><div class="ac-seg" id="rkSeg" role="group"><button type="button" data-p="week" aria-pressed="true"><span class="L-en">Week</span><span class="L-ur" lang="ur">ہفتہ</span></button><button type="button" data-p="month" aria-pressed="false"><span class="L-en">Month</span><span class="L-ur" lang="ur">مہینہ</span></button><button type="button" data-p="all" aria-pressed="false"><span class="L-en">All time</span><span class="L-ur" lang="ur">اب تک</span></button></div></div>
+        <div class="dz-col"><div class="dz-navy dz-t5"><div class="dz-rh"><i class="dz-live" aria-hidden="true"></i><h2><span class="L-en">Today's top 5</span><span class="L-ur" lang="ur">آج کے ٹاپ 5</span></h2><span><span class="L-en">Live</span><span class="L-ur" lang="ur">لائیو</span></span><button class="dz-sh on-navy" type="button" data-sh="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="L-en">Share</span><span class="L-ur" lang="ur">شیئر</span></button></div><ol id="rkToday"></ol><p><span class="L-en">A new day starts at 12 midnight, Pakistan time.</span><span class="L-ur" lang="ur">رات 12 بجے (پاکستان ٹائم) نیا دن شروع ہوتا ہے۔</span></p></div>
+        <div class="dz-mecard" id="rkMeCard"><div class="dz-medal"><span id="mcRank">-</span></div><div class="dz-mct"><b id="mcHead"></b><p id="mcSub"></p>
+          <button class="btn sm gold" type="button" data-sh="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="L-en">Share my rank</span><span class="L-ur" lang="ur">اپنی رینک شیئر کریں</span></button></div></div></div>
+        <div class="ac-card dz-pd"><div class="dz-rh"><h2 id="rkHead"></h2><button class="dz-sh" type="button" data-sh="board"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="L-en">Share</span><span class="L-ur" lang="ur">شیئر</span></button><div class="ac-seg" id="rkSeg" role="group"><button type="button" data-p="week" aria-pressed="true"><span class="L-en">Week</span><span class="L-ur" lang="ur">ہفتہ</span></button><button type="button" data-p="month" aria-pressed="false"><span class="L-en">Month</span><span class="L-ur" lang="ur">مہینہ</span></button><button type="button" data-p="all" aria-pressed="false"><span class="L-en">All time</span><span class="L-ur" lang="ur">اب تک</span></button></div></div>
           <div class="dz-pod" id="rkPod"></div><ol class="dz-list" id="rkList"></ol><p class="dz-me" id="rkMe"></p></div>
       </div>
     </div>
@@ -938,10 +978,10 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   function loadBoard(){
     var none = '<li><span class="ac-muted">' + T("No one yet. Take a chart and be first!", "ابھی کوئی نہیں۔ ایک چارٹ کریں اور پہلے نمبر پر آئیں!") + "</span></li>";
     $("rkHead").textContent = RP === "week" ? T("This week's top", "اس ہفتے کے ٹاپ") : RP === "month" ? T("This month's top", "اس مہینے کے ٹاپ") : T("All-time top", "اب تک کے ٹاپ");
-    sb.rpc("get_leaderboard", { p_period: "today", p_limit: 5 }).then(function(r){ var a = r.data || []; $("rkToday").innerHTML = a.length ? a.map(rkLi).join("") : none; });
+    sb.rpc("get_leaderboard", { p_period: "today", p_limit: 5 }).then(function(r){ var a = r.data || []; RK.today = a; $("rkToday").innerHTML = a.length ? a.map(rkLi).join("") : none; });
     var p = RP;
     Promise.all([sb.rpc("get_leaderboard", { p_period: p, p_limit: 10 }), sb.rpc("get_my_rank", { p_period: p })]).then(function(r){
-      if (p !== RP) return; var a = r[0].data || [], m = r[1].data || {};
+      if (p !== RP) return; var a = r[0].data || [], m = r[1].data || {}; RK.list = a; RK.me = m; RK.p = p; paintMe();
       $("rkPod").innerHTML = [[a[1], "p2", 2], [a[0], "p1", 1], [a[2], "p3", 3]].map(function(z){ var x = z[0];
         return '<div class="' + z[1] + (x ? "" : " e") + '"><i>' + z[2] + "</i>" + (x ? rkName(x) + '<span class="dz-xpv">' + x.xp + "</span>" : "<bdi>-</bdi>") + "</div>"; }).join("");
       var rest = a.slice(3).map(rkLi).join("");
@@ -953,6 +993,111 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
       $("rkMe").textContent = t;
     });
   }
+  /* ---------- share as marketing ---------- */
+  var RK = { today: [], list: [], me: {}, p: "week" }, SH = null;
+  function pName(p){ return p === "week" ? T("this week", "اس ہفتے") : p === "month" ? T("this month", "اس مہینے") : T("all time", "اب تک"); }
+  function paintMe(){
+    var m = RK.me || {}; $("mcRank").textContent = m.rank ? "#" + m.rank : "-";
+    $("mcHead").textContent = m.rank ? T("You are number " + m.rank + " " + pName(RK.p), pName(RK.p) + " آپ کا نمبر " + m.rank + " ہے") : T("Take a chart and get ranked", "ایک چارٹ کریں اور رینکنگ میں آئیں");
+    $("mcSub").textContent = m.rank ? T("Share your rank and challenge your friends: can they beat you?", "اپنی رینک شیئر کریں اور دوستوں کو چیلنج دیں: کیا وہ آپ سے آگے نکل سکتے ہیں؟") : T("Then share your rank and challenge your friends.", "پھر اپنی رینک شیئر کر کے دوستوں کو چیلنج دیں۔");
+  }
+  var SITE = "https://qaziforextips.com/academy.html";
+  function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function fit(g, t, max){ if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; }
+  var MED = [["#F7E2A9", "#D9A83C", "#8A5A0B"], ["#F1F3F7", "#AEB6C6", "#6B7385"], ["#F3D2B5", "#C2875A", "#7A4A26"]];
+  function medal(g, x, y, r, n, small){ var c = MED[n - 1] || ["#5A6FA8", "#34497F", "#1D2E58"], gr = g.createLinearGradient(x - r, y - r, x + r, y + r);
+    gr.addColorStop(0, c[0]); gr.addColorStop(.5, c[1]); gr.addColorStop(1, c[2]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.fillStyle = "#0B1733"; g.beginPath(); g.arc(x, y, r * .78, 0, 7); g.fill();
+    g.fillStyle = n <= 3 ? c[0] : "#F2C45F"; g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "ltr"; g.font = "800 " + Math.round(r * (small ? .8 : .9)) + "px 'IBM Plex Mono', Consolas, monospace"; g.fillText(n, x, y + 2); g.textBaseline = "alphabetic"; }
+  function frame(g, W, H){
+    var bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#13265A"); bg.addColorStop(.55, "#0B1733"); bg.addColorStop(1, "#060D22"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.save(); g.globalAlpha = .07; g.strokeStyle = "#F2C45F"; g.lineWidth = 2; for (var i = -H; i < W; i += 46) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); } g.restore();
+    var gl = g.createRadialGradient(W * .85, 140, 10, W * .85, 140, 520); gl.addColorStop(0, "rgba(242,196,95,.30)"); gl.addColorStop(1, "rgba(242,196,95,0)"); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    /* candles motif */ g.save(); g.globalAlpha = .16; var cx = 60, base = H - 330; [40, 70, 55, 95, 80, 120, 105, 150, 135, 180].forEach(function(h, k){ var up = k % 3 !== 1; g.fillStyle = up ? "#22C55E" : "#EF4444"; g.fillRect(cx + k * 34, base - h, 18, h * .6); g.fillRect(cx + k * 34 + 8, base - h - 18, 2, h * .6 + 36); }); g.restore();
+    g.fillStyle = "#D9A83C"; g.fillRect(0, 0, W, 12); g.fillRect(0, H - 12, W, 12);
+  }
+  function header(g, W, logo, F){
+    if (logo && logo.naturalWidth) { g.save(); g.beginPath(); g.arc(110, 110, 52, 0, 7); g.clip(); g.drawImage(logo, 58, 58, 104, 104); g.restore(); g.strokeStyle = "#D9A83C"; g.lineWidth = 4; g.beginPath(); g.arc(110, 110, 54, 0, 7); g.stroke(); }
+    g.textAlign = "left"; g.direction = "ltr"; g.fillStyle = "#fff"; g.font = "800 40px " + F.en; g.fillText("QAZI FOREX TIPS", 184, 104);
+    g.fillStyle = "#F2C45F"; g.font = "600 25px " + F.en; g.fillText("QFT ACADEMY · GOLD CHART PRACTICE", 186, 142);
+  }
+  function footer(g, W, H, F, line){
+    var y = H - 240; rr(g, 60, y, W - 120, 176, 28); var fg = g.createLinearGradient(60, y, W - 60, y + 176); fg.addColorStop(0, "#F7E2A9"); fg.addColorStop(1, "#D9A83C"); g.fillStyle = fg; g.fill();
+    g.fillStyle = "#0B1733"; g.textAlign = "center"; g.direction = UR ? "rtl" : "ltr"; g.font = (UR ? "400 46px " + F.h : "800 46px " + F.en); g.fillText(line, W / 2, y + (UR ? 74 : 70));
+    g.direction = "ltr"; g.font = "800 38px " + F.en; g.fillText("qaziforextips.com/academy", W / 2, y + 136);
+    g.fillStyle = "rgba(255,255,255,.55)"; g.font = "500 22px " + F.en; g.fillText(T("Practice on past charts only · not signals · by Dr. Qazi Abdul Basit", "Practice only · not signals · Dr. Qazi Abdul Basit"), W / 2, H - 34);
+  }
+  function title(g, W, y, t, F, size){ g.textAlign = "center"; g.direction = UR ? "rtl" : "ltr"; g.fillStyle = "#F2C45F"; g.font = UR ? "400 " + size + "px " + F.h : "800 " + Math.round(size * .95) + "px " + F.en; g.fillText(t, W / 2, y); }
+  function row(g, W, y, x, F, me){ var h = 76; rr(g, 70, y, W - 140, h, 18); g.fillStyle = me ? "rgba(242,196,95,.22)" : "rgba(255,255,255,.06)"; g.fill(); if (me) { g.strokeStyle = "#F2C45F"; g.lineWidth = 3; g.stroke(); }
+    var rx = UR ? W - 120 : 120; medal(g, rx, y + h / 2, 28, x.rank, 1);
+    var nm = (x.name || T("Trader", "ٹریڈر")) + (x.city ? " · " + x.city : ""); g.fillStyle = me ? "#F2C45F" : "#fff"; g.font = "700 34px " + F.en; g.direction = "ltr";
+    g.textAlign = UR ? "right" : "left"; g.fillText(fit(g, nm, W - 460), UR ? W - 168 : 168, y + 50);
+    g.textAlign = UR ? "left" : "right"; g.font = "800 34px 'IBM Plex Mono', Consolas, monospace"; g.fillStyle = "#F2C45F"; g.fillText(x.xp + " XP", UR ? 100 : W - 100, y + 50); }
+  function drawShare(kind, logo){
+    var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
+    var cs = getComputedStyle(document.documentElement), F = { en: (cs.getPropertyValue("--f-display") || "Arial").trim(), b: (cs.getPropertyValue("--f-body") || "Arial").trim(), h: "Lalezar, 'Noto Nastaliq Urdu', serif", ur: "'Noto Nastaliq Urdu', serif" };
+    frame(g, W, H); header(g, W, logo, F);
+    var dt = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" }), txt;
+    if (kind === "me") {
+      var m = RK.me || {}, L = LV || {}, S = ST || {};
+      g.textAlign = "center"; g.direction = "ltr"; g.fillStyle = "rgba(255,255,255,.7)"; g.font = "700 28px " + F.en; g.fillText(("XAUUSD · " + ({ week: "this week", month: "this month", all: "all time" })[RK.p] + " · " + dt).toUpperCase(), W / 2, 250);
+      var cy = 470, r = 150, gr = g.createLinearGradient(W / 2 - r, cy - r, W / 2 + r, cy + r); gr.addColorStop(0, "#F7E2A9"); gr.addColorStop(.5, "#D9A83C"); gr.addColorStop(1, "#8A5A0B");
+      g.save(); g.shadowColor = "rgba(242,196,95,.55)"; g.shadowBlur = 60; g.fillStyle = gr; g.beginPath(); g.arc(W / 2, cy, r, 0, 7); g.fill(); g.restore();
+      g.fillStyle = "#0B1733"; g.beginPath(); g.arc(W / 2, cy, r * .8, 0, 7); g.fill();
+      g.fillStyle = "#F2C45F"; g.textBaseline = "middle"; g.font = "800 " + (m.rank > 99 ? 92 : 120) + "px 'IBM Plex Mono', Consolas, monospace"; g.fillText("#" + (m.rank || "-"), W / 2, cy + 6); g.textBaseline = "alphabetic";
+      g.fillStyle = "#fff"; g.font = "800 64px " + F.en; g.fillText(fit(g, MYNAME || T("Trader", "ٹریڈر"), W - 160), W / 2, 712);
+      title(g, W, 790, m.rank ? T("Rank " + m.rank + " of " + (m.total || "-") + " " + pName(RK.p), pName(RK.p) + " " + (m.total || "-") + " میں سے نمبر " + m.rank) : T("QFT Academy trader", "کیو ایف ٹی اکیڈمی ٹریڈر"), F, 48);
+      var st = [[(m.xp || 0) + "", "XP"], ["L" + (L.level || 1), T("LEVEL", "LEVEL")], [(S.streak || 0) + "🔥", T("STREAK", "STREAK")], [(L.charts || 0) + "", T("CHARTS", "CHARTS")]], bw = 210, gx = (W - 4 * bw - 3 * 20) / 2;
+      st.forEach(function(x, k){ var bx = gx + k * (bw + 20); rr(g, bx, 840, bw, 140, 22); g.fillStyle = "rgba(255,255,255,.07)"; g.fill(); g.strokeStyle = "rgba(242,196,95,.45)"; g.lineWidth = 2; g.stroke();
+        g.textAlign = "center"; g.direction = "ltr"; g.fillStyle = "#fff"; g.font = "800 50px 'IBM Plex Mono', Consolas, monospace"; g.fillText(x[0], bx + bw / 2, 915); g.fillStyle = "#AEB8D6"; g.font = "700 24px " + F.en; g.fillText(x[1], bx + bw / 2, 955); });
+      footer(g, W, H, F, T("Can you beat me? Practice Gold free", "کیا آپ مجھ سے آگے نکل سکتے ہیں؟"));
+      txt = T("🏆 I am number " + (m.rank || "-") + " " + pName(RK.p) + " in QFT Academy Gold chart practice (" + (m.xp || 0) + " XP). Can you beat me? 3 free Gold charts every day:", "🏆 کیو ایف ٹی اکیڈمی کی گولڈ چارٹ پریکٹس میں " + pName(RK.p) + " میرا نمبر " + (m.rank || "-") + " ہے (" + (m.xp || 0) + " XP)۔ کیا آپ مجھ سے آگے نکل سکتے ہیں؟ روز 3 فری گولڈ چارٹ:");
+    } else {
+      var list = kind === "today" ? RK.today : RK.list, head = kind === "today" ? T("Today's Top 5", "آج کے ٹاپ 5") : RK.p === "week" ? T("This Week's Top 7", "اس ہفتے کے ٹاپ 7") : RK.p === "month" ? T("This Month's Top 7", "اس مہینے کے ٹاپ 7") : T("All-time Top 7", "اب تک کے ٹاپ 7");
+      g.textAlign = "center"; g.direction = "ltr"; g.fillStyle = "rgba(255,255,255,.7)"; g.font = "700 28px " + F.en; g.fillText(("Gold (XAUUSD) chart practice · " + dt).toUpperCase(), W / 2, 240);
+      title(g, W, 330, head, F, 88);
+      var y = 380;
+      if (kind !== "today" && list.length >= 3) {
+        var pos = [[1, W / 2, 0], [0, W / 2 - 300, 25], [2, W / 2 + 300, 45]]; if (UR) pos = [[1, W / 2, 0], [0, W / 2 + 300, 25], [2, W / 2 - 300, 45]];
+        var ord = [[list[1], 2, pos[1]], [list[0], 1, pos[0]], [list[2], 3, pos[2]]];
+        ord.forEach(function(o){ var x = o[0], n = o[1], px = o[2][1], dy = o[2][2], bw = 270, bot = y + 330, top = y + 60 + dy * 2, me = MYNAME && x.name === MYNAME;
+          rr(g, px - bw / 2, top, bw, bot - top, 24); g.fillStyle = n === 1 ? "rgba(242,196,95,.20)" : "rgba(255,255,255,.07)"; g.fill(); if (me) { g.strokeStyle = "#F2C45F"; g.lineWidth = 3; g.stroke(); }
+          medal(g, px, top, n === 1 ? 62 : 52, n);
+          g.textAlign = "center"; g.direction = "ltr"; g.fillStyle = "#fff"; g.font = "700 30px " + F.en; g.fillText(fit(g, x.name || "-", bw - 24), px, bot - 98); g.fillStyle = "#AEB8D6"; g.font = "600 24px " + F.en; g.fillText(fit(g, x.city || "", bw - 24), px, bot - 64);
+          g.fillStyle = "#F2C45F"; g.font = "800 40px 'IBM Plex Mono', Consolas, monospace"; g.fillText(x.xp + " XP", px, bot - 18); });
+        y += 350; list = list.slice(3, 7);
+        list.forEach(function(x){ row(g, W, y, x, F, MYNAME && x.name === MYNAME); y += 88; });
+      } else {
+        y += 50; list.slice(0, kind === "today" ? 5 : 7).forEach(function(x){ row(g, W, y, x, F, MYNAME && x.name === MYNAME); y += kind === "today" ? 128 : 100; });
+        if (!list.length) { g.fillStyle = "#DDE3F3"; g.textAlign = "center"; g.font = UR ? "400 40px " + F.ur : "600 40px " + F.en; g.direction = UR ? "rtl" : "ltr"; g.fillText(T("Be the first today!", "آج پہلے نمبر پر آپ آئیں!"), W / 2, 600); }
+      }
+      footer(g, W, H, F, T("Free: 3 Gold charts a day. Join now!", "فری: روز 3 گولڈ چارٹ۔ آپ بھی شامل ہوں!"));
+      txt = T("🏆 " + head + " — QFT Academy Gold chart practice. Free, 3 charts every day. Join and see your name here:", "🏆 " + head + " — کیو ایف ٹی اکیڈمی گولڈ چارٹ پریکٹس۔ روز 3 فری چارٹ۔ آپ بھی شامل ہوں اور اپنا نام یہاں دیکھیں:");
+    }
+    return { cv: cv, text: txt };
+  }
+  function openShare(kind){
+    var fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("400 40px Lalezar", "آج"), document.fonts.load("400 40px 'Noto Nastaliq Urdu'", "آج"), document.fonts.load("800 40px 'Saira Condensed'"), document.fonts.load("800 40px 'IBM Plex Mono'")]).catch(function(){}) : Promise.resolve();
+    var logo = new Image(); var lp = new Promise(function(ok){ logo.onload = ok; logo.onerror = ok; }); logo.src = "/logo.png";
+    Promise.all([fonts, lp]).then(function(){
+      var r = drawShare(kind, logo), url = SITE + "?ref=" + kind, full = r.text + " " + url;
+      SH = { kind: kind, text: r.text, url: url, full: full };
+      $("shImg").src = r.cv.toDataURL("image/png");
+      $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(full);
+      $("shFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url) + "&quote=" + encodeURIComponent(r.text);
+      $("shX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(r.text) + "&url=" + encodeURIComponent(url);
+      r.cv.toBlob(function(b){ SH.blob = b; SH.file = new File([b], "qft-academy-" + kind + ".png", { type: "image/png" }); $("shNative").hidden = !(navigator.canShare && navigator.canShare({ files: [SH.file] })); }, "image/png");
+      $("shModal").hidden = false; $("shClose").focus();
+    });
+  }
+  function closeShare(){ $("shModal").hidden = true; }
+  document.querySelectorAll("[data-sh]").forEach(function(b){ b.addEventListener("click", function(){ openShare(b.dataset.sh); }); });
+  $("shClose").addEventListener("click", closeShare);
+  $("shModal").addEventListener("click", function(e){ if (e.target === this) closeShare(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !$("shModal").hidden) closeShare(); });
+  $("shNative").addEventListener("click", function(){ if (SH && SH.file) navigator.share({ files: [SH.file], text: SH.full }).catch(function(){}); });
+  $("shSave").addEventListener("click", function(){ if (!SH || !SH.blob) return; var a = document.createElement("a"); a.href = URL.createObjectURL(SH.blob); a.download = SH.file.name; document.body.appendChild(a); a.click(); a.remove(); toast(T("Image saved.", "تصویر محفوظ ہو گئی۔")); });
+  $("shCopy").addEventListener("click", function(){ if (!SH) return; try { navigator.clipboard.writeText(SH.full).then(function(){ toast(T("Text and link copied.", "ٹیکسٹ اور لنک کاپی ہو گیا۔")); }); } catch (e) {} });
   function loadTrader(){ return sb.rpc("get_trader_stats").then(function(r){ if (r.error) return; var d = r.data || {};
     var nr = +d.net_r || 0;
     $("tsGrid").innerHTML = [
