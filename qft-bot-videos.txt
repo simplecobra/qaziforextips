@@ -5,7 +5,7 @@
 #  Har lesson ka video + notes. Dobara banane ke liye: D:\Claude Work\Video Brain\README.md
 
 Q: autochartist video | autochartist lesson | autochartist lecture | autochartist ki video
-A: Is par hamara free lesson hai: **Autochartist Tutorial: Pattern Signals on Mobile (Urdu/Hindi)**
+A: Is par hamara free lesson hai: **Autochartist Tutorial: Pattern Signals on Mobile (Urdu)**
 Autochartist on your phone: chart patterns from every pair and timeframe in one place, and how to use its levels with your own analysis.
 Is mein: What Autochartist does, How to get it, Use it as a scanner, not a signal service.
 - Video + mukammal notes: [Autochartist Tutorial](https://qaziforextips.com/lesson-autochartist.html)
@@ -33,7 +33,7 @@ Is mein: Bid and ask price: why every symbol has two prices, What is spread in f
 - YouTube: https://youtu.be/6_r9hTuMSjo
 
 Q: binary trading video | binary trading lesson | binary trading lecture | binary trading ki video | binary options video | binary options lesson | binary options lecture | binary options ki video
-A: Is par hamara free lesson hai: **Binary Trading vs Forex: Legal or Scam? (Urdu/Hindi) | Lesson 0.4**
+A: Is par hamara free lesson hai: **Binary Trading vs Forex: Legal or Scam? (Urdu/Hindi)**
 Binary trading vs forex explained: how binary options apps work, why 5 wins out of 10 still lose, and is binary trading legal in Pakistan and India.
 Is mein: 60 seconds, one question, What is binary trading (binary options)?, Binary options vs forex trading: the real difference.
 - Video + mukammal notes: [Binary Trading vs Forex](https://qaziforextips.com/lesson-binary-options-vs-forex.html)
@@ -68,14 +68,14 @@ Is mein: Structure in swings, Planning a trade with structure, Continue with Par
 - YouTube: https://youtu.be/eXbRWN-g8gI
 
 Q: currency pairs video | currency pairs lesson | currency pairs lecture | currency pairs ki video | major minor exotic video | major minor exotic lesson | major minor exotic lecture | major minor exotic ki video
-A: Is par hamara free lesson hai: **Currency Pairs Explained: Base, Quote, Major, Minor, Exotic | Lesson 1.4**
+A: Is par hamara free lesson hai: **Currency Pairs: Base, Quote, Major, Minor, Exotic (Urdu)**
 Currency pairs explained for beginners: currency codes, how to read EURUSD, base vs quote currency, Buy/Sell meaning, and major, minor and exotic pairs.
 Is mein: What is a currency code? ISO 4217 in one minute, Base currency and quote currency: the petrol pump example, Common mistake: is 1.1011 the dollar's price?.
-- Video + mukammal notes: [Currency Pairs Explained](https://qaziforextips.com/lesson-currency-pairs-explained.html)
+- Video + mukammal notes: [Currency Pairs](https://qaziforextips.com/lesson-currency-pairs-explained.html)
 - YouTube: https://youtu.be/w50_-oYaTe4
 
 Q: dominant breakout video | dominant breakout lesson | dominant breakout lecture | dominant breakout ki video
-A: Is par hamara free lesson hai: **Dominant Breakout: Price Action Breakout Strategy (Urdu/Hindi)**
+A: Is par hamara free lesson hai: **Dominant Breakout: Price Action Breakout Strategy (Urdu)**
 The Dominant Breakout method by Qazi Forex Tips: a price action breakout strategy for any timeframe and pair, with risk rules.
 Is mein: What the method is about, Principles to apply, Risk first.
 - Video + mukammal notes: [Dominant Breakout](https://qaziforextips.com/lesson-dominant-breakout.html)
@@ -123,6 +123,13 @@ Is mein: Pole and flag, Which flags to trade, Entry, stop and target.
 - Video + mukammal notes: [Flag Pattern Trading Strategy](https://qaziforextips.com/lesson-flag-pattern.html)
 - YouTube: https://youtu.be/oQZz8Ng78XM
 
+Q: forex account types demo account kyc video | forex account types demo account kyc lesson | forex account types demo account kyc lecture | forex account types demo account kyc ki video
+A: Is par hamara free lesson hai: **Forex Account Types Explained: Standard vs Raw Spread, Demo & KYC | Lesson 4.3**
+Forex account types explained: Standard vs Raw Spread (ECN) cost calculator, Cent, Pro and Swap-free accounts, how to open a demo account in MT5, demo mistakes, and KYC documents brokers ask for.
+Is mein: Same trade, different cost, Forex account types: what really differs, Free calculator: Standard vs Raw Spread cost per trade.
+- Video + mukammal notes: [Forex Account Types Explained](https://qaziforextips.com/lesson-forex-account-types-demo-account-kyc.html)
+- YouTube: https://youtu.be/YRJ6z9-uS_8
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.
@@ -145,11 +152,18 @@ Is mein: What successful traders do differently, Facts beginners rarely hear, Si
 - YouTube: https://youtu.be/0uPnOhdFIW8
 
 Q: forex basics video | forex basics lesson | forex basics lecture | forex basics ki video | forex trading basics video | forex trading basics lesson | forex trading basics lecture | forex trading basics ki video
-A: Is par hamara free lesson hai: **Forex Trading for Beginners in Urdu/Hindi: Risk, Demo, Broker**
+A: Is par hamara free lesson hai: **Forex Trading for Beginners in Urdu: Risk, Demo, Broker**
 Forex trading for beginners, Lecture 1 in
 Is mein: Is forex trading risky?, Demo or real account?, Why your broker matters.
-- Video + mukammal notes: [Forex Trading for Beginners in Urdu/Hindi](https://qaziforextips.com/lesson-forex-trading-basics.html)
+- Video + mukammal notes: [Forex Trading for Beginners in Urdu](https://qaziforextips.com/lesson-forex-trading-basics.html)
 - YouTube: https://youtu.be/9JfvsIfslCg
+
+Q: gold lot size leverage margin video | gold lot size leverage margin lesson | gold lot size leverage margin lecture | gold lot size leverage margin ki video
+A: Is par hamara free lesson hai: **Gold Lot Size Explained: 1 Lot vs 0.01 Lot, Leverage & Margin | Lesson 3.4**
+Gold (XAUUSD) lot size explained: 0.01 lot = 1 oz, 1 lot = 100 oz, why a $6.50 move cost $650 on a $1,000 account, leverage 1:100 vs 1:500, $700 margin, and the 1% lot size rule.
+Is mein: Why did a $6.50 gold move cost $650?, Count gold in dollars, not pips, Gold lot size: 0.01, 0.10 and 1 lot.
+- Video + mukammal notes: [Gold Lot Size Explained](https://qaziforextips.com/lesson-gold-lot-size-leverage-margin.html)
+- YouTube: https://youtu.be/herjjgzmack
 
 Q: gss2 video | gss2 lesson | gss2 lecture | gss2 ki video | gss 2 video | gss 2 lesson | gss 2 lecture | gss 2 ki video
 A: Is par hamara free lesson hai: **Gold (XAUUSD) Scalping Strategy GSS-2 on the 5-Minute Chart**
@@ -193,6 +207,13 @@ Is mein: How big is the forex market?, Where does forex trade? No building: the 
 - Video + mukammal notes: [How the Forex Market Works](https://qaziforextips.com/lesson-how-forex-market-works.html)
 - YouTube: https://youtu.be/dcNuoTZGBeo
 
+Q: how to check forex broker regulated safe video | how to check forex broker regulated safe lesson | how to check forex broker regulated safe lecture | how to check forex broker regulated safe ki video
+A: Is par hamara free lesson hai: **How to Check if a Forex Broker is Regulated or Fake: 10-Point Report Card | Lesson 4.2**
+How to check if a forex broker is regulated: licence on the regulator register, clone firm check, permission for forex, warning lists, SECP and RBI, Trustpilot, Forex Peace Army, WikiFX, withdrawal test and a free 10-point broker report card.
+Is mein: The story: Ahmed vs Bilal, What does a forex regulator do?, Level 1: the regulator's register (the record).
+- Video + mukammal notes: [How to Check if a Forex Broker is Regulated or Fake](https://qaziforextips.com/lesson-how-to-check-forex-broker-regulated-safe.html)
+- YouTube: https://youtu.be/Dp_UJqjSHxw
+
 Q: make money in forex video | make money in forex lesson | make money in forex lecture | make money in forex ki video | paise kaise kamaye video | paise kaise kamaye lesson | paise kaise kamaye lecture | paise kaise kamaye ki video
 A: Is par hamara free lesson hai: **How to Make Money in Forex: Who Wins, Who Loses | Lesson 0.2**
 How to earn money from forex trading: where winners' profit comes from, 4 places losers' money goes, the $100 account truth and risk per trade.
@@ -208,17 +229,17 @@ Is mein: Why most beginners lose money, The biggest beginner mistake: the wrong 
 - YouTube: https://youtu.be/Byevij1jywk
 
 Q: inverse head and shoulders video | inverse head and shoulders lesson | inverse head and shoulders lecture | inverse head and shoulders ki video | inverse head shoulder video | inverse head shoulder lesson | inverse head shoulder lecture | inverse head shoulder ki video
-A: Is par hamara free lesson hai: **Inverse Head and Shoulders: Entry, SL and Target (Urdu/Hindi)**
+A: Is par hamara free lesson hai: **Inverse Head and Shoulders: Entry, SL and Target (Urdu)**
 How the inverse head and shoulders forms after a downtrend, the neckline break, the first pullback entry, stop loss and measured target.
 Is mein: How it forms, Entry, stop and target, Chart Patterns.
 - Video + mukammal notes: [Inverse Head and Shoulders](https://qaziforextips.com/lesson-inverse-head-and-shoulders.html)
 - YouTube: https://youtu.be/qF7NSlS-lYU
 
 Q: pip value video | pip value lesson | pip value lecture | pip value ki video | 10 pip rule video | 10 pip rule lesson | 10 pip rule lecture | 10 pip rule ki video | lot size calculation video | lot size calculation lesson | lot size calculation lecture | lot size calculation ki video
-A: Is par hamara free lesson hai: **How to Calculate Lot Size & Pip Value (10 Pip Rule) | Lesson 2.2**
+A: Is par hamara free lesson hai: **Lot Size Formula: Calculate Lot from Risk & Pip Value (Urdu)**
 How to calculate lot size and pip value in forex: standard, mini and micro lots, the 10 pip rule, USDJPY and gold pip value, MT5 tick value, and lot size from risk.
 Is mein: Why the same trade can lose $2 or $200, What is lot size in forex?, What is pip value?.
-- Video + mukammal notes: [How to Calculate Lot Size & Pip Value](https://qaziforextips.com/lesson-lot-size-pip-value-calculation.html)
+- Video + mukammal notes: [Lot Size Formula](https://qaziforextips.com/lesson-lot-size-pip-value-calculation.html)
 - YouTube: https://youtu.be/szP5-vlipFs
 
 Q: lot size video | lot size lesson | lot size lecture | lot size ki video
@@ -235,6 +256,20 @@ Is mein: The parts of MACD, The crossover, The weakness and the fix.
 - Video + mukammal notes: [MACD Crossover Trading Strategy Explained](https://qaziforextips.com/lesson-macd-crossover.html)
 - YouTube: https://youtu.be/O1sffgWvmwg
 
+Q: margin call and stop out video | margin call and stop out lesson | margin call and stop out lecture | margin call and stop out ki video
+A: Is par hamara free lesson hai: **Margin Call and Stop Out in Forex Explained with a $100 Example | Lesson 3.3**
+What is a margin call and a stop out in forex? Margin level formula, margin call at 100%, stop out at 50%, the stop out formula, a $100 table example and negative balance protection.
+Is mein: Why did my trade close by itself?, Margin level formula, What is a margin call?.
+- Video + mukammal notes: [Margin Call and Stop Out in Forex Explained with a $100 Example](https://qaziforextips.com/lesson-margin-call-and-stop-out.html)
+- YouTube: https://youtu.be/P0Nt9P7pL1A
+
+Q: margin free margin equity margin level video | margin free margin equity margin level lesson | margin free margin equity margin level lecture | margin free margin equity margin level ki video
+A: Is par hamara free lesson hai: **What is Margin in Forex? Free Margin, Equity & Margin Level | Lesson 3.2**
+What is margin in forex? Balance, equity, margin, free margin and margin level explained with one $100 account at 1:100: why 0.02 lot locks $22 and why MT5 says
+Is mein: $100 in the account, yet "Not enough money"?, Balance: the money in your account, Floating profit and loss, and equity.
+- Video + mukammal notes: [What is Margin in Forex? Free Margin, Equity & Margin Level](https://qaziforextips.com/lesson-margin-free-margin-equity-margin-level.html)
+- YouTube: https://youtu.be/U_iC5tWLOgk
+
 Q: market structure video | market structure lesson | market structure lecture | market structure ki video | bos choch video | bos choch lesson | bos choch lecture | bos choch ki video | choch video | choch lesson | choch lecture | choch ki video
 A: Is par hamara free lesson hai: **Market Structure in Forex: HH, HL, BOS, CHoCH (Urdu/Hindi)**
 Market structure in forex: higher highs, higher lows, break of structure and change of character, and how they set direction and entries.
@@ -243,10 +278,10 @@ Is mein: The three states of the market, BOS and CHoCH, Where Smart Money ideas 
 - YouTube: https://youtu.be/VFo2qCSMPuU
 
 Q: money management video | money management lesson | money management lecture | money management ki video | small account video | small account lesson | small account lecture | small account ki video
-A: Is par hamara free lesson hai: **Forex Money Management Plan: Grow a Small Account Step by Step**
+A: Is par hamara free lesson hai: **Forex Money Management Plan to Grow a Small Account**
 Build your money management plan: fixed risk per trade, lot size from your stop loss, reward-to-risk and daily limits, with a worked example.
 Is mein: Rule 1: risk a fixed small part of the account, Rule 2: the stop loss decides the lot, Rule 3: reward must be bigger than risk.
-- Video + mukammal notes: [Forex Money Management Plan](https://qaziforextips.com/lesson-money-management-plan.html)
+- Video + mukammal notes: [Forex Money Management Plan to Grow a Small Account](https://qaziforextips.com/lesson-money-management-plan.html)
 - YouTube: https://youtu.be/558_ymM-hCg
 
 Q: multi timeframe video | multi timeframe lesson | multi timeframe lecture | multi timeframe ki video | multiple timeframe video | multiple timeframe lesson | multiple timeframe lecture | multiple timeframe ki video
@@ -264,14 +299,14 @@ Is mein: What NFP is and when it comes out, Reading actual vs forecast, Protecti
 - YouTube: https://youtu.be/jU96IJBXrSE
 
 Q: price action day trading video | price action day trading lesson | price action day trading lecture | price action day trading ki video
-A: Is par hamara free lesson hai: **Price Action Strategy for Day Traders & Scalpers (Urdu/Hindi)**
+A: Is par hamara free lesson hai: **Price Action Strategy for Day Traders & Scalpers (Urdu)**
 Price action day trading for forex, Gold, indices and crypto: levels, sessions, entry candles and risk rules, no indicators.
 Is mein: The building blocks, Day trading rules that protect you, Why discipline is part of the strategy.
 - Video + mukammal notes: [Price Action Strategy for Day Traders & Scalpers](https://qaziforextips.com/lesson-price-action-day-trading.html)
 - YouTube: https://youtu.be/6ktztQxlCk4
 
 Q: price action key points video | price action key points lesson | price action key points lecture | price action key points ki video
-A: Is par hamara free lesson hai: **Key Points for Price Action Traders (Urdu/Hindi Live Session)**
+A: Is par hamara free lesson hai: **Key Points for Price Action Traders (Urdu/Hindi)**
 Key points for price action traders: higher-timeframe context, clean levels, structure, entry candles and risk.
 Is mein: Context first, A checklist before every trade, After the entry.
 - Video + mukammal notes: [Key Points for Price Action Traders](https://qaziforextips.com/lesson-price-action-key-points.html)
@@ -292,14 +327,14 @@ Is mein: Price action in simple words, Technical vs fundamental analysis, Why pr
 - YouTube: https://youtu.be/787D9bivMGA
 
 Q: price channel video | price channel lesson | price channel lecture | price channel ki video | channel trading video | channel trading lesson | channel trading lecture | channel trading ki video
-A: Is par hamara free lesson hai: **Price Channel Trading Strategy: Types & Breakouts (Urdu/Hindi)**
+A: Is par hamara free lesson hai: **Price Channel Trading Strategy: Types & Breakouts (Urdu)**
 Bullish, bearish and horizontal price channels: drawing the trendline and channel line, trading inside the channel and breakouts.
 Is mein: Three types, How to draw it, How to trade it.
 - Video + mukammal notes: [Price Channel Trading Strategy](https://qaziforextips.com/lesson-price-channels.html)
 - YouTube: https://youtu.be/53hlwsaW3og
 
 Q: quasimodo video | quasimodo lesson | quasimodo lecture | quasimodo ki video | qm pattern video | qm pattern lesson | qm pattern lecture | qm pattern ki video
-A: Is par hamara free lesson hai: **Quasimodo Pattern (QM) for Scalpers and Day Traders Explained**
+A: Is par hamara free lesson hai: **Quasimodo Pattern (QM) Explained for Scalpers (Urdu)**
 The Quasimodo (QM) reversal pattern: how it forms, where the QM level is, and how scalpers and day traders use it with a tight stop.
 Is mein: How a bearish QM forms, The entry, Filters that help.
 - Video + mukammal notes: [Quasimodo Pattern](https://qaziforextips.com/lesson-quasimodo-pattern.html)
@@ -311,6 +346,13 @@ How to use rejection and momentum candles at support and resistance for a precis
 Is mein: Rejection candles, Momentum candles, Turning candles into rules.
 - Video + mukammal notes: [Rejection & Momentum Candles for Perfect Entry](https://qaziforextips.com/lesson-rejection-momentum-candles.html)
 - YouTube: https://youtu.be/jwOwHVb1nIU
+
+Q: risk to reward ratio profit loss calculation video | risk to reward ratio profit loss calculation lesson | risk to reward ratio profit loss calculation lecture | risk to reward ratio profit loss calculation ki video
+A: Is par hamara free lesson hai: **Forex Profit & Loss Calculation with Risk to Reward (Urdu) | Lesson 2.3**
+Risk to reward ratio in forex explained with examples: how to calculate profit and loss, account currency, cent accounts, equal risk per trade and breakeven win rate.
+Is mein: Why a 61% win rate can still lose money, How to calculate profit and loss in forex, Floating profit, equity and balance in MT5.
+- Video + mukammal notes: [Forex Profit & Loss Calculation with Risk to Reward](https://qaziforextips.com/lesson-risk-to-reward-ratio-profit-loss-calculation.html)
+- YouTube: https://youtu.be/DDglYjbFI1M
 
 Q: rsi divergence video | rsi divergence lesson | rsi divergence lecture | rsi divergence ki video | divergence video | divergence lesson | divergence lecture | divergence ki video
 A: Is par hamara free lesson hai: **RSI Divergence Strategy: Regular & Hidden (Urdu/Hindi)**
@@ -346,6 +388,13 @@ How to draw support and resistance correctly and why so many levels fail. Free U
 Is mein: What support and resistance really are, Why most levels fail, Rules to draw the levels that matter.
 - Video + mukammal notes: [Support and Resistance](https://qaziforextips.com/lesson-support-and-resistance.html)
 - YouTube: https://youtu.be/DDaEQcAJIEA
+
+Q: swap commission spread trading costs video | swap commission spread trading costs lesson | swap commission spread trading costs lecture | swap commission spread trading costs ki video
+A: Is par hamara free lesson hai: **Swap in Forex, Commission & Spread: Real Trading Costs | Lesson 2.4**
+Swap in forex trading, commission, spread, triple swap and slippage explained with real numbers: standard vs raw account, rollover time in Pakistan and India, total cost of a trade.
+Is mein: Why your profit is less than you expected, A simple example: the grain market, Spread: the first cost of every trade.
+- Video + mukammal notes: [Swap in Forex, Commission & Spread](https://qaziforextips.com/lesson-swap-commission-spread-trading-costs.html)
+- YouTube: https://youtu.be/1Mp7pupVcmk
 
 Q: swing high video | swing high lesson | swing high lecture | swing high ki video | swing low video | swing low lesson | swing low lecture | swing low ki video
 A: Is par hamara free lesson hai: **Swing High and Swing Low in Forex: How to Find Them (Urdu)**
@@ -403,6 +452,13 @@ Is mein: The three triangles, Why shorting at resistance can be wrong, Trading t
 - Video + mukammal notes: [Triangle Chart Patterns](https://qaziforextips.com/lesson-triangle-patterns.html)
 - YouTube: https://youtu.be/kCiq33-i7nk
 
+Q: types of forex brokers ecn stp market maker video | types of forex brokers ecn stp market maker lesson | types of forex brokers ecn stp market maker lecture | types of forex brokers ecn stp market maker ki video
+A: Is par hamara free lesson hai: **Types of Forex Brokers: ECN vs STP vs Market Maker, A-Book & B-Book | Lesson 4.1**
+Types of forex brokers explained: market maker (dealing desk), STP and ECN, how each earns (fixed spread, mark-up, raw spread + commission), A-book vs B-book vs hybrid, and a 30-second execution policy test.
+Is mein: A website says "True ECN". Is it true?, What is a forex broker and why do we need one?, Market maker (dealing desk) broker.
+- Video + mukammal notes: [Types of Forex Brokers](https://qaziforextips.com/lesson-types-of-forex-brokers-ecn-stp-market-maker.html)
+- YouTube: https://youtu.be/BVk3aoJqXtY
+
 Q: types of levels video | types of levels lesson | types of levels lecture | types of levels ki video | supply demand video | supply demand lesson | supply demand lecture | supply demand ki video
 A: Is par hamara free lesson hai: **Types of Levels in Forex: Support, Supply, Demand & More**
 Types of price levels: horizontal support and resistance, dynamic levels, supply and demand zones, round numbers and previous day high/low.
@@ -418,14 +474,21 @@ Is mein: Rising wedge (bearish), Falling wedge (bullish), Trading it.
 - YouTube: https://youtu.be/rWSzRoAk0m4
 
 Q: what is forex video | what is forex lesson | what is forex lecture | what is forex ki video | forex kya hai video | forex kya hai lesson | forex kya hai lecture | forex kya hai ki video
-A: Is par hamara free lesson hai: **What is Forex Trading? For Beginners in Urdu/Hindi | Lesson 1.1**
+A: Is par hamara free lesson hai: **What Is Forex Trading? Beginners Guide in Urdu/Hindi**
 What is forex trading and how does the forex market work? Lesson 1 of the free Forex Basics course in
 Is mein: What is forex?, How big is the forex market?, A simple example: the money changer.
-- Video + mukammal notes: [What is Forex Trading? For Beginners in Urdu/Hindi](https://qaziforextips.com/lesson-what-is-forex-trading.html)
+- Video + mukammal notes: [What Is Forex Trading? Beginners Guide in Urdu/Hindi](https://qaziforextips.com/lesson-what-is-forex-trading.html)
 - YouTube: https://youtu.be/9ryZjAiKZwg
 
+Q: what is leverage in forex video | what is leverage in forex lesson | what is leverage in forex lecture | what is leverage in forex ki video
+A: Is par hamara free lesson hai: **1:100 vs 1:500 Leverage on a $100 Account (Urdu) | Lesson 3.1**
+What is leverage in forex trading? 1:100, 1:500 and 1:1000 explained with a $100 account: margin, why high leverage does not raise your loss, legal limits and the best leverage for beginners.
+Is mein: How can $100 open a $10,000 trade?, What is leverage in forex? The car jack, What 1:100, 1:500 and 1:1000 mean.
+- Video + mukammal notes: [1](https://qaziforextips.com/lesson-what-is-leverage-in-forex.html)
+- YouTube: https://youtu.be/AzK_mAZ-Yh8
+
 Q: xauusd video | xauusd lesson | xauusd lecture | xauusd ki video | gold kya hai video | gold kya hai lesson | gold kya hai lecture | gold kya hai ki video | troy ounce video | troy ounce lesson | troy ounce lecture | troy ounce ki video
-A: Is par hamara free lesson hai: **XAUUSD Explained: Gold, Markets, Buy & Sell, Forex Hours | Lesson 1.5**
+A: Is par hamara free lesson hai: **XAUUSD Explained: Gold, Buy & Sell, Forex Hours (Urdu)**
 XAUUSD explained for beginners: gold price per ounce vs tola, XAGUSD, forex vs stocks, crypto and oil, how buy and sell work, and why forex is open 24/5.
 Is mein: What is XAUUSD? Gold read like a currency pair, Troy ounce vs tola: the gold price per tola calculation, Silver and the gold-silver ratio.
 - Video + mukammal notes: [XAUUSD Explained](https://qaziforextips.com/lesson-xauusd-gold-buy-sell-forex-hours.html)
