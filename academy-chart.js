@@ -20,7 +20,7 @@ window.QChart = (function () {
 
   /* ---------- drawings store: one per chart, shared by the H4 / H1 / M15 panes ---------- */
   function Store() {
-    var S = this; this.list = []; this.sel = -1; this.tool = "cursor"; this.color = "#c4911f"; this.magnet = true;
+    var S = this; this.list = []; this.sel = -1; this.tool = "cursor"; this.color = "#c4911f"; try { this.color = localStorage.getItem("qa-draw-color") || this.color; } catch (e) {} this.magnet = true;
     this.v = 0; this.key = null; this.hist = []; this.subs = []; this.pending = null;
     document.addEventListener("keydown", function (e) {
       var tg = e.target && e.target.tagName; if (tg === "INPUT" || tg === "TEXTAREA" || tg === "SELECT") return;
@@ -45,7 +45,7 @@ window.QChart = (function () {
   Store.prototype.undo = function () { if (!this.hist.length) return; this.list = JSON.parse(this.hist.pop()); this.sel = -1; this.pending = null; this.save(); this.emit(); };
   Store.prototype.select = function (i) { if (this.sel === i) return; this.sel = i; if (i >= 0 && this.list[i]) this.color = this.list[i].color; this.emit(); };
   Store.prototype.setTool = function (t) { if (this.pending) this.finish(); this.tool = t; if (t !== "cursor") this.sel = -1; this.emit(); };
-  Store.prototype.setColor = function (c) { this.color = c; if (this.sel >= 0 && this.list[this.sel]) { this.snap(); this.list[this.sel].color = c; this.save(); } this.emit(); };
+  Store.prototype.setColor = function (c) { this.color = c; try { localStorage.setItem("qa-draw-color", c); } catch (e) {} if (this.sel >= 0 && this.list[this.sel]) { this.snap(); this.list[this.sel].color = c; this.save(); } this.emit(); };
   Store.prototype.finish = function () { this.pending = null; this.tool = "cursor"; this.save(); this.emit(); };
   Store.prototype.cancel = function () {
     if (this.pending) { this.list.splice(this.pending.i, 1); this.hist.pop(); this.pending = null; }

@@ -1169,7 +1169,7 @@
       e.preventDefault(); e.stopPropagation(); if (magnet) p = snapP(q.x, q.y, p);
       if (NPTS[tool]) {
         if (temp && temp.pts) { temp.pts[temp.pts.length - 1] = { t: tm, p: p }; if (temp.pts.length >= NPTS[tool]) finT(); else temp.pts.push({ t: tm, p: p }); }
-        else { temp = { type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }; lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
+        else { temp = applyDef({ type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }); lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
         dirty = true; return;
       }
       if (tool === "brush" || tool === "highlighter") { temp = { type: tool, pts: [{ t: tm, p: y2p(q.y) }], w: 2 }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
@@ -1418,6 +1418,8 @@
     function mix(c, t, a) { var n = parseInt(c.slice(1), 16), r = n >> 16, gg = n >> 8 & 255, b = n & 255, T = t ? 255 : 0; return "#" + [r, gg, b].map(function (v) { return ("0" + Math.round(v + (T - v) * a).toString(16)).slice(-2); }).join(""); }
     var rows = [g, h]; [[1, 0.8], [1, 0.6], [1, 0.4], [1, 0.2], [0, 0.25], [0, 0.45]].forEach(function (m) { rows.push(h.map(function (c) { return mix(c, m[0], m[1]); })); }); return rows; })();
   var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; }
+  /* remember the user's last style per tool automatically (colour, width, line style, fill, text) */
+  function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; ["color", "w", "st", "fill", "fo", "tc", "fs"].forEach(function (q) { if (d[q] !== undefined && s[q] !== d[q]) { s[q] = d[q]; ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
   function applyDef(d) { var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = s[k]; }); return d; }
   var ftp = document.createElement("div"); ftp.className = "qlc-ftp"; ftp.hidden = true; box.appendChild(ftp);
   var toast = document.createElement("div"); toast.className = "qlc-toast"; toast.hidden = true; box.appendChild(toast);
@@ -1453,7 +1455,7 @@
     ftp.innerHTML = h; ftp.className = "qlc-ftp " + (kind === "col" || kind === "fill" || kind === "tc" ? "pal" : "list"); ftp.hidden = false;
     var r = btn.getBoundingClientRect(), br = box.getBoundingClientRect(); ftp.style.left = Math.max(4, Math.min(r.left - br.left, box.clientWidth - ftp.offsetWidth - 4)) + "px"; ftp.style.top = (r.bottom - br.top + 6) + "px";
   }
-  function setD(fn) { if (sel < 0 || !drawings[sel]) return; if (!ftbSnap) { snap(); ftbSnap = true; } fn(drawings[sel]); saveDrawings(); ftbFor = -2; dirty = true; }
+  function setD(fn) { if (sel < 0 || !drawings[sel]) return; if (!ftbSnap) { snap(); ftbSnap = true; } fn(drawings[sel]); rememberStyle(drawings[sel]); saveDrawings(); ftbFor = -2; dirty = true; }
   ftb.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || sel < 0 || b.disabled) return; var d = drawings[sel]; if (!d) return; var a = b.getAttribute("data-fp"); e.stopPropagation(); ftbSnap = false;
     if (a === "col" || a === "fill" || a === "tc" || a === "w" || a === "st" || a === "tpl") { ftpOpen(a, b); return; }
@@ -1502,7 +1504,7 @@
     else if (dsTab === "coord") h = dsPts(d).map(function (r) { return '<div class="qlc-row"><span>' + r[1] + ' (price)</span><input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '"></div>'; }).join("");
     else h = [["min", "Minutes"], ["hr", "Hours"], ["day", "Days"], ["wk", "Weeks"], ["mon", "Months"]].map(function (v) { return '<div class="qlc-row"><label><input type="checkbox" data-dv="' + v[0] + '"' + (!d.vis || d.vis[v[0]] !== false ? " checked" : "") + "> " + v[1] + "</label></div>"; }).join("");
     ddlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + (TNAME[d.type] || "Drawing") + '</span><button type="button" data-dx="close" aria-label="Close">×</button></div><div class="qlc-htabs">' + tabs.map(function (t2) { return '<button type="button" data-dtab="' + t2[0] + '"' + (t2[0] === dsTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><button type="button" data-dx="tpl">Save as default</button><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>'; }
-  function dsClose(keep) { if (!keep && dsBak !== null && drawings[dsI]) { drawings[dsI] = JSON.parse(dsBak); saveDrawings(); } else if (keep && dsBak !== null && dsBak !== JSON.stringify(drawings[dsI])) { undoS.push(JSON.stringify(drawings.map(function (x, j) { return j === dsI ? JSON.parse(dsBak) : x; }))); redoS = []; } ddlg.hidden = true; dsBak = null; ftbFor = -2; dirty = true; }
+  function dsClose(keep) { if (!keep && dsBak !== null && drawings[dsI]) { drawings[dsI] = JSON.parse(dsBak); saveDrawings(); var b0 = drawings[dsI]; if (b0 && DSTY[b0.type]) { DSTY[b0.type] = {}; rememberStyle(b0); } } else if (keep && dsBak !== null && dsBak !== JSON.stringify(drawings[dsI])) { undoS.push(JSON.stringify(drawings.map(function (x, j) { return j === dsI ? JSON.parse(dsBak) : x; }))); redoS = []; } ddlg.hidden = true; dsBak = null; ftbFor = -2; dirty = true; }
   ddlg.addEventListener("click", function (e) { if (e.target === ddlg) return dsClose(false); var b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-dtab")) { dsTab = b.getAttribute("data-dtab"); dsRender(); return; }
     var a = b.getAttribute("data-dx"); if (a === "ok") dsClose(true); else if (a === "cancel" || a === "close") dsClose(false);
@@ -1515,7 +1517,7 @@
     else if (el.hasAttribute("data-dtext")) d.text = el.value;
     else if (el.hasAttribute("data-dp")) { if (el.value === "" || isNaN(+el.value)) return; var k = el.getAttribute("data-dp"), v = +el.value; if (k.indexOf("pts.") === 0) d.pts[+k.slice(4)].p = v; else d[k] = v; }
     else if (el.hasAttribute("data-dv")) { d.vis = d.vis || {}; d.vis[el.getAttribute("data-dv")] = el.checked; }
-    else return; saveDrawings(); dirty = true; }
+    else return; rememberStyle(d); saveDrawings(); dirty = true; }
   ddlg.addEventListener("input", dsChange); ddlg.addEventListener("change", dsChange);
   ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") dsClose(false); if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
   /* right-click menus like TradingView: chart, drawing, price scale and time scale */
@@ -1575,7 +1577,7 @@
     else if (a === "set_sc") setOpen("scales"); else if (a === "set_sy") setOpen("symbol");
     else if (a === "copy") { try { navigator.clipboard.writeText(fmt(cmPrice).replace(/,/g, "")); } catch (x) {} }
     else if (a === "paste") paste();
-    else if (a === "hl" && cmPrice !== null) { snap(); drawings.push({ type: "hline", t1: cmT || raw[raw.length - 1].time, p1: cmPrice }); sel = drawings.length - 1; saveDrawings(); }
+    else if (a === "hl" && cmPrice !== null) { snap(); drawings.push(applyDef({ type: "hline", t1: cmT || raw[raw.length - 1].time, p1: cmPrice })); sel = drawings.length - 1; saveDrawings(); }
     else if (a === "vlock") vlock = vlock === null ? cmT : null;
     else if (a === "tree") treeOpen();
     else if (a === "clone" && cmHit) cloneD(cmHit.i);
