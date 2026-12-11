@@ -117,7 +117,7 @@
     return '<td class="ad-c ' + c.st + (c.ovr ? " ovr" : "") + (c.until && new Date(c.until) > new Date() ? " ext" : "") + '"><span title="' + esc(tip) + '">' + t + "</span></td>";
   }
   function studentsTab() {
-    var L = D.lectures || [], f = FILTER.toLowerCase();
+    var L = (D.lectures || []).filter(function (l) { return l.nq !== 0; }), f = FILTER.toLowerCase();
     var S = (D.students || []).filter(function (s) {
       if (f && (s.name + " " + s.account + " " + (s.phone || "") + " " + (s.email || "")).toLowerCase().indexOf(f) < 0) return false;
       return CHIP === "all" || (CHIP === "unverified" && !s.verified) || (CHIP === "risk" && !s.eligible) || (CHIP === "blocked" && s.blocked) || (CHIP === "cert" && s.cert);
@@ -160,6 +160,7 @@
         '<div class="ad-qf-f"><label>First day<input type="date" class="qfDate"></label><label>Time<input type="time" class="qfTime" value="17:30"></label>' +
         '<label class="ad-chk"><input type="checkbox" class="qfSun"> Skip Sundays</label><button class="ad-btn pri" type="button" data-qf="' + g[0] + '">Fill ' + g[1].replace("Price Action ", "") + ' dates</button></div></div>';
       html += '<div class="ad-card"><h3 class="ad-sh ' + g[0] + '">' + g[1] + ' <span class="ad-mut">' + ls.length + " quiz" + (ls.length > 1 ? "zes" : "") + "</span></h3>" + qf + "<div class=\"ad-sched\">" + ls.map(function (l) {
+        if (l.nq === 0) return '<div class="ad-row-n"><span class="ad-num">' + lecName(l) + '</span><div class="ad-lt"><b>' + esc(l.title_en) + '</b><small>Lecture only · not on YouTube</small></div><span class="ad-pill gray">No quiz</span></div>';
         var state = !l.opens_at ? "unset" : now < new Date(l.opens_at) ? "soon" : now < new Date(l.closes_at) ? "open" : "done";
         var lab = { unset: "Not set", soon: "Upcoming", open: "Open now", done: "Closed" }[state];
         var hrs = l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48);
@@ -182,7 +183,7 @@
     $("adBody").querySelectorAll("[data-qf]").forEach(function (btn) { btn.onclick = function () {
       var box = btn.closest(".ad-qf-in"), stg = btn.dataset.qf, d = box.querySelector(".qfDate").value, tm = box.querySelector(".qfTime").value || "17:30", sun = box.querySelector(".qfSun").checked;
       if (!d) return toast("Pick the first day.");
-      var list = L.filter(function (l) { return l.stage === stg; }), day = new Date(d + "T" + tm), jobs = [];
+      var list = L.filter(function (l) { return l.stage === stg && l.nq !== 0; }), day = new Date(d + "T" + tm), jobs = [];
       list.forEach(function (l) { if (sun) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
       var name = { basic: "Basic", advance: "Advance", strategy: "Strategies" }[stg] || stg;
       if (!confirm("Set " + jobs.length + " " + name + " quiz dates for batch " + BATCH + "?")) return;
@@ -236,7 +237,7 @@
         '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" +
         '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
         "<h3>Quiz control</h3><p class=\"ad-mut\">Mark any quiz pass or fail by hand, give extra time, or let the student take it again.</p><div class=\"ad-ctl\">" +
-        (D.lectures || []).map(function (l) {
+        (D.lectures || []).filter(function (l) { return l.nq !== 0; }).map(function (l) {
           var c = (row.cells && row.cells[l.code]) || { st: "none" }, att = A.filter(function (a) { return a.code === l.code; })[0];
           var lab = { pass: "Pass", fail: "Fail", missed: "Missed", working: "Answering", pending: "Open", none: "Not open" }[c.st] + (c.score != null && !c.ovr ? " · " + n1(c.score) + "/" + c.total : "") + (c.ovr ? " (by you)" : "");
           var ext = c.until && new Date(c.until) > new Date();

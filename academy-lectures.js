@@ -124,6 +124,7 @@
   function lname(l) { return l.stage === "final" ? T("Final Exam", "فائنل امتحان") : ({ basic: T("Lecture ", "لیکچر "), advance: T("Advance ", "ایڈوانس "), strategy: T("Strategy ", "سٹریٹیجی ") }[l.stage] || "") + l.ord; }
   function ltitle(l) { return QA.lang() === "ur" && l.title_ur ? l.title_ur : l.title_en; }
   function status(l) {
+    if (l.total === 0) return "noquiz";   // lecture only, no quiz
     if (l.ovr) return l.ovr;
     var passed = l.score != null && l.total && l.score * 100 >= OV.pass * l.total;
     if (l.state === "open") return l.submitted_at ? (passed ? "pass" : "fail") : l.started ? "doing" : "open";
@@ -141,13 +142,14 @@
   }
   function node(l) {
     var st = status(l), rv = RV.filter(function (x) { return x.code === l.code; })[0];
-    var icon = { pass: "check", fail: "x", missed: "x", open: "play", doing: "play", soon: "lock", unset: "lock" }[st];
-    var lab = { pass: T("Passed", "پاس"), fail: T("Failed", "فیل"), missed: T("Missed", "مس"), open: T("Open now", "ابھی کھلا ہے"), doing: T("In progress", "جاری ہے"), soon: T("Upcoming", "آنے والا"), unset: T("Not scheduled", "تاریخ طے نہیں") }[st];
+    var icon = { pass: "check", fail: "x", missed: "x", open: "play", doing: "play", soon: "lock", unset: "lock", noquiz: "book" }[st];
+    var lab = { pass: T("Passed", "پاس"), fail: T("Failed", "فیل"), missed: T("Missed", "مس"), open: T("Open now", "ابھی کھلا ہے"), doing: T("In progress", "جاری ہے"), soon: T("Upcoming", "آنے والا"), unset: T("Not scheduled", "تاریخ طے نہیں"), noquiz: T("No quiz", "کوئز نہیں") }[st];
     var meta = "";
     if (st === "pass" || st === "fail") meta = '<span class="lq-sc">' + n1(l.score) + "<small>/" + l.total + "</small></span>" + (rv ? '<span class="lq-ft">' + si("bolt") + Math.round(100 * rv.first_try / rv.total) + "% " + T("first try", "پہلی کوشش") + "</span>" : "");
     else if (st === "open" || st === "doing") meta = '<span class="lq-cd" data-close="' + esc(l.closes_at) + '">' + si("clock") + left(l.closes_at) + "</span>";
     else if (st === "soon") meta = '<span class="lq-when">' + si("cal") + fmtWhen(l.opens_at) + "</span>";
     else if (st === "missed") meta = '<span class="lq-when">' + T("Counts as fail", "فیل گنا جائے گا") + "</span>";
+    else if (st === "noquiz") meta = '<span class="lq-when">' + T("Lecture only · no quiz for this lecture", "صرف لیکچر · اس لیکچر کا کوئز نہیں ہے") + "</span>";
     var click = st === "open" || st === "doing" || ((st === "pass" || st === "fail") && l.started);
     var bar = (st === "pass" || st === "fail") && l.total ? '<span class="lq-mbar"><i style="width:' + Math.round(100 * l.score / l.total) + '%"></i></span>' : "";
     return '<button type="button" class="lq-node ' + st + '"' + (click ? ' data-code="' + esc(l.code) + '"' : " disabled") + '><span class="lq-dot">' + si(icon) + '</span><span class="lq-nb"><span class="lq-nt"><em>' + esc(lname(l)) + '</em><span class="lq-tag ' + st + '">' + lab + "</span></span><b>" + esc(ltitle(l)) + "</b>" + bar + '<span class="lq-nm">' + meta + "</span></span></button>";
@@ -155,7 +157,7 @@
   function homeView() {
     var L = OV.lectures || [], now = new Date(), name = OV.name || "";
     var groups = [["basic", T("Price Action Basic", "پرائس ایکشن بیسک")], ["advance", T("Price Action Advance", "پرائس ایکشن ایڈوانس")], ["strategy", T("Profitable Strategies", "پرافٹ ایبل سٹریٹیجیز")]];
-    var quiz = L.filter(function (l) { return l.stage !== "final"; }), fin = L.filter(function (l) { return l.stage === "final"; })[0];
+    var quiz = L.filter(function (l) { return l.stage !== "final" && l.total !== 0; }), fin = L.filter(function (l) { return l.stage === "final"; })[0];
     var done = quiz.filter(function (l) { var s = status(l); return s === "pass" || s === "fail"; }), passed = done.filter(function (l) { return status(l) === "pass"; });
     var missed = quiz.filter(function (l) { return status(l) === "missed"; });
     var avg = done.length ? Math.round(done.reduce(function (a, l) { return a + 100 * l.score / l.total; }, 0) / done.length) : null;
@@ -184,9 +186,10 @@
     } else act = '<div class="lq-act"><div><p class="lq-kick">' + T("All caught up", "سب مکمل") + "</p><h3>" + T("No quiz is open right now", "ابھی کوئی کوئز کھلا نہیں") + '</h3><p class="lq-am">' + T("Your teacher will open the next quiz on its lecture day.", "اگلا کوئز لیکچر والے دن کھلے گا۔") + "</p></div></div>";
     var path = groups.map(function (g) {
       var ls = L.filter(function (l) { return l.stage === g[0]; }); if (!ls.length) return "";
+      var lsq = ls.filter(function (l) { return l.total !== 0; });
       var d = ls.filter(function (l) { var s = status(l); return s === "pass" || s === "fail" || s === "missed"; }).length;
-      var any = ls.some(function (l) { return status(l) !== "unset"; });
-      return '<details class="lq-card lq-grp"' + (any ? " open" : "") + '><summary class="lq-ch"><h3>' + g[1] + '</h3><span class="lq-cp">' + (any ? "" : '<span class="lq-mut">' + T("dates not set yet", "تاریخیں ابھی طے نہیں") + "</span>") + '<span class="lq-pb"><i style="width:' + Math.round(100 * d / ls.length) + '%"></i></span>' + d + "/" + ls.length + '<span class="lq-chev">▾</span></span></summary><div class="lq-path">' + ls.map(node).join("") + "</div></details>";
+      var any = ls.some(function (l) { var s = status(l); return s !== "unset" && s !== "noquiz"; });
+      return '<details class="lq-card lq-grp"' + (any ? " open" : "") + '><summary class="lq-ch"><h3>' + g[1] + '</h3><span class="lq-cp">' + (any ? "" : '<span class="lq-mut">' + T("dates not set yet", "تاریخیں ابھی طے نہیں") + "</span>") + '<span class="lq-pb"><i style="width:' + Math.round(100 * d / (lsq.length || 1)) + '%"></i></span>' + d + "/" + lsq.length + '<span class="lq-chev">▾</span></span></summary><div class="lq-path">' + ls.map(node).join("") + "</div></details>";
     }).join("");
     var finHtml = "";
     if (fin) {
