@@ -224,12 +224,15 @@ Yeh guide zaroor parhein: [Forex Signals – The Truth](https://qaziforextips.co
 
 Q: simulator | replay | backtesting software | soft4fx
 A: **QFT Replay Simulator** MT5 ke liye market replay aur manual backtesting software hai – candle by candle replay, Prop Firm Challenge mode aur professional backtest report ke saath.
+**Free demo** mein har feature 5 trades tak chalta hai. Licence key **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye licence: **$13 mahana, $55 saalana ya $85 lifetime**.
 Details: [QFT Replay Simulator](https://qaziforextips.com/simulator.html)
-Hasil karne ke liye WhatsApp karein: **+92-323-6700010**
+Licence ke liye WhatsApp karein: **+92-323-6700010**
 
 Q: trade assistant | lot calculator panel | risk panel
 A: **QFT Trade Assistant** MT5 aur MT4 ka risk management panel hai: risk $ ya % mein set karein, Entry/SL/TP lines drag karein, lot size khud calculate ho jata hai.
+**3 din ka free demo** milta hai. Licence key **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye licence: **$8 mahana, $30 saalana ya $69 lifetime**.
 Details: [QFT Trade Assistant](https://qaziforextips.com/trade-assistant.html)
+Licence ke liye WhatsApp karein: **+92-323-6700010**
 
 Q: lot size calculator | lot calculate | kitna lot | lot size kya
 A: Har trade ka sahi lot size is free calculator se nikalein: [Lot Size Calculator](https://qaziforextips.com/lot-size-calculator.html)
@@ -387,6 +390,22 @@ A: Jo **main points / khulasa** aap ne parha hai, us ki poori detail usi lesson 
 Saare courses aur YouTube playlists (lesson ke notes ke saath) ek jagah: [Free Courses & Playlists](https://qaziforextips.com/youtube.html)
 Bilkul shuru se seekhna ho to: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html) · SMC ke liye: [SMC Course in Urdu](https://qaziforextips.com/smc-course.html)
 Phir bhi koi point samajh na aaye to WhatsApp par poochein: +92-323-6700010
+
+Q: licence | license | licence key | license key | key kaise | key chahiye | key milegi | tool ki price | tool price | tool free | tool paid | real account
+A: Hamare sirf **do software tools paid** hain, baqi sab courses free hain:
+- **QFT Trade Assistant:** 3 din ka free demo; licence $8 mahana, $30 saalana ya $69 lifetime. [Details](https://qaziforextips.com/trade-assistant.html)
+- **QFT Replay Simulator:** free demo (5 trades); licence $13 mahana, $55 saalana ya $85 lifetime. [Details](https://qaziforextips.com/simulator.html)
+Jo students **free PAM course mukammal** kar chuke hain (QFT Community), un ke liye dono ki licence key **free** hai.
+Key ke liye WhatsApp karein: **+92-323-6700010**
+
+Q: online class | online classes | live hoti | live hai | live classes | zoom class | live ya recorded | recorded hai | daily live | roz live
+A: PAM batch mein **roz live class nahi** hoti. Roz **shaam 7 baje recorded lecture** ka link aur sawalnama batch ke WhatsApp group mein milta hai.
+**Live session sirf har Itwaar (Sunday)** ko **Google Meet** par hota hai; us ka link aur timing sirf batch group mein di jati hai.
+Free lessons ki videos YouTube **@QaziForexTips** aur website par hain: [Free Courses](https://qaziforextips.com/youtube.html)
+
+Q: zero to hero | forex basics course | basics playlist | playlist kab | kab poori | kab complete | kitne lessons | total lessons | kitni videos | total videos
+A: **Forex Basics: Zero to Hero** bilkul naye logon ke liye free series hai: taqreeban **113 lessons**, aur roz **1 naya lesson** aata hai (har lesson ke saath website par notes). Jo lessons aa chuke hain woh yahan tarteeb se hain: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html)
+Is ke baad Price Action: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
 
 # ---------- FREE TOOLS (Dec 2026) ----------
 Q: free tools | free tool | tools kahan | tools kaha | sab tools | all tools | forex calculator | forex calculators | calculators | calculator kahan | trading calculator | trading calculators
