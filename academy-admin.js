@@ -156,14 +156,14 @@
     var html = '';
     STAGES.forEach(function (g) {
       var ls = L.filter(function (l) { return l.stage === g[0]; }); if (!ls.length) return;
-      var qf = g[0] === "final" ? "" : '<div class="ad-qf ad-qf-in" data-stg="' + g[0] + '"><div><b>' + ic("cal") + "Quick fill · " + g[1] + '</b><p class="ad-mut">One lecture a day, in order. Each quiz stays open 48 hours.</p></div>' +
+      var qf = g[0] === "final" ? "" : '<div class="ad-qf ad-qf-in" data-stg="' + g[0] + '"><div><b>' + ic("cal") + "Quick fill · " + g[1] + '</b><p class="ad-mut">One lecture a day, in order. Each quiz stays open 48 hours' + (g[0] === "strategy" ? " (FVG: lecture only; one empty day, then the Strategies Final open 46 hours)" : g[0] === "advance" ? " (Advance Final the day after Flag Pattern)" : "") + '.</p></div>' +
         '<div class="ad-qf-f"><label>First day<input type="date" class="qfDate"></label><label>Time<input type="time" class="qfTime" value="17:30"></label>' +
         '<label class="ad-chk"><input type="checkbox" class="qfSun"> Skip Sundays</label><button class="ad-btn pri" type="button" data-qf="' + g[0] + '">Fill ' + g[1].replace("Price Action ", "") + ' dates</button></div></div>';
       html += '<div class="ad-card"><h3 class="ad-sh ' + g[0] + '">' + g[1] + ' <span class="ad-mut">' + ls.length + " quiz" + (ls.length > 1 ? "zes" : "") + "</span></h3>" + qf + "<div class=\"ad-sched\">" + ls.map(function (l) {
         if (l.nq === 0) return '<div class="ad-row-n"><span class="ad-num">' + lecName(l) + '</span><div class="ad-lt"><b>' + esc(l.title_en) + '</b><small>Lecture only · not on YouTube</small></div><span class="ad-pill gray">No quiz</span></div>';
         var state = !l.opens_at ? "unset" : now < new Date(l.opens_at) ? "soon" : now < new Date(l.closes_at) ? "open" : "done";
         var lab = { unset: "Not set", soon: "Upcoming", open: "Open now", done: "Closed" }[state];
-        var hrs = l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : 48);
+        var hrs = l.opens_at ? Math.round((new Date(l.closes_at) - new Date(l.opens_at)) / 36e5) : (l.stage === "final" ? 72 : l.code === "SF" ? 46 : 48);
         return '<div class="ad-row-s ' + state + '" data-code="' + esc(l.code) + '"><span class="ad-num">' + lecName(l) + '</span><div class="ad-lt"><b>' + esc(l.title_en) + '</b><small>' + (l.stage === "final" ? l.gives + " random of " + l.nq + " questions" : l.nq + " questions · 20 per student") +
           ' · <a href="https://youtu.be/' + esc(l.video) + '" target="_blank" rel="noopener">' + ic("play") + "video</a></small></div>" +
           '<span class="ad-pill ' + { unset: "gray", soon: "blue", open: "green", done: "dark" }[state] + '">' + lab + "</span>" +
@@ -183,8 +183,16 @@
     $("adBody").querySelectorAll("[data-qf]").forEach(function (btn) { btn.onclick = function () {
       var box = btn.closest(".ad-qf-in"), stg = btn.dataset.qf, d = box.querySelector(".qfDate").value, tm = box.querySelector(".qfTime").value || "17:30", sun = box.querySelector(".qfSun").checked;
       if (!d) return toast("Pick the first day.");
-      var list = L.filter(function (l) { return l.stage === stg && l.nq !== 0; }), day = new Date(d + "T" + tm), jobs = [];
-      list.forEach(function (l) { if (sun) while (day.getDay() === 0) day.setDate(day.getDate() + 1); jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: 48 }); day = new Date(day.getTime()); day.setDate(day.getDate() + 1); });
+      // every lecture takes one day (a lecture-only day too, without a quiz). Strategies Final: one empty day first, open 46 h, next lecture after it closes.
+      var list = L.filter(function (l) { return l.stage === stg; }), day = new Date(d + "T" + tm), jobs = [];
+      function next(n) { day = new Date(day.getTime()); day.setDate(day.getDate() + n); }
+      function skipSun() { if (sun) while (day.getDay() === 0) next(1); }
+      list.forEach(function (l) {
+        if (l.code === "SF") next(1);
+        skipSun();
+        if (l.nq !== 0) jobs.push({ p_batch: BATCH, p_code: l.code, p_opens: day.toISOString(), p_hours: l.code === "SF" ? 46 : 48 });
+        next(l.code === "SF" ? 2 : 1);
+      });
       var name = { basic: "Basic", advance: "Advance", strategy: "Strategies" }[stg] || stg;
       if (!confirm("Set " + jobs.length + " " + name + " quiz dates for batch " + BATCH + "?")) return;
       Promise.all(jobs.map(function (j) { return sb.rpc("lq_admin_schedule", j); })).then(function () { toast(name + " dates filled.", true); load(); });
