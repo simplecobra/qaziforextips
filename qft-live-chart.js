@@ -1160,7 +1160,7 @@
   function pos(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left - XO(), y: e.clientY - r.top }; }
   function newShape(type, tm, p) {
     if (/^ic\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, ch: ICH[+type.slice(2)] };
-    if (SINGLE[type]) { var sd = { type: type, t1: tm, p1: p }; if (type === "arrowup") sd.color = "#089981"; if (type === "arrowdown") sd.color = "#f23645"; if (type === "flag") sd.color = "#f23645"; return sd; }
+    if (SINGLE[type]) { var sd = { type: type, t1: tm, p1: p }; if (DSTY[type] && DSTY[type].color) return sd; if (type === "arrowup") sd.color = "#089981"; if (type === "arrowdown") sd.color = "#f23645"; if (type === "flag") sd.color = "#f23645"; return sd; }
     if (type === "long" || type === "short") {
       var span = raw.slice(-50), hi = Math.max.apply(null, span.map(function (b) { return b.high; })), lo = Math.min.apply(null, span.map(function (b) { return b.low; })), r = Math.max((hi - lo) * 0.25, p * 0.002), s = type === "long" ? 1 : -1;
       return { type: type, t1: tm, t2: tm + 16 * tf[1], p1: p, tp: p + s * 2 * r, sl: p - s * r };
@@ -1181,12 +1181,12 @@
         else { temp = applyDef({ type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }); lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
         dirty = true; return;
       }
-      if (tool === "brush" || tool === "highlighter") { temp = { type: tool, pts: [{ t: tm, p: y2p(q.y) }], w: 2 }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
+      if (tool === "brush" || tool === "highlighter") { temp = applyDef({ type: tool, pts: [{ t: tm, p: y2p(q.y) }] }); if (temp.w === undefined) temp.w = 2; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
       if (tool === "text") { textIn(q, tm, p, -1); return; }
       if (temp) { temp.t2 = tm; temp.p2 = p; finT(); return; }
       var s = newShape(tool, tm, p);
       if (SINGLE[tool] || tool === "long" || tool === "short") { applyDef(s); snap(); drawings.push(s); sel = drawings.length - 1; saveDrawings(); if (TXT[tool]) textIn(q, 0, 0, sel, true); else afterDraw(); }
-      else { temp = s; temp._x = q.x; temp._y = q.y; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
+      else { temp = applyDef(s); temp._x = q.x; temp._y = q.y; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
       dirty = true; return;
     }
     var h = hit(q.x, q.y);
