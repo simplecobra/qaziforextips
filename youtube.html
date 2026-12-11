@@ -89,7 +89,10 @@ img{max-width:100%;display:block;height:auto}
   .nav a{padding:14px 8px;border-bottom:1px solid var(--rule);font-size:17px;opacity:1}
   .nav a[aria-current]{box-shadow:none;color:var(--gold-t,var(--gold))}
   .menu{display:grid;place-items:center}
-  #waTop,.top .wa-top{display:none}
+  #waTop{display:none}
+  .top .wa-top{display:inline-flex;padding:9px 12px;font-size:13px;white-space:nowrap;min-height:40px}
+  @media (max-width:520px){.top .wrap{gap:6px}.top .brand{gap:8px;margin-right:auto;min-width:0}.top .brand b{font-size:15px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}.top .brand img{width:38px;height:38px}.top .theme-btn,.top .menu,.top .wrap>button{width:38px;height:38px}.top .wa-top{font-size:0;gap:0;padding:8px 10px;min-height:38px}.top .wa-top::after{content:"Portal";font-size:13px;font-weight:700}}
+  @media (max-width:370px){.top .brand b{display:none}}
 }
 .wa-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .wa-float svg{width:30px;height:30px}
