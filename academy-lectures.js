@@ -24,7 +24,7 @@
     if (/at least 6/i.test(m)) return T("Password should be at least 6 characters.", "پاس ورڈ کم از کم 6 حروف کا ہو۔");
     if (/paused/i.test(m)) return T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔");
     if (/invalid login/i.test(m)) return T("Account number or password is wrong. If you use the portal with Google, use the Google link below.", "اکاؤنٹ نمبر یا پاس ورڈ غلط ہے۔ اگر پورٹل گوگل سے استعمال کرتے ہیں تو نیچے گوگل والا لنک استعمال کریں۔");
-    return QA.err(e);
+    return QA.err({ message: m }); /* edge-function errors come as {error: "..."}; pass the text, not the object */
   }
 
   /* ---------- shared form pieces ---------- */
