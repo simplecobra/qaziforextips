@@ -1034,7 +1034,8 @@
       var j0 = Math.floor(d); return T(j0) + (d - j0) * (T(j0 + 1) - T(j0)); }
     var i = Math.floor(lg); return raw[i].time + (lg - i) * (raw[i + 1].time - raw[i].time);
   }
-  function t2x(tm) { var lg = t2l(tm); return lg === null ? null : chart.timeScale().logicalToCoordinate(lg); }
+  function t2x(tm) { var lg = t2l(tm); if (lg === null) return null; var ts = chart.timeScale(), f = Math.floor(lg), fr = lg - f; /* the library mis-maps fractional bar positions (gives 0), so interpolate between whole bars */
+    var a = ts.logicalToCoordinate(f); if (a === null) return null; if (fr < 1e-9) return a; var b = ts.logicalToCoordinate(f + 1); return b === null ? a : a + (b - a) * fr; }
   function x2t(x) { var lg = chart.timeScale().coordinateToLogical(x); if (lg === null || !raw.length) return null; return l2t(Math.round(lg * 1000) / 1000); }
   function p2y(p) { return cs.priceToCoordinate(p); }
   function y2p(y) { return cs.coordinateToPrice(y); }
@@ -1067,6 +1068,30 @@
     var a = Math.atan2(y2 - y1, x2 - x1); if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
     cx.translate((x1 + x2) / 2, (y1 + y2) / 2); cx.rotate(a); cx.textBaseline = "bottom";
     lines.forEach(function (t, i) { cx.fillText(t, 0, -6 - (lines.length - 1 - i) * lh); }); cx.restore();
+  }
+  /* Long / Short position, drawn like TradingView: two zones, darker fill for the part price has already covered, stats labels and square handles */
+  function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+  function sqHandle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.fillRect(x - 4.5, y - 4.5, 9, 9); cx.strokeRect(x - 4.5, y - 4.5, 9, 9); }
+  function nfmt(v, dp) { return (+v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+  function tagBox(lines, cxm, y, bg, up) { cx.font = "600 12px 'Source Sans 3','Segoe UI',Arial,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 14; var h = lines.length * 16 + 6, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
+    cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 11 + k * 16); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+  function posStats(d) { var lg = d.type === "long", risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), tick = Math.pow(10, -DP()), ac = d.ac || 1000, rk = d.rk === undefined ? 1 : d.rk, ls = d.ls || 1,
+      qty = risk ? (ac * rk / 100) / (risk * ls) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls;
+    return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls }; }
+  function posPaint(d, on, x1, x2) {
+    var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl); if (ye === null || yt === null || ys === null) return;
+    var lx = Math.min(x1, x2), w = Math.max(Math.abs(x2 - x1), 2), S = posStats(d), dp = DP();
+    cx.setLineDash([]); cx.fillStyle = "rgba(8,153,129,.20)"; cx.fillRect(lx, Math.min(ye, yt), w, Math.abs(yt - ye));
+    cx.fillStyle = "rgba(242,54,69,.20)"; cx.fillRect(lx, Math.min(ye, ys), w, Math.abs(ys - ye));
+    /* covered part after entry: from the entry candle to the latest candle (or the box end) */
+    if (raw.length && raw[raw.length - 1].time >= d.t1) { var xl = t2x(raw[raw.length - 1].time); if (xl !== null) { var xr = Math.min(Math.max(xl, lx), lx + w), lim = Math.max(Math.min(S.last, Math.max(d.tp, d.sl)), Math.min(d.tp, d.sl)), yl = p2y(lim), good = d.type === "long" ? lim >= d.p1 : lim <= d.p1;
+      if (yl !== null && xr > lx) { cx.fillStyle = good ? "rgba(8,153,129,.30)" : "rgba(242,54,69,.30)"; cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
+    cx.strokeStyle = "rgba(120,123,134,.55)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
+    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls;
+    tagBox(["Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, tUp ? yt : yt, "#089981", tUp ? 1 : -1);
+    tagBox(["Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, "#f23645", tUp ? -1 : 1);
+    tagBox(["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, ye, S.pnl >= 0 ? "#089981" : "#f23645", 0);
+    if (on) { sqHandle(lx, yt); sqHandle(lx, ys); handle(lx, ye); sqHandle(lx + w, ye); }
   }
   function paint(d, on) {
     CURF = d.fill || null; CURFO = d.fo; TCOL = d.tc || null; TFSZ = d.fs || null;
@@ -1106,18 +1131,8 @@
       cx.strokeStyle = hexA(col, 0.6); cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.setLineDash([]);
       if (on) { handle(x1, y1); handle(x2, y2); } return;
     }
-    if (d.type === "long" || d.type === "short") {
-      var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl), lx2 = Math.min(x1, x2), w = Math.abs(x2 - x1);
-      if (yt === null || ys === null) return;
-      cx.fillStyle = "rgba(8,153,129,.18)"; cx.fillRect(lx2, Math.min(ye, yt), w, Math.abs(yt - ye));
-      cx.fillStyle = "rgba(242,54,69,.18)"; cx.fillRect(lx2, Math.min(ye, ys), w, Math.abs(ys - ye));
-      cx.strokeStyle = dark() ? "#eef1f7" : "#1a1214"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx2, ye); cx.lineTo(lx2 + w, ye); cx.stroke();
-      var risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), rr = risk ? rew / risk : 0;
-      lbl("TP " + fmt(d.tp) + "  (+" + (rew / d.p1 * 100).toFixed(2) + "%)", lx2 + 4, yt + (d.tp > d.p1 ? 12 : -12), "#089981", "#fff");
-      lbl("SL " + fmt(d.sl) + "  (-" + (risk / d.p1 * 100).toFixed(2) + "%)", lx2 + 4, ys + (d.sl < d.p1 ? -12 : 12), "#f23645", "#fff");
-      lbl((d.type === "long" ? "BUY " : "SELL ") + fmt(d.p1) + "  R:R 1:" + rr.toFixed(2), lx2 + 4, ye + (d.type === "long" ? 12 : -12), dark() ? "#26304a" : "#1a1214", "#fff");
-      if (on) { handle(lx2 + w, ye); handle(lx2, ye); handle(lx2 + w / 2, yt); handle(lx2 + w / 2, ys); }
-    }
+    if (d.type === "long" || d.type === "short") { posPaint(d, on, x1, x2); return; }
+
   }
   function rayEnd(x1, y1, x2, y2) { var pw = paneW(); if (Math.abs(x2 - x1) < 0.5) return [x2, y2]; var X = x2 >= x1 ? pw : 0; return [X, y1 + (y2 - y1) * (X - x1) / (x2 - x1)]; }
   function hexA(h, a) { if (h.charAt(0) !== "#") return h; var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
@@ -1140,6 +1155,7 @@
           if (Math.abs(y - yt) < R) return { i: i, part: "tp" };
           if (Math.abs(y - ys) < R) return { i: i, part: "sl" };
           if (Math.abs(x - (lx + w)) < R && Math.abs(y - y1) < R) return { i: i, part: "edge" };
+          if (Math.abs(x - lx) < R && Math.abs(y - y1) < R) return { i: i, part: "entry" };
           if (y >= Math.min(yt, ys) && y <= Math.max(yt, ys)) return { i: i, part: "body" };
         }
         continue;
@@ -1216,6 +1232,7 @@
       else if (drag.part === "c12") { d.t1 = tm; d.p2 = p; } else if (drag.part === "c21") { d.t2 = tm; d.p1 = p; }
       else if (drag.part === "et1") d.t1 = tm; else if (drag.part === "et2") d.t2 = tm; else if (drag.part === "ep1") d.p1 = p; else if (drag.part === "ep2") d.p2 = p;
       else if (drag.part === "tp") { d.tp = p; } else if (drag.part === "sl") { d.sl = p; } else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
+      else if (drag.part === "entry") { var lo = Math.min(d.tp, d.sl), hi = Math.max(d.tp, d.sl); d.p1 = Math.max(lo, Math.min(hi, p)); d.t1 = Math.min(tm, d.t2 - tf[1]); }
       dirty = true; return;
     }
     if (tool === "cursor") box.style.cursor = hit(q.x, q.y) ? (cmode === "eraser" ? "pointer" : "move") : "";
@@ -1505,13 +1522,15 @@
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
   var ddlg = document.createElement("div"); ddlg.className = "qlc-dlg qlc-edlg"; ddlg.hidden = true; ddlg.setAttribute("role", "dialog"); ddlg.setAttribute("aria-modal", "true"); root.appendChild(ddlg);
   var dsI = -1, dsBak = null, dsTab = "style";
-  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = "style"; dsRender(); ddlg.hidden = false; }
+  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = drawings[i] && (drawings[i].type === "long" || drawings[i].type === "short") ? "inp" : "style"; dsRender(); ddlg.hidden = false; }
   function dsPts(d) { var L = []; if (d.pts) d.pts.forEach(function (v, j) { L.push(["pts." + j, "Point " + (j + 1), v.p]); }); else { if (d.p1 !== undefined) L.push(["p1", d.p2 !== undefined ? "Point 1" : "Price", d.p1]); if (d.p2 !== undefined) L.push(["p2", "Point 2", d.p2]); if (d.tp !== undefined) L.push(["tp", "Take profit", d.tp]); if (d.sl !== undefined) L.push(["sl", "Stop loss", d.sl]); } return L; }
-  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = [["style", "Style"]].concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
+  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = (d.type === "long" || d.type === "short" ? [["inp", "Inputs"]] : []).concat([["style", "Style"]]).concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
     if (dsTab === "style") h = '<div class="qlc-row"><span>Line</span><span class="c2"><input type="color" data-dk="color" value="' + (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff") + '"><select data-dn="w">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (String(d.w || 1.5) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select><select data-dn="st"><option value="0"' + (!d.st ? " selected" : "") + '>Solid</option><option value="1"' + (d.st === 1 ? " selected" : "") + '>Dashed</option><option value="2"' + (d.st === 2 ? " selected" : "") + ">Dotted</option></select></span></div>" +
       (FILLT[d.type] ? '<div class="qlc-row"><label><input type="checkbox" data-dfill' + (d.fo === 0 ? "" : " checked") + '> Background</label><span class="c2"><input type="color" data-dk="fill" value="' + (/^#[0-9a-f]{6}$/i.test(d.fill || "") ? d.fill : (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff")) + '"><input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '" aria-label="Background opacity"></span></div>' : "");
     else if (dsTab === "text") h = '<div class="qlc-row"><span>Text colour</span><span class="c2"><input type="color" data-dk="tc" value="' + (/^#[0-9a-f]{6}$/i.test(d.tc || "") ? d.tc : "#ffffff") + '"><select data-dn="fs">' + [10, 11, 12, 14, 16, 20, 24, 28, 32, 40].map(function (s) { return '<option value="' + s + '"' + ((d.fs || (d.type === "text" ? 14 : 13)) === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></span></div>" +
       '<textarea data-dtext rows="4" aria-label="Text">' + QE(d.text || "") + "</textarea>" + (d.type === "table" ? '<p class="qlc-snone">Table: separate cells with | and rows with a new line or ;</p>' : "");
+    else if (dsTab === "inp") { var PS = posStats(d); h = [["ac", "Account size", d.ac || 1000, "1"], ["ls", "Lot size (contract)", d.ls || 1, "any"], ["rk", "Risk %", d.rk === undefined ? 1 : d.rk, "0.1"]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="0" step="' + r[3] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
+      '<p class="qlc-snone">Risk amount: ' + nfmt((d.ac || 1000) * (d.rk === undefined ? 1 : d.rk) / 100, 2) + " · Qty: " + nfmt(PS.qty, 2) + " · R:R " + PS.rr.toFixed(2) + "</p>"; }
     else if (dsTab === "coord") h = dsPts(d).map(function (r) { return '<div class="qlc-row"><span>' + r[1] + ' (price)</span><input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '"></div>'; }).join("");
     else h = [["min", "Minutes"], ["hr", "Hours"], ["day", "Days"], ["wk", "Weeks"], ["mon", "Months"]].map(function (v) { return '<div class="qlc-row"><label><input type="checkbox" data-dv="' + v[0] + '"' + (!d.vis || d.vis[v[0]] !== false ? " checked" : "") + "> " + v[1] + "</label></div>"; }).join("");
     ddlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + (TNAME[d.type] || "Drawing") + '</span><button type="button" data-dx="close" aria-label="Close">×</button></div><div class="qlc-htabs">' + tabs.map(function (t2) { return '<button type="button" data-dtab="' + t2[0] + '"' + (t2[0] === dsTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><button type="button" data-dx="tpl">Save as default</button><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>'; }
