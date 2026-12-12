@@ -321,7 +321,7 @@
     '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + quickHTML() +
-        '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="All timeframes"><span>More</span> ▾</button><div class="qlc-tfm" hidden>' +
+        '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="Chart interval" aria-label="Chart interval"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="qlc-tfm" hidden><h4 class="qlc-tfh">Chart interval</h4>' +
         [["sec", "Seconds"], ["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
           return "<p>" + g[1] + "</p><div>" + TFS.filter(function (x) { return x[6] === g[0]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + tfStar(x[0]) + "</button>"; }).join("") + "</div>"; }).join("") +
         '<div class="qlc-ctfbox"></div></div></div></div>' +
@@ -372,7 +372,7 @@
       ".qlc-ftp.list{display:grid;min-width:170px;padding:4px}.qlc-ftp .row{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--ink);font:400 13px var(--f-body);padding:8px 10px;border-radius:6px;cursor:pointer;text-align:left}.qlc-ftp .row:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.qlc-ftp .row.on{background:color-mix(in srgb,#2962ff 12%,transparent)}.qlc-ftp .row svg{width:28px;height:14px}.qlc-ftp .row[disabled]{opacity:.4}" +
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:400 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
       ".qlc-edlg textarea{width:100%;box-sizing:border-box;margin-top:10px;font:400 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}" +
-      "#qlc .qlc-tfm button{position:relative}#qlc .qlc-tst{position:absolute;top:0;right:2px;font-size:10px;line-height:1.2;color:var(--muted);opacity:0;cursor:pointer;padding:1px}#qlc .qlc-tfm button:hover .qlc-tst{opacity:.7}#qlc .qlc-tst.on{opacity:1!important;color:#f5a623}@media (hover:none){#qlc .qlc-tst{opacity:.45}}#qlc{position:relative;--f-body:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:500 12.5px/1 var(--f-body);white-space:nowrap}" +
+      "#qlc .qlc-tfb{padding:4px 6px!important;min-width:30px}#qlc .qlc-tfb[aria-expanded=true] svg{transform:rotate(180deg)}#qlc .qlc-tfh{margin:2px 0 4px;font:600 15px var(--f-body);color:var(--ink)}#qlc .qlc-tfm{width:290px!important}#qlc .qlc-tfm div button{position:relative;border:1px solid var(--line)!important;border-radius:8px!important;font-weight:400!important}#qlc .qlc-tfm div button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#qlc .qlc-tst{position:absolute;top:0;right:2px;font-size:10px;line-height:1.2;color:var(--muted);opacity:0;cursor:pointer;padding:1px}#qlc .qlc-tfm button:hover .qlc-tst{opacity:.7}#qlc .qlc-tst.on{opacity:1!important;color:#f5a623}@media (hover:none){#qlc .qlc-tst{opacity:.45}}#qlc{position:relative;--f-body:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:500 12.5px/1 var(--f-body);white-space:nowrap}" +
       ".qlc-sync{margin:0;padding:0 10px 8px;font:400 11.5px/1.4 var(--f-body);color:var(--muted)}.qlc-sync[hidden]{display:none}.qlc-sync a{color:var(--gold-t,var(--gold));text-decoration:underline}.qlc-sync.ok{color:#089981}" +
       "#qlc .qlc-bbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;border-top:1px solid var(--line);font:400 12.5px var(--f-body);flex-wrap:wrap}#qlc .qlc-bbar[hidden]{display:none}#qlc .qlc-bbar>div{display:flex;align-items:center;gap:2px;flex-wrap:wrap}#qlc .qlc-bbar i{width:1px;height:18px;background:var(--line);margin:0 4px}" +
       "#qlc .qlc-bbar button{border:0;background:none;color:var(--ink);font:400 12.5px var(--f-body);padding:5px 8px;border-radius:5px;cursor:pointer;display:grid;place-items:center}#qlc .qlc-bbar button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}#qlc .qlc-bbar button.on{color:#2962ff;background:color-mix(in srgb,#2962ff 12%,transparent)}#qlc .qlc-bbar svg{width:18px;height:18px}#qlc .qlc-clock{font-variant-numeric:tabular-nums}" +
@@ -810,8 +810,8 @@
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
     tabTitle(null);
-    renderQuick();
-    var quick = QUICK.indexOf(tf[0]) >= 0; $(".qlc-tfb span").textContent = quick ? "More" : tf[2]; $(".qlc-tfb").classList.toggle("on", !quick);
+    if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
+    
     $(".qlc-symb b").textContent = sym.id;
     try { var u = new URL(location.href); if (sym.id === "XAUUSD") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
@@ -831,8 +831,8 @@
     return klinesN(sym.bin, tf[3], tf[1] < 60 ? ({ 1: 3, 5: 4, 15: 6, 30: 6 }[tf[1]] || 4) : tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
       if (my !== gen) return;
       raw = rowsToBars(rows);
-      resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff });
-      if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime(); quote();
+      resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff });
+      chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); quote();
       return align();
     }).then(function () { if (my !== gen) return; openWs(my); tick24(); loadPdhl(my); }).catch(function () { if (my === gen) { status("recon"); setTimeout(function () { if (my === gen) load(); }, 4000); } });
   }
@@ -861,7 +861,7 @@
         else { if (o && k - o.time > tf[1] && k - o.time <= tf[1] * 120) for (var g = o.time + tf[1]; g < k; g += tf[1]) out.push({ time: g, open: o.close, high: o.close, low: o.close, close: o.close, vol: 0 }); out.push({ time: k, open: x[1], high: x[1], low: x[1], close: x[1], vol: 0 }); } });
       return out; }
     function start() { raw = build(); if (!raw.length) return derFail(my); var first = true; resetScales(); fullData();
-      chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime();
+      chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime();
       quote(); status(Date.now() / 1000 - ticks[ticks.length - 1][0] < 600 ? "live" : "closed");
       sock.send(JSON.stringify({ ticks: sym.der, subscribe: 1, req_id: 2 }));
       sock.send(JSON.stringify({ ticks_history: sym.der, style: "candles", granularity: 86400, count: 3, end: "latest", req_id: 3 })); }
@@ -902,7 +902,7 @@
         resetScales(); fullData();
         if (sp != null) try { chart.timeScale().scrollToPosition(sp, false); } catch (e3) {}
         if (d.req_id === 0) full();
-        if (first) { chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime(); }
+        if (first) { chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); }
         quote(); if (d.req_id !== 0) { derCh24(); derPdhl(); } status(derFresh() ? "live" : "closed");
       } else if (d.msg_type === "ohlc" && d.ohlc && raw.length) {
         var o = d.ohlc, bt = +o.open_time, nb = { time: bt, open: +o.open, high: +o.high, low: +o.low, close: +o.close }, lb = dBase[dBase.length - 1];
@@ -943,7 +943,7 @@
       if (d.error) { if (!done) { clearTimeout(guard); dxyFail(my); } return; }
       if (d.msg_type === "candles") { H[d.echo_req.ticks_history] = d.candles || []; if (++got < DXYW.length) return;
         done = true; clearTimeout(guard); dBase = build(); raw = derAgg(dBase); if (!raw.length) return dxyFail(my);
-        resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: raw.length < 160 ? Math.max(1, Math.round(raw.length * 0.08)) : +SET.rOff }); if (raw.length < 160) fitC(); else chart.timeScale().scrollToRealTime();
+        resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime();
         quote(); derCh24(); derPdhl(); status(derFresh() ? "live" : "closed");
         DXYW.forEach(function (w, i) { sock.send(JSON.stringify({ ticks: w[0], subscribe: 1, req_id: 20 + i })); }); return; }
       if (d.msg_type === "tick" && d.tick && raw.length) { last[d.tick.symbol] = +d.tick.quote; var p = dxyOf(last); if (p === null) return;
@@ -1302,7 +1302,7 @@
     root.querySelectorAll("[data-tfstar]").forEach(function (st) { st.classList.toggle("on", QUICK.indexOf(st.getAttribute("data-tfstar")) >= 0); }); }
   function quickAdd(id, on) { var i = QUICK.indexOf(id); if (on && i < 0) { QUICK.push(id); if (QUICK.length > 12) QUICK.splice(QUICK[0] === tf[0] ? 1 : 0, 1); } else if (!on && i >= 0 && QUICK.length > 1) QUICK.splice(i, 1); store("qlc-qtf", JSON.stringify(QUICK)); renderQuick(); }
   root.addEventListener("click", function (e) {
-    var st = e.target.closest && e.target.closest("[data-tfstar]"); if (st && root.contains(st)) { e.stopPropagation(); e.preventDefault(); var id = st.getAttribute("data-tfstar"); quickAdd(id, QUICK.indexOf(id) < 0); var q2 = QUICK.indexOf(tf[0]) >= 0; $(".qlc-tfb span").textContent = q2 ? "More" : tf[2]; $(".qlc-tfb").classList.toggle("on", !q2); return; }
+    var st = e.target.closest && e.target.closest("[data-tfstar]"); if (st && root.contains(st)) { e.stopPropagation(); e.preventDefault(); var id = st.getAttribute("data-tfstar"); quickAdd(id, QUICK.indexOf(id) < 0); return; }
     var b = e.target.closest && e.target.closest("[data-tf]"); if (!b || !root.contains(b)) return;
     var nt = findTf(b.getAttribute("data-tf")); if (!nt) return; tf = nt; store("qlc-tf", tf[0]); if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); tfMenu(false); load(); }, true);
   /* symbol picker: gold + every Binance crypto/USDT pair (list file is ~4 KB, loaded once) */
@@ -1442,7 +1442,7 @@
     hlL.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} });
     hlL = [cs.createPriceLine({ price: hi + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "High" }), cs.createPriceLine({ price: lo + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Low" })];
   }
-  var bsT = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; clearTimeout(bsT); bsT = setTimeout(function () { try { var b = chart.timeScale().options().barSpacing; if (b >= 2 && b <= 60 && raw.length >= 160) store("qlc-bs", String(Math.round(b * 10) / 10)); } catch (e) {} }, 600); });
+  var bsT = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; clearTimeout(bsT); bsT = setTimeout(function () { try { var b = chart.timeScale().options().barSpacing; if (b >= 2 && b <= 60) store("qlc-bs", String(Math.round(b * 10) / 10)); } catch (e) {} }, 600); });
   /* chart type menu */
   var ctb = $(".qlc-ctb"), ctm = $(".qlc-ctm");
   function ctPaint() { ctb.innerHTML = svg(SET.ctype); root.querySelectorAll("[data-ct]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ct") === SET.ctype); }); }
