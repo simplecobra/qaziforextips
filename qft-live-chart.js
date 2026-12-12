@@ -752,7 +752,8 @@
       .catch(function () { return getJ("https://api.gold-api.com/price/XAU").then(function (j) { return +j.price; }); }).catch(function () { return 0; });
   }
   function align() {
-    if (!sym.gold || !raw.length) return Promise.resolve();
+    if (!sym.gold) { note.hidden = true; return Promise.resolve(); } /* the gold weekend note belongs to gold only */
+    if (!raw.length) return Promise.resolve();
     if (goldClosed()) { var was = off; off = 0; note.hidden = false; note.textContent = lang === "ur" ? "ویک اینڈ: گولڈ (XAU/USD) مارکیٹ بند ہے۔ چارٹ PAXG کی 24/7 قیمت دکھا رہا ہے، جو بروکر کی قیمت سے کچھ ڈالر مختلف ہو سکتی ہے۔" : lang === "hi" ? "वीकेंड: गोल्ड (XAU/USD) मार्केट बंद है। चार्ट PAXG की 24/7 कीमत दिखा रहा है, जो ब्रोकर से कुछ डॉलर अलग हो सकती है।" : "Weekend: the gold (XAU/USD) market is closed. The chart shows the 24/7 PAXG gold-token price, which can differ from your broker by a few dollars."; if (was !== 0) fullData(); return Promise.resolve(); }
     note.hidden = true;
     return spot().then(function (px) {
@@ -800,7 +801,7 @@
   function cLoad() { try { var c = JSON.parse(localStorage.getItem(cacheKey) || "null"); if (!c || !c.b || c.b.length < 20 || Date.now() - c.t > 5 * 86400000) return;
       raw = c.b; off = c.off || 0; resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().scrollToRealTime(); quote(); } catch (e) { raw = []; off = 0; } }
   window.addEventListener("pagehide", cSave); document.addEventListener("visibilitychange", function () { if (document.hidden) cSave(); });
-  function load() {
+  function load() { if (!sym.gold) note.hidden = true;
     cSave(); cacheKey = null;
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
