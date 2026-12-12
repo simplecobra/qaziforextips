@@ -1073,11 +1073,15 @@
   function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
   function sqHandle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.fillRect(x - 4.5, y - 4.5, 9, 9); cx.strokeRect(x - 4.5, y - 4.5, 9, 9); }
   function nfmt(v, dp) { return (+v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
-  function tagBox(lines, cxm, y, bg, up) { cx.font = "600 12px 'Source Sans 3','Segoe UI',Arial,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 14; var h = lines.length * 16 + 6, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
-    cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 11 + k * 16); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+  function tagBox(lines, cxm, y, bg, up) { cx.font = "500 11px 'Source Sans 3','Segoe UI',Arial,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 10; var h = lines.length * 13 + 5, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
+    cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 9 + k * 13); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
   function posStats(d) { var lg = d.type === "long", risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), tick = Math.pow(10, -DP()), ac = d.ac || 1000, rk = d.rk === undefined ? 1 : d.rk, ls = d.ls || 1,
       qty = risk ? (ac * rk / 100) / (risk * ls) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls;
     return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls }; }
+  /* mouse cursor like TradingView: hand on the body, double arrows on the resize points */
+  function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
+    var d = drawings[h.i]; if (d && d.type === "rect" && (p === "p1" || p === "p2" || p === "c12" || p === "c21")) { var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = p2y(d.p2), px = p === "p1" || p === "c12" ? x1 : x2, py = p === "p1" || p === "c21" ? y1 : y2, ox = px === x1 ? x2 : x1, oy = py === y1 ? y2 : y1; return (px < ox) === (py < oy) ? "nwse-resize" : "nesw-resize"; }
+    return "pointer"; }
   function posPaint(d, on, x1, x2) {
     var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl); if (ye === null || yt === null || ys === null) return;
     var lx = Math.min(x1, x2), w = Math.max(Math.abs(x2 - x1), 2), S = posStats(d), dp = DP();
@@ -1208,7 +1212,7 @@
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
-    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
+    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
     dirty = true;
   }, true);
@@ -1235,7 +1239,7 @@
       else if (drag.part === "entry") { var lo = Math.min(d.tp, d.sl), hi = Math.max(d.tp, d.sl); d.p1 = Math.max(lo, Math.min(hi, p)); d.t1 = Math.min(tm, d.t2 - tf[1]); }
       dirty = true; return;
     }
-    if (tool === "cursor") box.style.cursor = hit(q.x, q.y) ? (cmode === "eraser" ? "pointer" : "move") : "";
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh); }
   }, true);
   function endDrag(e) {
     if (temp && (temp.type === "brush" || temp.type === "highlighter")) { if (temp.pts.length > 1) finT(); else { temp = null; lockChart(false); } magEnd(); lastQ = null; return; }
@@ -1243,7 +1247,7 @@
       var q = pos(e); if (Math.hypot(q.x - temp._x, q.y - temp._y) > 12) finT();
     }
     magEnd(); lastQ = null;
-    if (drag) { drag = null; saveDrawings(); lockChart(false); }
+    if (drag) { if (box.style.cursor === "grabbing") box.style.cursor = "grab"; drag = null; saveDrawings(); lockChart(false); }
   }
   box.addEventListener("pointerup", endDrag, true); box.addEventListener("pointercancel", endDrag, true);
   document.addEventListener("keydown", function (e) {
