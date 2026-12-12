@@ -405,7 +405,7 @@
       "#qlc .qlc-cmpb{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink);cursor:pointer;margin-left:-2px}#qlc .qlc-cmpb:hover{border-color:var(--gold)}#qlc .qlc-cmpb svg{width:20px;height:20px}" +
       "#qlc .qlc-cmpl .r{display:flex;align-items:center;gap:8px;font:500 12px var(--f-mono);pointer-events:auto;width:max-content;padding:1px 4px;border-radius:4px}#qlc .qlc-cmpl .r:hover{background:color-mix(in srgb,var(--surface) 85%,transparent)}#qlc .qlc-cmpl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}#qlc .qlc-cmpl button{border:0;background:none;color:var(--muted);cursor:pointer;opacity:0;font-size:12px}#qlc .qlc-cmpl .r:hover button{opacity:1}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
-      ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:rgba(255,255,255,.74)}" +
+      ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:var(--cdsub,rgba(255,255,255,.74))}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
       ".qlc-ctw{position:relative}.qlc-ctb svg,.qlc-act svg{width:18px;height:18px;display:block}.qlc-ctb{padding:6px 8px!important}" +
@@ -1385,6 +1385,8 @@
   /* ---------- candle countdown ---------- */
   var cd = $(".qlc-cd");
   function two(n) { return (n < 10 ? "0" : "") + n; }
+  function lum(c) { var m = /^#?([0-9a-f]{6})$/i.exec(String(c || "").trim()); if (!m) { var r = /rgba?\((\d+),\s*(\d+),\s*(\d+)/i.exec(String(c || "")); if (!r) return 0.5; return (0.2126 * r[1] + 0.7152 * r[2] + 0.0722 * r[3]) / 255; }
+    var n = parseInt(m[1], 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; }
   /* TradingView style: last price and the time left on the candle share one label on the price scale
      (price on top, countdown below in a lighter colour). Our label replaces the library's own last-value label while it shows. */
   function lastLbl(on) { if (!cs) return; try { if (cs.options().lastValueVisible !== on) cs.applyOptions({ lastValueVisible: on }); } catch (e) {} }
@@ -1397,7 +1399,10 @@
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
     var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
     var join = !!SET.lastLbl, fs = +SET.fs || 12, rh = Math.round(fs + 5);
-    cd.style.background = b.close >= b.open ? upc() : dnc();
+    /* label colour like TradingView: candle colour, but if that is white/black (hollow templates) use the border colour, and pick black or white text for contrast */
+    var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
+    if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
+    cd.style.background = lb; cd.style.color = lum(lb) > 0.55 ? "#131722" : "#fff"; cd.style.setProperty("--cdsub", lum(lb) > 0.55 ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)");
     var xo = XO(); cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px";
     if (join) {
       var ps = px; try { ps = cs.priceFormatter().format(px); } catch (e) { ps = px.toFixed(2); }
