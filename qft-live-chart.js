@@ -1093,6 +1093,7 @@
   function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
     var d = drawings[h.i]; if (d && d.type === "rect" && (p === "p1" || p === "p2" || p === "c12" || p === "c21")) { var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = p2y(d.p2), px = p === "p1" || p === "c12" ? x1 : x2, py = p === "p1" || p === "c21" ? y1 : y2, ox = px === x1 ? x2 : x1, oy = py === y1 ? y2 : y1; return (px < ox) === (py < oy) ? "nwse-resize" : "nesw-resize"; }
     return "pointer"; }
+  var HOV = -1;
   function posPaint(d, on, x1, x2) {
     var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl); if (ye === null || yt === null || ys === null) return;
     var lx = Math.min(x1, x2), w = Math.max(Math.abs(x2 - x1), 2), S = posStats(d), dp = DP();
@@ -1102,7 +1103,7 @@
     if (raw.length && raw[raw.length - 1].time >= d.t1) { var xl = t2x(raw[raw.length - 1].time); if (xl !== null) { var xr = Math.min(Math.max(xl, lx), lx + w), lim = Math.max(Math.min(S.last, Math.max(d.tp, d.sl)), Math.min(d.tp, d.sl)), yl = p2y(lim), good = d.type === "long" ? lim >= d.p1 : lim <= d.p1;
       if (yl !== null && xr > lx) { cx.fillStyle = good ? "rgba(8,153,129,.30)" : "rgba(242,54,69,.30)"; cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
     cx.strokeStyle = "rgba(120,123,134,.55)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
-    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on) return; /* stats labels only while the position is selected (clean chart otherwise) */ cx.save();
+    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on && drawings[HOV] !== d) return; /* stats labels only on mouse-over or while selected (clean chart otherwise) */ cx.save();
     tagBox(["Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, tUp ? yt : yt, "#089981", tUp ? 1 : -1);
     tagBox(["Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, "#f23645", tUp ? -1 : 1);
     tagBox(["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? "#089981" : "#f23645", tUp ? 1 : -1); cx.restore();
@@ -1250,7 +1251,8 @@
       else if (drag.part === "entry") { var lo = Math.min(d.tp, d.sl), hi = Math.max(d.tp, d.sl); d.p1 = Math.max(lo, Math.min(hi, p)); d.t1 = Math.min(tm, d.t2 - tf[1]); }
       dirty = true; return;
     }
-    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh); }
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh);
+      var nh = hh ? hh.i : -1; if (nh !== HOV) { HOV = nh; dirty = true; } }
   }, true);
   function endDrag(e) {
     if (temp && (temp.type === "brush" || temp.type === "highlighter")) { if (temp.pts.length > 1) finT(); else { temp = null; lockChart(false); } magEnd(); lastQ = null; return; }
@@ -3407,7 +3409,7 @@
     fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     try { localStorage.removeItem("qlc-favpos"); localStorage.removeItem("qlc-ftbpos"); } catch (e) {}
     floatBar(fb, root, "qlc-favpos2", ".qlc-grip", 0.5, 0.12);
-    box.addEventListener("pointerleave", function () { if (mq) { mq = null; dirty = true; } });
+    box.addEventListener("pointerleave", function () { if (mq) { mq = null; dirty = true; } if (HOV !== -1) { HOV = -1; dirty = true; } });
   })();
   root.querySelectorAll("[data-gb]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var g = b.getAttribute("data-gb"), tl = grpTool(g); if (g === "cursor") { setTool(tl); } else setTool(tool === tl ? "cursor" : tl); }); });
   root.querySelectorAll("[data-tool1]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var tl = b.getAttribute("data-tool1"); setTool(tool === tl ? "cursor" : tl); }); });
