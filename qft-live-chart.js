@@ -1084,8 +1084,8 @@
   function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
   function sqHandle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.fillRect(x - 4.5, y - 4.5, 9, 9); cx.strokeRect(x - 4.5, y - 4.5, 9, 9); }
   function nfmt(v, dp) { return (+v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
-  function tagBox(lines, cxm, y, bg, up) { cx.font = "400 11px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 10; var h = lines.length * 13 + 5, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
-    cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 9 + k * 13); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+  function tagBox(lines, cxm, y, bg, up) { cx.font = "400 10px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 10; var h = lines.length * 12 + 5, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
+    cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 8.5 + k * 12); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
   function posStats(d) { var lg = d.type === "long", risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), tick = Math.pow(10, -DP()), ac = d.ac || 1000, rk = d.rk === undefined ? 1 : d.rk, ls = d.ls || 1,
       qty = risk ? (ac * rk / 100) / (risk * ls) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls;
     return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls }; }
@@ -1102,10 +1102,10 @@
     if (raw.length && raw[raw.length - 1].time >= d.t1) { var xl = t2x(raw[raw.length - 1].time); if (xl !== null) { var xr = Math.min(Math.max(xl, lx), lx + w), lim = Math.max(Math.min(S.last, Math.max(d.tp, d.sl)), Math.min(d.tp, d.sl)), yl = p2y(lim), good = d.type === "long" ? lim >= d.p1 : lim <= d.p1;
       if (yl !== null && xr > lx) { cx.fillStyle = good ? "rgba(8,153,129,.30)" : "rgba(242,54,69,.30)"; cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
     cx.strokeStyle = "rgba(120,123,134,.55)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
-    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls;
+    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on) return; /* stats labels only while the position is selected (clean chart otherwise) */ cx.save();
     tagBox(["Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, tUp ? yt : yt, "#089981", tUp ? 1 : -1);
     tagBox(["Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, "#f23645", tUp ? -1 : 1);
-    tagBox(["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 6 : ye + 6, S.pnl >= 0 ? "#089981" : "#f23645", tUp ? 1 : -1);
+    tagBox(["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? "#089981" : "#f23645", tUp ? 1 : -1); cx.restore();
     if (on) { sqHandle(lx, yt); sqHandle(lx, ys); handle(lx, ye); sqHandle(lx + w, ye); }
   }
   function paint(d, on) {
