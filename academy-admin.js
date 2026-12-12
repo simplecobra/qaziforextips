@@ -73,7 +73,10 @@
       busy(false);
       if (r.error) return toast(QA.err(r.error));
       D = r.data;
-      if (!BATCH) { var bs = (D.batches || []).filter(Boolean).sort(function (a, b) { return b - a; }); if (bs.length) { BATCH = bs[0]; return load(); } }
+      if (!BATCH) { var bs = (D.batches || []).filter(Boolean).sort(function (a, b) { return b - a; });
+        /* open on the batch that is running now (batch 66 = December 2026, one batch per month), not the newest code */
+        var pk = new Date(Date.now() + 5 * 3600000), run = 66 + (pk.getUTCFullYear() - 2026) * 12 + (pk.getUTCMonth() - 11);
+        if (bs.length) { BATCH = bs.indexOf(run) >= 0 ? run : bs.filter(function (x) { return x <= run; })[0] || bs[bs.length - 1]; return load(); } }
       render();
     });
   }
