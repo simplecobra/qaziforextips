@@ -111,7 +111,7 @@
   /* timeframe bar like TradingView: every timeframe the user picks joins the bar (saved); the star in "More" adds or removes it */
   try { var qq = JSON.parse(store("qlc-qtf") || "null"); if (Array.isArray(qq) && qq.length) QUICK = qq.filter(function (x) { return typeof x === "string"; }).slice(0, 12); } catch (e) {}
   function quickHTML() { return QUICK.map(findTf).filter(Boolean).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join(""); }
-  function tfStar(id) { return '<span class="qlc-tst' + (QUICK.indexOf(id) >= 0 ? " on" : "") + '" data-tfstar="' + id + '" role="button" aria-label="Show on the toolbar" title="Show on the toolbar">★</span>'; }
+  function tfStar(id) { return '<span class="qlc-tst' + (QUICK.indexOf(id) >= 0 ? " on" : "") + '" data-tfstar="' + id + '" role="button" aria-label="Show on the toolbar" title="On the toolbar (click again to remove)">★</span>'; }
   var ind = { ema20: true, ema50: true, ema200: false, vol: true, rsi: false, bb: false, vwap: false, macd: false, pdhl: false };
   try { var si = JSON.parse(store("qlc-ind") || "null"); if (si) for (var k in ind) if (k in si) ind[k] = !!si[k]; } catch (e) {}
   /* per-indicator settings (like TradingView's indicator Inputs / Style tabs) */
@@ -1304,7 +1304,12 @@
   root.addEventListener("click", function (e) {
     var st = e.target.closest && e.target.closest("[data-tfstar]"); if (st && root.contains(st)) { e.stopPropagation(); e.preventDefault(); var id = st.getAttribute("data-tfstar"); quickAdd(id, QUICK.indexOf(id) < 0); return; }
     var b = e.target.closest && e.target.closest("[data-tf]"); if (!b || !root.contains(b)) return;
-    var nt = findTf(b.getAttribute("data-tf")); if (!nt) return; tf = nt; store("qlc-tf", tf[0]); if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); tfMenu(false); load(); }, true);
+    var nt = findTf(b.getAttribute("data-tf")); if (!nt) return;
+    if (tfm.contains(b) && QUICK.indexOf(nt[0]) >= 0 && QUICK.length > 1) { /* box in the menu works as a toggle: second click takes it off the toolbar */
+      e.stopPropagation(); quickAdd(nt[0], false);
+      if (nt[0] === tf[0]) { var rest = QUICK.map(findTf).filter(Boolean).sort(function (x, y) { return Math.abs(x[1] - nt[1]) - Math.abs(y[1] - nt[1]); }); if (rest[0]) { tf = rest[0]; store("qlc-tf", tf[0]); tfMenu(false); load(); } }
+      return; }
+    tf = nt; store("qlc-tf", tf[0]); if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); tfMenu(false); load(); }, true);
   /* symbol picker: gold + every Binance crypto/USDT pair (list file is ~4 KB, loaded once) */
   var symb = $(".qlc-symb"), pm = $(".qlc-pm"), q = $(".qlc-q"), list = $(".qlc-list");
   function fmtVolRank(i) { return "#" + i; }
@@ -2875,7 +2880,8 @@
       '<div class="qlc-ctfadd"><input type="number" min="1" max="999" value="7" aria-label="Interval number"><select aria-label="Interval unit"><option value="m">minutes</option><option value="h">hours</option><option value="d">days</option></select><button type="button" data-ctfadd>+ Add</button></div>'; }
   if (ctfBox) { ctfRender();
     ctfBox.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); if (!b) return;
-      if (b.hasAttribute("data-tfc")) { tf = findTf(b.getAttribute("data-tfc")); store("qlc-tf", tf[0]); if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); tfMenu(false); load(); ctfRender(); }
+      if (b.hasAttribute("data-tfc")) { var cid = b.getAttribute("data-tfc"); if (QUICK.indexOf(cid) >= 0 && QUICK.length > 1) { quickAdd(cid, false); if (cid === tf[0]) { tf = findTf(QUICK[0]) || tf; store("qlc-tf", tf[0]); tfMenu(false); load(); } ctfRender(); return; }
+        tf = findTf(cid); store("qlc-tf", tf[0]); quickAdd(tf[0], true); tfMenu(false); load(); ctfRender(); }
       else if (b.hasAttribute("data-ctfrm")) { var id = b.getAttribute("data-ctfrm"); CTF = CTF.filter(function (c) { return c.n + c.u !== id; }); store("qlc-ctf", JSON.stringify(CTF)); var j = TFS.findIndex(function (x) { return x[0] === id; }); if (j >= 0) TFS.splice(j, 1); if (tf[0] === id) { tf = findTf("15m"); store("qlc-tf", "15m"); load(); } ctfRender(); }
       else if (b.hasAttribute("data-ctfadd")) { var n = Math.round(+ctfBox.querySelector("input").value), u = ctfBox.querySelector("select").value; if (!(n >= 1 && n <= 999)) return; var id2 = n + u, have = findTf(id2) || TFS.filter(function (x) { return x[1] === n * (u === "m" ? 60 : u === "h" ? 3600 : 86400) && !x[4]; })[0];
         if (have) { tf = have; } else { var x = ctfMake(n, u); if (!x) { toastMsg("This interval cannot be built from the free data feed. Try another number."); return; } TFS.push(x); CTF.push({ n: n, u: u }); store("qlc-ctf", JSON.stringify(CTF)); tf = x; }
