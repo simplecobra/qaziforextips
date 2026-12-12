@@ -35,9 +35,30 @@
   function gateCard(title, text, btn) {
     shell('<div class="ad-gate"><img src="/logo.png" alt="Qazi Forex Tips" width="72" height="72"><p class="ad-kicker">QFT Academy</p><h1>' + title + "</h1><p>" + text + "</p>" + (btn || "") + "</div>");
   }
+  /* sign in right here, no detour through the student portal */
+  function loginGate() {
+    gateCard("Teacher Panel", "Sign in with your teacher email to see students, marks, schedules and reports.",
+      '<button class="ad-btn lg ad-g" type="button" id="adG"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.4a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>Continue with Google</button>' +
+      '<p class="ad-or"><span>or with email</span></p>' +
+      '<form id="adLogin" class="ad-lf"><label>Email<input class="ad-in" id="adEm" type="email" autocomplete="username" required></label>' +
+      '<label>Password<input class="ad-in" id="adPw" type="password" autocomplete="current-password" required></label>' +
+      '<button class="ad-btn pri lg" type="submit" id="adSub">Sign in</button><p class="ad-err" id="adErr" role="alert" hidden></p>' +
+      '<p class="ad-help">Use the same email the owner added as a teacher. Forgot the password? <a href="academy.html#join">Reset it here</a>.</p></form>');
+    $("adG").onclick = function () {
+      try { localStorage.setItem("qa-next", JSON.stringify({ u: "/academy-admin.html", t: Date.now() })); } catch (e) {}
+      sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "https://qaziforextips.com/academy-dashboard.html" } }).then(function (r) { if (r.error) showErr(QA.err ? QA.err(r.error) : r.error.message); });
+    };
+    function showErr(t) { var e = $("adErr"); e.hidden = false; e.textContent = t; }
+    $("adLogin").onsubmit = function (e) {
+      e.preventDefault(); var b = $("adSub"); b.disabled = true; $("adErr").hidden = true;
+      sb.auth.signInWithPassword({ email: $("adEm").value.trim(), password: $("adPw").value }).then(function (r) {
+        b.disabled = false; if (r.error) return showErr(QA.err ? QA.err(r.error) : r.error.message); gate();
+      });
+    };
+  }
   function gate() {
     sb.auth.getSession().then(function (s) {
-      if (!s.data || !s.data.session) return gateCard("Teacher Panel", "Sign in with your teacher account to see students, marks, schedules and reports.", '<a class="ad-btn pri lg" href="academy.html?next=/academy-admin.html">Sign in</a>');
+      if (!s.data || !s.data.session) return loginGate();
       EMAIL = (s.data.session.user && s.data.session.user.email) || "";
       sb.rpc("lq_my_role").then(function (r) {
         ROLE = r.data || null;
