@@ -817,7 +817,8 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   if (!/^\/[A-Za-z0-9._~\-\/?=&%]*$/.test(NX) || NX.indexOf("//") === 0) NX = ""; try { if (NX) localStorage.setItem("qa-next", JSON.stringify({ u: NX, t: Date.now() })); } catch (e) {}
   var IN = false;
   function welcome(){ if (IN) $("authCard").innerHTML = "<h2>" + T("Welcome back", "خوش آمدید") + '</h2><p class="ac-muted">' + T("You are logged in.", "آپ لاگ ان ہیں۔") + '</p><a class="btn gold full" href="' + DASH + '">' + T("Open today's chart", "آج کا چارٹ کھولیں") + "</a>"; }
-  sb.auth.getSession().then(function(r){ if (r.data && r.data.session) { IN = true; if (NX) { try { localStorage.removeItem("qa-next"); } catch (e) {} location.href = NX; return; } welcome(); } });
+  sb.auth.getSession().then(function(r){ if (r.data && r.data.session) { IN = true; if (NX) { try { localStorage.removeItem("qa-next"); } catch (e) {} location.href = NX; return; } welcome(); }
+    else if (NX || location.hash === "#join") { var lb = document.querySelector('.ac-tabs button[data-t="in"]'); if (lb && NX) lb.click(); var j = $("join"); if (j) setTimeout(function(){ j.scrollIntoView({ behavior: "smooth", block: "start" }); }, 150); } });
   var tabs = document.querySelectorAll(".ac-tabs button");
   tabs.forEach(function(b){ b.addEventListener("click", function(){
     tabs.forEach(function(x){ x.setAttribute("aria-selected", x === b); });
@@ -836,13 +837,16 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
     .then(function(r){ busy(f, false);
       if (r.error) return msg(QA.err(r.error));
       if (r.data && r.data.session) { location.href = NX || DASH; return; }
+      if (r.data && r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) return msg(T("This email already has an account. Use Log in (or Continue with Google if you made it with Google).", "اس ای میل سے اکاؤنٹ پہلے سے بنا ہوا ہے۔ لاگ ان کریں (اگر گوگل سے بنایا تھا تو گوگل سے جاری رکھیں دبائیں)۔"));
       msg(T("Almost done! We sent a confirmation link to your email. Open it to start (check Spam too).", "بس تھوڑا سا رہ گیا! آپ کی ای میل پر کنفرمیشن لنک بھیجا ہے، اسے کھول کر شروع کریں (سپیم فولڈر بھی دیکھیں)۔"), true); });
   });
   $("fIn").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
     var em = $("inEmail").value.trim(); if (em.indexOf("@") < 0) em = em.replace(/\s/g, "").toLowerCase() + "@pam.qaziforextips.com";
     sb.auth.signInWithPassword({ email: em, password: $("inPass").value })
-    .then(function(r){ busy(f, false); if (r.error) return msg(QA.err(r.error)); location.href = NX || DASH; });
+    .then(function(r){ busy(f, false);
+      if (r.error) return msg(/invalid login/i.test(r.error.message || "") ? T("Email or password is wrong. If you made your account with Google, press Continue with Google instead.", "ای میل یا پاس ورڈ غلط ہے۔ اگر اکاؤنٹ گوگل سے بنایا تھا تو اوپر گوگل سے جاری رکھیں دبائیں۔") : QA.err(r.error));
+      location.href = NX || DASH; });
   });
   $("forgot").addEventListener("click", function(){
     var em = $("inEmail").value.trim(); if (!em) { msg(T("Type your email above first, then press Forgot password.", "پہلے اوپر اپنی ای میل لکھیں، پھر پاس ورڈ بھول گئے دبائیں۔")); return; }
