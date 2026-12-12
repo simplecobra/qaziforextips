@@ -425,7 +425,17 @@
       "#qlc :is(.qlc-favb,.qlc-fly,.qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-top,.qlc-act,.qlc-lpop,.qlc-tfm,.qlc-dlg,.qlc-wl,.qlc-bbar,.qlc-ileg,.qlc-legend) svg{stroke-width:1.1!important}#qlc .qlc-tools svg{stroke-width:1!important}#qlc .qlc-fly button:hover,#qlc .qlc-fly button.on,#qlc .qlc-ftp button:hover,#qlc .qlc-ftp button.on,#qlc .qlc-lpop button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important}#qlc .qlc-fly,#qlc .qlc-ftp,#qlc .qlc-lpop{box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.14)!important}#qlc .qlc-favb{padding:2px!important;gap:0!important;box-shadow:0 1px 3px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.08)!important;border-color:color-mix(in srgb,var(--ink) 12%,transparent)!important}#qlc .qlc-favb button{width:32px!important;height:32px!important}#qlc .qlc-favb svg{width:20px!important;height:20px!important}#qlc .qlc-favb button.on{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--ink)!important}" +
       "#qlc .qlc-tools{overflow-x:hidden!important;scrollbar-width:none}#qlc .qlc-tools::-webkit-scrollbar{display:none}#qlc .qlc-tools>button,#qlc .qlc-tools .qlc-gb{width:34px!important;height:34px!important}#qlc .qlc-tools>button svg,#qlc .qlc-tools .qlc-gb svg{width:22px!important;height:22px!important}#qlc .qlc-tools .qlc-tfill{flex:1 1 auto;min-height:8px}#qlc .qlc-favtog.on{background:var(--ink)!important;color:var(--surface)!important;border-radius:6px}#qlc .qlc-favtog svg{width:20px!important;height:20px!important}#qlc .qlc-favtog.on svg path{fill:currentColor}" +
       "#qlc .qlc-tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}#qlc .qlc-tpls button{display:grid;gap:5px;justify-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:400 12px/1.2 var(--f-body);cursor:pointer;text-align:center}#qlc .qlc-tpls button:hover{border-color:var(--muted)}#qlc .qlc-tpls button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#qlc .qlc-tpls svg{width:100%;max-width:96px;height:auto;display:block}@media(max-width:600px){#qlc .qlc-tpls{grid-template-columns:repeat(2,1fr)}}" +
-      "#qlc .qlc-cm{min-width:300px!important;padding:6px 0!important}#qlc .qlc-cset{width:min(680px,100%);height:min(88vh,560px)}#qlc .qlc-ebox{height:min(86vh,520px)}" +
+      "#qlc .qlc-cm{min-width:300px!important;padding:6px 0!important}#qlc .qlc-cset{width:min(680px,100%);height:min(88vh,560px)}#qlc .qlc-ebox{height:min(86vh,560px);grid-template-rows:auto auto 1fr auto}" +
+      "#qlc .qlc-edlg .qlc-ebox{width:min(480px,100%)}#qlc .qlc-edlg .qlc-row{display:grid;grid-template-columns:150px 1fr;justify-content:start;gap:12px;padding:7px 0}#qlc .qlc-edlg .qlc-row>label,#qlc .qlc-edlg .qlc-row>span:first-child{white-space:nowrap}#qlc .qlc-edlg .qlc-row .c2{justify-content:flex-start;flex-wrap:wrap}#qlc .qlc-edlg .qlc-crow .c2 input{width:110px}" +
+      "#qlc .qlc-dlg input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}#qlc .qlc-dlg select,#qlc .qlc-dlg input[type=number],#qlc .qlc-dlg input[type=text]{height:34px;border-radius:6px}#qlc .qlc-dlg input[type=color]{width:34px;height:34px;border-radius:6px;padding:3px;flex:none;border:1px solid var(--line);background:var(--bg);cursor:pointer}#qlc .qlc-dlg input[type=color]::-webkit-color-swatch-wrapper{padding:0}#qlc .qlc-dlg input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}#qlc .qlc-dlg input[type=color]::-moz-color-swatch{border:0;border-radius:4px}#qlc .qlc-dlg label input[type=checkbox]{flex:none}#qlc .qlc-dlg .qlc-dft .ok{background:var(--ink);border-color:var(--ink);color:var(--surface)}" +
+      ".qlc-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:8px 0 12px}.qlc-fl{display:flex;align-items:center;gap:8px;min-width:0}.qlc-fl input[type=number]{flex:1;min-width:0;width:auto!important;max-width:none!important;font:400 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 8px}.qlc-fl input[type=color]{flex:none}.qlc-fl.off input[type=number],.qlc-fl.off input[type=color]{opacity:.45}" +
+      ".qlc-tg{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font-size:14px}.qlc-tg.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}" +
+      ".qlc-dtt{display:flex;align-items:center;gap:6px;min-width:0}.qlc-dtt input{font:500 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:260px}#qlc .qlc-dhd .qlc-ren{width:26px;height:26px;padding:3px;border-radius:6px;opacity:.75}#qlc .qlc-dhd .qlc-ren:hover{opacity:1;background:rgba(120,123,134,.14)}.qlc-ren svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.2}" +
+      ".qlc-tplw{position:relative;display:inline-flex}.qlc-tplw>button{display:inline-flex;align-items:center;gap:4px}.qlc-tplw>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}.qlc-tplm{position:absolute;left:0;bottom:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px 0;z-index:3}.qlc-tplm[hidden]{display:none}#qlc .qlc-tplm button{border:0;border-radius:0;text-align:left;padding:8px 14px;font-size:13px;background:none}#qlc .qlc-tplm button:hover{background:rgba(120,123,134,.12)}" +
+      ".qlc-vrow{display:grid;grid-template-columns:104px 62px 1fr 62px;align-items:center;gap:12px;padding:7px 0;font-size:13px}.qlc-vrow label{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}.qlc-vrow input[type=number]{width:100%;font:400 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;height:34px;box-sizing:border-box}.qlc-vrow.off input[type=number],.qlc-vrow.off .qlc-dual{opacity:.4}" +
+      ".qlc-dual{position:relative;height:20px;--a:0%;--b:100%}.qlc-dual:before{content:'';position:absolute;left:0;right:0;top:9px;height:2px;border-radius:1px;background:var(--line)}.qlc-dual:after{content:'';position:absolute;left:var(--a);right:calc(100% - var(--b));top:8px;height:4px;border-radius:2px;background:var(--ink)}" +
+      ".qlc-dual input{position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;z-index:1}.qlc-dual input::-webkit-slider-runnable-track{background:none;height:20px}.qlc-dual input::-moz-range-track{background:none}" +
+      ".qlc-dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);cursor:pointer}.qlc-dual input::-moz-range-thumb{pointer-events:auto;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--ink);cursor:pointer}" +
       ".qlc-dlg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}.qlc-dlg[hidden]{display:none}" +
       ".qlc-dbox{width:min(620px,100%);max-height:min(88vh,640px);display:grid;grid-template-rows:auto 1fr auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}" +
       ".qlc-dhd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font:600 17px/1 var(--f-body)}.qlc-dhd button{border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;line-height:1}" +
@@ -1056,6 +1066,55 @@
   function paneH() { var s = chart.paneSize(0); return s ? s.height : box.clientHeight; }
   function paneW() { var s = chart.paneSize(0); return s ? s.width : box.clientWidth; }
   var FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+  /* Fibonacci levels like TradingView: 24 levels, each one with on/off, value and colour */
+  var FIBD = [[0, "#787b86", 1], [0.236, "#f23645", 1], [0.382, "#ff9800", 1], [0.5, "#4caf50", 1], [0.618, "#089981", 1], [0.786, "#00bcd4", 1], [1, "#787b86", 1], [1.618, "#2962ff", 1], [2.618, "#f23645", 1], [3.618, "#9c27b0", 1], [4.236, "#e91e63", 1], [1.272, "#ff9800", 0],
+    [1.414, "#f23645", 0], [2.272, "#ff9800", 0], [2.414, "#4caf50", 0], [2, "#089981", 0], [3, "#00bcd4", 0], [3.272, "#787b86", 0], [3.414, "#2962ff", 0], [4, "#f23645", 0], [4.272, "#9c27b0", 0], [4.414, "#e91e63", 0], [4.618, "#ff9800", 0], [4.764, "#089981", 0]];
+  var FIBT = { fib: 1, fibext: 1, fibchannel: 1 };
+  function fibLv(d) { return d.lv && d.lv.length ? d.lv : FIBD; }
+  function fibOn(d) { return fibLv(d).filter(function (l) { return l[2] && isFinite(l[0]); }).slice().sort(function (u, v) { return u[0] - v[0]; }); }
+  function dashOf(st) { return st === 1 ? [6, 4] : st === 2 ? [2, 3] : []; }
+  function fibP(d, a, b, f) { if (d.rev) { var t = a; a = b; b = t; } if (d.log && a > 0 && b > 0) return Math.exp(Math.log(b) + (Math.log(a) - Math.log(b)) * f); return b + (a - b) * f; }
+  function fibTxt(d, f, p) { var a = d.lvl === false ? "" : d.pct ? +(f * 100).toFixed(2) + "%" : String(f), b = d.pr === false ? "" : (a ? "(" + fmt(p) + ")" : fmt(p)); return a + b; }
+  /* levels between lx..rx (or extended), background between levels, labels left/right and top/middle/bottom; PF(level) = price */
+  function fibDraw(d, lx, rx, PF, col) {
+    var pw = paneW(), L = fibOn(d), e = d.ext || 0, LX = e === 1 || e === 3 ? 0 : lx, RX = e === 2 || e === 3 ? pw : rx, Y = L.map(function (l) { return p2y(PF(l[0])); }), C = function (l) { return d.one ? col : l[1]; };
+    if (d.bg !== false) for (var i = 0; i < L.length - 1; i++) if (Y[i] !== null && Y[i + 1] !== null) { cx.fillStyle = hexA(C(L[i + 1]), d.fo === undefined ? 0.12 : d.fo); cx.fillRect(LX, Math.min(Y[i], Y[i + 1]), RX - LX, Math.abs(Y[i + 1] - Y[i])); }
+    cx.lineWidth = d.w || 1; cx.setLineDash(dashOf(d.st));
+    L.forEach(function (l, j) { var y = Y[j]; if (y === null) return; cx.strokeStyle = C(l); cx.beginPath(); cx.moveTo(LX, y); cx.lineTo(RX, y); cx.stroke(); });
+    cx.setLineDash([]); cx.font = (d.tb ? "700 " : "400 ") + (d.fs || 12) + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif";
+    var T = L.map(function (l) { return fibTxt(d, l[0], PF(l[0])); }), mw = 0; T.forEach(function (t) { mw = Math.max(mw, cx.measureText(t).width); });
+    var vp = d.lvp || "m", tx, ta; if (d.lh === "r") { if (RX + 6 + mw > pw) { tx = Math.min(RX, pw) - 4; ta = "right"; } else { tx = RX + 4; ta = "left"; } } else { if (LX - 6 - mw < 0) { tx = Math.max(LX, 0) + 4; ta = "left"; } else { tx = LX - 4; ta = "right"; } }
+    cx.textAlign = ta; cx.textBaseline = vp === "t" ? "bottom" : vp === "b" ? "top" : "middle";
+    L.forEach(function (l, j) { var y = Y[j]; if (y === null || !T[j]) return; cx.fillStyle = C(l); cx.fillText(T[j], tx, vp === "t" ? y - 2 : vp === "b" ? y + 2 : y); });
+    cx.textAlign = "left"; cx.textBaseline = "alphabetic";
+  }
+  function fibTrend(d, S) { if (d.tl === false || !S.length) return; cx.save(); cx.strokeStyle = d.tlc || "#787b86"; cx.lineWidth = 1; cx.setLineDash(dashOf(d.tls === undefined ? 1 : d.tls)); cx.beginPath(); cx.moveTo(S[0].x, S[0].y); for (var i = 1; i < S.length; i++) cx.lineTo(S[i].x, S[i].y); cx.stroke(); cx.restore(); }
+  function arrowHead(xa, ya, xb, yb, w) { var an = Math.atan2(yb - ya, xb - xa), k = 7 + w * 2; cx.save(); cx.setLineDash([]); cx.beginPath(); cx.moveTo(xb - k * Math.cos(an - 0.45), yb - k * Math.sin(an - 0.45)); cx.lineTo(xb, yb); cx.lineTo(xb - k * Math.cos(an + 0.45), yb - k * Math.sin(an + 0.45)); cx.stroke(); cx.restore(); }
+  function durTxt(sec) { var dd = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.round(sec % 3600 / 60); return ((dd ? dd + "d " : "") + (hh ? hh + "h " : "") + (mm || (!dd && !hh) ? mm + "m" : "")).trim(); }
+  /* trend line extras like TradingView: arrows, middle point, price labels, stats */
+  function lineDeco(d, x1, y1, x2, y2, col, on) {
+    if (d.la) arrowHead(x2, y2, x1, y1, d.w || 1.5); if (d.ra) arrowHead(x1, y1, x2, y2, d.w || 1.5);
+    if (d.mp) { cx.save(); cx.setLineDash([]); cx.fillStyle = P.bg; cx.strokeStyle = col; cx.lineWidth = 1.5; cx.beginPath(); cx.arc((x1 + x2) / 2, (y1 + y2) / 2, 3.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); }
+    if (d.pl) { var fg = lum(col) > 0.55 ? "#131722" : "#ffffff"; lbl(fmt(d.p1), x1 + 6, y1 + (y1 <= y2 ? -14 : 14), col, fg); lbl(fmt(d.p2), x2 + 6, y2 + (y2 < y1 ? -14 : 14), col, fg); }
+    if (d.stt && (d.sa || on || drawings[HOV] === d)) { var dp = d.p2 - d.p1, bars = Math.round(Math.abs(t2l(d.t2) - t2l(d.t1))), pc = d.p1 ? dp / d.p1 * 100 : 0, ang = Math.round(Math.atan2(y1 - y2, Math.abs(x2 - x1) || 1e-9) * 180 / Math.PI), sg = dp >= 0 ? "+" : "",
+        L = d.stt === 1 ? [sg + nfmt(dp, DP()) + " (" + pc.toFixed(2) + "%), " + bars + " bars"] : [sg + nfmt(dp, DP()) + " (" + pc.toFixed(2) + "%) " + nfmt(Math.round(Math.abs(dp) * Math.pow(10, DP())), 0) + " ticks", bars + " bars, " + durTxt(Math.abs(d.t2 - d.t1)), ang + "°"];
+      cx.save(); tagBox(L, x2, y2 + (y2 <= y1 ? -6 : 6), "rgba(67,70,81,.92)", y2 <= y1 ? 1 : -1); cx.restore(); }
+  }
+  /* visibility on timeframes like TradingView: on/off per unit plus a from-to range */
+  var VISR = [["sec", "Seconds", 1, 59], ["min", "Minutes", 1, 59], ["hr", "Hours", 1, 24], ["day", "Days", 1, 366], ["wk", "Weeks", 1, 52], ["mon", "Months", 1, 12]];
+  function tfVal() { var q = tf[1], b = tfB(); return b === "sec" ? q : b === "min" ? q / 60 : b === "hr" ? q / 3600 : b === "day" ? q / 86400 : b === "wk" ? q / 604800 : Math.max(1, Math.round(q / 2629800)); }
+  function visOK(o) { var b = tfB(); if (o.vis && o.vis[b] === false) return false; var r = o.vr && o.vr[b]; if (!r) return true; var v = tfVal(); return v >= r[0] && v <= r[1]; }
+  function vPct(V, x) { return ((x - V[2]) / (V[3] - V[2]) * 100) + "%"; }
+  function visHTML(o, A) { return VISR.map(function (V) { var on = !o.vis || o.vis[V[0]] !== false, r = (o.vr && o.vr[V[0]]) || [V[2], V[3]], mm = ' min="' + V[2] + '" max="' + V[3] + '" step="1" ';
+    return '<div class="qlc-vrow' + (on ? "" : " off") + '"><label><input type="checkbox" data-' + A + 'vis="' + V[0] + '"' + (on ? " checked" : "") + "> " + V[1] + '</label><input type="number"' + mm + 'data-' + A + 'vr="' + V[0] + '.0" value="' + r[0] + '" aria-label="' + V[1] + ' from">' +
+      '<span class="qlc-dual" style="--a:' + vPct(V, r[0]) + ";--b:" + vPct(V, r[1]) + '"><input type="range"' + mm + 'data-' + A + 'vr="' + V[0] + '.0" value="' + r[0] + '" aria-label="' + V[1] + ' from"><input type="range"' + mm + 'data-' + A + 'vr="' + V[0] + '.1" value="' + r[1] + '" aria-label="' + V[1] + ' to"></span>' +
+      '<input type="number"' + mm + 'data-' + A + 'vr="' + V[0] + '.1" value="' + r[1] + '" aria-label="' + V[1] + ' to"></div>'; }).join(""); }
+  function visSet(o, el, A) {
+    if (el.hasAttribute("data-" + A + "vis")) { o.vis = o.vis || {}; o.vis[el.getAttribute("data-" + A + "vis")] = el.checked; var rw = el.closest(".qlc-vrow"); if (rw) rw.classList.toggle("off", !el.checked); return true; }
+    var a = el.getAttribute("data-" + A + "vr"); if (!a) return false; var k = a.split(".")[0], j = +a.split(".")[1], V = VISR.filter(function (x) { return x[0] === k; })[0], v = Math.round(+el.value); if (!V || el.value === "" || isNaN(v)) return true;
+    o.vr = o.vr || {}; var r = (o.vr[k] || [V[2], V[3]]).slice(); r[j] = Math.max(V[2], Math.min(V[3], v)); if (r[0] > r[1]) { if (j) r[0] = r[1]; else r[1] = r[0]; } o.vr[k] = r;
+    var row = el.closest(".qlc-vrow"); if (row) { row.querySelectorAll("[data-" + A + "vr]").forEach(function (x) { if (x !== el) x.value = r[+x.getAttribute("data-" + A + "vr").split(".")[1]]; }); var du = row.querySelector(".qlc-dual"); if (du) { du.style.setProperty("--a", vPct(V, r[0])); du.style.setProperty("--b", vPct(V, r[1])); } }
+    return true; }
 
   function render() {
     var dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
@@ -1063,7 +1122,7 @@
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
-    stCloud(); stShapes(); anPaint(pw); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && (!d.vis || d.vis[tb0] !== false)) { paint(d, i === sel);
+    stCloud(); stShapes(); anPaint(pw); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && visOK(d)) { paint(d, i === sel);
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
@@ -1076,12 +1135,14 @@
   function fillA(col, a) { return hexA(CURF || col, CURFO === undefined ? a : CURFO); }
   /* text written on a line / inside a rectangle; it moves and tilts with the drawing */
   function dLabel(d, x1, y1, x2, y2, col) {
-    if (!d.text) return; var lines = String(d.text).split(/\n/), fs = d.fs || 14, lh = Math.round(fs * 1.35);
-    cx.save(); cx.setLineDash([]); cx.font = "600 " + fs + "px 'Source Sans 3','Segoe UI','Noto Nastaliq Urdu',Arial,sans-serif"; cx.fillStyle = d.tc || col; cx.textAlign = "center";
-    if (d.type === "rect") { var cxm = (x1 + x2) / 2, cym = (y1 + y2) / 2 - (lines.length - 1) * lh / 2; cx.textBaseline = "middle"; lines.forEach(function (t, i) { cx.fillText(t, cxm, cym + i * lh); }); cx.restore(); return; }
-    var a = Math.atan2(y2 - y1, x2 - x1); if (a > Math.PI / 2) a -= Math.PI; else if (a < -Math.PI / 2) a += Math.PI;
-    cx.translate((x1 + x2) / 2, (y1 + y2) / 2); cx.rotate(a); cx.textBaseline = "bottom";
-    lines.forEach(function (t, i) { cx.fillText(t, 0, -6 - (lines.length - 1 - i) * lh); }); cx.restore();
+    if (!d.text) return; var lines = String(d.text).split(/\n/), fs = d.fs || 14, lh = Math.round(fs * 1.35), n = lines.length, th = d.th || "c", tv = d.tv || (d.type === "rect" ? "m" : "t");
+    cx.save(); cx.setLineDash([]); cx.font = (d.ti ? "italic " : "") + (d.tb ? "700 " : "400 ") + fs + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,'Noto Nastaliq Urdu',Arial,sans-serif"; cx.fillStyle = d.tc || col; cx.textAlign = th === "l" ? "left" : th === "r" ? "right" : "center";
+    if (d.type === "rect") { var L = Math.min(x1, x2), Rr = Math.max(x1, x2), T = Math.min(y1, y2), B = Math.max(y1, y2), px = th === "l" ? L + 6 : th === "r" ? Rr - 6 : (L + Rr) / 2, tot = (n - 1) * lh, py = tv === "t" ? T + 6 + fs / 2 : tv === "b" ? B - 6 - fs / 2 - tot : (T + B) / 2 - tot / 2;
+      cx.textBaseline = "middle"; lines.forEach(function (t, i) { cx.fillText(t, px, py + i * lh); }); cx.restore(); return; }
+    var lf = x1 <= x2 ? [x1, y1] : [x2, y2], rt = x1 <= x2 ? [x2, y2] : [x1, y1], u = th === "l" ? 0 : th === "r" ? 1 : 0.5, a = Math.atan2(rt[1] - lf[1], rt[0] - lf[0]);
+    cx.translate(lf[0] + (rt[0] - lf[0]) * u, lf[1] + (rt[1] - lf[1]) * u); cx.rotate(a); var ox = th === "l" ? 6 : th === "r" ? -6 : 0;
+    cx.textBaseline = tv === "t" ? "bottom" : tv === "b" ? "top" : "middle";
+    lines.forEach(function (t, i) { cx.fillText(t, ox, tv === "t" ? -6 - (n - 1 - i) * lh : tv === "b" ? 6 + i * lh : (i - (n - 1) / 2) * lh); }); cx.restore();
   }
   /* Long / Short position, drawn like TradingView: two zones, darker fill for the part price has already covered, stats labels and square handles */
   function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
@@ -1100,16 +1161,16 @@
   function posPaint(d, on, x1, x2) {
     var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl); if (ye === null || yt === null || ys === null) return;
     var lx = Math.min(x1, x2), w = Math.max(Math.abs(x2 - x1), 2), S = posStats(d), dp = DP();
-    cx.setLineDash([]); cx.fillStyle = "rgba(8,153,129,.20)"; cx.fillRect(lx, Math.min(ye, yt), w, Math.abs(yt - ye));
-    cx.fillStyle = "rgba(242,54,69,.20)"; cx.fillRect(lx, Math.min(ye, ys), w, Math.abs(ys - ye));
+    var GC = d.tpc || "#089981", RC = d.slc || "#f23645"; cx.setLineDash([]); cx.fillStyle = hexA(GC, 0.2); cx.fillRect(lx, Math.min(ye, yt), w, Math.abs(yt - ye));
+    cx.fillStyle = hexA(RC, 0.2); cx.fillRect(lx, Math.min(ye, ys), w, Math.abs(ys - ye));
     /* covered part after entry: from the entry candle to the latest candle (or the box end) */
     if (raw.length && raw[raw.length - 1].time >= d.t1) { var xl = t2x(raw[raw.length - 1].time); if (xl !== null) { var xr = Math.min(Math.max(xl, lx), lx + w), lim = Math.max(Math.min(S.last, Math.max(d.tp, d.sl)), Math.min(d.tp, d.sl)), yl = p2y(lim), good = d.type === "long" ? lim >= d.p1 : lim <= d.p1;
-      if (yl !== null && xr > lx) { cx.fillStyle = good ? "rgba(8,153,129,.30)" : "rgba(242,54,69,.30)"; cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
-    cx.strokeStyle = "rgba(120,123,134,.55)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
-    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on && drawings[HOV] !== d) return; /* stats labels only on mouse-over or while selected (clean chart otherwise) */ cx.save();
-    tagBox(["Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, tUp ? yt : yt, "#089981", tUp ? 1 : -1);
-    tagBox(["Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, "#f23645", tUp ? -1 : 1);
-    tagBox(["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? "#089981" : "#f23645", tUp ? 1 : -1); cx.restore();
+      if (yl !== null && xr > lx) { cx.fillStyle = hexA(good ? GC : RC, 0.3); cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
+    cx.strokeStyle = d.color ? d.color : "rgba(120,123,134,.55)"; cx.lineWidth = d.color ? (d.w || 1) : 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
+    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on && !d.as && drawings[HOV] !== d) return; /* stats labels only on mouse-over or while selected (clean chart otherwise) */ cx.save();
+    tagBox([d.cmp ? nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(2) + "%)" : "Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, yt, GC, tUp ? 1 : -1);
+    tagBox([d.cmp ? nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(2) + "%)" : "Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, RC, tUp ? -1 : 1);
+    tagBox(d.cmp ? ["R:R " + S.rr.toFixed(2)] : ["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? GC : RC, tUp ? 1 : -1); cx.restore();
     if (on) { sqHandle(lx, yt); sqHandle(lx, ys); handle(lx, ye); sqHandle(lx + w, ye); }
   }
   function paint(d, on) {
@@ -1121,19 +1182,18 @@
     cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.type === "hline") {
       cx.beginPath(); cx.moveTo(0, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, 0, y1, pw - 90, y1, col); lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, 0, y1, pw - 90, y1, col); if (d.plbl !== false) lbl(fmt(d.p1), pw - 84, y1, col, lum(col) > 0.55 ? "#131722" : "#fff"); if (on) handle(x1, y1); return;
     }
     if (d.type === "hray") {
       cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, x1, y1, pw - 90, y1, col); lbl(fmt(d.p1), pw - 84, y1, col, dark() ? "#1c1405" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, x1, y1, pw - 90, y1, col); if (d.plbl !== false) lbl(fmt(d.p1), pw - 84, y1, col, lum(col) > 0.55 ? "#131722" : "#fff"); if (on) handle(x1, y1); return;
     }
     if (d.type === "vline") {
       cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, paneH()); cx.stroke(); if (on) handle(x1, y1); return;
     }
     if (x2 === null) return;
     if (y2 === null && d.type !== "long" && d.type !== "short") return;
-    if (d.type === "trend") { cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
-    if (d.type === "ray") { var re = rayEnd(x1, y1, x2, y2); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(re[0], re[1]); cx.stroke(); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    if (d.type === "trend" || d.type === "ray") { var ea = d.xl ? rayEnd(x2, y2, x1, y1) : [x1, y1], eb = d.type === "ray" || d.xr ? rayEnd(x1, y1, x2, y2) : [x2, y2]; cx.beginPath(); cx.moveTo(ea[0], ea[1]); cx.lineTo(eb[0], eb[1]); cx.stroke(); lineDeco(d, x1, y1, x2, y2, col, on); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "measure") {
       var upm = d.p2 >= d.p1, cm = upm ? "rgba(41,98,255," : "rgba(242,54,69,", bars = Math.round(Math.abs(t2l(d.t2) - t2l(d.t1))), dpm = d.p2 - d.p1;
       cx.fillStyle = cm + ".16)"; cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
@@ -1141,15 +1201,8 @@
       lbl((dpm >= 0 ? "+" : "") + fmt(dpm) + "  (" + (dpm / d.p1 * 100).toFixed(2) + "%)  " + bars + " bars", Math.min(x1, x2), upm ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14, cm + ".95)", "#fff");
       if (on) { handle(x1, y1); handle(x2, y2); } return;
     }
-    if (d.type === "rect") { cx.fillStyle = fillA(col, 0.14); cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); cx.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
-    if (d.type === "fib") {
-      var lx = Math.min(x1, x2), rx = Math.max(x1, x2), cols = ["#787b86", "#f23645", "#ff9800", "#4caf50", "#089981", "#00bcd4", "#787b86"];
-      FIB.forEach(function (f, i) { var p = d.p2 + (d.p1 - d.p2) * f, y = p2y(p); if (y === null) return; cx.strokeStyle = cols[i]; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(lx, y); cx.lineTo(rx, y); cx.stroke();
-        if (i < FIB.length - 1) { var yn = p2y(d.p2 + (d.p1 - d.p2) * FIB[i + 1]); cx.fillStyle = hexA(cols[i + 1], 0.08); cx.fillRect(lx, Math.min(y, yn), rx - lx, Math.abs(yn - y)); }
-        cx.font = "600 11px 'IBM Plex Mono',monospace"; cx.fillStyle = cols[i]; cx.fillText(f + " (" + fmt(p) + ")", lx + 4, y - 4); });
-      cx.strokeStyle = hexA(col, 0.6); cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.setLineDash([]);
-      if (on) { handle(x1, y1); handle(x2, y2); } return;
-    }
+    if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); cx.strokeRect(rl, rt, rr - rl, rh); if (d.mdl) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
+    if (d.type === "fib") { fibDraw(d, Math.min(x1, x2), Math.max(x1, x2), function (f) { return fibP(d, d.p1, d.p2, f); }, col); fibTrend(d, [{ x: x1, y: y1 }, { x: x2, y: y2 }]); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "long" || d.type === "short") { posPaint(d, on, x1, x2); return; }
 
   }
@@ -1187,7 +1240,7 @@
       if (d.type === "rect") { if (Math.hypot(x - x1, y - y2) < R) return { i: i, part: "c12" }; if (Math.hypot(x - x2, y - y1) < R) return { i: i, part: "c21" };
         var my2 = (y1 + y2) / 2, mx2 = (x1 + x2) / 2; if (Math.hypot(x - x1, y - my2) < R) return { i: i, part: "et1" }; if (Math.hypot(x - x2, y - my2) < R) return { i: i, part: "et2" }; if (Math.hypot(x - mx2, y - y1) < R) return { i: i, part: "ep1" }; if (Math.hypot(x - mx2, y - y2) < R) return { i: i, part: "ep2" };
         if (x >= Math.min(x1, x2) - R && x <= Math.max(x1, x2) + R && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
-      if (d.type === "fib") { if (x >= Math.min(x1, x2) && x <= Math.max(x1, x2) && y >= Math.min(y1, y2) - R && y <= Math.max(y1, y2) + R) return { i: i, part: "body" }; continue; }
+      if (d.type === "fib") { var fe = d.ext || 0, fl = fe === 1 || fe === 3 ? 0 : Math.min(x1, x2), fr = fe === 2 || fe === 3 ? paneW() : Math.max(x1, x2), fy = fibOn(d).map(function (l) { return p2y(fibP(d, d.p1, d.p2, l[0])); }).filter(function (v) { return v !== null; }).concat([y1, y2]); if (x >= fl - R && x <= fr + R && y >= Math.min.apply(null, fy) - R && y <= Math.max.apply(null, fy) + R) return { i: i, part: "body" }; continue; }
       if (segDist(x, y, x1, y1, x2, y2) < R) return { i: i, part: "body" };
     }
     return null;
@@ -1485,8 +1538,10 @@
     var rows = [g, h]; [[1, 0.8], [1, 0.6], [1, 0.4], [1, 0.2], [0, 0.25], [0, 0.45]].forEach(function (m) { rows.push(h.map(function (c) { return mix(c, m[0], m[1]); })); }); return rows; })();
   var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; }
   /* remember the user's last style per tool automatically (colour, width, line style, fill, text) */
-  function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; ["color", "w", "st", "fill", "fo", "tc", "fs"].forEach(function (q) { if (d[q] !== undefined && s[q] !== d[q]) { s[q] = d[q]; ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
-  function applyDef(d) { var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = s[k]; }); return d; }
+  var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp"];
+  function cp(v) { return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v; }
+  function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; SK.forEach(function (q) { if (d[q] !== undefined && JSON.stringify(s[q]) !== JSON.stringify(d[q])) { s[q] = cp(d[q]); ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
+  function applyDef(d) { var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
   var ftp = document.createElement("div"); ftp.className = "qlc-ftp"; ftp.hidden = true; box.appendChild(ftp);
   var toast = document.createElement("div"); toast.className = "qlc-toast"; toast.hidden = true; box.appendChild(toast);
   function toastMsg(t) { toast.textContent = t; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.hidden = true; }, 6000); }
@@ -1497,7 +1552,7 @@
     var show = sel >= 0 && drawings[sel] && !drag && !temp && !hideAll && !sym.tv;
     if (!show) { if (!ftb.hidden) { ftb.hidden = true; ftpClose(); } ftbFor = -2; return; }
     if (ftbFor === sel) return; ftbFor = sel; ftbSnap = false; ftpClose();
-    var d = drawings[sel], c = dcol(d), w = d.w || 1.5, st = d.st || 0, lk = !!d.lock, wl = w <= 1 ? 1 : w <= 1.5 ? 2 : w <= 2.5 ? 3 : 4;
+    var d = drawings[sel], c = dcol(d), w = d.w || (FIBT[d.type] ? 1 : 1.5), st = d.st || 0, lk = !!d.lock, wl = w <= 1 ? 1 : w <= 1.5 ? 2 : w <= 2.5 ? 3 : 4;
     ftb.innerHTML = '<span class="qlc-fgrip" title="Drag">' + '<svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/></g></svg></span>' +
       '<button type="button" data-fp="tpl" title="Templates" aria-label="Templates">' + svg("tpl") + "</button>" +
       bar("pen", c, "Line tool colour", "col") + (FILLT[d.type] ? bar("bucket", d.fill || hexA(c, 0.25), "Background colour", "fill") : "") + (LBLT[d.type] ? '<button type="button" data-fp="txt" class="' + (d.text ? "on" : "") + '" title="Add text" aria-label="Add text"><b style="font:700 16px/1 Georgia,serif">T</b></button>' : "") + (TXTT[d.type] || (LBLT[d.type] && d.text) ? bar("tcol", d.tc || (d.type === "text" || LBLT[d.type] ? c : "#ffffff"), "Text colour", "tc") : "") +
@@ -1515,7 +1570,7 @@
     if (kind === "col" || kind === "fill" || kind === "tc") { var cur = (kind === "col" ? dcol(d) : kind === "fill" ? d.fill : d.tc) || "";
       h = PAL.map(function (r, i) { return '<div class="r' + (i === 1 ? " gap" : "") + '">' + r.map(function (x) { return '<button type="button" class="sw' + (x.toLowerCase() === String(cur).toLowerCase() ? " on" : "") + '" data-pc="' + x + '" style="background:' + x + '" title="' + x + '"></button>'; }).join("") + "</div>"; }).join("") +
         '<div class="cus"><label title="Custom colour">+ <input type="color" data-pcc value="' + (/^#[0-9a-f]{6}$/i.test(cur) ? cur : "#2962ff") + '"></label>' + (kind === "fill" ? '<span>Opacity</span><input type="range" min="0" max="100" data-pop value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '">' : "") + "</div>"; }
-    else if (kind === "w") h = [1, 1.5, 2.5, 3.5].map(function (x, i) { return '<button type="button" class="row' + ((d.w || 1.5) === x ? " on" : "") + '" data-pw="' + x + '">' + lineSvg(0, i + 1) + "<span>" + (i + 1) + "px</span></button>"; }).join("");
+    else if (kind === "w") h = [1, 1.5, 2.5, 3.5].map(function (x, i) { return '<button type="button" class="row' + ((d.w || (FIBT[d.type] ? 1 : 1.5)) === x ? " on" : "") + '" data-pw="' + x + '">' + lineSvg(0, i + 1) + "<span>" + (i + 1) + "px</span></button>"; }).join("");
     else if (kind === "st") h = [[0, "Line"], [1, "Dashed line"], [2, "Dotted line"]].map(function (x) { return '<button type="button" class="row' + ((d.st || 0) === x[0] ? " on" : "") + '" data-ps="' + x[0] + '">' + lineSvg(x[0], 1.5) + "<span>" + x[1] + "</span></button>"; }).join("");
     else if (kind === "tpl") h = '<button type="button" class="row" data-pt="save"><span>Save style as default for ' + (TNAME[d.type] || "this tool") + "</span></button>" + '<button type="button" class="row" data-pt="apply"' + (DSTY[d.type] ? "" : " disabled") + "><span>Apply default style</span></button>" + '<button type="button" class="row" data-pt="reset"' + (DSTY[d.type] ? "" : " disabled") + "><span>Remove saved default</span></button>";
     ftp.innerHTML = h; ftp.className = "qlc-ftp " + (kind === "col" || kind === "fill" || kind === "tc" ? "pal" : "list"); ftp.hidden = false;
@@ -1560,35 +1615,86 @@
     if (fired) { saveDrawings(); ftbFor = -2; } }
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
   var ddlg = document.createElement("div"); ddlg.className = "qlc-dlg qlc-edlg"; ddlg.hidden = true; ddlg.setAttribute("role", "dialog"); ddlg.setAttribute("aria-modal", "true"); root.appendChild(ddlg);
-  var dsI = -1, dsBak = null, dsTab = "style";
-  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = drawings[i] && (drawings[i].type === "long" || drawings[i].type === "short") ? "inp" : "style"; dsRender(); ddlg.hidden = false; }
-  function dsPts(d) { var L = []; if (d.pts) d.pts.forEach(function (v, j) { L.push(["pts." + j, "Point " + (j + 1), v.p]); }); else { if (d.p1 !== undefined) L.push(["p1", d.p2 !== undefined ? "Point 1" : "Price", d.p1]); if (d.p2 !== undefined) L.push(["p2", "Point 2", d.p2]); if (d.tp !== undefined) L.push(["tp", "Take profit", d.tp]); if (d.sl !== undefined) L.push(["sl", "Stop loss", d.sl]); } return L; }
+  var dsI = -1, dsBak = null, dsTab = "style", dsRen = false;
+  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = drawings[i] && (drawings[i].type === "long" || drawings[i].type === "short") ? "inp" : "style"; dsRen = false; dsRender(); ddlg.hidden = false; }
+  function dsPts(d) { var L = []; /* [price key, label, price, time key] */
+    if (d.pts) d.pts.forEach(function (v, j) { L.push(["pts." + j, "#" + (j + 1), v.p, "pts." + j]); });
+    else { var ls = d.type === "long" || d.type === "short";
+      if (d.type === "vline") L.push([null, "#1", null, "t1"]); else if (d.type === "hline") L.push(["p1", "Price", d.p1, null]);
+      else { if (d.p1 !== undefined) L.push(["p1", ls ? "Entry" : "#1", d.p1, d.t1 !== undefined ? "t1" : null]); if (d.p2 !== undefined) L.push(["p2", "#2", d.p2, d.t2 !== undefined ? "t2" : null]); else if (d.t2 !== undefined) L.push([null, ls ? "Box end" : "#2", null, "t2"]); }
+      if (d.tp !== undefined) L.push(["tp", "Take profit", d.tp, null]); if (d.sl !== undefined) L.push(["sl", "Stop loss", d.sl, null]); }
+    return L; }
+  function tv2(k) { var d = drawings[dsI]; if (k.indexOf("pts.") === 0) return d.pts[+k.slice(4)].t; return d[k]; }
+  var STY3 = [[0, "Solid"], [1, "Dashed"], [2, "Dotted"]];
+  function dSw(k, v) { return '<input type="color" data-dk="' + k + '" value="' + (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "#2962ff") + '" aria-label="Colour">'; }
+  function dSel(k, cur, opts, lab) { return '<select data-ds="' + k + '" aria-label="' + (lab || k) + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(cur) === String(o[0]) ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
+  function dChk(k, on, lab) { return '<label><input type="checkbox" data-dc="' + k + '"' + (on ? " checked" : "") + "> " + lab + "</label>"; }
+  function dRow(a, b) { return '<div class="qlc-row">' + (a.charAt(0) === "<" ? a : "<span>" + a + "</span>") + '<span class="c2">' + (b || "") + "</span></div>"; }
+  function dW(d, def) { var cur = String(d.w || def); return '<select data-dn="w" aria-label="Width">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
+  function dStyle(d, c) { var T = d.type, line = dRow(T === "rect" ? "Border" : "Line", dSw("color", c) + dW(d, 1.5) + dSel("st", d.st || 0, STY3, "Line style")),
+      bgr = FILLT[T] ? dRow(dChk("bgf", d.fo !== 0, "Background"), dSw("fill", d.fill || c) + '<input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '" aria-label="Background opacity">') : "";
+    if (FIBT[T]) return dRow(dChk("tl", d.tl !== false, "Trend line"), dSw("tlc", d.tlc || "#787b86") + dSel("tls", d.tls === undefined ? 1 : d.tls, STY3, "Trend line style")) +
+      dRow("Levels line", dW(d, 1) + dSel("st", d.st || 0, STY3, "Levels line style")) +
+      dRow("Extend", dSel("ext", d.ext || 0, T === "fibchannel" ? [[0, "Don't extend"], [2, "Extend right"]] : [[0, "Don't extend"], [1, "Extend left"], [2, "Extend right"], [3, "Extend both"]], "Extend")) +
+      '<div class="qlc-fgrid">' + fibLv(d).map(function (l, j) { return '<div class="qlc-fl' + (l[2] ? "" : " off") + '"><input type="checkbox" data-flo="' + j + '"' + (l[2] ? " checked" : "") + ' aria-label="Show level ' + l[0] + '"><input type="number" step="any" data-flv="' + j + '" value="' + l[0] + '" aria-label="Level value"><input type="color" data-flc="' + j + '" value="' + l[1] + '" aria-label="Level colour"></div>'; }).join("") + "</div>" +
+      dRow(dChk("one", !!d.one, "Use one color"), dSw("color", c)) +
+      (T === "fibchannel" ? "" : dRow(dChk("bg", d.bg !== false, "Background"), '<input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.12 : d.fo) * 100) + '" aria-label="Background opacity">')) +
+      dRow(dChk("rev", !!d.rev, "Reverse")) + (T === "fibchannel" ? "" : dRow(dChk("pr", d.pr !== false, "Prices"))) +
+      dRow(dChk("lvl", d.lvl !== false, "Levels"), dSel("pct", d.pct ? 1 : 0, [[0, "Values"], [1, "Percents"]], "Level format")) +
+      (T === "fibchannel" ? "" : dRow("Labels", dSel("lh", d.lh || "l", [["l", "Left"], ["r", "Right"]], "Labels horizontal") + dSel("lvp", d.lvp || "m", [["t", "Top"], ["m", "Middle"], ["b", "Bottom"]], "Labels vertical")) +
+        dRow("Font size", dSel("fs", d.fs || 12, [10, 11, 12, 14, 16, 20, 24].map(function (z) { return [z, z]; }), "Font size") + '<button type="button" class="qlc-tg' + (d.tb ? " on" : "") + '" data-dtg="tb" aria-label="Bold"><b>B</b></button>')) +
+      (T === "fib" ? dRow(dChk("log", !!d.log, "Fib levels based on log scale")) : "");
+    if (T === "long" || T === "short") return dRow("Lines", dSw("color", d.color || "#787b86") + dW(d, 1)) + dRow("Target color", dSw("tpc", d.tpc || "#089981")) + dRow("Stop color", dSw("slc", d.slc || "#f23645")) +
+      dRow(dChk("cmp", !!d.cmp, "Compact stats mode")) + dRow(dChk("as", !!d.as, "Always show stats"));
+    if (T === "trend" || T === "ray") return line + dRow("Line ends", dSel("la", d.la || 0, [[0, "Normal"], [1, "Arrow"]], "Left end") + dSel("ra", d.ra || 0, [[0, "Normal"], [1, "Arrow"]], "Right end")) +
+      dRow(dChk("xl", !!d.xl, "Extend left line")) + (T === "trend" ? dRow(dChk("xr", !!d.xr, "Extend right line")) : "") + dRow(dChk("mp", !!d.mp, "Middle point")) + dRow(dChk("pl", !!d.pl, "Price labels")) +
+      dRow("Stats", dSel("stt", d.stt || 0, [[0, "Hidden"], [1, "Compact"], [2, "Values"]], "Stats")) + dRow(dChk("sa", !!d.sa, "Always show stats"));
+    if (T === "hline" || T === "hray") return line + dRow(dChk("plbl", d.plbl !== false, "Price label"));
+    if (T === "rect") return line + bgr + dRow(dChk("xl", !!d.xl, "Extend left")) + dRow(dChk("xr", !!d.xr, "Extend right")) + dRow(dChk("mdl", !!d.mdl, "Middle line"));
+    return line + bgr; }
   function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = (d.type === "long" || d.type === "short" ? [["inp", "Inputs"]] : []).concat([["style", "Style"]]).concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
-    if (dsTab === "style") h = '<div class="qlc-row"><span>Line</span><span class="c2"><input type="color" data-dk="color" value="' + (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff") + '"><select data-dn="w">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (String(d.w || 1.5) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + '</select><select data-dn="st"><option value="0"' + (!d.st ? " selected" : "") + '>Solid</option><option value="1"' + (d.st === 1 ? " selected" : "") + '>Dashed</option><option value="2"' + (d.st === 2 ? " selected" : "") + ">Dotted</option></select></span></div>" +
-      (FILLT[d.type] ? '<div class="qlc-row"><label><input type="checkbox" data-dfill' + (d.fo === 0 ? "" : " checked") + '> Background</label><span class="c2"><input type="color" data-dk="fill" value="' + (/^#[0-9a-f]{6}$/i.test(d.fill || "") ? d.fill : (/^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff")) + '"><input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '" aria-label="Background opacity"></span></div>' : "");
-    else if (dsTab === "text") h = '<div class="qlc-row"><span>Text colour</span><span class="c2"><input type="color" data-dk="tc" value="' + (/^#[0-9a-f]{6}$/i.test(d.tc || "") ? d.tc : "#ffffff") + '"><select data-dn="fs">' + [10, 11, 12, 14, 16, 20, 24, 28, 32, 40].map(function (s) { return '<option value="' + s + '"' + ((d.fs || (d.type === "text" ? 14 : 13)) === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select></span></div>" +
-      '<textarea data-dtext rows="4" aria-label="Text">' + QE(d.text || "") + "</textarea>" + (d.type === "table" ? '<p class="qlc-snone">Table: separate cells with | and rows with a new line or ;</p>' : "");
+    if (dsTab === "style") h = dStyle(d, c);
+    else if (dsTab === "text") h = dRow("Text", dSw("tc", d.tc || (TXTT[d.type] ? "#ffffff" : c)) + dSel("fs", d.fs || 14, [10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40].map(function (z) { return [z, z]; }), "Font size") +
+        '<button type="button" class="qlc-tg' + (d.tb ? " on" : "") + '" data-dtg="tb" aria-label="Bold"><b>B</b></button><button type="button" class="qlc-tg' + (d.ti ? " on" : "") + '" data-dtg="ti" aria-label="Italic"><i>I</i></button>') +
+      '<textarea data-dtext rows="4" aria-label="Text">' + QE(d.text || "") + "</textarea>" + (d.type === "table" ? '<p class="qlc-snone">Table: separate cells with | and rows with a new line or ;</p>' : "") +
+      (LBLT[d.type] ? dRow("Text alignment", dSel("tv", d.tv || (d.type === "rect" ? "m" : "t"), [["t", "Top"], ["m", "Middle"], ["b", "Bottom"]], "Vertical") + dSel("th", d.th || "c", [["l", "Left"], ["c", "Center"], ["r", "Right"]], "Horizontal")) : "");
     else if (dsTab === "inp") { var PS = posStats(d); h = [["ac", "Account size", d.ac || 1000, "1"], ["ls", "Lot size (contract)", d.ls || 1, "any"], ["rk", "Risk %", d.rk === undefined ? 1 : d.rk, "0.1"]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="0" step="' + r[3] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
       '<p class="qlc-snone">Risk amount: ' + nfmt((d.ac || 1000) * (d.rk === undefined ? 1 : d.rk) / 100, 2) + " · Qty: " + nfmt(PS.qty, 2) + " · R:R " + PS.rr.toFixed(2) + "</p>"; }
-    else if (dsTab === "coord") h = dsPts(d).map(function (r) { return '<div class="qlc-row"><span>' + r[1] + ' (price)</span><input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '"></div>'; }).join("");
-    else h = [["min", "Minutes"], ["hr", "Hours"], ["day", "Days"], ["wk", "Weeks"], ["mon", "Months"]].map(function (v) { return '<div class="qlc-row"><label><input type="checkbox" data-dv="' + v[0] + '"' + (!d.vis || d.vis[v[0]] !== false ? " checked" : "") + "> " + v[1] + "</label></div>"; }).join("");
-    ddlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + (TNAME[d.type] || "Drawing") + '</span><button type="button" data-dx="close" aria-label="Close">×</button></div><div class="qlc-htabs">' + tabs.map(function (t2) { return '<button type="button" data-dtab="' + t2[0] + '"' + (t2[0] === dsTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><button type="button" data-dx="tpl">Save as default</button><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>'; }
+    else if (dsTab === "coord") h = dsPts(d).map(function (r) { var lab = r[1] + (r[2] !== null && r[3] ? " (price, bar)" : r[2] !== null ? " (price)" : " (bar)"), bi = r[3] ? Math.round(t2l(tv2(r[3]))) : null;
+        return '<div class="qlc-row qlc-crow"><span>' + lab + '</span><span class="c2">' + (r[2] !== null ? '<input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '" aria-label="Price">' : "") + (r[3] ? '<input type="number" step="1" data-db="' + r[3] + '" value="' + bi + '" aria-label="Bar">' : "") + "</span></div>"; }).join("");
+    else h = visHTML(d, "d");
+    ddlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span class="qlc-dtt">' + (dsRen ? '<input type="text" data-dname value="' + QE(d.nm || TNAME[d.type] || "Drawing") + '" aria-label="Drawing name">' : QE(d.nm || TNAME[d.type] || "Drawing") + '<button type="button" class="qlc-ren" data-dx="ren" aria-label="Rename" title="Rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>') + '</span><button type="button" data-dx="close" aria-label="Close">×</button></div><div class="qlc-htabs">' + tabs.map(function (t2) { return '<button type="button" data-dtab="' + t2[0] + '"' + (t2[0] === dsTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") +
+      '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><span class="qlc-tplw"><button type="button" data-dx="tplm" aria-haspopup="true">Template <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><span class="qlc-tplm" hidden><button type="button" data-dx="tpl">Save as default</button><button type="button" data-dx="tpla">Apply default</button><button type="button" data-dx="tplr">Reset settings</button></span></span><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>';
+    if (dsRen) { var ni = ddlg.querySelector("[data-dname]"); if (ni) { ni.focus(); ni.select(); } } }
   function dsClose(keep) { if (!keep && dsBak !== null && drawings[dsI]) { drawings[dsI] = JSON.parse(dsBak); saveDrawings(); var b0 = drawings[dsI]; if (b0 && DSTY[b0.type]) { DSTY[b0.type] = {}; rememberStyle(b0); } } else if (keep && dsBak !== null && dsBak !== JSON.stringify(drawings[dsI])) { undoS.push(JSON.stringify(drawings.map(function (x, j) { return j === dsI ? JSON.parse(dsBak) : x; }))); redoS = []; } ddlg.hidden = true; dsBak = null; ftbFor = -2; dirty = true; }
   ddlg.addEventListener("click", function (e) { if (e.target === ddlg) return dsClose(false); var b = e.target.closest("button"); if (!b) return;
-    if (b.hasAttribute("data-dtab")) { dsTab = b.getAttribute("data-dtab"); dsRender(); return; }
-    var a = b.getAttribute("data-dx"); if (a === "ok") dsClose(true); else if (a === "cancel" || a === "close") dsClose(false);
-    else if (a === "tpl") { var d = drawings[dsI], s = {}; ["color", "w", "st", "fill", "fo", "tc", "fs"].forEach(function (q) { if (d[q] !== undefined) s[q] = d[q]; }); DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); toastMsg("Saved as the default style for " + (TNAME[d.type] || "this tool") + "."); } });
+    if (b.hasAttribute("data-dtab")) { dsTab = b.getAttribute("data-dtab"); dsRen = false; dsRender(); return; }
+    var d = drawings[dsI]; if (b.hasAttribute("data-dtg") && d) { var k = b.getAttribute("data-dtg"); d[k] = !d[k]; b.classList.toggle("on", !!d[k]); rememberStyle(d); saveDrawings(); dirty = true; return; }
+    var a = b.getAttribute("data-dx"), mn = ddlg.querySelector(".qlc-tplm"); if (a !== "tplm" && mn) mn.hidden = true;
+    if (a === "ok") dsClose(true); else if (a === "cancel" || a === "close") dsClose(false);
+    else if (a === "ren") { dsRen = true; dsRender(); }
+    else if (a === "tplm") { if (mn) mn.hidden = !mn.hidden; }
+    else if (a === "tpl") { var s = {}; SK.forEach(function (q) { if (d[q] !== undefined) s[q] = cp(d[q]); }); DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); toastMsg("Saved as the default style for " + (TNAME[d.type] || "this tool") + "."); }
+    else if (a === "tpla") { var s2 = DSTY[d.type] || {}; SK.forEach(function (q) { delete d[q]; }); Object.keys(s2).forEach(function (q) { d[q] = cp(s2[q]); }); saveDrawings(); dirty = true; dsRender(); }
+    else if (a === "tplr") { SK.forEach(function (q) { delete d[q]; }); DSTY[d.type] = {}; store("qlc-dsty", JSON.stringify(DSTY)); saveDrawings(); dirty = true; dsRender(); } });
   function dsChange(e) { var el = e.target, d = drawings[dsI]; if (!d) return;
     if (el.hasAttribute("data-dk")) { d[el.getAttribute("data-dk")] = el.value; if (el.getAttribute("data-dk") === "fill" && d.fo === undefined) d.fo = 0.2; }
     else if (el.hasAttribute("data-dn")) d[el.getAttribute("data-dn")] = +el.value;
     else if (el.hasAttribute("data-dfo")) { d.fo = +el.value / 100; if (!d.fill) d.fill = dcol(d); }
-    else if (el.hasAttribute("data-dfill")) { d.fo = el.checked ? (d.fo || 0.2) : 0; if (!d.fill) d.fill = dcol(d); }
+    else if (el.getAttribute("data-dc") === "bgf") { d.fo = el.checked ? (d.fo || 0.2) : 0; if (!d.fill) d.fill = dcol(d); }
+    else if (el.hasAttribute("data-dc")) { d[el.getAttribute("data-dc")] = el.checked; }
+    else if (el.hasAttribute("data-ds")) { var sv = el.value; d[el.getAttribute("data-ds")] = sv !== "" && !isNaN(+sv) ? +sv : sv; }
+    else if (el.hasAttribute("data-flo") || el.hasAttribute("data-flv") || el.hasAttribute("data-flc")) { if (!d.lv) d.lv = JSON.parse(JSON.stringify(FIBD)); var fj, fl;
+      if (el.hasAttribute("data-flo")) { fj = +el.getAttribute("data-flo"); d.lv[fj][2] = el.checked ? 1 : 0; fl = el.closest(".qlc-fl"); if (fl) fl.classList.toggle("off", !el.checked); }
+      else if (el.hasAttribute("data-flc")) d.lv[+el.getAttribute("data-flc")][1] = el.value; else { if (el.value === "" || isNaN(+el.value)) return; d.lv[+el.getAttribute("data-flv")][0] = +el.value; } }
+    else if (el.hasAttribute("data-dname")) { d.nm = el.value; saveDrawings(); return; }
+    else if (el.hasAttribute("data-db")) { if (el.value === "" || isNaN(+el.value)) return; var bt = l2t(Math.round(+el.value)), bk = el.getAttribute("data-db"); if (bt === null) return; if (bk.indexOf("pts.") === 0) d.pts[+bk.slice(4)].t = bt; else d[bk] = bt; }
     else if (el.hasAttribute("data-dtext")) d.text = el.value;
     else if (el.hasAttribute("data-dp")) { if (el.value === "" || isNaN(+el.value)) return; var k = el.getAttribute("data-dp"), v = +el.value; if (k.indexOf("pts.") === 0) d.pts[+k.slice(4)].p = v; else d[k] = v; }
-    else if (el.hasAttribute("data-dv")) { d.vis = d.vis || {}; d.vis[el.getAttribute("data-dv")] = el.checked; }
+    else if (visSet(d, el, "d")) { saveDrawings(); dirty = true; return; }
     else return; rememberStyle(d); saveDrawings(); dirty = true; }
   ddlg.addEventListener("input", dsChange); ddlg.addEventListener("change", dsChange);
-  ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") dsClose(false); if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
+  ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (dsRen) { dsRen = false; dsRender(); } else dsClose(false); return; } if (e.key === "Enter" && e.target.hasAttribute("data-dname")) { dsRen = false; dsRender(); return; } if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
   /* right-click menus like TradingView: chart, drawing, price scale and time scale */
   var cm = $(".qlc-cm"), cmPrice = null, cmHit = null, cmT = null, clip = null, vlock = null;
   function cmClose() { if (!cm.hidden) cm.hidden = true; }
@@ -1687,7 +1793,7 @@
   /* object tree: every drawing and indicator, with show / hide, lock and remove */
   var odlg = $(".qlc-odlg");
   function treeRender() {
-    var dr = drawings.map(function (d, i) { return '<div class="qlc-row"><span>' + (TNAME[d.type] || d.type) + (d.text ? ": " + QE(d.text) : "") + '</span><span class="c2"><button type="button" data-ot="h' + i + '" title="Hide / show">' + (d.hid ? "Show" : "Hide") + '</button><button type="button" data-ot="l' + i + '">' + (d.lock ? "Unlock" : "Lock") + '</button><button type="button" data-ot="x' + i + '" title="Remove">✕</button></span></div>'; }).join("") || '<p class="qlc-none">No drawings on this chart.</p>';
+    var dr = drawings.map(function (d, i) { return '<div class="qlc-row"><span>' + QE(d.nm || TNAME[d.type] || d.type) + (d.text ? ": " + QE(d.text) : "") + '</span><span class="c2"><button type="button" data-ot="h' + i + '" title="Hide / show">' + (d.hid ? "Show" : "Hide") + '</button><button type="button" data-ot="l' + i + '">' + (d.lock ? "Unlock" : "Lock") + '</button><button type="button" data-ot="x' + i + '" title="Remove">✕</button></span></div>'; }).join("") || '<p class="qlc-none">No drawings on this chart.</p>';
     var ir = IORDER.filter(function (k) { return ind[k]; }).map(function (k) { return '<div class="qlc-row"><span>' + iname(k) + '</span><span class="c2"><button type="button" data-oi="h' + k + '">' + (IS[k].hid ? "Show" : "Hide") + '</button><button type="button" data-oi="s' + k + '">Settings</button><button type="button" data-oi="x' + k + '" title="Remove">✕</button></span></div>'; }).join("") || '<p class="qlc-none">No indicators.</p>';
     odlg.innerHTML = '<div class="qlc-dbox"><div class="qlc-dhd"><span>Object tree</span><button type="button" data-ox="close" aria-label="Close">×</button></div><div class="qlc-dpane"><h4>Drawings (' + drawings.length + ")</h4>" + dr + "<h4>Indicators</h4>" + ir + '</div><div class="qlc-dft"><span style="display:flex;gap:8px"><button type="button" data-ox="rmd">Remove all drawings</button><button type="button" data-ox="rmi">Remove all indicators</button></span><button type="button" class="ok" data-ox="close">Close</button></div></div>';
   }
@@ -2620,8 +2726,8 @@
   function stSave() { store("qlc-std", JSON.stringify(STD)); }
   function stNew(t) { var d = SDEF[t], s = { u: ++stUid, t: t, inp: {}, pl: {}, lv: {}, hid: false, vis: { min: true, hr: true, day: true, wk: true, mon: true }, scale: true };
     d.i.forEach(function (r) { s.inp[r[0]] = r[2]; }); d.o.forEach(function (o) { s.pl[o[0]] = { c: o[2], w: o[3], on: true }; }); (d.lv || []).forEach(function (l, j) { s.lv[j] = { on: true, v: l[1], c: l[2] }; }); return s; }
-  function tfB() { var s = tf[1]; return s < 3600 ? "min" : s < 86400 ? "hr" : s < 604800 ? "day" : s < 2592000 ? "wk" : "mon"; }
-  function stShow(s) { return !s.hid && s.vis[tfB()] !== false; }
+  function tfB() { var s = tf[1]; return s < 60 ? "sec" : s < 3600 ? "min" : s < 86400 ? "hr" : s < 604800 ? "day" : s < 2592000 ? "wk" : "mon"; }
+  function stShow(s) { return !s.hid && visOK(s); }
   function stSrcOf(s) { var v = s && s.inp && s.inp.src; if (typeof v === "string" && v.indexOf("st:") === 0) { var p = v.split(":"); return { u: p[1], k: p[2] }; } return null; }
   function stHost(s) { var r = stSrcOf(s), n = 0; while (r && n++ < 12) { var o = stFind(r.u); if (!o) return null; if (SDEF[o.t].p) return o; r = stSrcOf(o); } return null; }
   function stDeps(s) { return STD.filter(function (x) { var r = stSrcOf(x); return r && String(r.u) === String(s.u); }); }
@@ -2687,9 +2793,9 @@
   function legRow(s) { var n = stName(s); return '<div class="r' + (s.hid ? " off" : "") + '" data-su="' + s.u + '"><span>' + n + '</span><span class="v"></span>' +
     '<button type="button" data-sa="hide" title="' + (s.hid ? "Show" : "Hide") + '" aria-label="Hide or show ' + n + '">' + svg("eye") + '</button><button type="button" data-sa="set" title="Settings" aria-label="Settings of ' + n + '">' + svg("set") + '</button><button type="button" data-sa="rm" title="Remove" aria-label="Remove ' + n + '">✕</button><button type="button" data-sa="more" title="More" aria-label="More options">⋯</button></div>'; }
   function stLegRender() { if (sym.tv) { sleg.innerHTML = ""; pleg.innerHTML = ""; return; }
-    sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && !stHost(s) && s.vis[tfB()] !== false; }).map(legRow).join("");
+    sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && !stHost(s) && visOK(s); }).map(legRow).join("");
     pleg.innerHTML = STD.filter(function (s) { return SDEF[s.t].p && stShow(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg" data-pu="' + s.u + '">' + legRow(s) + STD.filter(function (d) { return !SDEF[d.t].p && stHost(d) === s; }).map(legRow).join("") + "</div>"; }).join("") +
-      STD.filter(function (s) { return SDEF[s.t].p && s.hid && s.vis[tfB()] !== false; }).map(function (s) { return '<div class="qlc-pl qlc-ileg qlc-plh">' + legRow(s) + "</div>"; }).join("");
+      STD.filter(function (s) { return SDEF[s.t].p && s.hid && visOK(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg qlc-plh">' + legRow(s) + "</div>"; }).join("");
     stLegPos(); setTimeout(stLegPos, 80); setTimeout(stLegPos, 480); }
   function stLegPos() { var br = box.getBoundingClientRect(), hid = 0; pleg.querySelectorAll(".qlc-pl").forEach(function (el) { var u = el.getAttribute("data-pu"), o = u && STSER[u]; if (!o) { el.style.top = (paneH() - 24 - 22 * hid++) + "px"; return; } var pn = chart.panes()[o.pane]; if (!pn) return; var he = pn.getHTMLElement && pn.getHTMLElement(); if (!he) return; var r = he.getBoundingClientRect(); el.style.top = (r.top - br.top + 3) + "px"; }); }
   function stLeg(i) { if (i < 0) i = raw.length - 1; root.querySelectorAll("[data-su]").forEach(function (r) { var s = STD.filter(function (x) { return String(x.u) === r.getAttribute("data-su"); })[0], res = s && stRes[s.u]; if (!s || !res) return;
@@ -2751,7 +2857,7 @@
     else if (eTab === "style") h = d.o.map(function (o) { var p = s.pl[o[0]]; return '<div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> " + o[1] + '</label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour">' + ((o[4] || "l") === "h" ? "" : '<select data-ew="' + o[0] + '" aria-label="' + o[1] + ' width">' + W4.map(function (w) { return '<option value="' + w[0] + '"' + (String(p.w) === w[0] ? " selected" : "") + ">" + w[1] + "</option>"; }).join("") + "</select>") + "</span></div>"; }).join("") +
       (d.lv ? "<h4>Levels</h4>" + d.lv.map(function (l, j) { var L = s.lv[j]; return '<div class="qlc-row"><label><input type="checkbox" data-lon="' + j + '"' + (L.on ? " checked" : "") + "> " + l[0] + '</label><span class="c2"><input type="color" data-lc="' + j + '" value="' + hx2(L.c) + '"><input type="number" data-lv="' + j + '" step="any" value="' + L.v + '"></span></div>'; }).join("") : "") +
       '<h4>Outputs</h4><div class="qlc-row"><label><input type="checkbox" data-escale' + (s.scale !== false ? " checked" : "") + "> Labels on price scale</label></div>";
-    else h = [["min", "Minutes"], ["hr", "Hours"], ["day", "Days"], ["wk", "Weeks"], ["mon", "Months"]].map(function (v) { return '<div class="qlc-row"><label><input type="checkbox" data-evis="' + v[0] + '"' + (s.vis[v[0]] !== false ? " checked" : "") + "> " + v[1] + "</label></div>"; }).join("");
+    else h = visHTML(s, "e");
     edlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + SDEF[s.t].n + '</span><button type="button" data-ex="close" aria-label="Close">×</button></div><div class="qlc-htabs">' +
       [["inputs", "Inputs"], ["style", "Style"], ["vis", "Visibility"]].map(function (t2) { return '<button type="button" data-etab="' + t2[0] + '"' + (t2[0] === eTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + "</div>" +
       '<div class="qlc-dft"><button type="button" data-ex="def">Defaults</button><span style="display:flex;gap:8px"><button type="button" data-ex="cancel">Cancel</button><button type="button" class="ok" data-ex="ok">Ok</button></span></div></div>'; }
@@ -2771,9 +2877,9 @@
     else if (el.hasAttribute("data-lc")) s.lv[el.getAttribute("data-lc")].c = el.value;
     else if (el.hasAttribute("data-lv")) { if (el.value === "" || isNaN(+el.value)) return; s.lv[el.getAttribute("data-lv")].v = +el.value; }
     else if (el.hasAttribute("data-escale")) s.scale = el.checked;
-    else if (el.hasAttribute("data-evis")) s.vis[el.getAttribute("data-evis")] = el.checked;
+    else if (visSet(s, el, "e")) {}
     else return; stRebuild(); }
-  edlg.addEventListener("change", edChange); edlg.addEventListener("input", function (e) { if (e.target.type === "color" || e.target.type === "number") edChange(e); });
+  edlg.addEventListener("change", edChange); edlg.addEventListener("input", function (e) { if (e.target.type === "color" || e.target.type === "number" || e.target.type === "range") edChange(e); });
   edlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") edClose(false); if (e.key === "Enter" && e.target.tagName !== "SELECT") edClose(true); });
   (function () { /* one-time move of the old built-in EMA/BB/VWAP/RSI/MACD into the new indicators (same settings) */
     if (store("qlc-mig1")) return; var moved = false;
@@ -3099,7 +3205,8 @@
   }
   box.addEventListener("dblclick", function (e) { if (temp && temp.pts && MULTI[temp.type]) { e.preventDefault(); e.stopPropagation(); temp.pts.pop(); while (temp.pts.length > 2 && Math.hypot(t2x(temp.pts[temp.pts.length - 1].t) - t2x(temp.pts[temp.pts.length - 2].t), p2y(temp.pts[temp.pts.length - 1].p) - p2y(temp.pts[temp.pts.length - 2].p)) < 4) temp.pts.pop(); if (temp.pts.length >= 2) finT(); return; }
     var q = pos(e), h = hit(q.x, q.y); if (h && TXT[drawings[h.i].type]) { e.preventDefault(); e.stopPropagation(); var dq = drawings[h.i], ap = dq.pts ? dq.pts[dq.pts.length - 1] : { t: dq.t1, p: dq.p1 }; textIn({ x: t2x(ap.t), y: p2y(ap.p) }, 0, 0, h.i); return; }
-    if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); } }, true);
+    if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); return; }
+    if (h && !temp) { e.preventDefault(); e.stopPropagation(); sel = h.i; dirty = true; dsOpen(h.i); } }, true); /* double-click a drawing opens its settings, like TradingView */
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
   var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
   function poly(S, close) { cx.beginPath(); S.forEach(function (v, i) { if (i) cx.lineTo(v.x, v.y); else cx.moveTo(v.x, v.y); }); if (close) cx.closePath(); }
@@ -3118,9 +3225,8 @@
           if (A2 && B2) { cx.fillStyle = fillA(col, 0.12); poly([S[0], S[1], B2, A2], true); cx.fill(); cx.beginPath(); cx.moveTo(A2.x, A2.y); cx.lineTo(B2.x, B2.y); cx.stroke();
             if (Am && Bm) { cx.setLineDash([4, 4]); cx.lineWidth = 1; cx.beginPath(); cx.moveTo(Am.x, Am.y); cx.lineTo(Bm.x, Bm.y); cx.stroke(); cx.setLineDash([]); } } }
       } else if (T === "fibext") {
-        cx.setLineDash([4, 4]); cx.lineWidth = 1; poly(S); cx.stroke(); cx.setLineDash([]);
-        if (S.length > 2) { var a0 = d.pts[0], b0 = d.pts[1], c0 = d.pts[2], xl = S[2].x, xr = S[2].x + Math.max(90, Math.abs(S[1].x - S[0].x)), FE = [0, 0.382, 0.618, 1, 1.272, 1.618, 2, 2.618], cols = ["#787b86", "#f23645", "#ff9800", "#089981", "#00bcd4", "#2962ff", "#9c27b0", "#e91e63"];
-          FE.forEach(function (f, i) { var pr = c0.p + (b0.p - a0.p) * f, y = p2y(pr); if (y === null) return; cx.strokeStyle = cols[i]; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(xl, y); cx.lineTo(xr, y); cx.stroke(); cx.font = "600 11px 'IBM Plex Mono',monospace"; cx.fillStyle = cols[i]; cx.fillText(f + " (" + fmt(pr) + ")", xl + 4, y - 4); }); }
+        if (S.length > 2) { var a0 = d.pts[0], b0 = d.pts[1], c0 = d.pts[2]; fibDraw(d, S[2].x, S[2].x + Math.max(90, Math.abs(S[1].x - S[0].x)), function (f) { return c0.p + (b0.p - a0.p) * (d.rev ? -f : f); }, col); }
+        fibTrend(d, S);
       } else if (T === "pitchfork") {
         if (S.length < 3) { poly(S); cx.stroke(); }
         else { var M = mid(S[1], S[2]), e0 = rayEnd(S[0].x, S[0].y, M.x, M.y), dx = M.x - S[0].x, dy = M.y - S[0].y, e1 = rayEnd(S[1].x, S[1].y, S[1].x + dx, S[1].y + dy), e2 = rayEnd(S[2].x, S[2].y, S[2].x + dx, S[2].y + dy);
@@ -3180,7 +3286,7 @@
       for (var j = 1; j < S.length; j++) if (segDist(x, y, S[j - 1].x, S[j - 1].y, S[j].x, S[j].y) < R) return "body";
       if ((T === "triangle" || T === "xabcd") && S.length > 2 && segDist(x, y, S[0].x, S[0].y, S[2].x, S[2].y) < R) return "body";
       if (T === "channel" && S.length > 2) { var A = d.pts[0], B = d.pts[1], C = d.pts[2], k = B.t !== A.t ? (C.t - A.t) / (B.t - A.t) : 0, dp = C.p - (A.p + (B.p - A.p) * k), A2 = SP(A.t, A.p + dp), B2 = SP(B.t, B.p + dp); if (A2 && B2 && segDist(x, y, A2.x, A2.y, B2.x, B2.y) < R) return "body"; }
-      if (T === "fibext" && S.length > 2 && x >= S[2].x - R && x <= S[2].x + Math.max(90, Math.abs(S[1].x - S[0].x))) { var a0 = d.pts[0], b0 = d.pts[1], c0 = d.pts[2]; if ([0, 0.382, 0.618, 1, 1.272, 1.618, 2, 2.618].some(function (f) { var yy = p2y(c0.p + (b0.p - a0.p) * f); return yy !== null && Math.abs(y - yy) < R; })) return "body"; }
+      if (T === "fibext" && S.length > 2 && x >= S[2].x - R && x <= S[2].x + Math.max(90, Math.abs(S[1].x - S[0].x))) { var a0 = d.pts[0], b0 = d.pts[1], c0 = d.pts[2]; if (fibOn(d).map(function (l) { return l[0]; }).some(function (f) { var yy = p2y(c0.p + (b0.p - a0.p) * (d.rev ? -f : f)); return yy !== null && Math.abs(y - yy) < R; })) return "body"; }
       if (T === "pitchfork" && S.length > 2) { var M = mid(S[1], S[2]), e0 = rayEnd(S[0].x, S[0].y, M.x, M.y); if (segDist(x, y, S[0].x, S[0].y, e0[0], e0[1]) < R) return "body"; }
       return null;
     }
@@ -3250,7 +3356,7 @@
     }
     else if (T === "fibchannel") {
       ln(a, b); if (C) { var A0 = d.pts[0], B0 = d.pts[1], C0 = d.pts[2], k0 = B0.t !== A0.t ? (C0.t - A0.t) / (B0.t - A0.t) : 0, dp = C0.p - (A0.p + (B0.p - A0.p) * k0);
-        [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1, 1.618].forEach(function (f2, j) { var p1 = SP(A0.t, A0.p + dp * f2), p2 = SP(B0.t, B0.p + dp * f2); if (!p1 || !p2) return; cx.strokeStyle = FC[j % FC.length]; cx.lineWidth = 1; ln(p1, rayP(p1, p2)); txt(String(f2), p1.x - 4, p1.y - 4, FC[j % FC.length], null, "right"); }); }
+        cx.setLineDash(dashOf(d.st)); fibOn(d).forEach(function (l) { var f2 = d.rev ? -l[0] : l[0], p1 = SP(A0.t, A0.p + dp * f2), p2 = SP(B0.t, B0.p + dp * f2), c = d.one ? col : l[1]; if (!p1 || !p2) return; cx.strokeStyle = c; cx.lineWidth = d.w || 1; ln(p1, d.ext ? rayP(p1, p2) : p2); if (d.lvl !== false) txt(d.pct ? +(l[0] * 100).toFixed(2) + "%" : String(l[0]), p1.x - 4, p1.y - 4, c, null, "right"); }); cx.setLineDash([]); }
     }
     else if (T === "fibfan" || T === "pitchfan") {
       var FF = T === "fibfan" ? [0, 0.25, 0.382, 0.5, 0.618, 0.75, 1] : [0, 0.382, 0.5, 0.618, 1];
