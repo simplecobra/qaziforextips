@@ -416,8 +416,12 @@
       ".qlc-ftb{position:absolute;z-index:7;top:34px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px 6px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100% - 16px);overflow-x:auto}.qlc-ftb[hidden]{display:none}" +
       ".qlc-ftb button{min-width:28px;height:28px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font:600 12px/1 var(--f-mono);padding:0 4px}.qlc-ftb button:hover{border-color:var(--line)}.qlc-ftb button.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}" +
       ".qlc-ftb svg{width:16px;height:16px}.qlc-ftb .sw{width:20px;min-width:20px;height:20px;border-radius:50%;padding:0;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}.qlc-ftb .sw.on{box-shadow:0 0 0 2px var(--ink)}.qlc-ftb i{width:1px;height:20px;background:var(--line);margin:0 3px}.qlc-ftb input[type=color]{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}" +
-      ".qlc-cm{position:absolute;z-index:9;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 14px 40px rgba(0,0,0,.28);display:grid}.qlc-cm[hidden]{display:none}" +
-      ".qlc-cm button{display:flex;justify-content:space-between;gap:16px;text-align:left;font:400 14px/1 var(--f-body);color:var(--ink);background:transparent;border:0;border-radius:6px;padding:9px 10px;cursor:pointer}.qlc-cm button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-cm kbd{font:500 11px var(--f-mono);color:var(--muted)}.qlc-cm hr{border:0;border-top:1px solid var(--line);margin:4px 2px}" +
+      ".qlc-cm{position:absolute;z-index:9;min-width:300px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 0;box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.16);display:grid}.qlc-cm[hidden]{display:none}" +
+      ".qlc-cm button{display:flex;justify-content:space-between;gap:16px;text-align:left;font:400 14px/1 var(--f-body);color:var(--ink);background:transparent;border:0;border-radius:6px;padding:9px 10px;cursor:pointer}.qlc-cm button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-cm kbd{font:500 11px var(--f-mono);color:var(--muted)}.qlc-cm hr{border:0;border-top:1px solid var(--line);margin:4px 0}" +
+      "#qlc .qlc-cm button{display:grid!important;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;font:400 14px/1.2 var(--f-body)!important;padding:8px 16px 8px 12px!important;border-radius:0!important;min-height:36px}#qlc .qlc-cm button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}" +
+      "#qlc .qlc-cm .ci{display:grid;place-items:center;width:24px;height:24px;font-style:normal;color:var(--ink)}#qlc .qlc-cm .ci svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#qlc .qlc-cm kbd{font:400 12px var(--f-body)!important;color:var(--muted);padding-left:24px;white-space:nowrap}#qlc .qlc-cm p.h{margin:6px 16px 4px}" +
+      "#qlc .qlc-tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}#qlc .qlc-tpls button{display:grid;gap:5px;justify-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:400 12px/1.2 var(--f-body);cursor:pointer;text-align:center}#qlc .qlc-tpls button:hover{border-color:var(--muted)}#qlc .qlc-tpls button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#qlc .qlc-tpls svg{width:100%;max-width:96px;height:auto;display:block}@media(max-width:600px){#qlc .qlc-tpls{grid-template-columns:repeat(2,1fr)}}" +
+      "#qlc .qlc-cm{min-width:300px!important;padding:6px 0!important}#qlc .qlc-cset{width:min(680px,100%);height:min(88vh,560px)}#qlc .qlc-ebox{height:min(86vh,520px)}" +
       ".qlc-dlg{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}.qlc-dlg[hidden]{display:none}" +
       ".qlc-dbox{width:min(620px,100%);max-height:min(88vh,640px);display:grid;grid-template-rows:auto 1fr auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden}" +
       ".qlc-dhd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font:600 17px/1 var(--f-body)}.qlc-dhd button{border:0;background:none;color:var(--ink);font-size:22px;cursor:pointer;line-height:1}" +
@@ -1581,10 +1585,24 @@
   function rmIndicators() { STD.length = 0; stRebuild(); Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
   function paste() { if (!clip) return; snap(); var c2 = JSON.parse(clip), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); drawings.push(c2); sel = drawings.length - 1; clip = JSON.stringify(c2); saveDrawings(); dirty = true; }
   function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); countdown(); }
+  /* context menu like TradingView: thin icon column, label, grey shortcut, clean separators */
+  var CMI = { reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2"/>',
+    alert_px: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4l-2 2M19 4l2 2"/>', hl: '<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>', vlock: '<path d="M12 3v18"/><rect x="8" y="10" width="8" height="6" rx="1"/>', tree: '<path d="M5 5h6M5 12h14M5 19h10"/><circle cx="3" cy="5" r=".5"/>',
+    rmd: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rmi: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rma: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', ddel: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    hide: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', d_hide: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.6M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', dlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    set: '<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><circle cx="12" cy="12" r="3"/>', d_set: '<path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><circle cx="12" cy="12" r="3"/>', clone: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>', d_copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    d_front: '<rect x="8" y="8" width="12" height="12" rx="1"/><path d="M4 16V4h12"/>', d_back: '<rect x="4" y="4" width="12" height="12" rx="1"/><path d="M20 8v12H8"/>' };
+  function kbdTV(k) { return String(k).replace(/\+/g, " + "); }
   function cmShow(it, q) {
-    cm.innerHTML = it.map(function (x) {
-      if (x === "-") return "<hr>"; if (typeof x === "string") return '<p class="h">' + x + "</p>";
-      return '<button type="button" role="menuitem" data-cm="' + x[0] + '"><span>' + (x[3] === undefined ? "" : '<i class="ck">' + (x[3] ? "✓" : "") + "</i>") + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + "</button>"; }).join("");
+    var html = [], prevHr = true;
+    it.forEach(function (x) {
+      if (x === "-") { if (!prevHr) html.push("<hr>"); prevHr = true; return; }
+      prevHr = false; if (typeof x === "string") { html.push('<p class="h">' + x + "</p>"); return; }
+      var ic = CMI[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CMI[x[0]] + "</svg>" : "";
+      html.push('<button type="button" role="menuitem" data-cm="' + x[0] + '"><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + String(x[1]).replace(/^🔔\s*/, "") + "</span>" + (x[2] ? "<kbd>" + kbdTV(x[2]) + "</kbd>" : "") + "</button>"); });
+    while (html.length && html[html.length - 1] === "<hr>") html.pop();
+    cm.innerHTML = html.join("");
     cm.hidden = false; var mw = cm.offsetWidth, mh = cm.offsetHeight;
     cm.style.left = Math.max(4, Math.min(q.x + XO(), box.clientWidth - mw - 4)) + "px"; cm.style.top = Math.max(4, Math.min(q.y, box.clientHeight - mh - 4)) + "px";
   }
@@ -1604,13 +1622,18 @@
       cmHit = hit(q.x, q.y); if (cmHit) { sel = cmHit.i; dirty = true; }
       if (cmHit) { var d = drawings[cmHit.i];
         it.push((TNAME[d.type] || "Drawing"), ["d_front", "Bring to front"], ["d_back", "Send to back"], "-", ["clone", "Clone"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-"); }
-      it.push(["reset", "Reset chart view", "Alt+R"]);
-      if (cmPrice !== null) it.push(["copy", "Copy price " + fmt(cmPrice)], ["alert_px", "🔔 Add alert at " + fmt(cmPrice), "Alt+A"]);
+      var symN = sym.id.replace(/SPOT$/, ""), nD = drawings.length, nI = nInd();
+      it.push(["reset", "Reset chart view", "Alt+R"], "-");
+      if (cmPrice !== null) it.push(["copy", "Copy price " + fmt(cmPrice)]);
       if (clip) it.push(["paste", "Paste", "Ctrl+V"]);
-      if (cmPrice !== null) it.push(["hl", "Draw horizontal line at " + fmt(cmPrice), "Alt+H"]);
-      it.push(["vlock", vlock === null ? "Lock vertical cursor line by time" : "Unlock vertical cursor line"], ["tree", "Object tree…"], "-",
-        ["rmd", "Remove " + drawings.length + " drawing" + (drawings.length === 1 ? "" : "s")], ["rmi", "Remove " + nInd() + " indicator" + (nInd() === 1 ? "" : "s")], ["rma", "Remove drawings and indicators"], "-",
-        ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"], "-", ["set", "Settings…"]);
+      it.push("-");
+      if (cmPrice !== null) it.push(["alert_px", "Add alert on " + symN + " at " + fmt(cmPrice), "Alt+A"], ["hl", "Draw horizontal line at " + fmt(cmPrice), "Alt+H"], "-");
+      it.push(["vlock", vlock === null ? "Lock vertical cursor line by time" : "Unlock vertical cursor line"], "-", ["tree", "Object tree"], "-");
+      if (nD) it.push(["rmd", "Remove " + nD + " drawing" + (nD === 1 ? "" : "s")]);
+      if (nI) it.push(["rmi", "Remove " + nI + " indicator" + (nI === 1 ? "" : "s")]);
+      if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
+      if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
+      it.push("-", ["set", "Settings…"]);
     }
     cmShow(it, q);
   });
@@ -1669,7 +1692,7 @@
   var TZS = [["local", "Your device time"], ["UTC", "UTC"], ["Asia/Karachi", "(UTC+5) Karachi"], ["Asia/Kolkata", "(UTC+5:30) Kolkata"], ["Asia/Dubai", "(UTC+4) Dubai"], ["Asia/Riyadh", "(UTC+3) Riyadh"], ["Europe/London", "London"], ["America/New_York", "New York"], ["Asia/Tokyo", "(UTC+9) Tokyo"], ["Australia/Sydney", "Sydney"]];
   var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"]];
   var SPEC = {
-    symbol: [["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
+    symbol: [["h", "Colour templates"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
       ["chk", "prevClr", "Colour bars based on previous close"], ["h", "Data"], ["sel", "prec", "Precision", [["auto", "Default"], ["0", "1"], ["1", "0.1"], ["2", "0.01"], ["3", "0.001"], ["4", "0.0001"], ["5", "0.00001"], ["6", "0.000001"], ["8", "0.00000001"]]], ["sel", "tz", "Timezone", TZS]],
     status: [["h", "Symbol"], ["chk", "slTitle", "Title (symbol and timeframe)"], ["chk", "slOhlc", "Open, high, low, close values"], ["chk", "slChg", "Bar change values"], ["chk", "slVol", "Volume"]],
     scales: [["h", "Price labels and lines"], ["chk", "lastLbl", "Symbol last price label"], ["chk", "pLine", "Symbol last price line"], ["chk", "cd", "Countdown to bar close"], ["chk", "hilo", "High and low price lines"], ["chk", "pdc", "Previous day close price line"],
@@ -1684,16 +1707,33 @@
     return { upC: P.up, dnC: P.down, bUp: upc(), bDn: dnc(), wUp: upc(), wDn: dnc(), bg: P.bg, txtC: P.text, gridC: dark() ? "#9aa4ba" : "#1a1214", xhC: dark() ? "#758696" : "#9598a1" }[k] || "#000000";
   }
   function hx(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#000000"; }
+  /* built-in colour templates, like MT5's "Green on Black", "Black on White" ... (one click sets candles + background + grid) */
+  var CKEYS = ["upC", "dnC", "bUp", "bDn", "wUp", "wDn", "bg", "txtC", "gridC", "xhC"];
+  function ctpl(n, up, dn, bu, bd, wu, wd, bg, tx, gr, ga) { return { n: n, v: { upC: up, dnC: dn, bUp: bu, bDn: bd, wUp: wu, wDn: wd, bg: bg, txtC: tx, gridC: gr, gridA: ga, body: true, border: true, wick: true } }; }
+  var CTPL = [
+    { n: "QFT default", v: { upC: "", dnC: "", bUp: "", bDn: "", wUp: "", wDn: "", bg: "", txtC: "", gridC: "", xhC: "", gridA: 7, body: true, border: true, wick: true } },
+    ctpl("Green on Black", "#000000", "#ffffff", "#00ff00", "#00ff00", "#00ff00", "#00ff00", "#000000", "#ffffff", "#4d4d4d", 30),
+    ctpl("Black on White", "#ffffff", "#000000", "#000000", "#000000", "#000000", "#000000", "#ffffff", "#000000", "#c0c0c0", 35),
+    ctpl("Yellow on Black", "#000000", "#ffd600", "#ffd600", "#ffd600", "#ffd600", "#ffd600", "#000000", "#ffd600", "#4d4d4d", 30),
+    ctpl("Monochrome", "#bdbdbd", "#111111", "#111111", "#111111", "#111111", "#111111", "#ffffff", "#131722", "#d1d4dc", 40),
+    ctpl("TradingView Dark", "#089981", "#f23645", "#089981", "#f23645", "#089981", "#f23645", "#131722", "#d1d4dc", "#2a2e39", 60),
+    ctpl("Blue and Red", "#2962ff", "#f23645", "#2962ff", "#f23645", "#2962ff", "#f23645", "#ffffff", "#131722", "#e0e3eb", 60),
+    ctpl("QFT Navy Gold", "#e7b94f", "#c0392b", "#e7b94f", "#c0392b", "#e7b94f", "#c0392b", "#0b1733", "#dde3f3", "#24365f", 50)];
+  function tplHTML() { return '<div class="qlc-tpls">' + CTPL.map(function (t, i) { var v = t.v, bg = v.bg || P.bg, up = v.upC || P.up, dn = v.dnC || P.down, bu = v.bUp || up, bd = v.bDn || dn, wu = v.wUp || bu, wd = v.wDn || bd,
+      on = CKEYS.every(function (k) { return String(SET[k] || "") === String(v[k] || ""); });
+      var c = function (x, o, cl, h, f, b, w) { var y1 = Math.min(o, cl), hh = Math.max(3, Math.abs(cl - o)); return '<line x1="' + (x + 4) + '" x2="' + (x + 4) + '" y1="' + (y1 - h) + '" y2="' + (y1 + hh + h) + '" stroke="' + w + '"/><rect x="' + x + '" y="' + y1 + '" width="8" height="' + hh + '" fill="' + f + '" stroke="' + b + '"/>'; };
+      return '<button type="button" data-tpl="' + i + '"' + (on ? ' class="on"' : "") + '><svg viewBox="0 0 64 36" aria-hidden="true"><rect width="64" height="36" rx="4" fill="' + bg + '"/>' + c(8, 22, 12, 4, up, bu, wu) + c(22, 14, 24, 3, dn, bd, wd) + c(36, 24, 10, 4, up, bu, wu) + c(50, 12, 20, 3, dn, bd, wd) + "</svg><span>" + t.n + "</span></button>"; }).join("") + "</div>"; }
   function setRender() {
     var rows = SPEC[setTab].map(function (r) {
       if (r[0] === "h") return "<h4>" + r[1] + "</h4>";
+      if (r[0] === "tpl") return tplHTML();
       if (r[0] === "chk") return '<div class="qlc-row"><label><input type="checkbox" data-sk="' + r[1] + '"' + (SET[r[1]] ? " checked" : "") + "> " + r[2] + "</label></div>";
       if (r[0] === "chk2") return '<div class="qlc-row"><label><input type="checkbox" data-sk="' + r[1] + '"' + (SET[r[1]] ? " checked" : "") + "> " + r[2] + '</label><span class="c2"><input type="color" data-sc="' + r[3] + '" value="' + hx(eff(r[3])) + '" title="Up" aria-label="' + r[2] + ' up colour"><input type="color" data-sc="' + r[4] + '" value="' + hx(eff(r[4])) + '" title="Down" aria-label="' + r[2] + ' down colour"></span></div>';
       if (r[0] === "col") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="color" data-sc="' + r[1] + '" value="' + hx(eff(r[1])) + '" aria-label="' + r[2] + '"></div>';
       if (r[0] === "num") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="number" data-sn="' + r[1] + '" min="' + r[3] + '" max="' + r[4] + '" value="' + SET[r[1]] + '" aria-label="' + r[2] + '"></div>';
       return '<div class="qlc-row"><span>' + r[2] + '</span><select data-ss="' + r[1] + '" aria-label="' + r[2] + '">' + r[3].map(function (o) { return '<option value="' + o[0] + '"' + (String(SET[r[1]]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
     }).join("");
-    dlg.innerHTML = '<div class="qlc-dbox"><div class="qlc-dhd"><span>Chart settings</span><button type="button" data-sx="close" aria-label="Close">×</button></div><div class="qlc-dmain"><div class="qlc-dnav">' +
+    dlg.innerHTML = '<div class="qlc-dbox qlc-cset"><div class="qlc-dhd"><span>Chart settings</span><button type="button" data-sx="close" aria-label="Close">×</button></div><div class="qlc-dmain"><div class="qlc-dnav">' +
       TABS.map(function (x) { return '<button type="button" data-stab="' + x[0] + '"' + (x[0] === setTab ? ' class="on"' : "") + ">" + x[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + rows + "</div></div>" +
       '<div class="qlc-dft"><button type="button" data-sx="def">Reset to defaults</button><span style="display:flex;gap:8px"><button type="button" data-sx="cancel">Cancel</button><button type="button" class="ok" data-sx="ok">Ok</button></span></div></div>';
   }
@@ -1704,6 +1744,7 @@
     if (e.target === dlg) return setClose(false);
     var b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-stab")) { setTab = b.getAttribute("data-stab"); setRender(); return; }
+    if (b.hasAttribute("data-tpl")) { var tv = CTPL[+b.getAttribute("data-tpl")].v; for (var tk in tv) SET[tk] = tv[tk]; setApply(); setRender(); return; }
     var a = b.getAttribute("data-sx");
     if (a === "ok") setClose(true); else if (a === "cancel" || a === "close") setClose(false);
     else if (a === "def") { SET = Object.assign({}, DEF); setApply(); setRender(); }
