@@ -98,6 +98,7 @@
   var SLOT; /* multi-chart cell number (live-chart-embed.html?slot=N): each cell keeps its own symbol, timeframe and indicators */
   function slotK(k) { if (SLOT === undefined) { try { SLOT = new URLSearchParams(location.search).get("slot") || ""; } catch (e) { SLOT = ""; } if (!/^[1-8]$/.test(SLOT)) SLOT = ""; }
     return SLOT && /^qlc-(sym|tf|ind|std|is|mig1|wlopen|legc|cmp)$/.test(k) ? k + "-s" + SLOT : k; }
+  function BS0() { var v = +store("qlc-bs"); return v >= 2 && v <= 60 ? v : 12; } /* candle width: TradingView-like default, then the user's own zoom is remembered */
   function store(k, v) { k = slotK(k); try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- state ---------- */
@@ -473,7 +474,7 @@
     layout: { background: { type: "solid", color: P.bg }, textColor: P.text, fontFamily: "'Source Sans 3',Arial,sans-serif", attributionLogo: false, panes: { separatorColor: P.border } },
     grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } },
     rightPriceScale: { borderColor: P.border, scaleMargins: { top: 0.08, bottom: 0.08 } },
-    timeScale: { borderColor: P.border, timeVisible: true, secondsVisible: false, rightOffset: 12, barSpacing: 6,
+    timeScale: { borderColor: P.border, timeVisible: true, secondsVisible: false, rightOffset: 12, barSpacing: BS0(),
       tickMarkFormatter: function (ts, type) { return type < 2 ? fmtT(ts, type === 0 ? { year: "numeric" } : { month: "short" }) : type === 2 ? fmtT(ts, { day: "numeric", month: "short" }) : fmtT(ts, { hour: "2-digit", minute: "2-digit" }); } },
     localization: { timeFormatter: function (ts) {
       if (tf[4] >= 12) return new Date(ts * 1000).getUTCFullYear() + "";
@@ -1418,7 +1419,7 @@
   }
   function toggles() { var mb = root.querySelector('[data-act="magnet"]'); if (mb) { mb.innerHTML = svg(magnet === 2 ? "magnet2" : "magnet"); mb.title = magnet === 2 ? "Strong magnet (on)" : magnet ? "Weak magnet (on)" : "Magnet (off)"; }
     [["magnet", magnet], ["stay", stay], ["lockall", lockAll], ["hideall", hideAll]].forEach(function (x) { var b = root.querySelector('[data-act="' + x[0] + '"]'); if (b) b.classList.toggle("on2", x[1]); }); }
-  function resetView() { resetScales(); chart.timeScale().applyOptions({ barSpacing: 6, rightOffset: +SET.rOff }); chart.timeScale().scrollToRealTime(); }
+  function resetView() { resetScales(); chart.timeScale().applyOptions({ barSpacing: 12, rightOffset: +SET.rOff }); store("qlc-bs", "12"); chart.timeScale().scrollToRealTime(); }
   function setHiLo() {
     var r = chart.timeScale().getVisibleLogicalRange();
     if (!SET.hilo || !r) { if (hlL.length) { hlL.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} }); hlL = []; hlKey = ""; } return; }
@@ -1428,7 +1429,7 @@
     hlL.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} });
     hlL = [cs.createPriceLine({ price: hi + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "High" }), cs.createPriceLine({ price: lo + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Low" })];
   }
-  chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; });
+  var bsT = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; clearTimeout(bsT); bsT = setTimeout(function () { try { var b = chart.timeScale().options().barSpacing; if (b >= 2 && b <= 60 && raw.length >= 160) store("qlc-bs", String(Math.round(b * 10) / 10)); } catch (e) {} }, 600); });
   /* chart type menu */
   var ctb = $(".qlc-ctb"), ctm = $(".qlc-ctm");
   function ctPaint() { ctb.innerHTML = svg(SET.ctype); root.querySelectorAll("[data-ct]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ct") === SET.ctype); }); }
@@ -1603,7 +1604,7 @@
     if (a === "reset") resetView();
     else if (a === "ps_reset") resetScales();
     else if (a === "ps_auto") { var ps = chart.priceScale(SID()); ps.applyOptions({ autoScale: !ps.options().autoScale }); }
-    else if (a === "ts_reset") { chart.timeScale().applyOptions({ barSpacing: 6, rightOffset: +SET.rOff }); chart.timeScale().scrollToRealTime(); }
+    else if (a === "ts_reset") { chart.timeScale().applyOptions({ barSpacing: 12, rightOffset: +SET.rOff }); store("qlc-bs", "12"); chart.timeScale().scrollToRealTime(); }
     else if (a.charAt(0) === "m" && a.length === 2) setSet("mode", a.charAt(1));
     else if (a === "side") setSet("scalePos", SID() === "right" ? "left" : "right");
     else if (a === "l_last") setSet("lastLbl", !SET.lastLbl); else if (a === "l_cd") setSet("cd", !SET.cd); else if (a === "l_hl") setSet("hilo", !SET.hilo); else if (a === "l_pdc") setSet("pdc", !SET.pdc); else if (a === "l_line") setSet("pLine", !SET.pLine);
