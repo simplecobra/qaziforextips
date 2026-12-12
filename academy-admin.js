@@ -62,7 +62,7 @@
       EMAIL = (s.data.session.user && s.data.session.user.email) || "";
       sb.rpc("lq_my_role").then(function (r) {
         ROLE = r.data || null;
-        if (ROLE !== "owner" && ROLE !== "staff") return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This account does not have teacher access.", '<button class="ad-btn" type="button" id="adOut0">' + ic("out") + "Sign out</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
+        if (ROLE !== "owner" && ROLE !== "staff") return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This is not a teacher account. If you are a student, please sign in or sign up on the Student Portal.<br><span lang=\"ur\" dir=\"rtl\" class=\"ad-ur\">یہ ٹیچر اکاؤنٹ نہیں ہے۔ اگر آپ سٹوڈنٹ ہیں تو سٹوڈنٹ پورٹل پر سائن اِن یا سائن اَپ کریں۔</span>", '<a class="ad-btn pri lg ad-wide" href="academy.html">Go to Student Portal · سٹوڈنٹ پورٹل</a><button class="ad-btn ad-wide" type="button" id="adOut0">' + ic("out") + "Sign out and use a teacher account</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
         load();
       });
     });
