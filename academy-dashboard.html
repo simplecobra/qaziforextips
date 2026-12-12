@@ -994,6 +994,7 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
       var t = !m.rank ? T("You have no XP in this period yet. Take 1 chart today to join the ranking.", "اس دوران ابھی آپ کا کوئی XP نہیں۔ آج 1 چارٹ کریں اور رینکنگ میں آ جائیں۔")
         : m.rank === 1 ? T("You are number 1. Keep it up!", "آپ پہلے نمبر پر ہیں۔ اسی طرح جاری رکھیں!")
         : T("Your place: " + m.rank + " of " + m.total + ". Just " + m.gap + " XP more to pass number " + (m.rank - 1) + ".", "آپ کی پوزیشن: " + m.total + " میں سے " + m.rank + "۔ نمبر " + (m.rank - 1) + " سے آگے جانے کے لیے صرف " + m.gap + " XP اور۔");
+      if (m.hidden) t += " " + T("(Your name is hidden from the public list. Turn on \"Show me on the leaderboard\" in Profile.)", "(آپ کا نام عام لسٹ میں چھپا ہوا ہے۔ پروفائل میں \"مجھے لیڈر بورڈ پر دکھائیں\" آن کریں۔)");
       $("rkMe").textContent = t;
     });
   }
@@ -1416,7 +1417,7 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   var RB = 1, RC = null;
   function dlt(a, b, dec){ if (b == null || a == null) return ""; var d = Math.round((a - b) * (dec ? 10 : 1)) / (dec ? 10 : 1); if (!d) return '<small>=</small>'; return '<small class="' + (d > 0 ? "up" : "dn") + '">' + (d > 0 ? "▲ +" : "▼ ") + d + "</small>"; }
   function loadReport(){ return sb.rpc("get_week_report", { p_back: RB }).then(function(r){
-    if (r.error) return; var g = RC = r.data, n = g.now, p = g.prev, b = $("rcBody");
+    if (r.error || !r.data) return; var g = RC = r.data, n = g.now, p = g.prev, b = $("rcBody");
     var wr = n.tp + n.sl ? Math.round(n.tp / (n.tp + n.sl) * 100) : null, pwr = p.tp + p.sl ? Math.round(p.tp / (p.tp + p.sl) * 100) : null, acc = n.answered ? Math.round(n.right / n.answered * 100) : null;
     var cells = [[T("Charts", "چارٹ"), n.charts, dlt(n.charts, p.charts)], [T("Result (R)", "رزلٹ (R)"), (n.r > 0 ? "+" : "") + n.r, dlt(n.r, p.r, 1)], [T("TP hit rate", "TP ریٹ"), wr == null ? "-" : wr + "%", dlt(wr, pwr)],
       [T("Avg risk:reward", "اوسط رسک:ریوارڈ"), n.avg_rr ? "1:" + n.avg_rr : "-", dlt(n.avg_rr, p.avg_rr, 1)], [T("Quiz accuracy", "کوئز درستگی"), acc == null ? "-" : acc + "%", ""], [T("Active days", "ایکٹو دن"), n.days + "/7", dlt(n.days, p.days)],
@@ -1444,7 +1445,7 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
     if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
-    else setTimeout(function(){ if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2><p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>"; }, 1200);
+    else setTimeout(function(){ if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2><p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html#join">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>"; }, 1200);
   });
 })();
 </script>
