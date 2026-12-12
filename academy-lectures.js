@@ -85,13 +85,19 @@
     };
     $("lqUp").onsubmit = function (e) {
       e.preventDefault(); var f = this, bt = f.querySelector(".lq-go"); bt.disabled = true;
-      var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: $("uCode").value.trim(), password: $("uPw").value };
+      var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: ncode($("uCode").value), password: $("uPw").value };
       fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (d) {
         if (d.error) { bt.disabled = false; return msgBox($("lqMsg"), err(d)); }
         return sb.auth.signInWithPassword({ email: d.email, password: body.password }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
       }).catch(function (x) { bt.disabled = false; msgBox($("lqMsg"), err(x)); });
     };
   }
+
+  /* batch code as typed on any phone keyboard -> PAM66-6C12 (Urdu/Arabic digits, odd dashes, spaces, missing dash, small letters) */
+  function ncode(v) { v = String(v || "").normalize ? String(v || "").normalize("NFKC") : String(v || "");
+    v = v.replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); }).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D_]/g, "-").replace(/[^0-9A-Za-z-]/g, "").toUpperCase();
+    var m = v.match(/^PAM(\d{2,3})-?([0-9A-F]{4})$/); return m ? "PAM" + m[1] + "-" + m[2] : v; }
 
   /* ---------- logged in but not in a batch: join form ---------- */
   function joinView() {
@@ -105,7 +111,7 @@
     $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
     $("lqJoin").onsubmit = function (e) {
       e.preventDefault();
-      sb.rpc("pam_link", { p_code: $("jCode").value, p_account: $("jAcc").value, p_name: $("jName").value, p_broker: $("jBroker").value, p_phone: $("jPhone").value })
+      sb.rpc("pam_link", { p_code: ncode($("jCode").value), p_account: $("jAcc").value, p_name: $("jName").value, p_broker: $("jBroker").value, p_phone: $("jPhone").value })
         .then(function (r) { if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
     };
   }
