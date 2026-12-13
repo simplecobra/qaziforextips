@@ -1250,7 +1250,7 @@
 
   }
   function rayEnd(x1, y1, x2, y2) { var pw = paneW(); if (Math.abs(x2 - x1) < 0.5) return [x2, y2]; var X = x2 >= x1 ? pw : 0; return [X, y1 + (y2 - y1) * (X - x1) / (x2 - x1)]; }
-  function hexA(h, a) { if (h.charAt(0) !== "#") return h; var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+  function hexA(h, a) { if (!h || h.charAt(0) !== "#") return h; var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
   function segDist(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0; return Math.hypot(px - ax - u * dx, py - ay - u * dy); }
   /* returns {i, part} part: 'p1','p2','c12','c21','body','tp','sl','edge' */
   function hit(x, y) {
@@ -1674,7 +1674,7 @@
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
   var ddlg = document.createElement("div"); ddlg.className = "qlc-dlg qlc-edlg"; ddlg.hidden = true; ddlg.setAttribute("role", "dialog"); ddlg.setAttribute("aria-modal", "true"); root.appendChild(ddlg);
   var dsI = -1, dsBak = null, dsTab = "style", dsRen = false;
-  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = drawings[i] && (drawings[i].type === "long" || drawings[i].type === "short") ? "inp" : "style"; dsRen = false; dsRender(); ddlg.hidden = false; }
+  function dsOpen(i) { cmClose(); ftpClose(); dsI = i; dsBak = JSON.stringify(drawings[i]); dsTab = drawings[i] && (drawings[i].type === "long" || drawings[i].type === "short" || VPDT[drawings[i].type]) ? "inp" : "style"; dsRen = false; dsRender(); ddlg.hidden = false; }
   function dsPts(d) { var L = []; /* [price key, label, price, time key] */
     if (d.pts) d.pts.forEach(function (v, j) { L.push(["pts." + j, "#" + (j + 1), v.p, "pts." + j]); });
     else { var ls = d.type === "long" || d.type === "short";
@@ -1683,7 +1683,7 @@
       if (d.tp !== undefined) L.push(["tp", "Take profit", d.tp, null]); if (d.sl !== undefined) L.push(["sl", "Stop loss", d.sl, null]); }
     return L; }
   function tv2(k) { var d = drawings[dsI]; if (k.indexOf("pts.") === 0) return d.pts[+k.slice(4)].t; return d[k]; }
-  var STY3 = [[0, "Solid"], [1, "Dashed"], [2, "Dotted"]];
+  var STY3 = [[0, "Solid"], [1, "Dashed"], [2, "Dotted"]], VPDT = { fixedvp: 1, anchoredvp: 1 };
   function dSw(k, v) { return '<input type="color" data-dk="' + k + '" value="' + (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "#2962ff") + '" aria-label="Colour">'; }
   function dSel(k, cur, opts, lab) { return '<select data-ds="' + k + '" aria-label="' + (lab || k) + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(cur) === String(o[0]) ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
   function dChk(k, on, lab) { return '<label><input type="checkbox" data-dc="' + k + '"' + (on ? " checked" : "") + "> " + lab + "</label>"; }
@@ -1702,6 +1702,9 @@
       (T === "fibchannel" ? "" : dRow("Labels", dSel("lh", d.lh || "l", [["l", "Left"], ["r", "Right"]], "Labels horizontal") + dSel("lvp", d.lvp || "m", [["t", "Top"], ["m", "Middle"], ["b", "Bottom"]], "Labels vertical")) +
         dRow("Font size", dSel("fs", d.fs || 12, [10, 11, 12, 14, 16, 20, 24].map(function (z) { return [z, z]; }), "Font size") + '<button type="button" class="qlc-tg' + (d.tb ? " on" : "") + '" data-dtg="tb" aria-label="Bold"><b>B</b></button>')) +
       (T === "fib" ? dRow(dChk("log", !!d.log, "Fib levels based on log scale")) : "");
+    if (VPDT[T]) return dRow("Up volume", dSw("vuc", d.vuc || "#2962ff")) + dRow("Down volume", dSw("vdc", d.vdc || "#fbc02d")) +
+      dRow(dChk("vpoc", d.vpoc !== false, "POC (most traded price)"), dSw("vpc", d.vpc || "#f23645")) + dRow(dChk("vval", !!d.vval, "Value area high / low lines"), dSw("vac", d.vac || "#2962ff")) +
+      dRow(dChk("vlb", !!d.vlb, "Price labels")) + dRow(dChk("vxp", !!d.vxp, "Extend POC / VA lines right")) + dRow("Range borders", dSw("color", c));
     if (T === "long" || T === "short") return dRow("Lines", dSw("color", d.color || "#787b86") + dW(d, 1)) + dRow("Target color", dSw("tpc", d.tpc || "#089981")) + dRow("Stop color", dSw("slc", d.slc || "#f23645")) +
       dRow(dChk("cmp", !!d.cmp, "Compact stats mode")) + dRow(dChk("as", !!d.as, "Always show stats"));
     if (T === "trend" || T === "ray") return line + dRow("Line ends", dSel("la", d.la || 0, [[0, "Normal"], [1, "Arrow"]], "Left end") + dSel("ra", d.ra || 0, [[0, "Normal"], [1, "Arrow"]], "Right end")) +
@@ -1710,12 +1713,14 @@
     if (T === "hline" || T === "hray") return line + dRow(dChk("plbl", d.plbl !== false, "Price label"));
     if (T === "rect") return line + bgr + dRow(dChk("xl", !!d.xl, "Extend left")) + dRow(dChk("xr", !!d.xr, "Extend right")) + dRow(dChk("mdl", !!d.mdl, "Middle line"));
     return line + bgr; }
-  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = (d.type === "long" || d.type === "short" ? [["inp", "Inputs"]] : []).concat([["style", "Style"]]).concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
+  function dsRender() { var d = drawings[dsI]; if (!d) { ddlg.hidden = true; return; } var c = dcol(d), h = "", tabs = (d.type === "long" || d.type === "short" || VPDT[d.type] ? [["inp", "Inputs"]] : []).concat([["style", "Style"]]).concat(TXTT[d.type] || LBLT[d.type] ? [["text", "Text"]] : []).concat([["coord", "Coordinates"], ["vis", "Visibility"]]);
     if (dsTab === "style") h = dStyle(d, c);
     else if (dsTab === "text") h = dRow("Text", dSw("tc", d.tc || (TXTT[d.type] ? "#ffffff" : c)) + dSel("fs", d.fs || 14, [10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 40].map(function (z) { return [z, z]; }), "Font size") +
         '<button type="button" class="qlc-tg' + (d.tb ? " on" : "") + '" data-dtg="tb" aria-label="Bold"><b>B</b></button><button type="button" class="qlc-tg' + (d.ti ? " on" : "") + '" data-dtg="ti" aria-label="Italic"><i>I</i></button>') +
       '<textarea data-dtext rows="4" aria-label="Text">' + QE(d.text || "") + "</textarea>" + (d.type === "table" ? '<p class="qlc-snone">Table: separate cells with | and rows with a new line or ;</p>' : "") +
       (LBLT[d.type] ? dRow("Text alignment", dSel("tv", d.tv || (d.type === "rect" ? "m" : "t"), [["t", "Top"], ["m", "Middle"], ["b", "Bottom"]], "Vertical") + dSel("th", d.th || "c", [["l", "Left"], ["c", "Center"], ["r", "Right"]], "Horizontal")) : "");
+    else if (dsTab === "inp" && VPDT[d.type]) h = [["vr", "Rows", d.vr || 24, 4, 200, 1], ["vva", "Value area %", d.vva || 70, 30, 95, 1], ["vw", "Width (% of the range)", d.vw || 35, 5, 100, 1]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="' + r[3] + '" max="' + r[4] + '" step="' + r[5] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
+      dRow("Volume", dSel("vm", d.vm || 0, [[0, "Up / Down"], [1, "Total"], [2, "Delta"]], "Volume")) + '<p class="qlc-snone">On forex and gold this feed has no real volume, so the profile counts time at price (like most retail charts).</p>';
     else if (dsTab === "inp") { var PS = posStats(d); h = [["ac", "Account size", d.ac || 1000, "1"], ["ls", "Lot size (contract)", d.ls || 1, "any"], ["rk", "Risk %", d.rk === undefined ? 1 : d.rk, "0.1"]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="0" step="' + r[3] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
       '<p class="qlc-snone">Risk amount: ' + nfmt((d.ac || 1000) * (d.rk === undefined ? 1 : d.rk) / 100, 2) + " · Qty: " + nfmt(PS.qty, 2) + " · R:R " + PS.rr.toFixed(2) + "</p>"; }
     else if (dsTab === "coord") h = dsPts(d).map(function (r) { var lab = r[1] + (r[2] !== null && r[3] ? " (price, bar)" : r[2] !== null ? " (price)" : " (bar)"), bi = r[3] ? Math.round(t2l(tv2(r[3]))) : null;
@@ -2390,20 +2395,20 @@
     var v0 = poc, v1 = poc, acc = cnt[poc]; while (acc < all * vaPct / 100 && (v0 > 0 || v1 < rows - 1)) { var dn = v0 > 0 ? cnt[v0 - 1] : -1, up = v1 < rows - 1 ? cnt[v1 + 1] : -1; if (up >= dn) { v1++; acc += up; } else { v0--; acc += dn; } }
     return { lo: lo, step: step, L: L, poc: poc, va0: v0, va1: v1, ib: [ibH, ibL], np: np }; }
   Object.assign(SDEF, {
-    vp_vr: { n: "Volume Profile Visible Range (VPVR)", sh: "VPVR", c: "vol", p: 0, ds: "Volume at every price for the candles you can see: POC (most traded price), value area (70%) and buy / sell split. On forex and gold this feed has no volume, so it counts time at price instead.",
-      i: [["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of chart)", 25, [5, 60, 1]], ["side", "Placement", "Right", ["Right", "Left"]]],
+    vp_vr: { n: "Volume Profile Visible Range (VPVR)", sh: "VPVR", c: "vp", p: 0, ds: "Volume at every price for the candles you can see: POC (most traded price), value area (70%) and buy / sell split. On forex and gold this feed has no volume, so it counts time at price instead.",
+      i: [["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of chart)", 25, [5, 60, 1]], ["side", "Placement", "Right", ["Right", "Left"]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "yes", YN], ["xp", "Extend POC across chart", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
-      f: function (I, D) { return { _z: [{ k: "vpvr", rows: I.rows, va: I.va, w: I.w, side: I.side }] }; } },
-    vp_ses: { n: "Volume Profile Session (every day)", sh: "Session VP", c: "vol", p: 0, ds: "One volume profile for every trading day (17:00 New York rollover) with POC and value area. Use it to see where each day traded most.",
-      i: [["rows", "Rows per day", 24, [6, 80, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["keep", "Days shown", 5, [1, 30, 1]], ["w", "Width (% of the day)", 70, [10, 100, 1]]],
+      f: function (I, D) { return { _z: [{ k: "vpvr", rows: I.rows, va: I.va, w: I.w, side: I.side, vm: I.vm, lbl: I.lbl !== "no", xp: I.xp === "yes" }] }; } },
+    vp_ses: { n: "Volume Profile Session (every day)", sh: "Session VP", c: "vp", p: 0, ds: "One volume profile for every trading day (17:00 New York rollover) with POC and value area. Use it to see where each day traded most.",
+      i: [["rows", "Rows per day", 24, [6, 80, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["keep", "Days shown", 5, [1, 30, 1]], ["w", "Width (% of the day)", 70, [10, 100, 1]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
       f: function (I, D) { if (tf[1] >= 86400) return { _z: [{ k: "note", txt: "Session Volume Profile needs a timeframe below 1 day." }] }; var z = [];
-        lastN(sessSpans(D), I.keep).forEach(function (sp) { var P = vpBuild(D, sp.a, sp.b, I.rows, I.va); if (P) z.push({ k: "prof", t1: D.T[sp.a], t2: tEnd(D, sp.b), P: P, w: I.w }); }); return { _z: z }; } },
-    vp_fix: { n: "Volume Profile Fixed Range (last N bars)", sh: "Fixed VP", c: "vol", p: 0, ds: "Volume profile of the last N candles, drawn inside that range, with POC and value area.",
-      i: [["bars", "Bars", 150, [20, 2000, 1]], ["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of the range)", 40, [10, 100, 1]]],
+        lastN(sessSpans(D), I.keep).forEach(function (sp) { var P = vpBuild(D, sp.a, sp.b, I.rows, I.va); if (P) z.push({ k: "prof", t1: D.T[sp.a], t2: tEnd(D, sp.b), P: P, w: I.w, vm: I.vm, lbl: I.lbl === "yes" }); }); return { _z: z }; } },
+    vp_fix: { n: "Volume Profile Fixed Range (last N bars)", sh: "Fixed VP", c: "vp", p: 0, ds: "Volume profile of the last N candles, drawn inside that range, with POC and value area.",
+      i: [["bars", "Bars", 150, [20, 2000, 1]], ["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of the range)", 40, [10, 100, 1]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "yes", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
-      f: function (I, D) { var n = D.C.length; if (n < 5) return {}; var a = Math.max(0, n - I.bars), P = vpBuild(D, a, n - 1, I.rows, I.va); return P ? { _z: [{ k: "prof", t1: D.T[a], t2: tEnd(D, n - 1), P: P, w: I.w, ext: 1 }] } : {}; } },
-    tpo: { n: "TPO Market Profile (letters per 30 minutes)", sh: "TPO", c: "vol", p: 0, ds: "Market Profile: every 30-minute period gets a letter (A, B, C...) at each price it traded. Shows POC, value area (70%) and the initial balance (first hour). Needs no volume, so it works fully on gold and forex.",
+      f: function (I, D) { var n = D.C.length; if (n < 5) return {}; var a = Math.max(0, n - I.bars), P = vpBuild(D, a, n - 1, I.rows, I.va); return P ? { _z: [{ k: "prof", t1: D.T[a], t2: tEnd(D, n - 1), P: P, w: I.w, ext: I.lbl !== "no", vm: I.vm }] } : {}; } },
+    tpo: { n: "TPO Market Profile (letters per 30 minutes)", sh: "TPO", c: "vp", p: 0, ds: "Market Profile: every 30-minute period gets a letter (A, B, C...) at each price it traded. Shows POC, value area (70%) and the initial balance (first hour). Needs no volume, so it works fully on gold and forex.",
       i: [["per", "Period (minutes)", 30, [5, 240, 5]], ["rows", "Rows per day", 40, [10, 150, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["keep", "Days shown", 3, [1, 15, 1]], ["sty", "Show as", "Letters", ["Letters", "Blocks"]], ["ib", "Initial balance (first hour)", "yes", YN]],
       o: [["tp", "TPO", "#787b86", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area", "#2962ff", 1, "z"], ["ibc", "Initial balance", "#e91e63", 1, "z"]],
       f: function (I, D) { var per = I.per * 60; if (tf[1] > per) return { _z: [{ k: "note", txt: "TPO needs a timeframe of " + I.per + " minutes or lower (or raise the period in settings)." }] }; var z = [];
@@ -2622,9 +2627,9 @@
         return { _z: [{ k: "line", t1: D.T[cu.a], t2: null, p: cu.l + avg, c: "h", txt: "ADR High", dash: [4, 3] }, { k: "line", t1: D.T[cu.a], t2: null, p: cu.h - avg, c: "l", txt: "ADR Low", dash: [4, 3] }] }; } }
   });
   /* Top indicators: the most used tools of professional traders, in the order a student should learn them */
-  var TOPL = [["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
+  var TOPL = [["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["vp_ses", "Volume profile for every day: daily POC and value area."], ["vp_fix", "Volume profile of the last N candles."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
     ["bb", "Volatility squeeze and mean reversion."], ["vwap", "Intraday fair price used by institutions."], ["st", "Simple trend-following stop and direction."], ["atr", "Stop loss and position size by volatility."],
-    ["smc_tm", "Learn SMC on your chart: click any label."], ["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
+    ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
     ["piv", "Daily support and resistance levels."], ["ict_pwl", "Previous day / week high and low: liquidity."], ["srsi", "Fast entries in a trend."], ["adx", "Is there a trend at all? Above 25 = trending."], ["ichi", "Complete trend system in one indicator."], ["vsa_sig", "Smart money footprints in volume."], ["afib", "Pullback levels on the last swing."]];
   /* ===== Library 2: popular TradingView / Pine indicators (own implementation of the published formulas) ===== */
   function NA(n) { return new Array(n).fill(null); }
@@ -2997,8 +3002,8 @@
     cdl_outside: cdlDef("outside", "Outside Bar", "Candle that takes both the previous high and low: volatility and possible reversal."),
     cdl_pierce: cdlDef("pierce", "Piercing Line / Dark Cloud Cover", "Second candle closes past the middle of the first: two-candle reversal.")
   });
-  TOPL.splice(8, 0, ["ut", "Popular ATR stop with Buy / Sell labels."], ["sqz", "Spots the quiet before a big move."], ["wt", "Overbought / oversold with clear crosses."]);
-  var SCAT = [["fav", "Favorites"], ["top", "Top Indicators"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"], ["bw", "Bill Williams"], ["stats", "Statistics"], ["smc", "SMC"], ["ict", "ICT"], ["vsa", "VSA / Wyckoff"], ["snd", "Supply & Demand / Levels"], ["candle", "Candlestick patterns"]];
+  TOPL.splice(12, 0, ["ut", "Popular ATR stop with Buy / Sell labels."], ["sqz", "Spots the quiet before a big move."], ["wt", "Overbought / oversold with clear crosses."]);
+  var SCAT = [["fav", "Favorites"], ["top", "Top Indicators"], ["vp", "Volume Profile"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"], ["bw", "Bill Williams"], ["stats", "Statistics"], ["smc", "SMC"], ["ict", "ICT"], ["vsa", "VSA / Wyckoff"], ["snd", "Supply & Demand / Levels"], ["candle", "Candlestick patterns"]];
   var LEGI = [["l_vol", "Volume", "vol"], ["l_pdhl", "Previous Day High / Low (PDH, PDL)", "trend"]];
   var STD = [], STSER = {}, stUid = 0, stSeen = "", stLast = 0;
   try { STD = JSON.parse(store("qlc-std") || "[]") || []; } catch (e) { STD = []; }
@@ -3051,32 +3056,36 @@
       for (var i = i0; i <= i1; i++) { if ([A[i - 1], B[i - 1], A[i], B[i]].some(function (v) { return v === null || v === undefined; })) continue; var xa = lgx(i - 1), xb = lgx(i), a0 = p2y(A[i - 1]), b0 = p2y(B[i - 1]), a1 = p2y(A[i]), b1 = p2y(B[i]); if ([xa, xb, a0, b0, a1, b1].some(function (v) { return v === null; })) continue;
         cx.fillStyle = A[i] >= B[i] ? cu : cd; cx.beginPath(); cx.moveTo(xa, a0); cx.lineTo(xb, a1); cx.lineTo(xb, b1); cx.lineTo(xa, b0); cx.closePath(); cx.fill(); } }); }
   /* concept indicators: zones, levels and labels drawn on the overlay canvas */
-  function pfRows(P, xa, right, maxW, col, fa) { fa = fa || 1; for (var r = 0; r < P.R.length; r++) { var t = P.R[r][0] + P.R[r][1]; if (!t) continue; var y1 = p2y(P.lo + P.step * (r + 1)), y2 = p2y(P.lo + P.step * r); if (y1 === null || y2 === null) continue;
+  function pfRows(P, xa, right, maxW, col, fa, vm) { fa = fa || 1; var cu = col("up"), cd = col("dn"), dmx = 1, r;
+    if (vm === "Delta") P.R.forEach(function (x) { dmx = Math.max(dmx, Math.abs(x[0] - x[1])); });
+    for (r = 0; r < P.R.length; r++) { var t = P.R[r][0] + P.R[r][1]; if (!t) continue; var y1 = p2y(P.lo + P.step * (r + 1)), y2 = p2y(P.lo + P.step * r); if (y1 === null || y2 === null) continue;
       var top = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1) - 1), L1 = P.R[r][0] / P.max * maxW, L2 = P.R[r][1] / P.max * maxW, al = (r >= P.va0 && r <= P.va1 ? 0.55 : 0.25) * fa;
-      cx.fillStyle = hexA(col("up"), al); cx.fillRect(right ? xa - L1 : xa, top, L1, h); cx.fillStyle = hexA(col("dn"), al); cx.fillRect(right ? xa - L1 - L2 : xa + L1, top, L2, h); } }
+      if (vm === "Total") { if (!cu) continue; cx.fillStyle = hexA(cu, al); cx.fillRect(right ? xa - L1 - L2 : xa, top, L1 + L2, h); continue; }
+      if (vm === "Delta") { var dv = P.R[r][0] - P.R[r][1], dc = dv >= 0 ? cu : cd, dl = Math.abs(dv) / dmx * maxW; if (!dc) continue; cx.fillStyle = hexA(dc, al); cx.fillRect(right ? xa - dl : xa, top, dl, h); continue; }
+      if (cu) { cx.fillStyle = hexA(cu, al); cx.fillRect(right ? xa - L1 : xa, top, L1, h); } if (cd) { cx.fillStyle = hexA(cd, al); cx.fillRect(right ? xa - L1 - L2 : xa + L1, top, L2, h); } } }
   function pfLines(P, xL, xR, col, lbl) { var yp = p2y(P.lo + P.step * (P.poc + 0.5)), yh = p2y(P.lo + P.step * (P.va1 + 1)), yl = p2y(P.lo + P.step * P.va0);
-    cx.lineWidth = 1; cx.setLineDash([4, 3]); cx.strokeStyle = col("va"); [yh, yl].forEach(function (y) { if (y === null) return; cx.beginPath(); cx.moveTo(xL, y); cx.lineTo(xR, y); cx.stroke(); }); cx.setLineDash([]);
-    if (yp !== null) { cx.strokeStyle = col("poc"); cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); }
-    if (lbl) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "right"; if (yp !== null) { cx.fillStyle = col("poc"); cx.fillText("POC " + fmt(P.lo + P.step * (P.poc + 0.5)), xR - 4, yp - 3); }
-      cx.fillStyle = col("va"); if (yh !== null) cx.fillText("VAH", xR - 4, yh - 3); if (yl !== null) cx.fillText("VAL", xR - 4, yl + 11); cx.textAlign = "left"; } }
+    cx.lineWidth = 1; cx.setLineDash([4, 3]); cx.strokeStyle = col("va") || "transparent"; [yh, yl].forEach(function (y) { if (y === null || !col("va")) return; cx.beginPath(); cx.moveTo(xL, y); cx.lineTo(xR, y); cx.stroke(); }); cx.setLineDash([]);
+    if (yp !== null && col("poc")) { cx.strokeStyle = col("poc"); cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); }
+    if (lbl) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "right"; if (yp !== null && col("poc")) { cx.fillStyle = col("poc"); cx.fillText("POC " + fmt(P.lo + P.step * (P.poc + 0.5)), xR - 4, yp - 3); }
+      cx.fillStyle = col("va") || "transparent"; if (yh !== null && col("va")) cx.fillText("VAH", xR - 4, yh - 3); if (yl !== null && col("va")) cx.fillText("VAL", xR - 4, yl + 11); cx.textAlign = "left"; } }
   function pfDraw(z, s, col, W, tmin, tmax) { var D = D_last; if (!D) return; cx.save();
     if (z.k === "note") { cx.font = "600 12px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = "#ff9800"; cx.textAlign = "center"; cx.fillText("ⓘ " + z.txt, W / 2, 22); cx.restore(); return; }
     if (z.k === "vpvr") { var vr = chart.timeScale().getVisibleLogicalRange(), n = D.C.length; if (!vr || !n) { cx.restore(); return; } var a = Math.max(0, Math.floor(vr.from)), b = Math.min(n - 1, Math.ceil(vr.to));
       if (b - a < 2) { cx.restore(); return; } var key = a + ":" + b + ":" + n + ":" + D.C[n - 1] + ":" + z.rows + ":" + z.va; if (s._vpk !== key) { s._vpk = key; s._vpP = vpBuild(D, a, b, z.rows, z.va); } var P = s._vpP; if (!P) { cx.restore(); return; }
-      var right = z.side !== "Left", mw = W * z.w / 100; pfRows(P, right ? W : 0, right, mw, col); pfLines(P, right ? W - mw : 0, right ? W : mw, col, true);
-      if (!P.useV) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = col("va"); cx.textAlign = right ? "right" : "left"; cx.fillText("no volume on this feed: time at price", right ? W - 4 : 4, 14); }
+      var right = z.side !== "Left", mw = W * z.w / 100; pfRows(P, right ? W : 0, right, mw, col, 1, z.vm); pfLines(P, z.xp ? 0 : right ? W - mw : 0, z.xp ? W : right ? W : mw, col, z.lbl);
+      if (!P.useV) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = col("va") || "#2962ff"; cx.textAlign = right ? "right" : "left"; cx.fillText("no volume on this feed: time at price", right ? W - 4 : 4, 14); }
       cx.restore(); cx.textAlign = "left"; return; }
     if (z.t2 < tmin || z.t1 > tmax) { cx.restore(); return; } var xL = t2x(z.t1), xR = t2x(z.t2); if (xL === null || xR === null) { cx.restore(); return; }
-    if (z.k === "prof") { var P2 = z.P, mw2 = Math.max(10, (xR - xL) * z.w / 100); pfRows(P2, xL, false, mw2, col, 0.6); pfLines(P2, xL, xR, col, z.ext); cx.restore(); return; }
+    if (z.k === "prof") { var P2 = z.P, mw2 = Math.max(10, (xR - xL) * z.w / 100); pfRows(P2, xL, false, mw2, col, 0.6, z.vm); pfLines(P2, xL, xR, col, z.ext || z.lbl); cx.restore(); return; }
     /* TPO letters */
     var P3 = z.P, bs = 8; try { bs = chart.timeScale().options().barSpacing || 8; } catch (e) {} var cw = 7, rh = Math.abs((p2y(P3.lo) || 0) - (p2y(P3.lo + P3.step) || 0)), isLet = z.sty === "Letters" && rh >= 8, fs = Math.min(11, Math.max(7, Math.floor(rh)));
     cx.beginPath(); cx.rect(xL, 0, Math.max(0, xR - xL), paneH()); cx.clip();
-    var xA = xR > 80 ? Math.max(xL, 4) : xL; for (var r = 0; r < P3.L.length; r++) { var ps = P3.L[r]; if (!ps.length) continue; var yc = p2y(P3.lo + P3.step * (r + 0.5)); if (yc === null) continue; var inV = r >= P3.va0 && r <= P3.va1, c0 = r === P3.poc ? col("poc") : inV ? col("tp") : hexA(col("tp"), 0.45);
-      ps.slice().sort(function (x, y) { return x - y; }).forEach(function (p, k) { var x = xA + 4 + k * cw; if (isLet) { cx.font = "600 " + fs + "px 'Source Code Pro',monospace"; cx.fillStyle = c0; cx.fillText(TPOL.charAt(p % 52), x, yc + fs / 2 - 1); } else { cx.fillStyle = r === P3.poc ? col("poc") : hexA(inV ? col("va") : col("tp"), inV ? 0.55 : 0.3); cx.fillRect(x, yc - Math.max(1, rh / 2 - 0.5), cw - 1, Math.max(1, rh - 1)); } }); }
+    var xA = xR > 80 ? Math.max(xL, 4) : xL; for (var r = 0; r < P3.L.length; r++) { var ps = P3.L[r]; if (!ps.length) continue; var yc = p2y(P3.lo + P3.step * (r + 0.5)); if (yc === null) continue; var inV = r >= P3.va0 && r <= P3.va1, c0 = r === P3.poc ? col("poc") || col("tp") : inV ? col("tp") : hexA(col("tp"), 0.45); if (!c0) continue;
+      ps.slice().sort(function (x, y) { return x - y; }).forEach(function (p, k) { var x = xA + 4 + k * cw; if (isLet) { cx.font = "600 " + fs + "px 'Source Code Pro',monospace"; cx.fillStyle = c0; cx.fillText(TPOL.charAt(p % 52), x, yc + fs / 2 - 1); } else { cx.fillStyle = r === P3.poc ? c0 : hexA(inV ? col("va") || col("tp") : col("tp"), inV ? 0.55 : 0.3); cx.fillRect(x, yc - Math.max(1, rh / 2 - 0.5), cw - 1, Math.max(1, rh - 1)); } }); }
     cx.restore(); cx.save();
-    var yv1 = p2y(P3.lo + P3.step * (P3.va1 + 1)), yv0 = p2y(P3.lo + P3.step * P3.va0); if (yv1 !== null && yv0 !== null) { cx.strokeStyle = col("va"); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(xA + 1, yv1); cx.lineTo(xA + 1, yv0); cx.stroke(); }
-    if (z.ib && isFinite(P3.ib[0])) { var i1 = p2y(P3.ib[0]), i2 = p2y(P3.ib[1]); if (i1 !== null && i2 !== null) { cx.strokeStyle = col("ibc"); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(xA - 2, i1); cx.lineTo(xA - 2, i2); cx.stroke(); } }
-    var yp = p2y(P3.lo + P3.step * (P3.poc + 0.5)); if (yp !== null) { cx.strokeStyle = col("poc"); cx.lineWidth = 1; cx.setLineDash([2, 2]); cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); cx.setLineDash([]); }
+    var yv1 = p2y(P3.lo + P3.step * (P3.va1 + 1)), yv0 = p2y(P3.lo + P3.step * P3.va0); if (yv1 !== null && yv0 !== null && col("va")) { cx.strokeStyle = col("va"); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(xA + 1, yv1); cx.lineTo(xA + 1, yv0); cx.stroke(); }
+    if (z.ib && col("ibc") && isFinite(P3.ib[0])) { var i1 = p2y(P3.ib[0]), i2 = p2y(P3.ib[1]); if (i1 !== null && i2 !== null) { cx.strokeStyle = col("ibc"); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(xA - 2, i1); cx.lineTo(xA - 2, i2); cx.stroke(); } }
+    var yp = p2y(P3.lo + P3.step * (P3.poc + 0.5)); if (yp !== null && col("poc")) { cx.strokeStyle = col("poc"); cx.lineWidth = 1; cx.setLineDash([2, 2]); cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); cx.setLineDash([]); }
     cx.restore(); }
   function stShapes() { try { stShapes0(); tmHighlight(); } catch (e) {} }
   var TMLB = [];
@@ -3091,7 +3100,7 @@
   function stShapes0() { TMH = []; TMLB = []; var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr || !raw.length) return; var tmin = l2t(vr.from - 2), tmax = l2t(vr.to + 2), W = paneW();
     STD.forEach(function (s) { var r = stRes[s.u]; if (!r || !r._z || !stShow(s)) return;
       var col = function (k) { return s.pl[k] ? s.pl[k].c : k; }, on = function (k) { return !s.pl[k] || s.pl[k].on !== false; }, isTM = s.t === "smc_tm", foc = isTM && TMSEL && TMFOCUS && TMSEL.u === s.u ? TMSEL.id : null, sid = isTM && TMSEL && TMFOCUS && TMSEL.u === s.u ? TMSEL.id : null;
-      r._z.forEach(function (z) { if (z.k === "vpvr" || z.k === "prof" || z.k === "tpo" || z.k === "note") { pfDraw(z, s, col, W, tmin, tmax); return; } if (!on(z.c)) return; if (foc && (!z.tm || z.tm.id !== foc)) return; var c = col(z.c), tmz = isTM && z.tm, act = tmz && z.tm.id === sid;
+      r._z.forEach(function (z) { if (z.k === "vpvr" || z.k === "prof" || z.k === "tpo" || z.k === "note") { pfDraw(z, s, function (k) { return on(k) ? col(k) : null; }, W, tmin, tmax); return; } if (!on(z.c)) return; if (foc && (!z.tm || z.tm.id !== foc)) return; var c = col(z.c), tmz = isTM && z.tm, act = tmz && z.tm.id === sid;
         if (z.k === "mark") { if (z.t < tmin || z.t > tmax) return; var x = t2x(z.t), y = p2y(z.p); if (x === null || y === null) return; cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center";
           var yy = z.up ? y + 9 : y - 9; if (!z.plain) { cx.fillStyle = c; cx.beginPath(); if (z.up) { cx.moveTo(x, y + 3); cx.lineTo(x - 4, y + 9); cx.lineTo(x + 4, y + 9); } else { cx.moveTo(x, y - 3); cx.lineTo(x - 4, y - 9); cx.lineTo(x + 4, y - 9); } cx.fill(); yy = z.up ? y + 19 : y - 12; }
           if (act) cx.font = "800 11px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var mw = cx.measureText(z.txt).width; if (tmz) yy = tmPlace(x - mw / 2, yy, mw, z.up ? 1 : -1)[1]; cx.fillText(z.txt, x, yy); cx.textAlign = "left"; if (tmz) TMH.push({ u: s.u, z: z, x0: x - Math.max(16, mw / 2 + 3), x1: x + Math.max(16, mw / 2 + 3), y0: Math.min(y, yy - 10) - 3, y1: Math.max(y, yy) + 5 }); return; }
@@ -3261,13 +3270,15 @@
   function iList() { var L = Object.keys(SDEF).map(function (k) { return [k, SDEF[k].n, SDEF[k].c]; }).concat(LEGI); L.sort(function (a, b) { return a[1].localeCompare(b[1]); }); return L; }
   function sdRows() { var q = sQ.trim().toLowerCase(), L;
     if (sCat === "top" && !q) L = TOPL.filter(function (x) { return SDEF[x[0]]; }).map(function (x, j) { return [x[0], SDEF[x[0]].n, SDEF[x[0]].c, (j + 1) + ". " + x[1]]; });
-    else L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh + " " + SDEF[x[0]].c + " " + (SDEF[x[0]].ds || "") : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat); });
+    else L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh + " " + SDEF[x[0]].c + " " + (SDEF[x[0]].ds || "") : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat || (sCat === "vol" && x[2] === "vp")); });
+    var VPO = ["vp_vr", "vp_ses", "vp_fix", "tpo"], vpF = function (A) { return A.filter(function (x) { return x[2] === "vp"; }).sort(function (u, v) { return VPO.indexOf(u[0]) - VPO.indexOf(v[0]); }); };
+    if (!q && (sCat === "all" || sCat === "vp")) L = vpF(L).concat(L.filter(function (x) { return x[2] !== "vp"; }));
     if (!L.length) return '<p class="qlc-snone">' + (sCat === "fav" && !q ? "Click the star next to an indicator to add it to your favorites." : "No indicators match your search.") + "</p>";
     return L.map(function (x) { var f = IFAV.indexOf(x[0]) >= 0, cnt = SDEF[x[0]] ? STD.filter(function (s) { return s.t === x[0]; }).length : (ind[x[0].slice(2)] ? 1 : 0); return '<div class="qlc-srow" data-sk="' + x[0] + '" role="button" tabindex="0"><i class="qlc-sstar' + (f ? " on" : "") + '" data-sf="' + x[0] + '" title="' + (f ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + '</i><span>' + x[1] + (x[3] || (SDEF[x[0]] && SDEF[x[0]].ds) ? '<small>' + (x[3] || SDEF[x[0]].ds) + "</small>" : "") + "</span>" + (cnt ? '<b title="On the chart">' + cnt + "</b>" : "") + "</div>"; }).join(""); }
   function sdRender(keepQ) {
     if (!keepQ || !sdlg.firstChild) sdlg.innerHTML = '<div class="qlc-dbox qlc-sbox"><div class="qlc-dhd"><span>Indicators, metrics &amp; strategies</span><button type="button" data-sx="close" aria-label="Close">×</button></div>' +
       '<div class="qlc-ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Search" aria-label="Search indicators" autocomplete="off"></div>' +
-      '<div class="qlc-smain"><nav class="qlc-snav"><p>Personal</p>' + SCAT.slice(0, 1).map(sdCat).join("") + "<p>Built-in</p>" + SCAT.slice(1, 10).map(sdCat).join("") + "<p>Concepts</p>" + SCAT.slice(10).map(sdCat).join("") + '</nav><div class="qlc-slist"><div class="qlc-shead">Script name</div><div class="qlc-srows"></div></div></div></div>';
+      '<div class="qlc-smain"><nav class="qlc-snav"><p>Personal</p>' + SCAT.slice(0, 1).map(sdCat).join("") + "<p>Built-in</p>" + SCAT.slice(1, 11).map(sdCat).join("") + "<p>Concepts</p>" + SCAT.slice(11).map(sdCat).join("") + '</nav><div class="qlc-slist"><div class="qlc-shead">Script name</div><div class="qlc-srows"></div></div></div></div>';
     sdlg.querySelectorAll("[data-sc]").forEach(function (b) { b.classList.toggle("on", !sQ && b.getAttribute("data-sc") === sCat); });
     sdlg.querySelector(".qlc-srows").innerHTML = sdRows(); }
   function sdCat(c) { return '<button type="button" data-sc="' + c[0] + '">' + (c[0] === "fav" ? svg("star") : c[0] === "all" ? svg("line") : c[0] === "top" ? '<b class="qlc-topi">★</b>' : "") + "<span>" + c[1] + "</span></button>"; }
@@ -3291,7 +3302,7 @@
   function hx2(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff"; }
   function sdOpen(s) { cmClose(); eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
   function edRender() { var s = eCur, d = SDEF[s.t], h = "";
-    if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
+    if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && typeof r[3][0] === "string") r = [r[0], r[1], r[2], r[3].map(function (x) { return [x, x]; })]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-ei="' + r[0] + '" min="' + r[3][0] + '" max="' + r[3][1] + '" step="' + r[3][2] + '" value="' + v + '"></div>'; }).join("") || '<p class="qlc-snone">This indicator has no inputs.</p>';
     else if (eTab === "style") h = d.o.map(function (o) { var p = s.pl[o[0]]; return '<div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> " + o[1] + '</label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour">' + ((o[4] || "l") === "h" ? "" : '<select data-ew="' + o[0] + '" aria-label="' + o[1] + ' width">' + W4.map(function (w) { return '<option value="' + w[0] + '"' + (String(p.w) === w[0] ? " selected" : "") + ">" + w[1] + "</option>"; }).join("") + "</select>") + "</span></div>"; }).join("") +
       (d.lv ? "<h4>Levels</h4>" + d.lv.map(function (l, j) { var L = s.lv[j]; return '<div class="qlc-row"><label><input type="checkbox" data-lon="' + j + '"' + (L.on ? " checked" : "") + "> " + l[0] + '</label><span class="c2"><input type="color" data-lc="' + j + '" value="' + hx2(L.c) + '"><input type="number" data-lv="' + j + '" step="any" value="' + L.v + '"></span></div>'; }).join("") : "") +
@@ -3758,16 +3769,26 @@
     cx.fillStyle = hexA(cx.strokeStyle, 0.08); poly([B, e1, e2, C], true); cx.fill(); ln(O, e0); ln(B, e1); ln(C, e2); ln(B, C);
     if (inner) [0.25, 0.75].forEach(function (f) { var P0 = { x: B.x + (C.x - B.x) * f, y: B.y + (C.y - B.y) * f }; cx.setLineDash([4, 4]); ln(P0, rayP(P0, { x: P0.x + dx, y: P0.y + dy })); cx.setLineDash([]); });
   }
-  function vprof(i0, i1, xL, xR, col) {
+  /* fixed range / anchored volume profile drawing: rows, value area, width, volume mode and colours come from the drawing's settings */
+  function vpN(v, d0, a, b) { v = +v; return isFinite(v) && v > 0 ? Math.max(a, Math.min(b, v)) : d0; }
+  function vprof(i0, i1, xL, xR, col, d) { d = d || {};
     if (i1 <= i0) return; var lo = Infinity, hi = -Infinity, k; for (k = i0; k <= i1; k++) { lo = Math.min(lo, raw[k].low); hi = Math.max(hi, raw[k].high); }
-    var N = 24, bu = new Array(N).fill(0), bd = new Array(N).fill(0), st = (hi - lo) / N || 1;
+    var N = Math.round(vpN(d.vr, 24, 4, 200)), VA = vpN(d.vva, 70, 30, 95), WP = vpN(d.vw, 35, 5, 100), VM = +d.vm || 0, CU = d.vuc || "#2962ff", CD = d.vdc || "#fbc02d", CP = d.vpc || "#f23645", CV = d.vac || "#2962ff";
+    var bu = new Array(N).fill(0), bd = new Array(N).fill(0), st = (hi - lo) / N || 1;
     for (k = i0; k <= i1; k++) { var b = raw[k], v = b.vol || 1, a0 = Math.floor((b.low - lo) / st), a1 = Math.min(N - 1, Math.floor((b.high - lo) / st)), n = a1 - a0 + 1; for (var j = a0; j <= a1; j++) { if (b.close >= b.open) bu[j] += v / n; else bd[j] += v / n; } }
-    var tot = bu.map(function (u, j) { return u + bd[j]; }), mx = Math.max.apply(null, tot) || 1, poc = tot.indexOf(mx), W = Math.max(40, (xR - xL) * 0.35);
+    var tot = bu.map(function (u, j) { return u + bd[j]; }), mx = Math.max.apply(null, tot) || 1, poc = tot.indexOf(mx), W = Math.max(40, (xR - xL) * WP / 100), dmx = 1; for (k = 0; k < N; k++) dmx = Math.max(dmx, Math.abs(bu[k] - bd[k]));
     var sum = tot.reduce(function (s, x) { return s + x; }, 0), va = { lo: poc, hi: poc }, acc = tot[poc];
-    while (acc < sum * 0.7 && (va.lo > 0 || va.hi < N - 1)) { var dn = va.lo > 0 ? tot[va.lo - 1] : -1, up = va.hi < N - 1 ? tot[va.hi + 1] : -1; if (up >= dn) { va.hi++; acc += up; } else { va.lo--; acc += dn; } }
+    while (acc < sum * VA / 100 && (va.lo > 0 || va.hi < N - 1)) { var dn = va.lo > 0 ? tot[va.lo - 1] : -1, up = va.hi < N - 1 ? tot[va.hi + 1] : -1; if (up >= dn) { va.hi++; acc += up; } else { va.lo--; acc += dn; } }
     for (var r = 0; r < N; r++) { var y0 = p2y(lo + off + r * st), y1 = p2y(lo + off + (r + 1) * st); if (y0 === null || y1 === null) continue; var hgt = Math.max(1, Math.abs(y0 - y1) - 1), inV = r >= va.lo && r <= va.hi, wu = bu[r] / mx * W, wd = bd[r] / mx * W;
-      cx.fillStyle = hexA("#2962ff", inV ? 0.55 : 0.25); cx.fillRect(xL, Math.min(y0, y1), wu, hgt); cx.fillStyle = hexA("#fbc02d", inV ? 0.6 : 0.28); cx.fillRect(xL + wu, Math.min(y0, y1), wd, hgt); }
-    var yp = p2y(lo + off + (poc + 0.5) * st); if (yp !== null) { cx.strokeStyle = "#f23645"; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); }
+      var yT = Math.min(y0, y1), aU = inV ? 0.55 : 0.25, aD = inV ? 0.6 : 0.28;
+      if (VM === 1) { cx.fillStyle = hexA(CU, aU); cx.fillRect(xL, yT, wu + wd, hgt); }
+      else if (VM === 2) { var dv = bu[r] - bd[r]; cx.fillStyle = hexA(dv >= 0 ? CU : CD, aU); cx.fillRect(xL, yT, Math.abs(dv) / dmx * W, hgt); }
+      else { cx.fillStyle = hexA(CU, aU); cx.fillRect(xL, yT, wu, hgt); cx.fillStyle = hexA(CD, aD); cx.fillRect(xL + wu, yT, wd, hgt); } }
+    var yp = p2y(lo + off + (poc + 0.5) * st), xE = d.vxp ? paneW() : xR; if (yp !== null && d.vpoc !== false) { cx.strokeStyle = CP; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xE, yp); cx.stroke(); }
+    var yh = p2y(lo + off + (va.hi + 1) * st), yl = p2y(lo + off + va.lo * st);
+    if (d.vval) { cx.strokeStyle = CV; cx.lineWidth = 1; cx.setLineDash([4, 3]); [yh, yl].forEach(function (y) { if (y === null) return; cx.beginPath(); cx.moveTo(xL, y); cx.lineTo(xE, y); cx.stroke(); }); cx.setLineDash([]); }
+    if (d.vlb) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "right"; if (yp !== null && d.vpoc !== false) { cx.fillStyle = CP; cx.fillText("POC " + fmt(lo + off + (poc + 0.5) * st), xE - 4, yp - 3); }
+      if (d.vval) { cx.fillStyle = CV; if (yh !== null) cx.fillText("VAH " + fmt(lo + off + (va.hi + 1) * st), xE - 4, yh - 3); if (yl !== null) cx.fillText("VAL " + fmt(lo + off + va.lo * st), xE - 4, yl + 11); } cx.textAlign = "left"; }
     cx.strokeStyle = hexA(col, 0.5); cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(xL, 0); cx.lineTo(xL, paneH()); if (xR > xL + 2) { cx.moveTo(xR, 0); cx.lineTo(xR, paneH()); } cx.stroke(); cx.setLineDash([]);
   }
   function ghostBar(x, o, c, h, l, bw, up) { var yo = p2y(o), yc = p2y(c), yh = p2y(h), yl = p2y(l); if ([yo, yc, yh, yl].some(function (v) { return v === null; })) return; var colr = hexA(up ? "#089981" : "#f23645", 0.45); cx.strokeStyle = colr; cx.fillStyle = colr; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, yh); cx.lineTo(x, yl); cx.stroke(); cx.fillRect(x - bw / 2, Math.min(yo, yc), bw, Math.max(1, Math.abs(yc - yo))); }
@@ -3861,7 +3882,7 @@
     }
     else if (T === "fixedvp" || T === "anchoredvp") {
       var R3 = T === "fixedvp" ? barsIn(d.pts[0].t, d.pts[1].t) : (function () { var z = t2l(d.t1); return z === null ? null : [Math.max(0, Math.round(z)), raw.length - 1]; })(); if (!R3) return;
-      var xL = lgx(R3[0]), xR = lgx(R3[1]); if (xL === null || xR === null) return; vprof(R3[0], R3[1], xL, xR, col); if (!S) a = { x: xL, y: a.y };
+      var xL = lgx(R3[0]), xR = lgx(R3[1]); if (xL === null || xR === null) return; vprof(R3[0], R3[1], xL, xR, col, d); if (!S) a = { x: xL, y: a.y };
     }
     else if (T === "highlighter") { cx.lineJoin = "round"; cx.lineCap = "round"; cx.lineWidth = 14; cx.strokeStyle = hexA(d.color || "#fbc02d", 0.35); poly(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; return; }
     else if (T === "arrowmarker") {
