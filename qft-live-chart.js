@@ -759,7 +759,7 @@
   }
 
   var hover = false;
-  chart.subscribeCrosshairMove(function (pr) { var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; });
+  chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; });
   var curSt = "load";
   function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? t("closed") : s === "load" ? t("load") : t("recon"); }
 
@@ -1469,6 +1469,10 @@
      (price on top, countdown below in a lighter colour). Our label replaces the library's own last-value label while it shows. */
   function lastLbl(on) { if (!cs) return; try { if (cs.options().lastValueVisible !== on) cs.applyOptions({ lastValueVisible: on }); } catch (e) {} }
   function cdHide() { cd.hidden = true; lastLbl(!!SET.lastLbl); }
+  /* the crosshair's price label must sit on top of our last-price/countdown label (like TradingView): our label is drawn over the chart,
+     so it steps aside while the crosshair price is on it */
+  var XY = null;
+  function cdVis() { if (!cd || cd.hidden) return; var t = cd.offsetTop, h = cd.offsetHeight || 18, on = XY !== null && XY > t - 11 && XY < t + h + 11; cd.style.visibility = on ? "hidden" : ""; }
   function countdown() {
     var b = raw[raw.length - 1];
     if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
@@ -1491,7 +1495,7 @@
       cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt; cd.style.top = (y + 11) + "px";
     }
     lastLbl(!join);
-    cd.hidden = false;
+    cd.hidden = false; cdVis();
   }
   setInterval(function () { if (!document.hidden) countdown(); }, 1000);
 
