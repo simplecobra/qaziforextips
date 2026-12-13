@@ -346,7 +346,7 @@
         '<div class="qlc-g"><button type="button" class="qlc-gb" data-act="rmd" title="Remove drawings / indicators" aria-label="Remove drawings or indicators">' + svg("del") + '</button><button type="button" class="qlc-ga" data-ga="rm" aria-label="Remove options" title="Remove options">›</button></div>' +
         '<span class="qlc-tfill"></span><button type="button" data-act="favtog" class="qlc-favtog" title="Favourite drawing tools" aria-label="Show favourite drawing tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg></button>' +
       "</div>" +
-      '<div class="qlc-chart"><div class="qlc-lw"><div class="qlc-legend"></div><div class="qlc-ileg"></div></div><canvas class="qlc-ov"></canvas><div class="qlc-cd" hidden></div><canvas class="qlc-mag" hidden></canvas><div class="qlc-note" hidden></div><div class="qlc-ftb" hidden></div><div class="qlc-favb" hidden role="toolbar" aria-label="Favorite drawing tools"></div><div class="qlc-cm" hidden role="menu"></div></div>' +
+      '<div class="qlc-chart"><div class="qlc-lw"><div class="qlc-legend"></div><div class="qlc-ileg"></div></div><canvas class="qlc-ov"></canvas><div class="qlc-cd" hidden></div><div class="qlc-xp" hidden></div><canvas class="qlc-mag" hidden></canvas><div class="qlc-note" hidden></div><div class="qlc-ftb" hidden></div><div class="qlc-favb" hidden role="toolbar" aria-label="Favorite drawing tools"></div><div class="qlc-cm" hidden role="menu"></div></div>' +
       '<div class="qlc-tv" hidden></div><div class="qlc-fly" hidden role="menu"></div>' +
     "</div>" +
     '<p class="qlc-tip"></p><div class="qlc-dlg" hidden role="dialog" aria-modal="true" aria-label="Chart settings"></div><div class="qlc-dlg qlc-idlg" hidden role="dialog" aria-modal="true" aria-label="Indicator settings"></div><div class="qlc-dlg qlc-odlg" hidden role="dialog" aria-modal="true" aria-label="Object tree"></div>';
@@ -405,6 +405,7 @@
       "@media (min-width:761px) and (max-width:1180px){#qlc .qlc-top{flex-wrap:wrap}}" +
       "#qlc .qlc-cmpb{display:inline-grid;place-items:center;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:none;color:var(--ink);cursor:pointer;margin-left:-2px}#qlc .qlc-cmpb:hover{border-color:var(--gold)}#qlc .qlc-cmpb svg{width:20px;height:20px}" +
       "#qlc .qlc-cmpl .r{display:flex;align-items:center;gap:8px;font:500 12px var(--f-mono);pointer-events:auto;width:max-content;padding:1px 4px;border-radius:4px}#qlc .qlc-cmpl .r:hover{background:color-mix(in srgb,var(--surface) 85%,transparent)}#qlc .qlc-cmpl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}#qlc .qlc-cmpl button{border:0;background:none;color:var(--muted);cursor:pointer;opacity:0;font-size:12px}#qlc .qlc-cmpl .r:hover button{opacity:1}" +
+      ".qlc-xp{position:absolute;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:600;border-radius:2px}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:var(--cdsub,rgba(255,255,255,.74))}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
@@ -1472,7 +1473,17 @@
   /* the crosshair's price label must sit on top of our last-price/countdown label (like TradingView): our label is drawn over the chart,
      so it steps aside while the crosshair price is on it */
   var XY = null;
-  function cdVis() { if (!cd || cd.hidden) return; var t = cd.offsetTop, h = cd.offsetHeight || 18, on = XY !== null && XY > t - 11 && XY < t + h + 11; cd.style.visibility = on ? "hidden" : ""; }
+  var xp = $(".qlc-xp");
+  /* our last-price/countdown label stays visible; when the crosshair is on it, the crosshair price is drawn on top of it (TradingView behaviour) */
+  function cdVis() { if (!xp) return; cd.style.visibility = "";
+    var t = cd.offsetTop, h = cd.offsetHeight || 18, on = !cd.hidden && XY !== null && XY > t - 11 && XY < t + h + 11;
+    if (!on) { xp.hidden = true; return; }
+    var pr = null; try { pr = cs.coordinateToPrice(XY); } catch (e) {} if (pr === null || pr === undefined) { xp.hidden = true; return; }
+    var ps; try { ps = cs.priceFormatter().format(pr); } catch (e) { ps = (+pr).toFixed(2); }
+    var o = {}; try { o = chart.options().crosshair.horzLine || {}; } catch (e) {}
+    var bg = o.labelBackgroundColor || (dark() ? "#363a45" : "#131722"), fs = +SET.fs || 12, rh = Math.round(fs + 7);
+    xp.style.background = bg; xp.style.color = lum(bg) > 0.55 ? "#131722" : "#fff"; xp.style.fontSize = fs + "px"; xp.style.lineHeight = rh + "px";
+    xp.style.left = cd.style.left; xp.style.width = cd.style.width; xp.style.top = Math.round(XY - rh / 2) + "px"; xp.textContent = ps; xp.hidden = false; }
   function countdown() {
     var b = raw[raw.length - 1];
     if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
