@@ -456,12 +456,26 @@ footer a:hover{color:var(--ink)}
 .vc .note{font-size:14px;color:var(--muted)}
 .vc .faq details{border-top:1px solid var(--line);padding:12px 0}
 .vc .faq summary{cursor:pointer;font-weight:600}
+.vc-doc{border-radius:18px;padding:22px 22px 18px;margin:0 0 18px;border:1px solid rgba(34,165,107,.55);background:linear-gradient(180deg,rgba(34,165,107,.12),rgba(34,165,107,.04))}
+.vc-doc.no{border-color:rgba(229,83,95,.5);background:rgba(229,83,95,.08)}
+.vc-doc .vd-top{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.vc-doc .vd-tick{flex:0 0 46px;height:46px;border-radius:50%;background:#22a56b;color:#fff;display:grid;place-items:center;font:800 24px/1 system-ui}
+.vc-doc.no .vd-tick{background:#e5535f}
+.vc-doc .vd-title{margin:0;font-size:22px;font-weight:800;color:#167a4c;letter-spacing:0;text-transform:none}.vc-doc.no .vd-title{color:#c23a45}
+.vc-doc .sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.vc-doc dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;margin:16px 0 4px;padding-top:14px;border-top:1px dashed var(--line)}
+.vc-doc dt{color:var(--muted)}
+.vc-doc dd{margin:0;font-weight:600;word-break:break-word}
+.vc-doc ul{margin:0;padding-left:18px}
+.vc-doc .foot{font-size:13px;color:var(--muted);margin:12px 0 0}
+@media(max-width:600px){.vc-doc dl{grid-template-columns:1fr;gap:2px}.vc-doc dd{margin-bottom:8px}}
+
 </style>
 <section class="vc"><div class="wrap">
   <div class="crumb"><a href="index.html">Home</a> › <a href="smc-course.html">SMC Course</a> › Verify certificate</div>
   <h1>Verify a Qazi Forex Tips Certificate</h1>
   <p class="ur" lang="ur">سرٹیفکیٹ اصلی ہے یا نہیں؟ سرٹیفکیٹ پر لکھا نمبر یا لنک نیچے لکھیں، پوری تفصیل سامنے آ جائے گی۔</p>
-  <p class="lead">Anyone can check here whether an SMC course certificate is genuine: a student, an employer, a prop firm or a group member. No sign-up needed.</p>
+  <p class="lead">Anyone can check here whether an SMC course certificate or a company document (such as an experience letter) is genuine: a student, an employer, a university or a group member. No sign-up needed.</p>
 
   <div class="vc-res" id="vcRes" hidden aria-live="polite"></div>
 
@@ -477,6 +491,15 @@ footer a:hover{color:var(--ink)}
     <button class="btn gold go" id="vcBtn" type="button">Verify certificate</button>
   </div>
 
+
+  <div class="vc-card" id="docCard">
+    <h2>Verify a company document (experience letter)</h2>
+    <p class="s">Letters issued by Qazi Knowledge Center (SMC-Private) Limited, operating as Qazi Forex Tips, carry a verification code such as <b>QKC-EXP-261213-MFB</b> and a QR code. Scan the QR code, or type the code here.</p>
+    <label for="docId">Document verification code</label>
+    <input id="docId" autocomplete="off" spellcheck="false" placeholder="QKC-EXP-261213-MFB" style="text-transform:uppercase">
+    <button class="btn gold go" id="docBtn" type="button">Verify document</button>
+    <p class="note" style="margin-top:12px">Records are published only by the company. For written confirmation, email <a href="mailto:info@qaziforextips.com">info@qaziforextips.com</a> or WhatsApp +92-323-6700010.</p>
+  </div>
   <div class="vc-card">
     <h2>How the check works</h2>
     <ol class="steps">
@@ -551,6 +574,29 @@ document.getElementById('vcBtn').addEventListener('click',verify);
 IN.addEventListener('keydown',function(e){if(e.key==='Enter')verify()});NM.addEventListener('keydown',function(e){if(e.key==='Enter')verify()});
 var sp=new URLSearchParams(location.search),q=sp.get('v'),idq=sp.get('id');
 if(q){IN.value=location.href;checkToken(q)}else if(idq){IN.value=idq;verify()}
+})();
+</script>
+<script>
+(function(){
+var DOCS={"QKC-EXP-261213-MFB": {"type": "Experience Certificate", "ref": "QKC/HR/EXP/26-1213/MFB", "name": "Muhammad Fahad Bashir", "cnic": "32301-••••••86-3", "designation": "Lead AI Software Engineer, head of the programming team", "employment": "Part-time", "period": "January 2025 – Present (still working with us)", "team": "Leads a five-person programming team", "work": ["QFT Replay Simulator (MetaTrader 5)", "QFT Trade Assistant (MetaTrader 5)", "AI Chatbot (website assistant)", "AI Analysis Tools (MetaTrader 5)", "AI Stock Scanner", "AI Market Scanner", "Company website qaziforextips.com"], "issued": "13 December 2026", "signed": "Qazi Abdul Basit, Founder & Chief Executive", "company": "Qazi Knowledge Center (SMC-Private) Limited · SECP Inc. No. 0207395 · FBR Reg. No. 9899513", "status": "Active — currently employed"}};
+var LBL=[['Document','type'],['Reference no.','ref'],['Employee','name'],['CNIC','cnic'],['Designation','designation'],['Employment','employment'],['Period','period'],['Team','team'],['Main work','work'],['Issued on','issued'],['Signed by','signed'],['Company','company'],['Status','status']];
+function norm(s){return String(s||'').trim().toUpperCase().replace(/\s+/g,'').replace(/\//g,'-')}
+function codeFrom(s){s=String(s||'');var m=s.match(/[?&]doc=([A-Za-z0-9\-\/]+)/);return norm(m?m[1]:s)}
+function show(code){
+ var d=DOCS[code],box=document.getElementById('docRes');
+ if(!box){box=document.createElement('div');box.id='docRes';box.setAttribute('aria-live','polite');var r=document.getElementById('vcRes');r.parentNode.insertBefore(box,r)}
+ box.className='vc-doc'+(d?'':' no');box.innerHTML='';
+ var top=document.createElement('div');top.className='vd-top';
+ var t=document.createElement('div');t.className='vd-tick';t.textContent=d?'\u2713':'\u2717';top.appendChild(t);
+ var w=document.createElement('div');var h=document.createElement('p');h.className='vd-title';h.textContent=d?'Verified: genuine company document':'No record found';w.appendChild(h);
+ var p=document.createElement('p');p.className='sub';p.textContent=d?'Issued by Qazi Knowledge Center (SMC-Private) Limited \u00b7 operating as Qazi Forex Tips':'The code '+code+' is not in our records. Check the code on the letter, or contact us to confirm.';w.appendChild(p);top.appendChild(w);box.appendChild(top);
+ if(d){var dl=document.createElement('dl');LBL.forEach(function(x){var v=d[x[1]];if(!v)return;var dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=x[0];
+  if(Array.isArray(v)){var ul=document.createElement('ul');v.forEach(function(i){var li=document.createElement('li');li.textContent=i;ul.appendChild(li)});dd.appendChild(ul)}else dd.textContent=v;dl.appendChild(dt);dl.appendChild(dd)});box.appendChild(dl);
+  var f=document.createElement('p');f.className='foot';f.textContent='Verification code: '+code+'. Compare these details with the printed letter. For written confirmation email info@qaziforextips.com.';box.appendChild(f)}
+ box.scrollIntoView({behavior:'smooth',block:'start'})}
+document.getElementById('docBtn').addEventListener('click',function(){var c=codeFrom(document.getElementById('docId').value);if(c)show(c)});
+document.getElementById('docId').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('docBtn').click()});
+var q=new URLSearchParams(location.search).get('doc');if(q){var c=norm(q);document.getElementById('docId').value=c;show(c)}
 })();
 </script>
 </main>
