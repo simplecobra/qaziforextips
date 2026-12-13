@@ -410,6 +410,12 @@
       ".qlc-tmp .lg button.on,.qlc-tmp .tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.qlc-tmp .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-bottom:1px solid var(--line)}.qlc-tmp .tr{padding:6px 10px 0;font-size:12px}" +
       ".qlc-tmp .ls{padding:6px 12px 12px;overflow-y:auto}.qlc-tmp .ls p{margin:4px 0 6px}.qlc-tmp h4{margin:4px 0 6px;font-size:14px;font-weight:600}.qlc-tmp ol,.qlc-tmp ul{margin:2px 0 8px;padding-left:18px}.qlc-tmp li{margin:1px 0}.qlc-tmp .mu{opacity:.7;font-size:11.5px}.qlc-tmp a{color:#2962ff}" +
       ".qlc-tmp .oc{background:rgba(255,109,0,.09);border-left:3px solid #ff6d00;padding:6px 8px;border-radius:4px;margin:6px 0 8px}.qlc-tmp .ok{color:#089981}.qlc-tmp .no{color:#f23645}" +
+      ".qlc-tmp .hd{cursor:move;touch-action:none;user-select:none}.qlc-tmp.drag{opacity:.92;box-shadow:0 12px 34px rgba(0,0,0,.28)}.qlc-tmp .hd .mu{font-size:11px;opacity:.85}" +
+      ".qlc-tmi{left:auto;right:72px;top:auto;bottom:34px;width:min(285px,calc(100% - 90px));max-height:min(60%,460px)}.qlc-tmi.min .ls{display:none}.qlc-tmi .ls{padding:8px 10px 10px}" +
+      ".qlc-tmi .ia{cursor:pointer;border-radius:8px;margin:0 0 8px}.qlc-tmi .ia:hover,.qlc-tmi .ia:focus-visible{outline:2px solid #ff6d00;outline-offset:1px}.qlc-tmi .ia.ck{border:1px solid var(--line);padding:7px 9px;font-size:12px;line-height:1.55}" +
+      ".qlc-tmp .idc{border:1px solid var(--line);border-left:4px solid #089981;border-radius:8px;padding:7px 9px;font-size:12px}.qlc-tmp .idc.s{border-left-color:#f23645}.qlc-tmp .idc.now{background:rgba(8,153,129,.08)}.qlc-tmp .idc.s.now{background:rgba(242,54,69,.08)}" +
+      ".qlc-tmp .idc .ih{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.qlc-tmp .idc.b .ih b{color:#089981}.qlc-tmp .idc.s .ih b{color:#f23645}.qlc-tmp .idc .sc{font-weight:700;white-space:nowrap}.qlc-tmp .idc .ir{margin-top:3px}.qlc-tmp .idc .rk{color:#f23645;font-weight:600}.qlc-tmp .idc .tip{opacity:.8;font-size:11.5px}" +
+      ".qlc-tmp .ckh{margin:2px 0 4px}.qlc-tmp .wt{color:#ff9800}@media(max-width:640px){.qlc-tmi{right:auto;left:8px;bottom:94px;width:calc(100% - 90px)}}" +
       ".qlc-tmp .fo{margin:7px 10px 0;background:#ff6d00!important;color:#fff!important;border-color:#ff6d00!important;font-weight:600}.qlc-tmp.min .tabs,.qlc-tmp.min .tr,.qlc-tmp.min .ls,.qlc-tmp.min .fo{display:none}" +
       ".qlc-xp{position:absolute;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:600;border-radius:2px}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
@@ -2200,9 +2206,102 @@
     eq: { en: ["Equilibrium (50%)", "The middle of the current swing range.", ["Halfway between the latest swing high and swing low."], "At 50% price is 'fair': no edge for buyers or sellers.", ["Wait for price to move into premium (sell) or discount (buy).", "50% is a common target for the first take-profit."]], ur: ["Equilibrium (50%)", "Mojooda swing range ka darmiyan.", ["Aakhri swing high aur swing low ke beech."], "50% par price 'munasib' hai: na buyer ka faida na seller ka.", ["Price ke premium (sell) ya discount (buy) mein jane ka intezar karein.", "50% aksar pehle take-profit ka target hota hai."]] },
     idm: { en: ["Inducement (IDM)", "The first small pullback after a break of structure. It is a trap level before the real zone.", ["Price breaks structure (BOS).", "The first small pullback makes a low (uptrend).", "Early traders buy there and put stops below it."], "Smart money often takes those stops (sweeps the IDM) before the real move from the order block below.", ["Do not buy at the IDM. Wait until it is swept ('✕ IDM').", "After the IDM is swept, the order block below becomes the real entry zone."]], ur: ["Inducement (IDM)", "Break of structure ke baad pehla chhota pullback. Yeh asal zone se pehle ka trap level hai.", ["Price structure torti hai (BOS).", "Pehla chhota pullback aik low banata hai (uptrend).", "Jaldi wale traders wahan buy kar ke stop neeche rakhte hain."], "Smart money aksar neeche wale order block se asal move se pehle yeh stops le leta hai (IDM sweep).", ["IDM par buy na karein. Us ke sweep hone ('✕ IDM') ka intezar karein.", "IDM sweep ke baad neeche wala order block asal entry zone ban jata hai."]] }
   };
+  TML.ob.enB = ["Price makes the last up candle (for a bear OB).", "A strong move down starts from it (displacement).", "That move breaks structure (BOS/CHoCH)."];
+  TML.ob.urB = ["Price aakhri upar wali candle banati hai (bear OB ke liye).", "Usi se tez neeche wali move shuru hoti hai (displacement).", "Yeh move structure tod deti hai (BOS/CHoCH)."];
+  TML.htfob = { en: ["Higher Timeframe Order Block", "An order block from a bigger timeframe (for example H4 on your H1 chart), drawn on this chart with a dashed border.", ["The bigger timeframe makes its last opposite candle.", "A strong move from it breaks the bigger timeframe structure.", "Its candles are grouped from this chart's own candles, so it shows where the bigger players left orders."], "Big timeframe zones hold more orders than small ones. The best entries come when a small zone on your chart sits inside a big zone.", ["Mark the HTF zone first, then wait for price to reach it.", "Inside the zone, drop to your chart and wait for a CHoCH or an engulfing candle.", "A chart OB inside the HTF OB gives a tighter stop."]],
+    ur: ["Bare Timeframe ka Order Block", "Bare timeframe (maslan aap ke H1 chart par H4) ka order block, is chart par dashed border ke saath.", ["Bara timeframe apni aakhri ulti candle banata hai.", "Us se tez move bare timeframe ka structure tod deti hai.", "Is ki candles isi chart ki candles jor kar banti hain, is liye yeh dikhata hai ke bare players ne orders kahan chhore."], "Bare timeframe ke zone mein chhote zone se zyada orders hote hain. Behtareen entry tab aati hai jab aap ke chart ka chhota zone bare zone ke andar ho.", ["Pehle HTF zone mark karein, phir price ke wahan aane ka intezar karein.", "Zone ke andar apne chart par CHoCH ya engulfing candle ka intezar karein.", "HTF OB ke andar chart ka OB ho to stop chhota lagta hai."]] };
+  TML.idea = { en: ["Trade Idea (BUY / SELL POSSIBLE)", "The nearest place where a buy (or sell) makes sense by SMC rules, with all the evidence and a 0-10 score. It is an idea, not a signal.", ["The tool takes the nearest zone in each direction: an order block of any timeframe, a breaker or a fresh liquidity sweep.", "It adds points for every piece of evidence: bigger timeframe zone and trend, discount / premium, quality, room to liquidity and extra confluence.", "When price reaches the zone it waits for a confirmation candle (CHoCH, engulfing, momentum or rejection). Then the card says BUY / SELL POSSIBLE NOW."], "A score makes you judge the setup, not your feeling. 8-10 = strong, 6-7 = good, 4-5 = moderate, 0-3 = weak.", ["Take only ideas that agree with the bigger timeframe trend; RISK means against it.", "Wait for the confirmation, never enter only because price touched the zone.", "Stop beyond the zone, target the next liquidity; size the trade with the lot size calculator."]],
+    ur: ["Trade Idea (BUY / SELL POSSIBLE)", "Sab se qareeb jagah jahan SMC ke usool se buy (ya sell) banti hai, saari daleel aur 0-10 score ke saath. Yeh idea hai, signal nahi.", ["Tool har direction mein sab se qareeb zone leta hai: kisi bhi timeframe ka order block, breaker ya taaza liquidity sweep.", "Har daleel ke points judte hain: bare timeframe ka zone aur trend, discount / premium, quality, liquidity tak jagah aur extra confluence.", "Price zone tak aaye to tool confirmation candle (CHoCH, engulfing, momentum ya rejection) ka intezar karta hai. Phir card par BUY / SELL POSSIBLE NOW aata hai."], "Score aap ko setup ko parakhna sikhata hai, jazbaat se nahi. 8-10 = mazboot, 6-7 = acha, 4-5 = darmiyana, 0-3 = kamzor.", ["Sirf woh idea lein jo bare timeframe ke trend ke saath ho; RISK ka matlab hai trend ke khilaf.", "Confirmation ka intezar karein, sirf zone chhoone par entry na karein.", "Stop zone ke paar, target agli liquidity; lot size calculator se trade ka size nikalein."]] };
+  TML.ck = { en: ["Entry checklist", "Six questions that tell you whether conditions are ready or you are entering too early. The direction comes from the bigger timeframe trend.", ["Both higher timeframe trends agree.", "This chart's trend agrees.", "Price is in discount (buy) or premium (sell).", "Price is at a higher timeframe zone.", "Opposite liquidity was swept.", "A small (internal) CHoCH / BOS confirmed the direction."], "Most losing entries are early entries. The checklist slows you down until the market gives you the reasons.", ["5-6 YES = strong, conditions are ready.", "3-4 YES = wait, something is still missing.", "0-2 YES = no trade."]],
+    ur: ["Entry checklist", "Chhe sawal jo batate hain ke halaat tayyar hain ya aap jaldi entry kar rahe hain. Direction bare timeframe ke trend se aati hai.", ["Dono bare timeframe ke trend aik taraf hain.", "Is chart ka trend bhi usi taraf hai.", "Price discount (buy) ya premium (sell) mein hai.", "Price bare timeframe ke zone par hai.", "Ulti taraf ki liquidity sweep ho chuki hai.", "Chhote (internal) CHoCH / BOS ne direction ki tasdeeq ki."], "Zyada tar nuqsan wali entries jaldi wali entries hoti hain. Checklist aap ko tab tak rokti hai jab tak market wajah na de de.", ["5-6 HAAN = mazboot, halaat tayyar hain.", "3-4 HAAN = intezar, abhi kuch kami hai.", "0-2 HAAN = trade nahi."]] };
   var TMLANG = "en"; try { TMLANG = localStorage.getItem("qlc-tmlang") || "en"; } catch (e) {}
   var TMSEL = null, TMH = [], TMFOCUS = true, TMMIN = window.innerWidth < 640, tmTimer = null;
   function tmStars(D, i, A) { var b = Math.abs(D.C[i] - D.O[i]), a = A[i] || b || 1; return b > a * 1.2 ? 3 : b > a * 0.6 ? 2 : 1; }
+  /* higher timeframes made from this chart's own candles (no extra download) */
+  function tmHtfs() { var q = tf[1]; return q <= 300 ? [900, 3600] : q <= 900 ? [3600, 14400] : q <= 1800 ? [3600, 14400] : q <= 3600 ? [14400, 86400] : q <= 14400 ? [86400, 604800] : q < 604800 ? [604800] : []; }
+  function tmTfN(q) { return { 900: "M15", 3600: "H1", 14400: "H4", 86400: "D1", 604800: "W1" }[q] || ""; }
+  function tmAgg(D, q) { var O = [], H = [], L = [], C = [], T = [], F = [], B = [], k0 = null, n = D.C.length;
+    for (var i = 0; i < n; i++) { var k = q >= 604800 ? fxWeek(D.T[i]) : q >= 86400 ? fxDay(D.T[i]) : Math.floor(D.T[i] / q);
+      if (k !== k0) { k0 = k; O.push(D.O[i]); H.push(D.H[i]); L.push(D.L[i]); C.push(D.C[i]); T.push(D.T[i]); F.push(i); B.push(i); }
+      else { var j = C.length - 1; H[j] = Math.max(H[j], D.H[i]); L[j] = Math.min(L[j], D.L[i]); C[j] = D.C[i]; B[j] = i; } }
+    /* the last bigger candle is still forming: leave it out so nothing repaints */
+    if (C.length) { O.pop(); H.pop(); L.pop(); C.pop(); T.pop(); F.pop(); B.pop(); }
+    return { O: O, H: H, L: L, C: C, T: T, F: F, B: B }; }
+  function tmObScore(D, o, A, fv) { var n = D.C.length, mx = 0, k, r = [];
+    for (k = o.i + 1; k <= Math.min(o.made, o.i + 5, n - 1); k++) mx = Math.max(mx, Math.abs(D.C[k] - D.O[k]) / (A[k] || 1));
+    var lo = Infinity, hi = -Infinity; for (k = Math.max(0, o.i - 20); k < Math.max(0, o.i - 1); k++) { lo = Math.min(lo, D.L[k]); hi = Math.max(hi, D.H[k]); }
+    var took = o.dir > 0 ? Math.min(D.L[o.i], D.L[Math.min(n - 1, o.i + 1)]) < lo : Math.max(D.H[o.i], D.H[Math.min(n - 1, o.i + 1)]) > hi;
+    r.push(["Broke swing structure", true]); r.push(["Strong move away (displacement)", mx >= 1.5]);
+    r.push(["Left a Fair Value Gap", fv.some(function (g) { return g.dir === o.dir && g.i >= o.i - 1 && g.i <= o.i + 3; })]);
+    r.push(["Took liquidity first", took]); r.push(["Fresh (not tested yet)", !o.tested]); return r; }
+  function tmHtfZones(D) { var out = [], tr = [], n = D.C.length;
+    tmHtfs().forEach(function (q, big) { var h = tmAgg(D, q); if (h.C.length < 25) { tr.push({ q: q, n: tmTfN(q), t: 0, ok: false }); return; }
+      var ms = msCore(h, 3), A = ATR14(h), fv = fvgCore(h, 0.1); tr.push({ q: q, n: tmTfN(q), t: ms.trend, ok: true });
+      obCore(h, 3).filter(function (o) { return o.end === null; }).forEach(function (o) { var a = h.B[o.made] + 1, end = null, tested = o.tested;
+        for (var k = a; k < n; k++) { if (o.dir > 0 ? D.C[k] < o.bot : D.C[k] > o.top) { end = k; break; } if (o.dir > 0 ? D.L[k] <= o.top : D.H[k] >= o.bot) tested = true; }
+        if (end !== null) return; o.tested = tested; var sc = tmObScore(h, o, A, fv).filter(function (x) { return x[1]; }).length;
+        out.push({ tf: tmTfN(q), big: big === 1 || tmHtfs().length === 1, dir: o.dir, top: o.top, bot: o.bot, i: h.F[o.i], made: h.B[o.made], tested: tested, q: sc }); }); });
+    return { z: out, tr: tr }; }
+  /* nearest trade idea per direction, its evidence and 0-10 score, and the 6-point entry checklist */
+  function tmIdeas(D, A, m, mi, obs, fv, sws, hiL, loL, eqs, idm, rd, HZ) { var n = D.C.length, last = n - 1, cp = D.C[last], a = A[last] || Math.abs(D.H[last] - D.L[last]) || 1, ideas = [];
+    var trB = HZ.tr.length ? HZ.tr[HZ.tr.length - 1] : null, trS = HZ.tr.length > 1 ? HZ.tr[0] : null, ov = function (z, y) { return z.bot <= y.top && z.top >= y.bot; };
+    [1, -1].forEach(function (d) { var Z = [];
+      obs.forEach(function (o) { if (o.dir === d && o.end === null) Z.push({ src: "chart", tf: "", dir: d, top: o.top, bot: o.bot, i: o.i, made: o.made, q: tmObScore(D, o, A, fv).filter(function (x) { return x[1]; }).length, nm: d > 0 ? "Bull OB" : "Bear OB" }); });
+      HZ.z.forEach(function (h) { if (h.dir === d) Z.push({ src: "htf", tf: h.tf, big: h.big, dir: d, top: h.top, bot: h.bot, i: h.i, made: h.made, q: h.q, nm: h.tf + (d > 0 ? " Bull OB" : " Bear OB") }); });
+      obs.forEach(function (o) { if (o.end === null || -o.dir !== d) return; for (var k = o.end + 1; k < n; k++) if (d > 0 ? D.C[k] < o.bot : D.C[k] > o.top) return; Z.push({ src: "brk", tf: "", dir: d, top: o.top, bot: o.bot, i: o.end, made: o.end, q: 3, nm: "Breaker" }); });
+      sws.forEach(function (w) { if ((w.hi ? -1 : 1) !== d || w.i < n - 40) return; var top = d > 0 ? Math.min(D.O[w.i], D.C[w.i]) : D.H[w.i], bot = d > 0 ? D.L[w.i] : Math.max(D.O[w.i], D.C[w.i]);
+        for (var k = w.i + 1; k < n; k++) if (d > 0 ? D.C[k] < bot : D.C[k] > top) return; Z.push({ src: "sweep", tf: "", dir: d, top: top, bot: bot, i: w.i, made: w.i, q: 3, nm: "Sweep" }); });
+      Z = Z.filter(function (z) { return z.top > z.bot && (d > 0 ? z.bot <= cp : z.top >= cp); });
+      if (!Z.length) return;
+      Z.forEach(function (z) { z.dist = d > 0 ? Math.max(0, cp - z.top) : Math.max(0, z.bot - cp); });
+      Z.sort(function (x, y) { return x.dist - y.dist || (y.src === "htf") - (x.src === "htf") || y.q - x.q; });
+      var z = Z[0], ev = [], pts = 0, conf = [], hl = [[z.i, d > 0 ? "Zone (buy area)" : "Zone (sell area)"]];
+      var hz = HZ.z.filter(function (h) { return h.dir === d && ov(z, h); }), hBig = hz.some(function (h) { return h.big; }), hSmall = hz.some(function (h) { return !h.big; });
+      var add = function (en, ur, ok, p) { ev.push([en, ur, ok, p]); if (ok) pts += p; };
+      add("Bigger timeframe zone" + (hz.length ? " (" + hz.map(function (h) { return h.tf; }).filter(function (v, k, ar) { return ar.indexOf(v) === k; }).join(" + ") + ")" : ""), "Bare timeframe ka zone" + (hz.length ? " (" + hz.map(function (h) { return h.tf; }).filter(function (v, k, ar) { return ar.indexOf(v) === k; }).join(" + ") + ")" : ""), hBig || hSmall, hBig ? 2 : 1);
+      add("Sweep zone or chart zone inside a bigger zone", "Sweep zone ya bare zone ke andar chart ka zone", z.src === "sweep" || (z.src === "chart" && hz.length > 0), 1);
+      add("Strong zone (4-5 stars)", "Mazboot zone (4-5 stars)", z.q >= 4, 1);
+      if (trB) add(trB.n + " trend agrees", trB.n + " ka trend saath hai", trB.t === d, 2);
+      if (trS) add(trS.n + " trend agrees", trS.n + " ka trend saath hai", trS.t === d, 1);
+      var zm = (z.top + z.bot) / 2; add(d > 0 ? "Zone in discount" : "Zone in premium", d > 0 ? "Zone discount mein" : "Zone premium mein", rd ? (d > 0 ? zm < rd.eq : zm > rd.eq) : false, 1);
+      /* confirmation after price reached the zone */
+      var touch = null; for (var k = Math.max(z.made + 1, n - 30); k < n; k++) if (d > 0 ? D.L[k] <= z.top : D.H[k] >= z.bot) { touch = k; break; }
+      var at = false; for (k = Math.max(z.made + 1, n - 3); k < n; k++) if (d > 0 ? D.L[k] <= z.top + a * 0.1 : D.H[k] >= z.bot - a * 0.1) at = true;
+      var cpt = 0, ctx = "";
+      if (touch !== null) { var swp = sws.some(function (w) { return (w.hi ? -1 : 1) === d && w.i >= touch - 2; }), ch = mi.ev.filter(function (e) { return e.dir === d && e.i >= touch; }).pop();
+        if (ch && swp) { cpt = 3; ctx = "sweep + CHoCH"; conf.push([ch.i, "Confirmation: " + ch.k]); }
+        else if (ch) { cpt = 2; ctx = "small " + ch.k; conf.push([ch.i, "Confirmation: " + ch.k]); }
+        else { for (k = touch; k < n; k++) { var bd = Math.abs(D.C[k] - D.O[k]), up = D.C[k] > D.O[k], pb = Math.abs(D.C[k - 1] - D.O[k - 1]);
+            if ((d > 0 ? up && D.O[k - 1] > D.C[k - 1] && D.C[k] >= D.O[k - 1] && D.O[k] <= D.C[k - 1] : !up && D.C[k - 1] > D.O[k - 1] && D.C[k] <= D.O[k - 1] && D.O[k] >= D.C[k - 1]) && bd > pb) { cpt = 2; ctx = "engulfing"; conf.push([k, "Engulfing candle"]); }
+            else if ((d > 0 ? up : !up) && bd >= a * 1.2 && cpt < 2) { cpt = 2; ctx = "momentum candle"; conf.push([k, "Momentum candle"]); }
+            else if (cpt < 1 && (d > 0 ? Math.min(D.O[k], D.C[k]) - D.L[k] : D.H[k] - Math.max(D.O[k], D.C[k])) >= 2 * Math.max(bd, a * 0.1)) { cpt = 1; ctx = "rejection wick"; conf.push([k, "Rejection wick"]); } } } }
+      add("Confirmation" + (ctx ? " (" + ctx + ")" : ""), "Confirmation" + (ctx ? " (" + ctx + ")" : ""), cpt > 0, cpt || 2);
+      var inner = z.src !== "chart" && obs.some(function (o) { return o.dir === d && o.end === null && o.top <= z.top + a * 0.05 && o.bot >= z.bot - a * 0.05 && !(o.top === z.top && o.bot === z.bot); });
+      add("Smaller order block inside the zone", "Zone ke andar chhota order block", inner, 1);
+      var ent = d > 0 ? Math.min(cp, z.top) : Math.max(cp, z.bot), sl = d > 0 ? z.bot - a * 0.1 : z.top + a * 0.1, tgL = (d > 0 ? hiL : loL).map(function (x) { return x.p; }).filter(function (p) { return d > 0 ? p > ent : p < ent; }).sort(function (x, y) { return d > 0 ? x - y : y - x; }), tg = tgL.length ? tgL[0] : null, rr = tg === null ? null : Math.abs(tg - ent) / Math.max(Math.abs(ent - sl), 1e-9);
+      add("Room to next liquidity 1:2 or more" + (rr !== null ? " (1:" + rr.toFixed(1) + ")" : ""), "Agli liquidity tak 1:2 ya zyada jagah" + (rr !== null ? " (1:" + rr.toFixed(1) + ")" : ""), rr !== null && rr >= 2, 1);
+      var cf = [];
+      if (fv.some(function (g) { return g.dir === d && g.end === null && ov(z, g); })) cf.push("FVG");
+      if (m.sw.some(function (w) { return w.hi === (d < 0) && w.p <= z.top && w.p >= z.bot && w.i >= z.i - 5; })) cf.push("Swing");
+      if (eqs.some(function (e) { return e.hi === (d < 0) && e.p <= z.top + a * 0.2 && e.p >= z.bot - a * 0.2; }) || (d > 0 ? loL : hiL).some(function (x) { return x.p <= z.top && x.p >= z.bot; })) cf.push(d > 0 ? "SSL" : "BSL");
+      if (idm && idm.dir === d && Math.abs(idm.p - (d > 0 ? z.top : z.bot)) < Math.abs(z.top - z.bot) + a) cf.push("IDM");
+      if (hz.length > 1 || (z.src === "htf" && obs.some(function (o) { return o.dir === d && o.end === null && ov(z, o); }))) cf.push("Other TF");
+      if (sws.some(function (w) { return (w.hi ? -1 : 1) === d && (d > 0 ? D.L[w.i] <= z.top && D.L[w.i] >= z.bot - a : D.H[w.i] >= z.bot && D.H[w.i] <= z.top + a); })) cf.push("Swept");
+      add("Extra confluence" + (cf.length ? ": " + cf.join(", ") : ""), "Extra confluence" + (cf.length ? ": " + cf.join(", ") : ""), cf.length >= 2, cf.length >= 4 ? 2 : 1);
+      var sc = Math.min(10, pts), risk = trB && trB.t === -d;
+      var evTxt = [z.nm].concat(hz.filter(function (h) { return !(z.src === "htf" && h.tf === z.tf); }).map(function (h) { return h.tf + " OB"; })).concat(cf.filter(function (c) { return c !== "Other TF"; })).filter(function (v, k2, ar) { return ar.indexOf(v) === k2; }).join(" + ");
+      if (touch !== null) hl.push([touch, "Price reached the zone"]); hl = hl.concat(conf);
+      ideas.push({ dir: d, z: z, sc: sc, ev: ev, evTxt: evTxt, at: at, now: at && cpt > 0, touch: touch, ctx: ctx, risk: risk, ent: ent, sl: sl, tg: tg, rr: rr, hl: hl, dist: z.dist, a: a }); });
+    /* entry checklist: direction from the bigger timeframe */
+    var dir = trB && trB.t ? trB.t : trS && trS.t ? trS.t : m.trend, ck = [];
+    if (dir) { var inZ = HZ.z.some(function (h) { if (h.dir !== dir) return false; for (var k = n - 3; k < n; k++) if (k >= 0 && D.L[k] <= h.top + a * 0.1 && D.H[k] >= h.bot - a * 0.1) return true; return false; }), lastI = mi.ev.length ? mi.ev[mi.ev.length - 1] : null;
+      ck.push(["Both higher timeframe trends agree", "Dono bare timeframe ke trend aik taraf", HZ.tr.length ? HZ.tr.every(function (t) { return t.t === dir; }) : false]);
+      ck.push(["This chart's trend agrees", "Is chart ka trend saath hai", m.trend === dir]);
+      ck.push([dir > 0 ? "Price in discount" : "Price in premium", dir > 0 ? "Price discount mein" : "Price premium mein", rd ? (dir > 0 ? cp < rd.eq : cp > rd.eq) : false]);
+      ck.push(["Price at a higher timeframe zone", "Price bare timeframe ke zone par", inZ]);
+      ck.push([dir > 0 ? "Sell-side liquidity swept" : "Buy-side liquidity swept", dir > 0 ? "Sell-side liquidity sweep ho chuki" : "Buy-side liquidity sweep ho chuki", sws.some(function (w) { return (w.hi ? -1 : 1) === dir && w.i >= n - 40; })]);
+      ck.push(["Small CHoCH / BOS confirmed", "Chhote CHoCH / BOS ki tasdeeq", !!(lastI && lastI.dir === dir && lastI.i >= n - 20)]); }
+    return { ideas: ideas, ck: ck, ckDir: dir, tr: HZ.tr }; }
   function tmCore(I, D) {
     var n = D.C.length, Z = [], A = ATR14(D), last = n - 1; if (n < 30) return { _z: [] };
     var m = msCore(D, I.slen), mi = msCore(D, I.ilen), dirW = function (d) { return d > 0 ? "bu" : "be"; };
@@ -2218,33 +2317,25 @@
       lastN(mi.ev.filter(function (e) { return !big[e.i + ":" + e.dir]; }), 8).forEach(function (e) { var bos = e.k === "BOS";
         add({ k: "line", t1: D.T[e.from], t2: D.T[e.i], p: e.p, c: dirW(e.dir), dash: [1, 3], txt: bos ? "i-BOS" : "i-CHoCH", w: 1 }, bos ? "ibos" : "ichoch", "i" + e.i + e.dir, { dir: e.dir, p: e.p, i: e.i, from: e.from }, [[e.from, "Small swing"], [e.i, "Close beyond it"]]); });
     }
-    if (I.lq === "yes") {
-      var hiL = [], loL = [];
-      m.sw.forEach(function (s) { var taken = false; for (var k = s.i + 1; k < n; k++) if (s.hi ? D.H[k] > s.p : D.L[k] < s.p) { taken = true; break; } if (!taken) (s.hi ? hiL : loL).push(s); });
-      lastN(hiL, 3).forEach(function (s) { add({ k: "line", t1: D.T[s.i], t2: null, p: s.p, c: "lq", dash: [6, 3], txt: "BSL $$$", w: 1.2 }, "bsl", "bsl" + s.i, { p: s.p, i: s.i }, [[s.i, "Old high: stops above"]]); });
-      lastN(loL, 3).forEach(function (s) { add({ k: "line", t1: D.T[s.i], t2: null, p: s.p, c: "lq", dash: [6, 3], txt: "SSL $$$", w: 1.2 }, "ssl", "ssl" + s.i, { p: s.p, i: s.i }, [[s.i, "Old low: stops below"]]); });
-      var H = [], L = [], eq = [];
-      mi.sw.forEach(function (s) { var arr = s.hi ? H : L; if (arr.length) { var p = arr[arr.length - 1]; if (Math.abs(s.p - p.p) <= (A[s.i] || 0) * 0.15) eq.push({ hi: s.hi, a: p.i, b: s.i, p: s.hi ? Math.max(p.p, s.p) : Math.min(p.p, s.p) }); } arr.push(s); });
-      lastN(eq, 4).forEach(function (e) { var sw = null; for (var k = e.b + 1; k < n; k++) if (e.hi ? D.H[k] > e.p : D.L[k] < e.p) { sw = k; break; }
-        add({ k: "line", t1: D.T[e.a], t2: sw === null ? null : D.T[sw], p: e.p, c: "lq", dash: [2, 3], txt: (e.hi ? "EQH" : "EQL") + (sw === null ? "" : " swept"), w: 1.4 }, e.hi ? "eqh" : "eql", "eq" + e.a + e.b, { p: e.p, a: e.a, b: e.b, sw: sw, hi: e.hi },
-          [[e.a, e.hi ? "First high" : "First low"], [e.b, e.hi ? "Equal high" : "Equal low"]].concat(sw === null ? [] : [[sw, "Taken here"]])); });
-      var sh = null, sl = null, sws = [], len = Math.max(2, Math.round(I.slen / 2));
+    var hiL = [], loL = [], eq = [], sws = [];
+    m.sw.forEach(function (s) { var taken = false; for (var k = s.i + 1; k < n; k++) if (s.hi ? D.H[k] > s.p : D.L[k] < s.p) { taken = true; break; } if (!taken) (s.hi ? hiL : loL).push(s); });
+    (function () { var H = [], L = []; mi.sw.forEach(function (s) { var arr = s.hi ? H : L; if (arr.length) { var p = arr[arr.length - 1]; if (Math.abs(s.p - p.p) <= (A[s.i] || 0) * 0.15) eq.push({ hi: s.hi, a: p.i, b: s.i, p: s.hi ? Math.max(p.p, s.p) : Math.min(p.p, s.p) }); } arr.push(s); });
+      var sh = null, sl = null, len = Math.max(2, Math.round(I.slen / 2));
       for (var i = 0; i < n; i++) { var j = i - len;
         if (j >= 0 && pivH(D.H, len, j)) sh = { p: D.H[j], i: j }; if (j >= 0 && pivL(D.L, len, j)) sl = { p: D.L[j], i: j };
         if (sh && D.H[i] > sh.p) { if (D.C[i] < sh.p) sws.push({ hi: true, a: sh.i, i: i, p: sh.p }); sh = null; }
-        if (sl && D.L[i] < sl.p) { if (D.C[i] > sl.p) sws.push({ hi: false, a: sl.i, i: i, p: sl.p }); sl = null; } }
+        if (sl && D.L[i] < sl.p) { if (D.C[i] > sl.p) sws.push({ hi: false, a: sl.i, i: i, p: sl.p }); sl = null; } } })();
+    var obs = obCore(D, I.slen), fv = fvgCore(D, 0.1);
+    if (I.lq === "yes") {
+      lastN(hiL, 3).forEach(function (s) { add({ k: "line", t1: D.T[s.i], t2: null, p: s.p, c: "lq", dash: [6, 3], txt: "BSL $$$", w: 1.2 }, "bsl", "bsl" + s.i, { p: s.p, i: s.i }, [[s.i, "Old high: stops above"]]); });
+      lastN(loL, 3).forEach(function (s) { add({ k: "line", t1: D.T[s.i], t2: null, p: s.p, c: "lq", dash: [6, 3], txt: "SSL $$$", w: 1.2 }, "ssl", "ssl" + s.i, { p: s.p, i: s.i }, [[s.i, "Old low: stops below"]]); });
+      lastN(eq, 4).forEach(function (e) { var sw = null; for (var k = e.b + 1; k < n; k++) if (e.hi ? D.H[k] > e.p : D.L[k] < e.p) { sw = k; break; }
+        add({ k: "line", t1: D.T[e.a], t2: sw === null ? null : D.T[sw], p: e.p, c: "lq", dash: [2, 3], txt: (e.hi ? "EQH" : "EQL") + (sw === null ? "" : " swept"), w: 1.4 }, e.hi ? "eqh" : "eql", "eq" + e.a + e.b, { p: e.p, a: e.a, b: e.b, sw: sw, hi: e.hi },
+          [[e.a, e.hi ? "First high" : "First low"], [e.b, e.hi ? "Equal high" : "Equal low"]].concat(sw === null ? [] : [[sw, "Taken here"]])); });
       lastN(sws, 6).forEach(function (w) { add({ k: "mark", t: D.T[w.i], p: w.hi ? D.H[w.i] : D.L[w.i], up: !w.hi, txt: "✕", c: w.hi ? "be" : "bu" }, "sweep", "sw" + w.i + (w.hi ? "h" : "l"), { p: w.p, i: w.i, a: w.a, hi: w.hi }, [[w.a, w.hi ? "Old high (liquidity)" : "Old low (liquidity)"], [w.i, "Wick beyond, CLOSED back"]]); });
     }
     if (I.ob === "yes") {
-      var obs = obCore(D, I.slen), fv = fvgCore(D, 0.1);
-      var score = function (o) { var r = [], mx = 0;
-        for (var k = o.i + 1; k <= Math.min(o.made, o.i + 5); k++) mx = Math.max(mx, Math.abs(D.C[k] - D.O[k]) / (A[k] || 1));
-        var lo = Infinity, hi = -Infinity; for (k = Math.max(0, o.i - 20); k < Math.max(0, o.i - 1); k++) { lo = Math.min(lo, D.L[k]); hi = Math.max(hi, D.H[k]); }
-        var took = o.dir > 0 ? Math.min(D.L[o.i], D.L[Math.min(n - 1, o.i + 1)]) < lo : Math.max(D.H[o.i], D.H[Math.min(n - 1, o.i + 1)]) > hi;
-        r.push(["Broke swing structure", true]); r.push(["Strong move away (displacement)", mx >= 1.5]);
-        r.push(["Left a Fair Value Gap", fv.some(function (g) { return g.dir === o.dir && g.i >= o.i - 1 && g.i <= o.i + 3; })]);
-        r.push(["Took liquidity first", took]); r.push(["Fresh (not tested yet)", !o.tested]);
-        return r; };
+      var score = function (o) { return tmObScore(D, o, A, fv); };
       ["1", "-1"].forEach(function (ds) { var d = +ds;
         lastN(obs.filter(function (o) { return o.dir === d && o.end === null; }), I.obn).forEach(function (o) { var r = score(o), sc = r.filter(function (x) { return x[1]; }).length;
           add({ k: "box", t1: D.T[o.i], t2: null, p1: o.top, p2: o.bot, c: dirW(d), txt: (d > 0 ? "Bull OB " : "Bear OB ") + "★★★★★".slice(0, sc) + (o.tested ? " · tested" : " · fresh"), a: o.tested ? 0.1 : 0.18 }, "ob", "ob" + o.i,
@@ -2257,16 +2348,23 @@
       add({ k: "box", t1: D.T[a0], t2: null, p1: lh.p, p2: md + r2 * 0.02, c: "pr", txt: "Premium", a: 0.06, tr: 1 }, "prem", "prem", rd, hl2);
       add({ k: "line", t1: D.T[a0], t2: null, p: md, c: "eqc", dash: [5, 4], txt: "EQ 50%", w: 1 }, "eq", "eq", rd, hl2);
       add({ k: "box", t1: D.T[a0], t2: null, p1: md - r2 * 0.02, p2: ll.p, c: "di", txt: "Discount", a: 0.06, tr: 1, tb: 1 }, "disc", "disc", rd, hl2); }
-    if (I.idm === "yes" && m.ev.length) { var e2 = m.ev[m.ev.length - 1], cand = mi.sw.filter(function (s) { return s.i > e2.from && s.hi === (e2.dir < 0); })[0];
+    var idmO = null;
+    if (m.ev.length) { var e2 = m.ev[m.ev.length - 1], cand = mi.sw.filter(function (s) { return s.i > e2.from && s.hi === (e2.dir < 0); })[0];
       if (cand && cand.i > e2.i - I.slen) { var tk = null; for (var k2 = cand.i + I.ilen + 1; k2 < n; k2++) if (e2.dir > 0 ? D.L[k2] < cand.p : D.H[k2] > cand.p) { tk = k2; break; }
-        add({ k: "line", t1: D.T[cand.i], t2: tk === null ? null : D.T[tk], p: cand.p, c: "idm", dash: [3, 2], txt: (tk === null ? "IDM" : "✕ IDM"), w: 1.3 }, "idm", "idm" + cand.i, { p: cand.p, i: cand.i, tk: tk, dir: e2.dir }, [[e2.i, "Break of structure"], [cand.i, "First pullback"]].concat(tk === null ? [] : [[tk, "Inducement taken"]])); } }
-    return { _z: Z, _tm: { trend: m.trend, itrend: mi.trend, lh: lh, ll: ll } };
+        idmO = { p: cand.p, dir: e2.dir, tk: tk };
+        if (I.idm === "yes") add({ k: "line", t1: D.T[cand.i], t2: tk === null ? null : D.T[tk], p: cand.p, c: "idm", dash: [3, 2], txt: (tk === null ? "IDM" : "✕ IDM"), w: 1.3 }, "idm", "idm" + cand.i, { p: cand.p, i: cand.i, tk: tk, dir: e2.dir }, [[e2.i, "Break of structure"], [cand.i, "First pullback"]].concat(tk === null ? [] : [[tk, "Inducement taken"]])); } }
+    var HZ = tmHtfZones(D), rdd = lh && ll && lh.p > ll.p ? { eq: (lh.p + ll.p) / 2 } : null;
+    if (I.htf !== "no") HZ.z.forEach(function (h) { add({ k: "box", t1: D.T[h.i], t2: null, p1: h.top, p2: h.bot, c: h.dir > 0 ? "bu" : "be", txt: h.tf + (h.dir > 0 ? " Bull OB " : " Bear OB ") + "★★★★★".slice(0, h.q), a: 0.05, dash: [5, 3] }, "htfob", "h" + h.tf + h.i + h.dir,
+      { dir: h.dir, top: h.top, bot: h.bot, i: h.i, tf: h.tf, q: h.q, tested: h.tested }, [[h.i, h.tf + " last opposite candle"], [h.made, h.tf + " structure break"]]); });
+    var ID = tmIdeas(D, A, m, mi, obs, fv, sws, hiL, loL, eq, idmO, rdd, HZ);
+    if (I.ideas !== "no") ID.ideas.forEach(function (x) { add({ k: "box", t1: D.T[x.z.i], t2: null, p1: x.z.top, p2: x.z.bot, c: x.dir > 0 ? "bu" : "be", txt: (x.dir > 0 ? "BUY idea " : "SELL idea ") + x.sc + "/10", a: 0.02, dash: [1, 2], tr: 1, tb: x.dir > 0 ? 1 : 0 }, "idea", "idea" + x.dir, x, x.hl); });
+    return { _z: Z, _tm: { trend: m.trend, itrend: mi.trend, lh: lh, ll: ll, ideas: I.ideas !== "no" ? ID.ideas : [], ck: ID.ck, ckDir: ID.ckDir, tr: ID.tr } };
   }
   Object.assign(SDEF, {
     /* ---------- SMC ---------- */
     smc_tm: { n: "QFT SMC Teacher Mode (click any label to learn)", sh: "SMC Teacher Mode", nmOnly: 1, c: "smc", p: 0, ds: "Marks structure, liquidity, order blocks, premium / discount and inducement, and teaches you: click any label and it explains what it is, how it formed and how to trade it (English / Roman Urdu).",
       i: [["slen", "Swing length", 10, [3, 50, 1]], ["ilen", "Internal length", 3, [1, 10, 1]], ["keep", "Structure breaks shown", 12, [3, 100, 1]], ["obn", "Order blocks per side", 3, [1, 10, 1]], ["st", "Structure (BOS / CHoCH / HH HL LH LL)", "yes", YN], ["ins", "Internal structure (i-BOS / i-CHoCH)", "no", YN],
-        ["lq", "Liquidity (BSL / SSL / EQH / EQL / sweeps)", "yes", YN], ["ob", "Order blocks and breakers", "yes", YN], ["zn", "Premium / Discount", "yes", YN], ["idm", "Inducement (IDM)", "yes", YN]],
+        ["lq", "Liquidity (BSL / SSL / EQH / EQL / sweeps)", "yes", YN], ["ob", "Order blocks and breakers", "yes", YN], ["zn", "Premium / Discount", "yes", YN], ["idm", "Inducement (IDM)", "yes", YN], ["htf", "Higher timeframe order blocks", "yes", YN], ["ideas", "Trade ideas + entry checklist", "yes", YN]],
       o: [["bu", "Bullish", "#089981", 1, "z"], ["be", "Bearish", "#f23645", 1, "z"], ["sw", "Swing labels", "#787b86", 1, "z"], ["lq", "Liquidity", "#2962ff", 1, "z"], ["pr", "Premium", "#f23645", 1, "z"], ["eqc", "Equilibrium", "#787b86", 1, "z"], ["di", "Discount", "#089981", 1, "z"], ["idm", "Inducement", "#ff9800", 1, "z"]],
       f: function (I, D) { return tmCore(I, D); } },
     smc_ms: { n: "SMC Market Structure (BOS / CHoCH)", sh: "BOS/CHoCH", c: "smc", p: 0, ds: "Break of Structure and Change of Character on candle close: trend continuation or reversal.",
@@ -2907,32 +3005,77 @@
   function stShapes() { try { stShapes0(); tmHighlight(); } catch (e) {} }
   var TMLB = [];
   /* keeps Teacher Mode labels from sitting on top of each other: moves a label up until it is free */
-  function tmFree(x, y, w) { for (var k = 0; k < 4; k++) { var hit2 = TMLB.some(function (r) { return x < r[0] + r[2] + 4 && x + w + 4 > r[0] && Math.abs(y - r[1]) < 11; }); if (!hit2) break; y -= 12; } TMLB.push([x, y, w]); return y; }
+  /* TMLB holds every Teacher Mode text box drawn so far as [left, top, width, height]; a new label tries nearby free spots, then the other side */
+  function tmBusy(x, t, w, h) { return TMLB.some(function (r) { return x < r[0] + r[2] + 3 && x + w + 3 > r[0] && t < r[1] + r[3] + 1 && t + h + 1 > r[1]; }); }
+  function tmPlace(x, y, w, pref, h, alt) { h = h || 12; pref = pref || -1; var offs = [0]; for (var k = 1; k <= 7; k++) offs.push(pref * 12 * k, -pref * 12 * k);
+    var xs = [x].concat(alt === undefined ? [] : [alt]);
+    for (var a = 0; a < xs.length; a++) for (var b = 0; b < offs.length; b++) { var yy = y + offs[b]; if (!tmBusy(xs[a], yy - h + 2, w, h)) { TMLB.push([xs[a], yy - h + 2, w, h]); return [xs[a], yy]; } }
+    TMLB.push([x, y - h + 2, w, h]); return [x, y]; }
+  function tmFree(x, y, w) { return tmPlace(x, y, w, -1)[1]; }
   function stShapes0() { TMH = []; TMLB = []; var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr || !raw.length) return; var tmin = l2t(vr.from - 2), tmax = l2t(vr.to + 2), W = paneW();
     STD.forEach(function (s) { var r = stRes[s.u]; if (!r || !r._z || !stShow(s)) return;
       var col = function (k) { return s.pl[k] ? s.pl[k].c : k; }, on = function (k) { return !s.pl[k] || s.pl[k].on !== false; }, isTM = s.t === "smc_tm", foc = isTM && TMSEL && TMFOCUS && TMSEL.u === s.u ? TMSEL.id : null, sid = isTM && TMSEL && TMSEL.u === s.u ? TMSEL.id : null;
       r._z.forEach(function (z) { if (!on(z.c)) return; if (foc && (!z.tm || z.tm.id !== foc)) return; var c = col(z.c), tmz = isTM && z.tm, act = tmz && z.tm.id === sid;
         if (z.k === "mark") { if (z.t < tmin || z.t > tmax) return; var x = t2x(z.t), y = p2y(z.p); if (x === null || y === null) return; cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center";
           var yy = z.up ? y + 9 : y - 9; if (!z.plain) { cx.fillStyle = c; cx.beginPath(); if (z.up) { cx.moveTo(x, y + 3); cx.lineTo(x - 4, y + 9); cx.lineTo(x + 4, y + 9); } else { cx.moveTo(x, y - 3); cx.lineTo(x - 4, y - 9); cx.lineTo(x + 4, y - 9); } cx.fill(); yy = z.up ? y + 19 : y - 12; }
-          if (act) cx.font = "800 11px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; cx.fillText(z.txt, x, yy); cx.textAlign = "left"; if (tmz) TMH.push({ u: s.u, z: z, x0: x - 16, x1: x + 16, y0: Math.min(y, yy) - 12, y1: Math.max(y, yy) + 5 }); return; }
+          if (act) cx.font = "800 11px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var mw = cx.measureText(z.txt).width; if (tmz) yy = tmPlace(x - mw / 2, yy, mw, z.up ? 1 : -1)[1]; cx.fillText(z.txt, x, yy); cx.textAlign = "left"; if (tmz) TMH.push({ u: s.u, z: z, x0: x - Math.max(16, mw / 2 + 3), x1: x + Math.max(16, mw / 2 + 3), y0: Math.min(y, yy - 10) - 3, y1: Math.max(y, yy) + 5 }); return; }
         if (z.t2 !== null && z.t2 !== undefined && z.t2 < tmin) return; if (z.t1 > tmax) return;
         var x1 = t2x(z.t1), x2 = z.t2 === null || z.t2 === undefined ? W : t2x(z.t2); if (x1 === null || x2 === null) return; x1 = Math.max(-5, x1); x2 = Math.min(W + 5, x2);
         if (z.k === "box") { var y1 = p2y(z.p1), y2 = p2y(z.p2); if (y1 === null || y2 === null) return; var ty = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1));
           cx.fillStyle = hexA(c, z.a === undefined ? 0.15 : z.a); cx.fillRect(x1, ty, x2 - x1, h); cx.strokeStyle = hexA(c, 0.55); cx.lineWidth = 1; cx.setLineDash(z.dash || []); cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); cx.setLineDash([]);
           if (act) { cx.strokeStyle = "#ff6d00"; cx.lineWidth = 2; cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); }
-          if (z.txt && h >= 9) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var bx = z.tr ? Math.min(x2, W) - cx.measureText(z.txt).width - 60 : Math.max(x1, 0) + 4, byy = z.tb ? ty + h - 3 : ty + Math.min(11, h - 1); if (tmz) { var yy2 = tmFree(bx, byy, cx.measureText(z.txt).width); byy = yy2; } cx.fillText(z.txt, bx, byy); } if (tmz) TMH.push({ u: s.u, z: z, x0: x1, x1: x2, y0: ty - 2, y1: ty + h + 2 }); return; }
+          if (z.txt && h >= 9) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var bx = z.tr ? Math.min(x2, W) - cx.measureText(z.txt).width - 60 : Math.max(x1, 0) + 4, byy = z.tb ? ty + h - 3 : ty + Math.min(11, h - 1); var bw = cx.measureText(z.txt).width; if (tmz) { var pp = tmPlace(bx, byy, bw, z.tb ? 1 : -1); bx = pp[0]; byy = pp[1]; } cx.fillText(z.txt, bx, byy); if (tmz) TMH.push({ u: s.u, z: z, x0: bx - 3, x1: bx + bw + 3, y0: byy - 11, y1: byy + 3, lb: 1 }); } if (tmz) TMH.push({ u: s.u, z: z, x0: x1, x1: x2, y0: ty - 2, y1: ty + h + 2 }); return; }
         if (z.k === "line") { var ya = p2y(z.p), yb = z.p2 !== undefined ? p2y(z.p2) : ya; if (ya === null || yb === null) return;
           cx.strokeStyle = act ? "#ff6d00" : c; cx.lineWidth = (z.w || 1) + (act ? 1 : 0); cx.setLineDash(z.dash || []); cx.beginPath(); cx.moveTo(x1, ya); cx.lineTo(x2, yb); cx.stroke(); cx.setLineDash([]);
-          if (z.txt) { cx.font = (act ? "800 11px" : "600 10px") + " 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var tw = cx.measureText(z.txt).width, tx = z.t2 === null || z.t2 === undefined ? W - tw - 6 : (x1 + x2) / 2 - tw / 2; var lyy = ya - 3; if (tmz) lyy = tmFree(Math.max(2, tx), lyy, tw); cx.fillText(z.txt, Math.max(2, tx), lyy);
-            if (tmz) TMH.push({ u: s.u, z: z, x0: Math.max(2, tx) - 4, x1: Math.max(2, tx) + tw + 4, y0: lyy - 12, y1: lyy + 3 }); }
+          if (z.txt) { cx.font = (act ? "800 11px" : "600 10px") + " 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var tw = cx.measureText(z.txt).width, tx = z.t2 === null || z.t2 === undefined ? W - tw - 6 : (x1 + x2) / 2 - tw / 2; var lyy = ya - 3; tx = Math.max(2, tx); if (tmz) { var lp = tmPlace(tx, lyy, tw, -1, 12, z.t2 === null || z.t2 === undefined ? tx - tw - 60 : undefined); tx = lp[0]; lyy = lp[1]; } cx.fillText(z.txt, tx, lyy);
+            if (tmz) TMH.push({ u: s.u, z: z, x0: tx - 4, x1: tx + tw + 4, y0: lyy - 12, y1: lyy + 3, lb: 1 }); }
           if (tmz) TMH.push({ u: s.u, z: z, seg: [x1, ya, x2, yb] }); } }); }); }
   function stRebuild() { stSave(); stOverlays(); paneKey = ""; if (raw.length) fullData(); else setPanes(); dirty = true; }
   /* ---------- Teacher Mode panel, click-to-learn, candle highlight and Focus Mode ---------- */
   var TMLINK = { bos: "smc-bos-break-of-structure", choch: "smc-choch-change-of-character", ibos: "smc-internal-vs-swing-structure", ichoch: "smc-internal-vs-swing-structure", hh: "smc-market-structure-hh-hl-lh-ll", hl: "smc-market-structure-hh-hl-lh-ll", lh: "smc-market-structure-hh-hl-lh-ll", ll: "smc-market-structure-hh-hl-lh-ll",
     bsl: "smc-liquidity-bsl-ssl", ssl: "smc-liquidity-bsl-ssl", eqh: "smc-equal-highs-lows-trendline-liquidity", eql: "smc-equal-highs-lows-trendline-liquidity", sweep: "smc-liquidity-sweep-vs-break", ob: "smc-order-block", breaker: "smc-breaker-block", prem: "smc-premium-discount-ote", disc: "smc-premium-discount-ote", eq: "smc-premium-discount-ote", idm: "smc-inducement-idm" };
-  var TMTABS = [["st", "Structure"], ["ins", "Internal"], ["lq", "Liquidity"], ["ob", "OB"], ["zn", "Zones"], ["idm", "IDM"]];
+  var TMTABS = [["st", "Structure"], ["ins", "Internal"], ["lq", "Liquidity"], ["ob", "OB"], ["htf", "HTF OB"], ["zn", "Zones"], ["idm", "IDM"], ["ideas", "Ideas"]];
+  TMLINK.htfob = "smc-multi-timeframe-structure"; TMLINK.idea = "smc-entry-htf-poi-ltf-choch"; TMLINK.ck = "smc-poi-checklist";
   var tmp = document.createElement("div"); tmp.className = "qlc-tmp"; tmp.hidden = true; tmp.setAttribute("role", "region"); tmp.setAttribute("aria-label", "SMC Teacher Mode"); box.appendChild(tmp);
   ["pointerdown", "wheel", "dblclick", "contextmenu"].forEach(function (ev) { tmp.addEventListener(ev, function (e) { e.stopPropagation(); }, true); });
+  /* drag any Teacher Mode panel by its header; the place is remembered */
+  function tmPos(el, key) { var p = null; try { p = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {} if (!p) return; tmPut(el, p.x * box.clientWidth, p.y * box.clientHeight); }
+  function tmPut(el, x, y) { var W = box.clientWidth, H = box.clientHeight, w = el.offsetWidth || 300, h = el.offsetHeight || 40; x = Math.max(0, Math.min(W - Math.min(w, W) , x)); y = Math.max(0, Math.min(H - Math.min(h, 60), y)); el.style.left = x + "px"; el.style.top = y + "px"; el.style.right = "auto"; el.style.bottom = "auto"; el.style.maxHeight = Math.max(120, H - y - 8) + "px"; }
+  function tmDrag(el, key) { el.addEventListener("pointerdown", function (e) { var hd = e.target.closest && e.target.closest(".hd"); if (!hd || e.target.closest("button") || e.button > 0) return; e.preventDefault();
+      var br = box.getBoundingClientRect(), r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top; el.classList.add("drag");
+      var mv = function (ev) { tmPut(el, ev.clientX - br.left - ox, ev.clientY - br.top - oy); }, up = function () { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); el.classList.remove("drag");
+        try { localStorage.setItem(key, JSON.stringify({ x: el.offsetLeft / Math.max(1, box.clientWidth), y: el.offsetTop / Math.max(1, box.clientHeight) })); } catch (x) {} };
+      window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); }, true);
+    window.addEventListener("resize", function () { if (el.style.left) tmPut(el, el.offsetLeft, el.offsetTop); }); }
+  tmDrag(tmp, "qlc-tmpos"); var tmpPlaced = false;
+  var tmi = document.createElement("div"); tmi.className = "qlc-tmp qlc-tmi"; tmi.hidden = true; tmi.setAttribute("role", "region"); tmi.setAttribute("aria-label", "Trade ideas and entry checklist"); box.appendChild(tmi);
+  ["pointerdown", "wheel", "dblclick", "contextmenu"].forEach(function (ev) { tmi.addEventListener(ev, function (e) { e.stopPropagation(); }, true); });
+  tmDrag(tmi, "qlc-tmipos"); var TMIMIN = window.innerWidth < 640, tmiPlaced = false;
+  function tmGrade(sc) { return sc >= 8 ? tmL("strong", "mazboot") : sc >= 6 ? tmL("good", "acha") : sc >= 4 ? tmL("moderate", "darmiyana") : tmL("weak", "kamzor"); }
+  function tmIdeaHtml(x, full) { var f = function (v) { return fmt(v); }, B = x.dir > 0, nm = B ? "BUY" : "SELL", st = x.now ? nm + " POSSIBLE NOW" : x.at ? nm + " POSSIBLE · " + tmL("wait for confirmation", "confirmation ka intezar") : tmL("Next " + nm.toLowerCase() + " area · waiting for price", "Agla " + nm.toLowerCase() + " area · price ka intezar");
+    var h = '<div class="idc ' + (B ? "b" : "s") + (x.now ? " now" : "") + '"><div class="ih"><b>' + st + '</b><span class="sc">' + x.sc + "/10 · " + tmGrade(x.sc) + "</span></div>" +
+      '<div class="ir">' + tmL("Entry area", "Entry area") + ": <b>" + f(x.z.bot) + " – " + f(x.z.top) + "</b>" + (x.at ? "" : " · " + tmL("distance", "faasla") + " " + f(x.dist)) + "</div>" +
+      '<div class="ir mu">' + x.evTxt + "</div>" + (x.risk ? '<div class="ir rk">RISK: ' + tmL("against the bigger timeframe trend", "bare timeframe ke trend ke khilaf") + "</div>" : "");
+    if (full) { h += '<div class="ir">' + x.ev.map(function (e) { return '<span class="' + (e[2] ? "ok" : "no") + '">' + (e[2] ? "✓ " : "✗ ") + tmL(e[0], e[1]) + (e[2] ? " +" + e[3] : "") + "</span>"; }).join("<br>") + "</div>" +
+      '<div class="ir">' + tmL("Stop idea", "Stop ka andaza") + ": " + f(x.sl) + (x.tg !== null ? " · " + tmL("next liquidity", "agli liquidity") + ": " + f(x.tg) : "") + "</div>"; }
+    if (full) h += '<div class="ir tip">' + (x.now ? tmL("Confirmation came (" + x.ctx + "). Entry, stop and lot are your decision.", "Confirmation aa gayi (" + x.ctx + "). Entry, stop aur lot aap ka faisla hai.") : tmL("Wait for a small CHoCH, engulfing, momentum or rejection candle inside the zone.", "Zone ke andar chhote CHoCH, engulfing, momentum ya rejection candle ka intezar karein.")) + "</div>"; return h + "</div>"; }
+  function tmCkHtml(tm, short) { if (!tm.ckDir || !tm.ck.length) return '<p class="mu">' + tmL("No clear direction on the bigger timeframe yet.", "Bare timeframe par abhi wazeh direction nahi.") + "</p>";
+    var yes = tm.ck.filter(function (c) { return c[2]; }).length, v = yes >= 5 ? tmL("STRONG: conditions ready", "MAZBOOT: halaat tayyar") : yes >= 3 ? tmL("WAIT: something is missing", "INTEZAR: abhi kuch kami hai") : tmL("NO TRADE", "TRADE NAHI");
+    return '<div class="ckh">' + (tm.ckDir > 0 ? "BUY" : "SELL") + " checklist: <b>" + yes + "/6</b> · <b class=\"" + (yes >= 5 ? "ok" : yes >= 3 ? "wt" : "no") + '">' + v + "</b></div>" + (short ? '<span class="mu">' + tmL("Click to see the 6 questions", "6 sawal dekhne ke liye click karein") + "</span>" : "") + (short ? [] : tm.ck).map(function (c, k) { return '<span class="' + (c[2] ? "ok" : "no") + '">' + (k + 1) + ". " + (c[2] ? "✓ " : "✗ ") + tmL(c[0], c[1]) + "</span>"; }).join("<br>"); }
+  function tmiRender() { var s = tmInst(), r = s && stRes[s.u], tm = r && r._tm; if (!s || !tm || (s.inp.ideas || "yes") === "no") { tmi.hidden = true; return; }
+    tmi.hidden = false; tmi.classList.toggle("min", TMIMIN);
+    var trs = (tm.tr || []).map(function (t) { return t.n + ": <b class=\"" + (t.t > 0 ? "ok" : t.t < 0 ? "no" : "") + '">' + (t.t > 0 ? "▲" : t.t < 0 ? "▼" : "–") + "</b>"; }).join(" · ");
+    var h = '<div class="hd"><span class="tt">💡 ' + tmL("Trade ideas", "Trade ideas") + "</span>" + (trs ? '<span class="mu">' + trs + "</span>" : "") + '<button type="button" data-ix="min" aria-label="' + (TMIMIN ? "Expand" : "Minimise") + '">' + (TMIMIN ? "+" : "–") + "</button></div>";
+    h += '<div class="ls">' + (tm.ideas.length ? tm.ideas.map(function (x) { return '<div class="ia" data-id="' + x.dir + '" role="button" tabindex="0" title="' + tmL("Click for the full lesson and evidence", "Poora lesson aur daleel dekhne ke liye click karein") + '">' + tmIdeaHtml(x, false) + "</div>"; }).join("") : '<p class="mu">' + tmL("No zone near price yet.", "Price ke qareeb abhi koi zone nahi.") + "</p>") +
+      '<div class="ia ck" data-id="ck" role="button" tabindex="0"><b>' + tmL("Entry checklist", "Entry checklist") + "</b><br>" + tmCkHtml(tm, true) + "</div>" +
+      '<p class="mu">' + tmL("Ideas, not signals. Size with the ", "Idea hai, signal nahi. Lot size ") + '<a href="/lot-size-calculator.html" target="_blank" rel="noopener">' + tmL("lot size calculator", "calculator se nikalein") + "</a>.</p></div>";
+    tmi.innerHTML = h; if (!tmiPlaced && box.clientWidth) { tmiPlaced = true; tmPos(tmi, "qlc-tmipos"); } }
+  tmi.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && b.getAttribute("data-ix") === "min") { TMIMIN = !TMIMIN; tmiRender(); return; }
+    if (e.target.closest("a")) return; var it = e.target.closest(".ia"); if (!it) return; var s = tmInst(), r = s && stRes[s.u]; if (!r) return; var id = it.getAttribute("data-id");
+    if (id === "ck") TMSEL = { u: s.u, id: "ck", t: "ck", d: {}, hl: [] };
+    else { var x = (r._tm.ideas || []).filter(function (y) { return String(y.dir) === id; })[0]; if (!x) return; TMSEL = { u: s.u, id: "idea" + x.dir, t: "idea", d: x, hl: x.hl }; TMFOCUS = true; clearTimeout(tmTimer); tmTimer = setTimeout(function () { TMFOCUS = false; dirty = true; tmRender(); }, 60000); }
+    TMMIN = false; tmRender(); dirty = true; });
+  tmi.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".ia")) { e.preventDefault(); e.target.click(); } });
   function tmInst() { return STD.filter(function (s) { return s.t === "smc_tm" && stShow(s); })[0]; }
   function tmL(en, ur) { return TMLANG === "ur" ? ur : en; }
   function tmDate(i) { var D = D_last; if (!D || D.T[i] === undefined) return ""; try { return new Date(D.T[i] * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; } }
@@ -2949,15 +3092,18 @@
       rows.push(tmL("Quality: " + "★★★★★".slice(0, d.sc) + " " + d.sc + "/5", "Quality: " + "★★★★★".slice(0, d.sc) + " " + d.sc + "/5"));
       rows.push('<span class="ck">' + d.r.map(function (x) { var ur = { "Broke swing structure": "Swing structure toda", "Strong move away (displacement)": "Tez move (displacement)", "Left a Fair Value Gap": "Fair Value Gap chhora", "Took liquidity first": "Pehle liquidity li", "Fresh (not tested yet)": "Fresh (abhi test nahi hua)" }[x[0]];
         return '<span class="' + (x[1] ? "ok" : "no") + '">' + (x[1] ? "✓ " : "✗ ") + tmL(x[0], ur) + "</span>"; }).join("<br>") + "</span>"); }
+    else if (t === "htfob") rows.push(tmL(d.tf + " " + (d.dir > 0 ? "bullish" : "bearish") + " order block " + f(d.bot) + " – " + f(d.top) + ", quality " + d.q + "/5, " + (d.tested ? "already tested" : "fresh") + ".", d.tf + " " + (d.dir > 0 ? "bullish" : "bearish") + " order block " + f(d.bot) + " – " + f(d.top) + ", quality " + d.q + "/5, " + (d.tested ? "pehle test ho chuka" : "fresh") + "."));
+    else if (t === "idea") rows.push(tmIdeaHtml(d, true));
+    else if (t === "ck") { var R = stRes[TMSEL.u], tm2 = R && R._tm; rows.push(tm2 ? tmCkHtml(tm2) : ""); }
     else if (t === "breaker") rows.push(tmL("Old " + (d.dir > 0 ? "bearish" : "bullish") + " block " + f(d.bot) + " – " + f(d.top) + " failed on " + tmDate(d.end) + ". It now works as " + (d.dir > 0 ? "support" : "resistance") + ".", "Purana block " + f(d.bot) + " – " + f(d.top) + " " + tmDate(d.end) + " ko fail hua. Ab yeh " + (d.dir > 0 ? "support" : "resistance") + " ka kaam karta hai."));
     else if (t === "prem" || t === "disc" || t === "eq") { rows.push(tmL("Range " + f(d.lo) + " – " + f(d.hi) + ", 50% at " + f(d.eq) + ".", "Range " + f(d.lo) + " – " + f(d.hi) + ", 50% " + f(d.eq) + " par."));
       if (cp !== null) rows.push(tmL("Price now is in " + (cp > d.eq ? "PREMIUM (look for sells)" : "DISCOUNT (look for buys)") + ".", "Abhi price " + (cp > d.eq ? "PREMIUM mein hai (sell dhoondein)" : "DISCOUNT mein hai (buy dhoondein)") + ".")); }
     else if (t === "idm") rows.push(tmL("Inducement at " + f(d.p) + ": " + (d.tk === null ? "not taken yet. Wait for it to be swept." : "taken on " + tmDate(d.tk) + ". The zone beyond it is now the real area."), "Inducement " + f(d.p) + " par: " + (d.tk === null ? "abhi nahi liya gaya. Sweep ka intezar karein." : tmDate(d.tk) + " ko le liya gaya. Ab is ke paar wala zone asal jagah hai.")));
     return rows.join("<br>"); }
-  function tmRender() { var s = tmInst(); if (!s) { tmp.hidden = true; if (TMSEL) { TMSEL = null; dirty = true; } return; } tmp.hidden = false; tmp.classList.toggle("min", TMMIN);
+  function tmRender() { var s = tmInst(); if (!s) { tmp.hidden = true; if (TMSEL) { TMSEL = null; dirty = true; } return; } tmp.hidden = false; tmp.classList.toggle("min", TMMIN); if (!tmpPlaced && box.clientWidth) { tmpPlaced = true; tmPos(tmp, "qlc-tmpos"); }
     var r = stRes[s.u], info = r && r._tm, tr = function (v) { return v > 0 ? tmL("Bullish", "Bullish") : v < 0 ? tmL("Bearish", "Bearish") : tmL("No trend yet", "Abhi trend nahi"); };
     var h = '<div class="hd"><span class="tt">🎓 ' + tmL("SMC Teacher Mode", "SMC Teacher Mode") + '</span><span class="lg"><button type="button" data-tl="en"' + (TMLANG === "en" ? ' class="on"' : "") + '>EN</button><button type="button" data-tl="ur"' + (TMLANG === "ur" ? ' class="on"' : "") + '>Roman Urdu</button></span><button type="button" data-tx="min" aria-label="' + (TMMIN ? "Expand" : "Minimise") + '">' + (TMMIN ? "+" : "–") + "</button></div>" +
-      '<div class="tabs">' + TMTABS.map(function (t) { var on = (s.inp[t[0]] || "yes") === "yes"; return '<button type="button" data-tt="' + t[0] + '"' + (on ? ' class="on"' : "") + ' aria-pressed="' + on + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="tabs">' + TMTABS.map(function (t) { var on = (s.inp[t[0]] || (t[0] === "ins" ? "no" : "yes")) === "yes"; return '<button type="button" data-tt="' + t[0] + '"' + (on ? ' class="on"' : "") + ' aria-pressed="' + on + '">' + t[1] + "</button>"; }).join("") + "</div>" +
       (info ? '<div class="tr">' + tmL("Swing trend", "Swing trend") + ": <b>" + tr(info.trend) + "</b> · " + tmL("Internal", "Internal") + ": <b>" + tr(info.itrend) + "</b></div>" : "") +
       (TMSEL && TMFOCUS ? '<button type="button" class="fo" data-tx="all">' + tmL("Focus Mode on · show everything", "Focus Mode on · sab dikhayein") + "</button>" : "");
     var L = TMSEL && TML[TMSEL.t] && TML[TMSEL.t][TMLANG === "ur" ? "ur" : "en"];
@@ -2965,17 +3111,17 @@
       tmL("Teacher Mode will explain what it is, how it formed, where it is on this chart and how to use it. The candles that built it light up in orange.", "Teacher Mode batayega yeh kya hai, kaise bana, is chart par kahan hai aur trade mein kaise istemal karein. Jin candles ne isay banaya woh orange mein chamak jayengi.") + "</p><p class=\"mu\">" +
       tmL("Education tool, not signals. Your entry, stop and lot are your decision.", "Yeh taleem ka tool hai, signal nahi. Entry, stop aur lot aap ka faisla hai.") + "</p></div>";
     else { var lk = TMLINK[TMSEL.t];
-      h += '<div class="ls"><h4>' + L[0] + "</h4><p><b>" + tmL("What is it?", "Yeh kya hai?") + "</b> " + L[1] + "</p><b>" + tmL("How it forms", "Kaise banta hai") + "</b><ol>" + L[2].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><p><b>" + tmL("Why it matters", "Kyun zaroori hai") + "</b> " + L[3] + '</p><div class="oc"><b>' + tmL("On this chart", "Is chart par") + "</b><br>" + tmOn(TMSEL.t, TMSEL.d) + "</div><b>" + tmL("How to use it", "Trade mein kaise istemal karein") + "</b><ul>" + L[4].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" +
+      h += '<div class="ls"><h4>' + L[0] + "</h4><p><b>" + tmL("What is it?", "Yeh kya hai?") + "</b> " + L[1] + "</p><b>" + tmL("How it forms", "Kaise banta hai") + "</b><ol>" + (TMSEL.t === "ob" && TMSEL.d && TMSEL.d.dir < 0 ? TML.ob[TMLANG === "ur" ? "urB" : "enB"] : L[2]).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><p><b>" + tmL("Why it matters", "Kyun zaroori hai") + "</b> " + L[3] + '</p><div class="oc"><b>' + tmL("On this chart", "Is chart par") + "</b><br>" + tmOn(TMSEL.t, TMSEL.d) + "</div><b>" + tmL("How to use it", "Trade mein kaise istemal karein") + "</b><ul>" + L[4].map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" +
         (lk ? '<p class="mu">' + tmL("Full lesson: ", "Poora lesson: ") + '<a href="/' + lk + (TMLANG === "ur" ? "" : "-en") + '.html" target="_blank" rel="noopener">' + tmL("free SMC course", "free SMC course (Urdu)") + "</a></p>" : "") + "</div>"; }
     tmp.innerHTML = h; }
   tmp.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var s = tmInst(); if (!s) return;
-    if (b.hasAttribute("data-tl")) { TMLANG = b.getAttribute("data-tl"); try { localStorage.setItem("qlc-tmlang", TMLANG); } catch (x) {} tmRender(); return; }
-    if (b.hasAttribute("data-tt")) { var k = b.getAttribute("data-tt"); s.inp[k] = (s.inp[k] || "yes") === "yes" ? "no" : "yes"; if (TMSEL) TMSEL = null; stSave(); stData(); dirty = true; tmRender(); return; }
+    if (b.hasAttribute("data-tl")) { TMLANG = b.getAttribute("data-tl"); try { localStorage.setItem("qlc-tmlang", TMLANG); } catch (x) {} tmRender(); tmiRender(); return; }
+    if (b.hasAttribute("data-tt")) { var k = b.getAttribute("data-tt"); s.inp[k] = (s.inp[k] || (k === "ins" ? "no" : "yes")) === "yes" ? "no" : "yes"; if (TMSEL) TMSEL = null; stSave(); stData(); dirty = true; tmRender(); return; }
     var a = b.getAttribute("data-tx"); if (a === "min") { TMMIN = !TMMIN; tmRender(); } else if (a === "all") { TMFOCUS = false; dirty = true; tmRender(); } });
   function tmSync() { if (!TMSEL) return; var r = stRes[TMSEL.u]; if (!r || !r._z) return; for (var i = 0; i < r._z.length; i++) { var z = r._z[i]; if (z.tm && z.tm.id === TMSEL.id) { TMSEL.d = z.tm.d; TMSEL.hl = z.tm.hl; return; } } }
   function tmHit(q) { var best = null; for (var i = TMH.length - 1; i >= 0; i--) { var h = TMH[i];
       if (h.seg) { var s = h.seg, dx = s[2] - s[0], dy = s[3] - s[1], L2 = dx * dx + dy * dy || 1, u = Math.max(0, Math.min(1, ((q.x - s[0]) * dx + (q.y - s[1]) * dy) / L2)), ex = s[0] + u * dx - q.x, ey = s[1] + u * dy - q.y; if (ex * ex + ey * ey <= 25) return h; continue; }
-      if (q.x >= h.x0 && q.x <= h.x1 && q.y >= h.y0 && q.y <= h.y1) { var ar = (h.x1 - h.x0) * (h.y1 - h.y0); if (!best || ar < best[1]) best = [h, ar]; } } return best ? best[0] : null; }
+      if (q.x >= h.x0 && q.x <= h.x1 && q.y >= h.y0 && q.y <= h.y1) { var ar = (h.x1 - h.x0) * (h.y1 - h.y0) * (h.lb ? 0.01 : 1); if (!best || ar < best[1]) best = [h, ar]; } } return best ? best[0] : null; }
   var tmDown = null;
   box.addEventListener("pointerdown", function (e) { tmDown = { x: e.clientX, y: e.clientY }; }, true);
   box.addEventListener("click", function (e) { if (tool !== "cursor" || !TMH.length || !tmDown) return; if (Math.abs(e.clientX - tmDown.x) > 5 || Math.abs(e.clientY - tmDown.y) > 5) return;
@@ -2986,7 +3132,7 @@
     cx.save(); cx.setLineDash([]);
     (TMSEL.hl || []).forEach(function (hh, k) { var i = hh[0]; if (i < 0 || i >= D.C.length) return; var x = t2x(D.T[i]), yt = p2y(D.H[i]), yb = p2y(D.L[i]); if (x === null || yt === null || yb === null) return;
       cx.strokeStyle = "#ff6d00"; cx.lineWidth = 1.6; cx.fillStyle = "rgba(255,109,0,.10)"; cx.fillRect(x - w / 2 - 3, yt - 4, w + 6, yb - yt + 8); cx.strokeRect(x - w / 2 - 3, yt - 4, w + 6, yb - yt + 8);
-      var by = yt - 16; used.forEach(function (u) { if (Math.abs(u.x - x) < 90 && Math.abs(u.y - by) < 16) by = u.y - 18; }); used.push({ x: x, y: by });
+      cx.font = "600 11px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; var lw0 = cx.measureText(hh[1]).width + 30, by = tmPlace(x - 9, yt - 8, lw0, -1, 18)[1] - 8; used.push({ x: x, y: by });
       cx.fillStyle = "#ff6d00"; cx.beginPath(); cx.arc(x, by, 7.5, 0, Math.PI * 2); cx.fill(); cx.fillStyle = "#fff"; cx.font = "700 10px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(String(k + 1), x, by + 0.5);
       cx.font = "600 11px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; cx.textAlign = "left"; var tw = cx.measureText(hh[1]).width; cx.fillStyle = dark() ? "rgba(19,23,34,.88)" : "rgba(255,255,255,.92)"; cx.fillRect(x + 10, by - 8, tw + 8, 16); cx.fillStyle = "#ff6d00"; cx.fillText(hh[1], x + 14, by + 0.5); });
     cx.restore(); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
@@ -3000,7 +3146,7 @@
     sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && !stHost(s) && visOK(s); }).map(legRow).join("");
     pleg.innerHTML = STD.filter(function (s) { return SDEF[s.t].p && stShow(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg" data-pu="' + s.u + '">' + legRow(s) + STD.filter(function (d) { return !SDEF[d.t].p && stHost(d) === s; }).map(legRow).join("") + "</div>"; }).join("") +
       STD.filter(function (s) { return SDEF[s.t].p && s.hid && visOK(s); }).map(function (s) { return '<div class="qlc-pl qlc-ileg qlc-plh">' + legRow(s) + "</div>"; }).join("");
-    stLegPos(); setTimeout(stLegPos, 80); setTimeout(stLegPos, 480); tmSync(); tmRender(); }
+    stLegPos(); setTimeout(stLegPos, 80); setTimeout(stLegPos, 480); tmSync(); tmRender(); tmiRender(); }
   function stLegPos() { var br = box.getBoundingClientRect(), hid = 0; pleg.querySelectorAll(".qlc-pl").forEach(function (el) { var u = el.getAttribute("data-pu"), o = u && STSER[u]; if (!o) { el.style.top = (paneH() - 24 - 22 * hid++) + "px"; return; } var pn = chart.panes()[o.pane]; if (!pn) return; var he = pn.getHTMLElement && pn.getHTMLElement(); if (!he) return; var r = he.getBoundingClientRect(); el.style.top = (r.top - br.top + 3) + "px"; }); }
   function stLeg(i) { if (i < 0) i = raw.length - 1; root.querySelectorAll("[data-su]").forEach(function (r) { var s = STD.filter(function (x) { return String(x.u) === r.getAttribute("data-su"); })[0], res = s && stRes[s.u]; if (!s || !res) return;
     var v = SDEF[s.t].o.map(function (pl) { var a = res[pl[0]], x = a ? nz(a[i]) : null; if (x === null || !s.pl[pl[0]].on) return ""; var dp = SDEF[s.t].p ? (Math.abs(x) >= 1e5 ? 0 : 2) : DP(); return '<i style="color:' + s.pl[pl[0]].c + '">' + (SDEF[s.t].p && Math.abs(x) >= 1e5 ? fmtV(x) : (+x).toFixed(dp)) + "</i> "; }).join(""), sp = r.querySelector(".v"); if (sp && sp.innerHTML !== v) sp.innerHTML = v; }); }
