@@ -59,8 +59,11 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors(origin), "access-control-allow-methods": "GET", "access-control-max-age": "86400" } });
     if (url.pathname === "/") return html("<h2>QFT Feed</h2><p>Live chart data relay for qaziforextips.com.</p>");
     if (origin && !ORIGINS.some((r) => r.test(origin)) && !url.pathname.startsWith("/auth")) return new Response("forbidden", { status: 403 });
-    const stub = env.FEED.get(env.FEED.idFromName("main"));
-    return stub.fetch(req);
+    if (url.pathname.startsWith("/__")) return new Response("not found", { status: 404 });
+    /* every deploy gets a fresh object (Cloudflare can keep an old object running old code); tokens live in the fixed "vault" object */
+    const build = (env.VER && env.VER.id) || "dev", stub = env.FEED.get(env.FEED.idFromName("main-" + build));
+    const r2 = new Request(req); r2.headers.set("x-qft-build", build);
+    return stub.fetch(r2);
   },
 };
 
@@ -71,12 +74,23 @@ export class FeedV2 {
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
 
+  vault() { return this.env.FEED.get(this.env.FEED.idFromName("vault")); }
+  async vget(k) { try { const r = await this.vault().fetch("https://v/__vault/get?k=" + k); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+  async vput(k, v) { await this.vault().fetch("https://v/__vault/put?k=" + k, { method: "POST", body: JSON.stringify(v === undefined ? null : v) }); }
+  async loadTok() { if (!this.tok) this.tok = (await this.vget("tok")) || null; return this.tok; }
+  retire() { /* a newer deploy is live: hand everyone over to it */
+    this.retired = true; this.down("retired"); for (const c of this.clients) { try { c.ws.close(1012, "new version"); } catch (e) {} } this.clients.clear(); this.series.clear(); this.state.storage.deleteAlarm().catch(() => {}); }
   async fetch(req) {
     const url = new URL(req.url), origin = req.headers.get("origin"), p = url.pathname;
-    if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null;
+    if (p.startsWith("/__vault/")) { const k = url.searchParams.get("k"); /* only reached object-to-object: the Worker blocks /__ paths */
+      if (p === "/__vault/get") return new Response(JSON.stringify((await this.state.storage.get("v:" + k)) ?? null));
+      if (p === "/__vault/put") { const v = JSON.parse(await req.text()); if (v === null) await this.state.storage.delete("v:" + k); else await this.state.storage.put("v:" + k, v); return new Response("ok"); }
+      return new Response("?", { status: 404 }); }
+    if (!this.build) { this.build = req.headers.get("x-qft-build") || "dev"; this.vput("build", this.build).catch(() => {}); }
+    await this.loadTok();
     try {
       if (p === "/ws") return this.wsAccept(req);
-      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 5, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 6, build: this.build, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
@@ -91,12 +105,12 @@ export class FeedV2 {
   redirect(url) { return url.origin + "/auth/callback"; }
   async authStart(url) {
     if (!this.env.FEED_ADMIN_KEY || url.searchParams.get("key") !== this.env.FEED_ADMIN_KEY) return html("<h3>Not allowed</h3><p>Admin key is missing or wrong.</p>", 403);
-    const st = crypto.randomUUID(); await this.state.storage.put("oauth", { st, t: Date.now() });
+    const st = crypto.randomUUID(); await this.vput("oauth", { st, t: Date.now() });
     const u = "https://id.ctrader.com/my/settings/openapi/grantingaccess/?client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&scope=accounts&product=web&state=" + st;
     return Response.redirect(u, 302);
   }
   async authCb(url) {
-    const code = url.searchParams.get("code"), o = await this.state.storage.get("oauth");
+    const code = url.searchParams.get("code"), o = await this.vget("oauth");
     if (!code) return html("<h3>No code</h3><p>" + (url.searchParams.get("error") || "Access was not granted.") + "</p>", 400);
     if (!o || Date.now() - o.t > 15 * 60000 || (url.searchParams.get("state") && url.searchParams.get("state") !== o.st)) return html("<h3>Expired</h3><p>Please start again from the connect link.</p>", 400);
     const tu = (this.env.CT_TOKEN_URL || "https://openapi.ctrader.com/apps/token") + "?grant_type=authorization_code&code=" + encodeURIComponent(code) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&client_secret=" + encodeURIComponent(this.env.CT_CLIENT_SECRET);
@@ -110,7 +124,7 @@ export class FeedV2 {
     this.down("listed");
     const acc = list.filter((a) => a.live)[0] || list[0];
     if (!acc) return html("<h3>No trading account</h3><p>This cTrader ID has no account that allowed access.</p>", 400);
-    this.tok = { ...tok, acct: acc.id, live: acc.live, login: acc.login, broker: acc.broker }; await this.state.storage.put("tok", this.tok); await this.state.storage.delete("oauth");
+    this.tok = { ...tok, acct: acc.id, live: acc.live, login: acc.login, broker: acc.broker }; await this.vput("tok", this.tok); await this.vput("oauth", null);
     this.map = null; await this.state.storage.delete("map");
     let n = 0; try { await this.up(); n = Object.keys(this.map || {}).length; } catch (e) { this.err = String(e.message || e); }
     return html("<h2>✅ Connected</h2><p>Account " + acc.login + " (" + (acc.broker || "broker") + ", " + (acc.live ? "live" : "demo") + ") is now feeding the QFT live chart.</p><p>Symbols found: " + n + "</p><p>You can close this page.</p>");
@@ -120,7 +134,7 @@ export class FeedV2 {
     const base = (this.env.CT_TOKEN_URL || "https://openapi.ctrader.com/apps/token") + "?grant_type=refresh_token&refresh_token=" + encodeURIComponent(this.tok.refresh) + "&client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&client_secret=" + encodeURIComponent(this.env.CT_CLIENT_SECRET);
     let r = null; try { r = await (await fetch(base, { method: "POST" })).json(); } catch (e) {}
     if (!r || !r.accessToken) { try { r = await (await fetch(base)).json(); } catch (e) {} }
-    if (r && r.accessToken) { this.tok = { ...this.tok, access: r.accessToken, refresh: r.refreshToken || this.tok.refresh, exp: Date.now() + (r.expiresIn || 2628000) * 1000 }; await this.state.storage.put("tok", this.tok); }
+    if (r && r.accessToken) { this.tok = { ...this.tok, access: r.accessToken, refresh: r.refreshToken || this.tok.refresh, exp: Date.now() + (r.expiresIn || 2628000) * 1000 }; await this.vput("tok", this.tok); }
     else this.err = "token refresh failed: " + ((r && (r.description || r.errorCode)) || "no answer");
   }
 
@@ -155,7 +169,7 @@ export class FeedV2 {
   req(type, payload, ms) { const id = "q" + ++this.seq; return new Promise((res, rej) => { const to = setTimeout(() => { this.pend.delete(id); rej(new Error("timeout")); }, ms || 15000); this.pend.set(id, { res, rej, to }); this.send(type, payload, id); }); }
   down(why) { if (this.hb) clearInterval(this.hb); this.hb = null; const s = this.sock; this.sock = null; this.w = null; this.ready = null; this.subbed = new Set();
     for (const [, p] of this.pend) { clearTimeout(p.to); p.rej(new Error("connection " + why)); } this.pend.clear(); if (s) { try { s.close(); } catch (e) {} }
-    if (why !== "re-auth" && why !== "listed" && this.tok) this.state.storage.setAlarm(Date.now() + 5000); }
+    if (why !== "re-auth" && why !== "listed" && why !== "retired" && this.tok && !this.retired) this.state.storage.setAlarm(Date.now() + 5000); }
   up() {
     if (this.ready) return this.ready;
     this.ready = (async () => {
@@ -185,9 +199,10 @@ export class FeedV2 {
     if (!need.size) return; const ids = [...need].map((k) => this.map[k].id); need.forEach((k) => this.subbed.add(k));
     this.req(PT.SUB_SPOTS, enc([[2, this.tok.acct], [3, ids], [4, true]])).catch((e) => { if (!/ALREADY/i.test(e.code || "")) need.forEach((k) => this.subbed.delete(k)); });
   }
-  touch() { this.idleT = Date.now(); this.state.storage.getAlarm().then((x) => { if (!x) this.state.storage.setAlarm(Date.now() + 3000); }).catch(() => {}); }
+  touch() { if (this.retired) return; this.idleT = Date.now(); this.state.storage.getAlarm().then((x) => { if (!x) this.state.storage.setAlarm(Date.now() + 3000); }).catch(() => {}); }
   async alarm() { /* every minute: keep the cTrader link open, refresh the token, keep popular charts ready in memory */
-    if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null; if (!this.tok) return;
+    if (this.retired) return; const cur = await this.vget("build"); if (this.build && cur && cur !== this.build) { this.retire(); return; }
+    await this.loadTok(); if (!this.tok) return;
     this.state.storage.setAlarm(Date.now() + 20000); /* every 20 s, so Cloudflare keeps this object (and its cTrader link + loaded charts) in memory */
     try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; }
     this.warm().catch(() => {});
