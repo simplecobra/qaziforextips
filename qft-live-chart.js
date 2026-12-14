@@ -370,7 +370,8 @@
       '<div class="qlc-ctw"><button type="button" class="qlc-ctb" data-t="ctype" aria-expanded="false"></button><div class="qlc-ctm" hidden>' +
         CTYPES.map(function (c) { return '<button type="button" data-ct="' + c[0] + '">' + svg(c[0]) + "<span>" + c[1] + "</span></button>"; }).join("") + '<p class="qlc-ctsep">Price-only charts (free here)</p>' +
         [["renko", "Renko"], ["range", "Range bars"], ["lbreak", "Line break"], ["kagi", "Kagi"], ["pnf", "Point & Figure"]].map(function (c) { return '<button type="button" data-brk="' + c[0] + '">' + svg("brk_" + c[0]) + "<span>" + c[1] + "</span></button>"; }).join("") + "</div></div>" +
-      '<div class="qlc-lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ur">اردو</button><button type="button" data-lang="hi">हिंदी</button></div>' +
+      '<div class="qlc-lang"><button type="button" class="qlc-langb" aria-haspopup="menu" aria-expanded="false" title="Language" aria-label="Language"><span>EN</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>' +
+        '<div class="qlc-langm" role="menu" hidden><button type="button" role="menuitem" data-lang="en">English</button><button type="button" role="menuitem" data-lang="ur">اردو</button><button type="button" role="menuitem" data-lang="hi">हिंदी</button></div></div>' +
       '<div class="qlc-act"><button type="button" data-act="undo" data-t="undo">' + svg("undo") + '</button><button type="button" data-act="redo" data-t="redo">' + svg("redo") + '</button><button type="button" data-act="set" data-t="set">' + svg("set") + '</button><button type="button" data-act="alerts" data-t="alerts">' + svg("alarm") + '</button><button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full" class="qlc-fsb"><span class="qlc-fst"></span></button></div>' +
     "</div>" +
     '<div class="qlc-quote"><b class="qlc-name"></b><span class="qlc-px">—</span><span class="qlc-ch"></span><span class="qlc-st"><i></i><em></em></span></div>' +
@@ -1546,11 +1547,22 @@
     root.querySelectorAll("[data-t]").forEach(function (b) { var k = b.getAttribute("data-t"); b.title = t(k) + (SC[k] ? " (" + SC[k] + ")" : ""); b.setAttribute("aria-label", t(k)); }); fsLabel();
     root.querySelectorAll("[data-l]").forEach(function (b) { b.textContent = t(b.getAttribute("data-l")); });
     root.querySelectorAll("[data-lang]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-lang") === l); });
+    var lb = root.querySelector(".qlc-langb span"); if (lb) lb.textContent = { en: "EN", ur: "اردو", hi: "हिंदी" }[l] || "EN";
     var tip = $(".qlc-tip"); tip.textContent = t("tip"); tip.dir = l === "ur" ? "rtl" : "ltr"; tip.classList.toggle("ur", l === "ur");
     quote(); if (root.querySelector(".qlc-st")) status(curSt); if (sym.tv && root.querySelector(".qlc-st em")) $(".qlc-st em").textContent = t("live") + " · TradingView"; if (sym.gold) align();
   }
 
-  root.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); }); });
+  root.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); langClose(); }); });
+  /* language: one small dropdown (EN / اردو / हिंदी) instead of three buttons */
+  function langClose() { var m = root.querySelector(".qlc-langm"), lb = root.querySelector(".qlc-langb"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded", "false"); }
+  (function () { var lb = root.querySelector(".qlc-langb"), m = root.querySelector(".qlc-langm"); if (!lb || !m) return;
+    lb.addEventListener("click", function (e) { e.stopPropagation(); var o = m.hidden; m.hidden = !o; lb.setAttribute("aria-expanded", String(o)); });
+    document.addEventListener("click", function (e) { if (!m.hidden && !e.target.closest(".qlc-lang")) langClose(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") langClose(); });
+    var st = document.createElement("style"); st.textContent = "#qlc .qlc-lang{position:relative;display:flex}#qlc .qlc-langb{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}#qlc .qlc-langb[aria-expanded=true] svg{transform:rotate(180deg)}" +
+      "#qlc .qlc-langm{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:130px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.14)}#qlc .qlc-langm[hidden]{display:none}" +
+      "#qlc .qlc-langm button{display:block;width:100%;text-align:left;border:0!important;background:transparent;padding:8px 10px!important;border-radius:6px;font-size:14px;cursor:pointer;color:var(--ink)}#qlc .qlc-langm button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}#qlc .qlc-langm button.on{background:color-mix(in srgb,var(--gold) 18%,transparent);font-weight:700}";
+    document.head.appendChild(st); })();
   var tfb = $(".qlc-tfb"), tfm = $(".qlc-tfm");
   function tfMenu(o) { tfm.hidden = !o; tfb.setAttribute("aria-expanded", o); }
   tfb.addEventListener("click", function (e) { e.stopPropagation(); tfMenu(tfm.hidden); });
