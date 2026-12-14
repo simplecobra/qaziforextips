@@ -64,8 +64,6 @@ export default {
   },
 };
 
-/* old class kept only until its objects are deleted by the next migration */
-export class Feed { constructor() {} async fetch() { return new Response("moved", { status: 410 }); } async alarm() {} }
 export class FeedV2 {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;

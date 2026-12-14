@@ -16,6 +16,10 @@ new_sqlite_classes = ["Feed"]
 tag = "v2"
 new_sqlite_classes = ["FeedV2"]
 
+[[migrations]]
+tag = "v3"
+deleted_classes = ["Feed"]
+
 # Secrets (set from GitHub Actions, never written here):
 #   CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY
 
