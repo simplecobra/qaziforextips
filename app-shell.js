@@ -28,6 +28,7 @@
   if (inApp || q.get("src") === "pwa") ls0("qft-installed", "1");
   try { inApp = inApp || sessionStorage.getItem("qft-app") === "1"; } catch (e) {}
   var isAppScreen = /^qft-app/.test(path);
+  if (inApp) nativeFeel();
   var phone = matchMedia("(max-width: 900px)").matches, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 
   /* remember the last lesson / guide for "Continue learning" */
@@ -82,6 +83,39 @@
     "#qftInst .ur{display:block;font:14px/1.5 'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;opacity:.95;margin-top:1px}" +
     "#qftInst button{border:0;border-radius:10px;font:800 14px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:10px 14px;flex:none}#qftInst .x{background:transparent;color:#fff;opacity:.8;font-size:22px;padding:2px 6px;align-self:flex-start}";
   H.appendChild(css);
+
+  /* inside the installed app: behave like a native app, not a web page (Qazi 15 Dec 2026) */
+  function nativeFeel() {
+    var R = d.documentElement; R.classList.add("qft-app");
+    var st = d.createElement("style"); st.id = "qftNative";
+    st.textContent =
+      /* no blue tap flash, no pull-to-refresh / rubber band, no double-tap zoom delay, no long-press link/image menu */
+      "html.qft-app{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
+      "html.qft-app body{overscroll-behavior:none}html.qft-app *{touch-action:manipulation}" +
+      "html.qft-app a,html.qft-app img,html.qft-app button{-webkit-touch-callout:none}html.qft-app img{-webkit-user-drag:none}" +
+      /* app controls are not selectable text (lesson text still is, for copying) */
+      "html.qft-app :is(button,nav,#qftTab,#qftBar,.btn,[role=button],label,summary,.qlc-top,.qlc-tools,.qlc-favb){-webkit-user-select:none;user-select:none}" +
+      "html.qft-app ::-webkit-scrollbar{width:0;height:0}" +
+      /* website-only bits are not shown in the app (the app has its own back button and tabs) */
+      "html.qft-app nav[aria-label=Breadcrumb],html.qft-app .crumbs,html.qft-app .crumb,html.qft-app .bc{display:none!important}" +
+      /* smooth page change like an app screen (Chrome 126+) */
+      "::view-transition-old(root){animation:qftOut .16s ease both}::view-transition-new(root){animation:qftIn .2s ease both}" +
+      "@keyframes qftOut{to{opacity:0;transform:translateX(-12px)}}@keyframes qftIn{from{opacity:0;transform:translateX(16px)}}" +
+      /* thin loading line while the next screen opens */
+      "#qftLoad{position:fixed;left:0;top:0;height:3px;width:0;z-index:2147483647;background:linear-gradient(90deg,#f3d27a,#e0a92f);box-shadow:0 0 8px rgba(243,210,122,.7);transition:width 1.2s cubic-bezier(.1,.7,.2,1),opacity .2s;pointer-events:none}" +
+      "@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}";
+    H.appendChild(st);
+    /* open the next screen instantly: fetch a page as soon as a finger touches its link */
+    try { if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules")) { var sr = d.createElement("script"); sr.type = "speculationrules";
+      sr.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/*\\?*" } }, { not: { selector_matches: "[download],[target=_blank]" } }] }, eagerness: "moderate" }] }); H.appendChild(sr); } } catch (e) {}
+    /* long-press on a link or picture: no browser menu */
+    d.addEventListener("contextmenu", function (e) { var t = e.target; if (t && t.closest && t.closest("a,img") && !t.closest("#qlc")) e.preventDefault(); }, true);
+    /* loading line on internal links */
+    d.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.defaultPrevented || a.target === "_blank" || a.hasAttribute("download")) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; } if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+      var b = d.getElementById("qftLoad"); if (!b) { b = d.createElement("div"); b.id = "qftLoad"; d.body.appendChild(b); } b.style.opacity = "1"; b.style.width = "0"; requestAnimationFrame(function () { b.style.width = "85%"; }); });
+    window.addEventListener("pageshow", function () { var b = d.getElementById("qftLoad"); if (b) { b.style.opacity = "0"; b.style.width = "0"; } });
+  }
 
   var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
   var I = {
