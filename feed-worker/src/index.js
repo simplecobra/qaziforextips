@@ -226,13 +226,15 @@ export class FeedV2 {
     if (!this.map) return; const jobs = [];
     for (const k of WARM_S) for (const p of WARM_P) jobs.push([k, p]);
     for (const k of Object.keys(this.map)) for (const p of [7, 9]) if (!(WARM_S.includes(k) && WARM_P.includes(p))) jobs.push([k, p]); /* every symbol: 15m and 1H ready */
-    for (const [k, p] of jobs) { if (this.retired || !this.map[k]) continue; try { await this.getSeries(k, p, 1500, true); } catch (e) {} }
+    for (const [k, p] of jobs) { if (this.retired || !this.map[k]) continue;
+      while (Date.now() - (this.userT || 0) < 2500) await new Promise((r) => setTimeout(r, 250)); /* a visitor is loading a chart: let them go first */
+      try { await this.getSeries(k, p, 1500, true); } catch (e) {} }
     for (const [key, sr] of this.series) if (Date.now() - sr.used > 6 * 3600000 && !(WARM_S.includes(sr.k) && WARM_P.includes(sr.p)) && sr.p !== 7 && sr.p !== 9) this.series.delete(key);
   }
   /* ---------- history (cached, max ~4 requests a second to stay under cTrader's 5/s limit) ---------- */
   async hist(k, p, n, to) {
     if (!PSEC[p]) throw new Error("bad period"); n = Math.max(10, Math.min(5000, n | 0));
-    await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    this.userT = Date.now(); await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
     if (!to) { const sr = await this.getSeries(k, p, n); return { s: sym.id, p, d: sym.d, bars: sr.bars.slice(-n) }; }
     const key = k + "|" + p + "|" + n + "|" + (to || ""), hit = this.cache.get(key), ttl = to ? 3600000 : p >= 12 ? 60000 : 8000;
     if (hit && Date.now() - hit.t < ttl) return hit.v;
