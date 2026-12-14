@@ -1103,9 +1103,11 @@
       if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
     };
   }
+  var CTD = null; /* previous-day data per symbol: changes once a day, so it is fetched at most every 30 minutes */
   function ctDay(my) { /* previous trading day high / low / close and the daily change, from broker daily candles */
+    if (CTD && CTD.id === sym.id && Date.now() - CTD.t < 1800000) { pdhl = CTD.pd.slice(); try { setPdhl(); } catch (x) {} if (raw.length) { ch24 = (raw[raw.length - 1].close / CTD.pd[2] - 1) * 100; quote(); } return; }
     getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=12&n=3").then(function (j) { if (my !== gen || !j || !j.bars || j.bars.length < 2) return;
-      var pv = j.bars[j.bars.length - 2]; pdhl = [pv[2], pv[3], pv[4]]; try { setPdhl(); } catch (x) {}
+      var pv = j.bars[j.bars.length - 2]; pdhl = [pv[2], pv[3], pv[4]]; CTD = { id: sym.id, t: Date.now(), pd: pdhl.slice() }; try { setPdhl(); } catch (x) {}
       var lc = raw.length ? raw[raw.length - 1].close : j.bars[j.bars.length - 1][4]; ch24 = (lc / pv[4] - 1) * 100; quote(); }).catch(function () {});
   }
   function derFail(my) { /* feed blocked or down: show the TradingView widget for this symbol instead */
