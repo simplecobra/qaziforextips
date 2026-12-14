@@ -1,98 +1,125 @@
-/* QFT app shell: makes the whole site one installable app "Qazi Forex Tips".
-   - adds the app manifest + theme colour to every page that loads it (wa-menu.js loads it site-wide)
-   - registers /sw.js (push alerts + offline page)
-   - Android/desktop Chrome: keeps the install prompt and shows a small "Install app" bar on phones (dismiss = hidden 14 days)
-   - inside the installed app: shows a bottom tab bar (Home, Chart, News, Learn, Portal) like a native app
-   Test the app look in a normal browser with ?app=1 */
+/* QFT app shell (v2): makes the whole site one installable app "Qazi Forex Tips".
+   - adds the app manifest + theme colour, registers /sw.js (push alerts + offline page)
+   - keeps Chrome's install prompt (window.__qftInstall) for the Install buttons
+   - INSIDE the installed app (or with ?app=1 for testing):
+       * bottom tab bar on every page: Home, Chart, News, Learn, Portal (app screens qft-app*.html)
+       * on normal website pages: the website header/footer are hidden and an app top bar is shown
+         (back button, page title, light/dark button), so every screen looks like the app
+   Install bar on other pages: SHOW_BAR (off for now, Qazi 14 Dec 2026). */
 (function () {
-  if (window.__qftShell || window.top !== window.self) return;
-  window.__qftShell = 1;
-  var d = document, H = d.head, path = location.pathname.replace(/^\/+/, "") || "index.html";
+  if (window.__qftShell >= 2 || window.top !== window.self) return;
+  window.__qftShell = 2;
+  var d = document, H = d.head, root = d.documentElement, path = location.pathname.replace(/^\/+/, "") || "index.html";
   var ls = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   function meta(n, c) { if (!d.querySelector('meta[name="' + n + '"]')) { var m = d.createElement("meta"); m.name = n; m.content = c; H.appendChild(m); } }
 
-  /* one app for the whole site */
   var man = d.querySelector('link[rel="manifest"]');
   if (!man) { man = d.createElement("link"); man.rel = "manifest"; H.appendChild(man); }
   if (man.getAttribute("href") !== "/app.webmanifest") man.setAttribute("href", "/app.webmanifest");
   meta("theme-color", "#7a1426"); meta("mobile-web-app-capable", "yes"); meta("apple-mobile-web-app-capable", "yes");
   meta("apple-mobile-web-app-title", "Qazi Forex Tips"); meta("apple-mobile-web-app-status-bar-style", "black-translucent");
   if (!d.querySelector('link[rel="apple-touch-icon"]')) { var ai = d.createElement("link"); ai.rel = "apple-touch-icon"; ai.href = "/apple-touch-icon.png"; H.appendChild(ai); }
-
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 
   var q = new URLSearchParams(location.search);
   if (q.get("src") === "pwa" || q.get("app") === "1") { try { sessionStorage.setItem("qft-app", "1"); } catch (e) {} }
   var inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   try { inApp = inApp || sessionStorage.getItem("qft-app") === "1"; } catch (e) {}
-  var phone = matchMedia("(max-width: 900px)").matches;
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isAppScreen = /^qft-app/.test(path);
+  var phone = matchMedia("(max-width: 900px)").matches, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  /* remember the last lesson / guide for "Continue learning" */
+  if (/^(lesson-|smc-|guide-|course-|qa-)/.test(path)) {
+    var h1 = d.querySelector("h1"); var t = (h1 && h1.textContent || d.title).replace(/\s+/g, " ").trim().slice(0, 90);
+    ls.set("qft-last-learn", JSON.stringify({ u: "/" + path, t: t }));
+  }
 
   var css = d.createElement("style");
   css.textContent =
-    "#qftTab{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;background:rgba(255,255,255,.97);border-top:1px solid #e6e1da;padding:6px 4px calc(6px + env(safe-area-inset-bottom));backdrop-filter:blur(8px);font:600 11px/1.2 Inter,system-ui,sans-serif}" +
-    "#qftTab a{flex:1;text-align:center;color:#6b6b73;text-decoration:none;padding:4px 0}" +
-    "#qftTab svg{width:24px;height:24px;display:block;margin:0 auto 3px}" +
-    "#qftTab a.on{color:#7a1426}#qftTab a.on svg{stroke-width:2.2}" +
-    "html[data-theme=dark] #qftTab,.dark #qftTab{background:rgba(20,22,27,.97);border-color:#2a2e36}html[data-theme=dark] #qftTab a.on{color:#f3d27a}" +
-    "@media (prefers-color-scheme:dark){html:not([data-theme=light]) #qftTab{background:rgba(20,22,27,.97);border-color:#2a2e36}}" +
-    "body.qft-in-app{padding-bottom:calc(64px + env(safe-area-inset-bottom))!important}" +
-    "body.qft-in-app #waFloat{bottom:calc(76px + env(safe-area-inset-bottom))!important}" +
-    "@media (max-width:760px){body.qft-in-app .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-in-app .qlc-top::-webkit-scrollbar{display:none}body.qft-in-app .qlc-pick{flex:none!important}body.qft-in-app .qlc-symb{width:auto!important}body.qft-in-app #qlc .qlc-chart{min-height:calc(100dvh - 250px)!important}}" +
-    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:13px/1.35 Inter,system-ui,sans-serif}" +
+    "#qftTab{position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;background:rgba(255,255,255,.94);border-top:1px solid rgba(0,0,0,.07);padding:7px 6px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:600 11px/1.15 'Source S','Source Sans 3',system-ui,sans-serif;box-shadow:0 -6px 24px rgba(0,0,0,.06)}" +
+    "#qftTab a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#7b7882;text-decoration:none;padding:3px 0;position:relative}" +
+    "#qftTab .ti{width:46px;height:28px;border-radius:14px;display:grid;place-items:center;transition:background .2s}" +
+    "#qftTab svg{width:22px;height:22px}" +
+    "#qftTab a.on{color:#7a1426}#qftTab a.on .ti{background:rgba(122,20,38,.1)}#qftTab a.on svg{stroke-width:2.2}" +
+    "html[data-theme=dark] #qftTab{background:rgba(16,19,26,.94);border-color:rgba(255,255,255,.06);box-shadow:0 -6px 24px rgba(0,0,0,.4)}" +
+    "html[data-theme=dark] #qftTab a{color:#8d93a0}html[data-theme=dark] #qftTab a.on{color:#f3d27a}html[data-theme=dark] #qftTab a.on .ti{background:rgba(231,185,79,.14)}" +
+    "body.qft-in-app{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}" +
+    "body.qft-in-app #waFloat{bottom:calc(84px + env(safe-area-inset-bottom))!important}" +
+    /* website pages inside the app */
+    "body.qft-site header.top,body.qft-site footer.qf,body.qft-site #ann{display:none!important}" +
+    "#qftBar{position:sticky;top:0;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:rgba(244,241,236,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(0,0,0,.06);font-family:'Source S','Source Sans 3',system-ui,sans-serif}" +
+    "html[data-theme=dark] #qftBar{background:rgba(11,13,18,.9);border-color:rgba(255,255,255,.06);color:#eef0f4}" +
+    "#qftBar b{flex:1;min-width:0;font:700 17px/1.2 'Saira C','Saira Condensed','Arial Narrow',sans-serif;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#qftBar button,#qftBar a{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;border:1px solid rgba(0,0,0,.08);background:#fff;color:inherit;cursor:pointer;padding:0}" +
+    "html[data-theme=dark] #qftBar button,html[data-theme=dark] #qftBar a{background:#151922;border-color:#252b37}" +
+    "#qftBar svg{width:19px;height:19px}#qftBar .sun{display:none}html[data-theme=dark] #qftBar .sun{display:block}html[data-theme=dark] #qftBar .moon{display:none}" +
+    "#qftBar img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px #f1cf77}" +
+    "@media (max-width:760px){body.qft-in-app .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-in-app .qlc-top::-webkit-scrollbar{display:none}body.qft-in-app .qlc-pick{flex:none!important}body.qft-in-app .qlc-symb{width:auto!important}body.qft-in-app #qlc .qlc-chart{min-height:calc(100dvh - 290px)!important}}" +
+    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:13px/1.35 system-ui,sans-serif}" +
     "#qftInst img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14px}" +
-    "#qftInst button{border:0;border-radius:9px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer}" +
-    "#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px}#qftInst .x{background:transparent;color:#fff;opacity:.75;font-size:18px;padding:4px 6px}";
+    "#qftInst button{border:0;border-radius:9px;font:800 13px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px}#qftInst .x{background:transparent;color:#fff;opacity:.75;font-size:18px;padding:4px 6px}";
   H.appendChild(css);
 
+  var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
   var I = {
-    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-    chart: '<path d="M4 19V5M4 19h16"/><path d="M8 15v-4M12 15V8M16 15v-6"/>',
-    news: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/>',
-    learn: '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
-    portal: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>'
+    home: '<path d="M3.5 10.5L12 4l8.5 6.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>',
+    news: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="M8 14h3M8 17h6"/>',
+    learn: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.2 8 2.2 11 0V11"/><path d="M21.5 9v5"/>',
+    portal: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/>'
   };
-  var TABS = [["qft-app.html", "Home", "home"], ["chart.html", "Chart", "chart"], ["forex-calendar.html", "News", "news"], ["forex-basics-course.html", "Learn", "learn"], ["academy.html", "Portal", "portal"]];
-  var GROUP = { chart: /chart|live-chart/, news: /calendar|news/, learn: /course|lesson|guide|smc-|qa-|group-qa/, portal: /^academy/ };
+  var TABS = [["qft-app.html", "Home", "home"], ["chart.html", "Chart", "chart"], ["qft-app-news.html", "News", "news"], ["qft-app-learn.html", "Learn", "learn"], ["qft-app-portal.html", "Portal", "portal"]];
+  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
 
   function tabBar() {
-    if (d.getElementById("qftTab")) return;
+    var old = d.getElementById("qftTab"); if (old) old.remove();
     var nav = d.createElement("nav"); nav.id = "qftTab"; nav.setAttribute("aria-label", "App menu");
-    var active = path === "qft-app.html" || path === "index.html" ? "home" : "";
-    if (!active) for (var g in GROUP) if (GROUP[g].test(path)) { active = g; break; }
+    var active = ""; for (var g in GROUP) if (GROUP[g].test(path)) { active = g; break; }
     nav.innerHTML = TABS.map(function (t) {
-      return '<a href="/' + t[0] + '"' + (t[2] === active ? ' class="on" aria-current="page"' : "") + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + I[t[2]] + "</svg>" + t[1] + "</a>";
+      return '<a href="/' + t[0] + '"' + (t[2] === active ? ' class="on" aria-current="page"' : "") + '><span class="ti">' + SV + I[t[2]] + "</svg></span>" + t[1] + "</a>";
     }).join("");
     d.body.appendChild(nav); d.body.classList.add("qft-in-app");
   }
 
-  var SHOW_BAR = false; /* install bar on other pages: off for now (Qazi, 14 Dec 2026); qft-app.html keeps its own Install button */
+  function topBar() {
+    if (isAppScreen || d.getElementById("qftBar")) return;
+    var h1 = d.querySelector("main h1, h1"), title = (h1 && h1.textContent || d.title.split(/[|–]/)[0]).replace(/\s+/g, " ").trim();
+    if (/chart/.test(path)) title = "Live Chart";
+    var bar = d.createElement("div"); bar.id = "qftBar";
+    var home = path === "index.html";
+    bar.innerHTML = (home ? '<img src="/logo.png" alt="">' : '<button type="button" data-q="back" aria-label="Back">' + SV + '<path d="M15 5l-7 7 7 7"/></svg></button>') +
+      "<b></b>" +
+      '<button type="button" data-q="theme" aria-label="Light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>' +
+      '<a href="/qft-app.html" aria-label="Home">' + SV + I.home + "</svg></a>";
+    bar.querySelector("b").textContent = title;
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-q]"); if (!b) return;
+      if (b.getAttribute("data-q") === "back") { if (history.length > 1 && d.referrer.indexOf(location.host) > -1) history.back(); else location.href = "/qft-app.html"; }
+      if (b.getAttribute("data-q") === "theme") { var n = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n); ls.set("qft-theme", n); }
+    });
+    d.body.insertBefore(bar, d.body.firstChild); d.body.classList.add("qft-site");
+  }
+
+  var SHOW_BAR = false;
   function installBar(onGo) {
-    if (!SHOW_BAR) return;
-    if (inApp || !phone || path === "qft-app.html" || d.getElementById("qftInst")) return;
-    var until = +(ls.get("qft-inst-hide") || 0); if (until > Date.now()) return;
+    if (!SHOW_BAR || inApp || !phone || isAppScreen || d.getElementById("qftInst")) return;
+    if (+(ls.get("qft-inst-hide") || 0) > Date.now()) return;
     var b = d.createElement("div"); b.id = "qftInst"; b.setAttribute("role", "dialog");
     b.innerHTML = '<img src="/img/pwa-192.png" alt=""><p><b>Qazi Forex Tips app</b>Live chart, gold rate and alerts, one tap from your home screen.</p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
     b.querySelector(".go").onclick = onGo;
     b.querySelector(".x").onclick = function () { ls.set("qft-inst-hide", String(Date.now() + 14 * 864e5)); b.remove(); };
     d.body.appendChild(b);
   }
-
   window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault(); window.__qftInstall = e;
-    window.dispatchEvent(new Event("qft-installable"));
-    setTimeout(function () {
-      installBar(function () {
-        var p = window.__qftInstall; if (!p) return;
-        p.prompt(); p.userChoice.then(function () { var b = d.getElementById("qftInst"); if (b) b.remove(); window.__qftInstall = null; });
-      });
-    }, 8000);
+    e.preventDefault(); window.__qftInstall = e; window.dispatchEvent(new Event("qft-installable"));
+    setTimeout(function () { installBar(function () { var p = window.__qftInstall; if (!p) return; p.prompt(); p.userChoice.then(function () { var b = d.getElementById("qftInst"); if (b) b.remove(); window.__qftInstall = null; }); }); }, 8000);
   });
-  window.addEventListener("appinstalled", function () { var b = d.getElementById("qftInst"); if (b) b.remove(); ls.set("qft-installed", "1"); });
+  window.addEventListener("appinstalled", function () { ls.set("qft-installed", "1"); });
 
   function ready() {
-    if (inApp) tabBar();
-    else if (ios && path !== "qft-app.html" && !ls.get("qft-installed")) setTimeout(function () { installBar(function () { location.href = "/qft-app.html"; }); }, 8000);
+    if (inApp || isAppScreen) tabBar();
+    if (inApp) topBar();
+    if (!inApp && ios && !isAppScreen && !ls.get("qft-installed")) setTimeout(function () { installBar(function () { location.href = "/qft-app.html"; }); }, 8000);
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();
 })();

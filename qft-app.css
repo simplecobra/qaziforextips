@@ -1,0 +1,77 @@
+/* Qazi Forex Tips app screens (qft-app*.html). Brand: maroon + gold. Light default, dark via html[data-theme=dark] (same key "qft-theme" as the website). */
+@font-face{font-family:"Saira C";src:url(/fonts/saira-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Saira C";src:url(/fonts/saira-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source S";src:url(/fonts/source-sans-3-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Source S";src:url(/fonts/source-sans-3-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Source S";src:url(/fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Plex";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Nastaliq";src:url(/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nastaliq";src:url(/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+:root{
+  --bg:#f4f1ec;--bg2:#ebe6de;--card:#ffffff;--card2:#faf8f4;--ink:#17171c;--mu:#6c6a72;--ln:#e5dfd5;
+  --m:#7a1426;--m2:#4e0c18;--m-soft:rgba(122,20,38,.08);
+  --g:#c4952b;--g2:#f1cf77;--g-ink:#6d4d06;--g-soft:rgba(196,149,43,.14);
+  --up:#13945d;--up-soft:rgba(19,148,93,.1);--dn:#d0333f;--dn-soft:rgba(208,51,63,.1);
+  --sh:0 1px 2px rgba(23,23,28,.04),0 8px 24px rgba(23,23,28,.06);
+  --r:18px;--tabh:66px;color-scheme:light
+}
+html[data-theme=dark]{
+  --bg:#0b0d12;--bg2:#12151c;--card:#151922;--card2:#1b202b;--ink:#eef0f4;--mu:#9299a6;--ln:#252b37;
+  --m:#c23b55;--m2:#7a1426;--m-soft:rgba(194,59,85,.14);
+  --g:#e7b94f;--g2:#f3d27a;--g-ink:#f3d27a;--g-soft:rgba(231,185,79,.12);
+  --up:#2fc486;--up-soft:rgba(47,196,134,.12);--dn:#f0576a;--dn-soft:rgba(240,87,106,.12);
+  --sh:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);color-scheme:dark
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{font:400 15px/1.45 "Source S",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:calc(var(--tabh) + 14px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.num{font-family:"Saira C","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.mono{font-family:"Plex",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.ur,[lang=ur]{font-family:"Nastaliq",serif;direction:rtl;line-height:2.05}
+.up{color:var(--up)}.dn{color:var(--dn)}
+
+/* top bar */
+.ab{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ab .lg{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px var(--g2)}
+.ab h1{font:700 21px/1.1 "Saira C",sans-serif;letter-spacing:.3px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab h1 small{display:block;font:400 12px "Source S",sans-serif;color:var(--mu);letter-spacing:0}
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);border:1px solid var(--ln);box-shadow:var(--sh);flex:none}
+.ib svg{width:19px;height:19px}
+.ib.txt{width:auto;padding:0 11px;font:600 13px "Source S",sans-serif}
+.ib.txt.ur{font-family:"Nastaliq",serif;font-size:14px;line-height:1}
+.th-sun{display:none}html[data-theme=dark] .th-sun{display:block}html[data-theme=dark] .th-moon{display:none}
+
+.wrap{max-width:640px;margin:0 auto;padding:4px 14px 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:12px}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 9px}
+.sec h2{font:700 17px "Saira C",sans-serif;letter-spacing:.4px;text-transform:uppercase}
+.sec h2.ur{text-transform:none;font:600 17px "Nastaliq",serif}
+.sec a{font-size:13px;font-weight:700;color:var(--m)}
+html[data-theme=dark] .sec a{color:var(--g2)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--ln);color:var(--mu)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.live{color:var(--up);background:var(--up-soft);border-color:transparent}
+.chip.off{color:var(--mu)}
+.badge{display:inline-block;border-radius:7px;padding:2px 7px;font:700 11px "Source S",sans-serif;letter-spacing:.3px}
+.b-h{background:var(--dn-soft);color:var(--dn)}.b-m{background:var(--g-soft);color:var(--g-ink)}.b-l{background:var(--card2);color:var(--mu)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;padding:11px 16px;font-weight:700;font-size:14px;background:var(--m);color:#fff}
+.btn.gold{background:linear-gradient(180deg,var(--g2),var(--g));color:#2a1a02}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--ln)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--mu)}
+.sm{font-size:12.5px}
+.seg{display:flex;background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;border-radius:9px;padding:8px 4px;font-weight:700;font-size:13px;color:var(--mu)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.scroller{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 14px 6px;margin:0 -14px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller>*{scroll-snap-align:start;flex:none}
+.empty{color:var(--mu);font-size:14px;text-align:center;padding:18px 6px}
+.note{font-size:12px;color:var(--mu);text-align:center;margin:16px 8px 6px;line-height:1.5}
+.skel{background:linear-gradient(90deg,var(--card2),var(--bg2),var(--card2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px;color:transparent!important}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
