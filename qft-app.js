@@ -41,13 +41,17 @@
     if (a === "close-sheet") { var s2 = b.closest(".sheet"); if (s2) s2.classList.remove("show"); }
   });
 
+  var installChecked = false;
   function refreshInstall() {
     var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    document.querySelectorAll("[data-install]").forEach(function (el) { el.hidden = standalone || !(window.__qftInstall || ios); });
+    var done = standalone; try { done = done || sessionStorage.getItem("qft-app") === "1" || localStorage.getItem("qft-installed") === "1"; } catch (e) {}
+    document.querySelectorAll("[data-install]").forEach(function (el) { el.hidden = done || !(window.__qftInstall || ios); });
+    if (!done && !installChecked && navigator.getInstalledRelatedApps) { installChecked = true;
+      navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length) { try { localStorage.setItem("qft-installed", "1"); } catch (e) {} refreshInstall(); } }).catch(function () {}); }
   }
   window.addEventListener("qft-installable", refreshInstall);
-  window.addEventListener("appinstalled", refreshInstall);
+  window.addEventListener("appinstalled", function () { try { localStorage.setItem("qft-installed", "1"); } catch (e) {} refreshInstall(); });
   var m0 = document.querySelector('meta[name="theme-color"]'); if (m0 && root.getAttribute("data-theme") === "dark") m0.content = "#0b0d12";
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { applyLang(); refreshInstall(); }); else { applyLang(); refreshInstall(); }
 })();

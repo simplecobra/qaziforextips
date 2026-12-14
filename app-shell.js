@@ -22,8 +22,10 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
 
   var q = new URLSearchParams(location.search);
+  function ls0(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   if (q.get("src") === "pwa" || q.get("app") === "1") { try { sessionStorage.setItem("qft-app", "1"); } catch (e) {} }
   var inApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (inApp || q.get("src") === "pwa") ls0("qft-installed", "1");
   try { inApp = inApp || sessionStorage.getItem("qft-app") === "1"; } catch (e) {}
   var isAppScreen = /^qft-app/.test(path);
   var phone = matchMedia("(max-width: 900px)").matches, ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -60,6 +62,7 @@
     "body.qft-chart #qlc .qlc-body{flex:1!important;min-height:0!important;height:auto!important}" +
     "body.qft-chart #qlc .qlc-chart,body.qft-chart #qlc .qlc-tv{flex:1!important;min-height:0!important;height:auto!important}" +
     "body.qft-chart .qlc-sync,body.qft-chart .qlc-tip{display:none!important}" +
+    "body.qft-chart .qlc-pm{position:fixed!important;left:8px!important;right:8px!important;width:auto!important;max-width:520px;top:var(--qpm-top,60px)!important;z-index:10050!important}body.qft-chart .qlc-list{max-height:calc(100vh - var(--qpm-top,60px) - 140px)!important;max-height:calc(100dvh - var(--qpm-top,60px) - 140px)!important}" +
     "body.qft-chart .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-chart .qlc-top::-webkit-scrollbar{display:none}" +
     "@media (max-width:760px){body.qft-chart .qlc-pick{flex:none!important}body.qft-chart .qlc-symb{width:auto!important}body.qft-chart .qlc-bbar{display:none!important}body.qft-chart .qlc-tools{flex-direction:row;overflow-x:auto}}" +
     /* chart full screen (all buttons hidden, Back / Esc / the small button exits) */
@@ -132,6 +135,11 @@
   }
   function chartMode() {
     d.body.classList.add("qft-chart");
+    /* symbol search popup: place it just under the toolbar so the scrolling toolbar can't clip it */
+    function pmTop() { var top = d.querySelector("#qlc .qlc-top"); if (top) { top.scrollTop = 0; d.body.style.setProperty("--qpm-top", Math.max(8, Math.round(top.getBoundingClientRect().bottom + 4)) + "px"); } }
+    d.addEventListener("pointerdown", function (e) { if (e.target.closest && e.target.closest("#qlc")) pmTop(); }, true);
+    d.addEventListener("focusin", function (e) { if (e.target.classList && e.target.classList.contains("qlc-q")) setTimeout(pmTop, 0); });
+    window.addEventListener("resize", pmTop);
     var tries = 0, t = setInterval(function () {
       var top = d.querySelector("#qlc .qlc-top"); tries++;
       if (top && !d.getElementById("qftTh")) { var b = d.createElement("button"); b.id = "qftTh"; b.type = "button"; b.setAttribute("aria-label", "Light or dark theme"); b.innerHTML = MOON; b.onclick = flipTheme; top.appendChild(b);

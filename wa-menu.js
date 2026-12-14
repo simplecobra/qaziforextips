@@ -1,7 +1,7 @@
 /* QFT app shell (installable app, bottom tabs inside the app): loaded on every page that has this file. */
 (function () {
   if (document.getElementById("qftShellLoader")) return;
-  var s = document.createElement("script"); s.id = "qftShellLoader"; s.src = "/app-shell.js?v=4"; s.defer = true;
+  var s = document.createElement("script"); s.id = "qftShellLoader"; s.src = "/app-shell.js?v=5"; s.defer = true;
   (document.head || document.body).appendChild(s);
 })();
 
