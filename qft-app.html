@@ -35,7 +35,10 @@ html[data-theme=dark] .hero .c.up{color:#7ff0bd}html[data-theme=dark] .hero .c.d
 .hero .acts a{flex:1;text-align:center;border-radius:12px;padding:10px 6px;font-weight:700;font-size:13.5px;background:#fff;border:1px solid var(--ln);color:var(--ink)}
 .hero .acts a.pri{background:var(--m);color:#fff;border:0}
 html[data-theme=dark] .hero .acts a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}html[data-theme=dark] .hero .acts a.pri{background:linear-gradient(180deg,#f6dc93,#d9a83c);color:#2a1a02}
-.hero .upd{font-size:11.5px;color:var(--mu);margin-top:10px}html[data-theme=dark] .hero .upd{color:rgba(255,255,255,.65)}
+.hero .upd{font-size:11.5px;color:var(--mu);margin-top:10px;display:flex;align-items:center;gap:6px}
+.hero .upd .lv{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(19,148,93,.5);animation:lvp 1.6s infinite}
+@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(19,148,93,.5)}70%{box-shadow:0 0 0 7px rgba(19,148,93,0)}100%{box-shadow:0 0 0 0 rgba(19,148,93,0)}}
+@media (prefers-reduced-motion:reduce){.hero .upd .lv{animation:none}}html[data-theme=dark] .hero .upd{color:rgba(255,255,255,.65)}
 /* rates list */
 .rl a{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--ln)}
 .rl a:first-child{border-top:0;padding-top:2px}
@@ -182,21 +185,43 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
     $("spark").innerHTML='<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L300 70 L0 70Z" fill="url(#sg)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="3.5" fill="'+col+'"/>';
   }
   fetch("/data/rates.json?"+Date.now()).then(function(r){return r.json();}).then(function(d){
-    if(d.gold){prev=d.gold.usd_prev;$("xau").textContent="$"+f2(d.gold.usd_oz);chg($("xauc"),d.gold.chg_pct,Math.abs(d.gold.chg_pct).toFixed(2)+"% today",1);
+    if(d.gold){if(!last){prev=d.gold.usd_prev;$("xau").textContent="$"+f2(d.gold.usd_oz);chg($("xauc"),d.gold.chg_pct,Math.abs(d.gold.chg_pct).toFixed(2)+"% "+A.t("today_c","today"),1);}
       var k=d.gold.karats&&d.gold.karats["24K"];if(k){$("tola").textContent="Rs "+f0(k.tola);if(d.gold.tola24_change!=null)chg($("tolac"),d.gold.tola24_change,"Rs "+f0(Math.abs(d.gold.tola24_change)));}}
     if(d.usdpkr){$("pkr").textContent=d.usdpkr.toFixed(2);if(d.usdpkr_prev)chg($("pkrc"),d.usdpkr-d.usdpkr_prev,Math.abs(d.usdpkr-d.usdpkr_prev).toFixed(2));}
     if(d.silver)$("slv").textContent="Rs "+f0(d.silver.tola);
     if(d.btc){$("btc").textContent="$"+f0(d.btc.usd);chg($("btcc"),d.btc.chg24,Math.abs(d.btc.chg24).toFixed(2)+"%");}
-    if(d.candles){closes=d.candles.slice(-96).map(function(c){return c[4];});spark(closes);}
-    $("upd").textContent="Updated "+(d.updated_pkt||"");
+    if(d.candles&&!live){closes=d.candles.slice(-96).map(function(c){return c[4];});if(last)closes[closes.length-1]=last;spark(closes);}
+    if(!last)$("upd").textContent="Updated "+(d.updated_pkt||"");
   }).catch(function(){});
-  function liveGold(){fetch("https://api.gold-api.com/price/XAU").then(function(r){return r.json();}).then(function(j){
-    if(!j||!j.price)return;$("xau").textContent="$"+f2(j.price);
-    if(prev){var p=(j.price-prev)/prev*100;chg($("xauc"),p,Math.abs(p).toFixed(2)+"% today",1);}
-    if(closes.length){closes[closes.length-1]=j.price;spark(closes);}
-    $("upd").textContent="Live · "+A.pkTime(new Date())+" PKT";
-  }).catch(function(){});}
-  liveGold();setInterval(liveGold,60000);
+  /* Live gold: the SAME broker feed as the live chart (FP Markets cTrader via our QFT Feed relay, symbol XAUUSDSPOT).
+     Quote + previous-day close from /wq, last 24h of M15 closes from /h for the spark line, then every tick over SSE.
+     If the relay can't be reached, fall back to a public spot price once a minute. */
+  var FEED="https://qft-feed.qazi-basit1.workers.dev",GS="XAUUSDSPOT",es=null,live=false,last=0,lastTick=0,dirty=false,fbT=null;
+  function gj(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+  function showGold(p,src){if(!p||!isFinite(p))return;last=p;$("xau").textContent="$"+f2(p);
+    if(prev){var c=(p-prev)/prev*100;chg($("xauc"),c,Math.abs(c).toFixed(2)+"% "+A.t("today_c","today"),1);}
+    if(closes.length){closes[closes.length-1]=p;}dirty=true;}
+  function stamp(){var u=$("upd");if(!last)return;
+    var fresh=lastTick&&Date.now()-lastTick<120000;
+    u.innerHTML=fresh?'<span class="lv"></span>'+A.t("live_l","Live")+" · "+A.pkTime(new Date(lastTick))+" PKT":A.t("last_l","Last price")+" · "+A.pkTime(new Date())+" PKT";}
+  setInterval(function(){if(dirty){dirty=false;if(closes.length)spark(closes);stamp();}},700);
+  setInterval(stamp,15000);
+  function brokerQuote(){return gj(FEED+"/wq?s="+GS).then(function(j){var q=j&&j.q&&j.q[GS];if(!q||!q.p)throw 0;
+    if(q.ref)prev=q.ref;live=true;if(!lastTick||Date.now()-lastTick>60000)showGold(+q.p);return q;});}
+  function brokerSpark(){gj(FEED+"/h?s="+GS+"&p=7&n=96").then(function(j){if(!j||!j.bars||j.bars.length<5)return;
+    closes=j.bars.map(function(b){return +b[4];});if(last)closes[closes.length-1]=last;dirty=true;}).catch(function(){});}
+  function stream(){if(es||document.hidden||!window.EventSource)return;
+    try{es=new EventSource(FEED+"/sse?s="+GS);}catch(e){es=null;return;}
+    es.onmessage=function(e){var d;try{d=JSON.parse(e.data);}catch(x){return;}if(!d||d.s!==GS||!d.b)return;lastTick=Date.now();showGold(+d.b);};
+    es.onerror=function(){if(es&&es.readyState===2){es=null;setTimeout(stream,5000);}};}
+  function stopStream(){if(es){try{es.close();}catch(x){}es=null;}}
+  function fallback(){fetch("https://api.gold-api.com/price/XAU").then(function(r){return r.json();}).then(function(j){if(j&&j.price&&!live){showGold(+j.price);}}).catch(function(){});}
+  function startGold(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(function(){live=false;fallback();if(!fbT)fbT=setInterval(function(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(fallback);},60000);});}
+  startGold();
+  setInterval(function(){if(live&&!document.hidden){brokerQuote().catch(function(){});}},60000); /* keeps prev-day close fresh and covers a dropped stream */
+  setInterval(function(){if(live&&!document.hidden)brokerSpark();},900000);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)stopStream();else if(live){brokerQuote().catch(function(){});stream();}else startGold();});
+  A.ur.today_c="آج";A.ur.live_l="لائیو";A.ur.last_l="آخری قیمت";
 
   /* sessions: each opens 8:00–17:00 in its own city clock (Sydney 7–16), so summer time is automatic */
   var S=[["Sydney","Australia/Sydney",7,16,"سڈنی","#6aa9ff"],["Tokyo","Asia/Tokyo",8,17,"ٹوکیو","#b18cff"],["London","Europe/London",8,17,"لندن","#2fc486"],["New York","America/New_York",8,17,"نیویارک","#e7b94f"]];
