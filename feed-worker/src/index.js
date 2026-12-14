@@ -26,7 +26,10 @@ const WANT = { XAUUSDSPOT: ["XAUUSD", "GOLD"], XAGUSD: ["XAGUSD", "SILVER"], XPT
   US30: ["US30", "DJ30", "WS30", "US30CASH", "DOW30"], NAS100: ["NAS100", "US100", "USTEC", "NDX100", "NAS100CASH"], SPX500: ["SPX500", "US500", "SP500", "US500CASH"],
   GER40: ["GER40", "DE40", "DAX40", "GER30", "DE30"], UK100: ["UK100", "FTSE100"], JPN225: ["JPN225", "JP225", "NIKKEI225", "J225"],
   USOIL: ["XTIUSD", "USOIL", "WTI", "SPOTCRUDE", "CRUDEOIL"], UKOIL: ["XBRUSD", "UKOIL", "BRENT", "SPOTBRENT"], DXY: ["USDX", "DXY", "USDINDEX", "DOLLARINDEX"] };
+"USDNOK USDMXN USDSGD USDSEK NZDCAD EURSEK GBPSGD EURNOK EURHUF USDPLN USDDKK GBPNOK NZDCHF EURZAR USDZAR EURMXN EURPLN NZDSGD USDHUF EURCZK USDCZK EURDKK USDCNH GBPSEK GBPPLN AUDSGD CHFSGD EURSGD GBPDKK USDTHB USDBRL".split(" ").forEach((k) => FX.push(k));
 FX.forEach((k) => { WANT[k] = [k]; });
+"XAUEUR XAUGBP XAUAUD XAUSGD XAUCNH XAGEUR XAGAUD XAGSGD XPDUSD XCUUSD XALUSD XNIUSD XZNUSD XPBUSD AUS200 HK50 CHINA50 EURO50 FRA40 SPA35 VIX COFFEE COCOA SUGAR COTTON WHEAT CORN GILT".split(" ").forEach((k) => { WANT[k] = [k]; });
+WANT.NATGAS = ["XNGUSD", "NATGAS", "NGAS"]; WANT.US10YR = ["US10YR", "UST10Y", "US10Y"];
 
 /* ---------- minimal protobuf (only what the Open API needs) ---------- */
 const te = new TextEncoder(), td = new TextDecoder();
@@ -214,9 +217,14 @@ export class FeedV2 {
     this.warm().catch(() => {});
   }
   async warm() { /* popular symbols x common timeframes stay loaded, so the first visitor also gets an instant chart */
-    const now = Date.now(); if (now - this.warmT < 50000) return; this.warmT = now;
-    for (const k of WARM_S) for (const p of WARM_P) { if (!this.map || !this.map[k]) continue; try { await this.getSeries(k, p, 1500, true); } catch (e) {} }
-    for (const [key, sr] of this.series) if (Date.now() - sr.used > 6 * 3600000 && !(WARM_S.includes(sr.k) && WARM_P.includes(sr.p))) this.series.delete(key);
+    const now = Date.now(); if (this.warming || now - this.warmT < 50000) return; this.warmT = now; this.warming = true; try { await this.warm2(); } finally { this.warming = false; }
+  }
+  async warm2() {
+    if (!this.map) return; const jobs = [];
+    for (const k of WARM_S) for (const p of WARM_P) jobs.push([k, p]);
+    for (const k of Object.keys(this.map)) for (const p of [7, 9]) if (!(WARM_S.includes(k) && WARM_P.includes(p))) jobs.push([k, p]); /* every symbol: 15m and 1H ready */
+    for (const [k, p] of jobs) { if (this.retired || !this.map[k]) continue; try { await this.getSeries(k, p, 1500, true); } catch (e) {} }
+    for (const [key, sr] of this.series) if (Date.now() - sr.used > 6 * 3600000 && !(WARM_S.includes(sr.k) && WARM_P.includes(sr.p)) && sr.p !== 7 && sr.p !== 9) this.series.delete(key);
   }
   /* ---------- history (cached, max ~4 requests a second to stay under cTrader's 5/s limit) ---------- */
   async hist(k, p, n, to) {
@@ -245,7 +253,7 @@ export class FeedV2 {
   /* ---------- live series in memory: loaded once, then kept current by live ticks + a light check every 2 minutes ---------- */
   async getSeries(k, p, n, bg) {
     const key = k + "|" + p, sym = this.map[k]; let sr = this.series.get(key); const now = Date.now();
-    if (sr && sr.n >= n) { if (!bg) sr.used = now; if (now - sr.t > 120000 && !sr.busy) { const j = this.hq.then(() => this.recon(sr, sym)); this.hq = j.catch(() => {}); if (bg || !sr.t) await j.catch(() => {}); } return sr; }
+    if (sr && sr.n >= n) { if (!bg) sr.used = now; if (now - sr.t > (now - sr.used < 600000 ? 120000 : 600000) && !sr.busy) { const j = this.hq.then(() => this.recon(sr, sym)); this.hq = j.catch(() => {}); if (bg || !sr.t) await j.catch(() => {}); } return sr; }
     if (sr && sr.loading) { await sr.loading; return this.series.get(key); }
     const nn = Math.max(n, 1500), ld = this.hq.then(() => this.pull(sym, p, nn)); this.hq = ld.catch(() => {});
     const ph = { k, p, sec: PSEC[p], n: 0, bars: sr ? sr.bars : [], t: 0, used: now, loading: ld }; if (!sr) this.series.set(key, ph); else sr.loading = ld;
