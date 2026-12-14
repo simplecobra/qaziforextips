@@ -409,7 +409,7 @@
     "</div>" +
     '<p class="qlc-tip"></p><div class="qlc-dlg" hidden role="dialog" aria-modal="true" aria-label="Chart settings"></div><div class="qlc-dlg qlc-idlg" hidden role="dialog" aria-modal="true" aria-label="Indicator settings"></div><div class="qlc-dlg qlc-odlg" hidden role="dialog" aria-modal="true" aria-label="Object tree"></div>';
   if (!document.getElementById("qlc-x-css")) { var st0 = document.createElement("style"); st0.id = "qlc-x-css";
-    st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:24px;height:24px}.qlc-grip{cursor:grab;color:color-mix(in srgb,var(--muted) 55%,transparent);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}.qlc-favb{touch-action:none}.qlc-dragging{opacity:.88;cursor:grabbing!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;transform:scale(1.04)!important;transition:transform .12s}@media (pointer:coarse){.qlc-grip{padding:8px 8px;margin:-6px -2px -6px -4px;font-size:14px}}" +
+    st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:24px;height:24px}.qlc-grip{cursor:grab;color:color-mix(in srgb,var(--muted) 55%,transparent);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}.qlc-favb,.qlc-favb *,.qlc-ftb,.qlc-ftb *{touch-action:none!important}.qlc-dragging{opacity:.88;cursor:grabbing!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important;transform:scale(1.04)!important;transition:transform .12s}@media (pointer:coarse){.qlc-grip{padding:8px 8px;margin:-6px -2px -6px -4px;font-size:14px}}" +
       ".qlc-fly .qlc-star{display:grid;place-items:center;width:20px;height:20px;margin-left:6px;opacity:0;color:var(--muted);font-style:normal}.qlc-fly button:hover .qlc-star{opacity:.7}.qlc-fly .qlc-star:hover{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on svg{fill:#f5a623}#qlc .qlc-fly .qlc-star svg{width:15px;height:15px}" +
       ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-stg{grid-template-columns:repeat(4,auto);justify-content:start;gap:4px}.qlc-fly .qlc-stg button{padding:4px 3px!important;min-width:38px;font:inherit!important}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
       ".qlc-sbox{width:min(780px,100%);height:min(86vh,600px);grid-template-rows:auto auto 1fr}.qlc-ssearch{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}.qlc-ssearch svg{width:18px;height:18px;color:var(--muted);flex:none}.qlc-ssearch input{flex:1;border:0;background:transparent;color:var(--ink);font:400 15px var(--f-body);outline:0;padding:4px 0}" +
@@ -1498,6 +1498,8 @@
     if (e.button !== 0) return;
     if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg")) return;
     cmClose();
+    if ((fly && !fly.hidden) || (tfm && !tfm.hidden) || ((function () { var m = root.querySelector(".qlc-langm"); return !!(m && !m.hidden); })()) || (radEl && !radEl.hidden)) { /* a menu is open: this tap on the chart only closes it */
+      e.preventDefault(); e.stopPropagation(); flyClose(); tfMenu(false); langClose(); radClose(); return; }
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     var tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
     if (tool !== "cursor") {
@@ -4156,8 +4158,34 @@
   (function () { /* phones: double tap on a drawing or an indicator line opens its settings */
     var t0 = 0, x0 = 0, y0 = 0;
     box.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch" || temp || drag) return; var q = pos(e), now = Date.now();
-      if (now - t0 < 320 && Math.hypot(q.x - x0, q.y - y0) < 24) { t0 = 0; var h = hit(q.x, q.y); if (h) { dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; } var so = serHit(q.x, q.y); if (so) { dblT = now; so(); } return; }
+      if (now - t0 < 320 && Math.hypot(q.x - x0, q.y - y0) < 24) { t0 = 0; var h = hit(q.x, q.y); if (h) { dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; } var so = serHit(q.x, q.y); if (so) { dblT = now; so(); return; } if (tool === "cursor") { dblT = now; radOpen(e.clientX, e.clientY); } return; }
       t0 = now; x0 = q.x; y0 = q.y; }, true); })();
+  /* MT5-style round menu: double tap on an empty part of the chart (phones) */
+  var radEl = null, RAD_TF = [["1m", "M1"], ["5m", "M5"], ["15m", "M15"], ["30m", "M30"], ["1h", "H1"], ["4h", "H4"], ["1d", "D1"], ["1w", "W1"], ["1M", "MN"]];
+  function radClose() { if (radEl) radEl.hidden = true; }
+  function radOpen(cxp, cyp) {
+    if (!radEl) { radEl = document.createElement("div"); radEl.className = "qlc-rad"; radEl.hidden = true; root.appendChild(radEl);
+      var st = document.createElement("style"); st.textContent =
+        ".qlc-rad{position:fixed;inset:0;z-index:2147482500;touch-action:none}.qlc-rad[hidden]{display:none}.qlc-rad .rr{position:absolute;width:280px;height:280px;border-radius:50%;background:conic-gradient(from 0deg,#7a1426,#8f1a30,#7a1426);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:qlcRad .16s ease-out;-webkit-mask:radial-gradient(circle,transparent 77px,#000 78px);mask:radial-gradient(circle,transparent 77px,#000 78px)}" +
+        "" +
+        ".qlc-rad .hole{position:absolute;inset:62px;border-radius:50%;cursor:pointer}" +
+        ".qlc-rad button{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;border-radius:50%;background:transparent;color:#fff;font:700 15px/1 system-ui,'Segoe UI',sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation}" +
+        ".qlc-rad button.on{background:#f3d27a;color:#2a1a02}.qlc-rad button:active{background:rgba(243,210,122,.35)}.qlc-rad button svg{width:24px;height:24px;stroke:#fff;stroke-width:1.6!important;fill:none}" +
+        "@keyframes qlcRad{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}";
+      document.head.appendChild(st);
+      radEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      radEl.addEventListener("click", function (e) { e.stopPropagation(); var b = e.target.closest("button"); radClose(); if (!b) return; var a = b.getAttribute("data-r");
+        if (a.indexOf("tf:") === 0) { var id = a.slice(3), t = Array.prototype.filter.call(root.querySelectorAll('[data-tf="' + id + '"]'), function (x) { return !tfm.contains(x); })[0] || tfm.querySelector('[data-tf="' + id + '"]'); if (t) t.click(); } /* the toolbar button when there is one (the menu box would take it off the toolbar) */
+        else if (a === "cross") { setTool("cursor"); }
+        else if (a === "draw") { var g = root.querySelector('[data-ga="lines"]'); if (g) flyOpen("lines", g.parentNode); }
+        else if (a === "ind") { var ib = root.querySelector(".qlc-indb"); if (ib) ib.click(); }
+        else if (a === "long") { setTool("long"); }
+        else if (a === "set") { setOpen("symbol"); } }); }
+    var items = RAD_TF.map(function (x) { return ['tf:' + x[0], x[1], tf[0] === x[0]]; }).concat([["long", svg("long")], ["set", svg("set")], ["ind", "<b style=\"font:italic 700 17px Georgia,serif\">ƒx</b>"], ["draw", svg("trend")], ["cross", svg("cross")]]);
+    var D = 280, Rr = 109, W = window.innerWidth, H = window.innerHeight, x = Math.min(Math.max(cxp, D / 2 + 6), W - D / 2 - 6), y = Math.min(Math.max(cyp, D / 2 + 6), H - D / 2 - 76), n = items.length, h = "";
+    items.forEach(function (it, i) { var an = (-150 + i * 360 / n) * Math.PI / 180, bx = D / 2 + Rr * Math.cos(an), by = D / 2 + Rr * Math.sin(an);
+      h += '<button type="button" data-r="' + it[0] + '"' + (it[2] ? ' class="on"' : "") + ' style="left:' + bx.toFixed(1) + "px;top:" + by.toFixed(1) + 'px">' + it[1] + "</button>"; });
+    radEl.innerHTML = '<div class="rr" style="left:' + (x - D / 2) + "px;top:" + (y - D / 2) + 'px">' + h + '<div class="hole"></div></div>'; radEl.hidden = false; flyClose(); }
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
   var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
   function smooth(S) { if (S.length < 3) return poly(S); cx.beginPath(); cx.moveTo(S[0].x, S[0].y); /* rounded free-hand line through the midpoints */
