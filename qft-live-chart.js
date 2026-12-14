@@ -106,7 +106,7 @@
   var want = String(qs.get("symbol") || store("qlc-sym") || root.getAttribute("data-symbol") || "XAUUSD").toUpperCase().replace(/[^A-Z0-9]/g, "");
   function symLbl(id) { return id === "XAUUSD" ? "XAUUSD 24/7" : String(id).replace(/SPOT$/, ""); }
   /* plain "XAUUSD" is the normal broker-hours gold chart; the Binance feed is "XAUUSD 24/7". Visitors who never picked a gold chart themselves move to the normal one once, with their drawings */
-  if (want === "XAUUSD" && !qs.get("symbol") && store("qlc-gold2") !== "1") { want = "XAUUSDSPOT"; try { if (!store("qlc-draw-XAUUSDSPOT") && store("qlc-draw-XAUUSD")) store("qlc-draw-XAUUSDSPOT", store("qlc-draw-XAUUSD")); } catch (e) {} }
+  if (want === "XAUUSD" && !qs.get("symbol") && store("qlc-gold2") !== "1") { want = "XAUUSDSPOT"; store("qlc-sym", want); try { if (!store("qlc-draw-XAUUSDSPOT") && store("qlc-draw-XAUUSD")) store("qlc-draw-XAUUSDSPOT", store("qlc-draw-XAUUSD")); } catch (e) {} }
   store("qlc-gold2", "1");
   function findSym(id) { return SYMS.concat(TVSYMS).filter(function (s) { return s.id === id; })[0]; }
   var sym = findSym(want) || SYMS[0];
@@ -1007,7 +1007,11 @@
   }
   function dxyFail(my) { if (my !== gen || !sym.calc) return; closeWs(); sym.tv = sym.tvAlt; sym.calc = null; load(); }
   function derFail(my) { /* feed blocked or down: show the TradingView widget for this symbol instead */
-    if (my !== gen || !sym.der) return; closeWs(); sym.tv = sym.tvAlt; sym.der = null; load();
+    if (my !== gen || !sym.der) return; closeWs();
+    /* try the broker feed once more, then show our own chart on the Binance gold feed (lined up with spot gold) instead of the TradingView widget */
+    if (!sym._dtry) { sym._dtry = 1; setTimeout(function () { if (my === gen) load(); }, 1500); return; }
+    if (sym.id === "XAUUSDSPOT") { var g = findSym("XAUUSD"); if (g) { sym = g; toastMsg("The broker gold feed is not reachable right now, so XAUUSD 24/7 (Binance gold, lined up with spot) is shown. Your choice is kept for next time."); load(); return; } }
+    sym.tv = sym.tvAlt; sym.der = null; load();
   }
   function derCh24() { if (tf[1] < 60) return;
     var last = raw[raw.length - 1]; if (!last || !dBase.length) return; var t0 = dBase[dBase.length - 1].time - 86400, ref = null;
