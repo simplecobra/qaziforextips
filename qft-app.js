@@ -35,23 +35,43 @@
     if (a === "lang") { APP.lang = APP.lang === "ur" ? "en" : "ur"; ls.set("qft-app-lang", APP.lang); applyLang(); }
     if (a === "install") {
       var p = window.__qftInstall;
-      if (p) { p.prompt(); p.userChoice.then(function () { window.__qftInstall = null; refreshInstall(); }); }
-      else { var s = document.getElementById("iosSheet"); if (s) s.classList.add("show"); }
+      if (p) { window.__qftInstall = null; try { p.prompt(); p.userChoice.then(function (c) { if (c && c.outcome === "accepted") ls.set("qft-installed", "1"); refreshInstall(); }); } catch (x) { refreshInstall(); } }
+      else openSheet();
     }
-    if (a === "close-sheet") { var s2 = b.closest(".sheet"); if (s2) s2.classList.remove("show"); }
+    if (a === "close-sheet") closeSheet();
   });
+  /* install help sheet: right text for iPhone / Android, closes with X, OK, tap outside or the phone Back button */
+  function openSheet() {
+    var s = document.getElementById("iosSheet"); if (!s) return;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    s.querySelectorAll("[data-os]").forEach(function (el) { el.hidden = (el.getAttribute("data-os") === "ios") !== ios; });
+    s.classList.add("show");
+    try { history.pushState({ qftSheet: 1 }, ""); } catch (e) {}
+  }
+  function closeSheet(fromBack) {
+    var s = document.getElementById("iosSheet"); if (!s || !s.classList.contains("show")) return;
+    s.classList.remove("show");
+    if (!fromBack && history.state && history.state.qftSheet) { try { history.back(); } catch (e) {} }
+  }
+  document.addEventListener("click", function (e) { if (e.target && e.target.id === "iosSheet") closeSheet(); });
+  window.addEventListener("popstate", function () { closeSheet(true); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
 
   var installChecked = false;
   function refreshInstall() {
     var standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var done = standalone; try { done = done || sessionStorage.getItem("qft-app") === "1" || localStorage.getItem("qft-installed") === "1"; } catch (e) {}
-    document.querySelectorAll("[data-install]").forEach(function (el) { el.hidden = done || !(window.__qftInstall || ios); });
+    if (standalone) ls.set("qft-installed", "1");
+    /* show the Install card only when the phone can really install now (Chrome's prompt is ready) or on iPhone Safari; never inside the app */
+    document.querySelectorAll("[data-install]").forEach(function (el) { el.hidden = done || !(window.__qftInstall || ios); el.style.display = el.hidden ? "none" : ""; });
+    if (done) closeSheet();
     if (!done && !installChecked && navigator.getInstalledRelatedApps) { installChecked = true;
       navigator.getInstalledRelatedApps().then(function (a) { if (a && a.length) { try { localStorage.setItem("qft-installed", "1"); } catch (e) {} refreshInstall(); } }).catch(function () {}); }
   }
   window.addEventListener("qft-installable", refreshInstall);
   window.addEventListener("appinstalled", function () { try { localStorage.setItem("qft-installed", "1"); } catch (e) {} refreshInstall(); });
   var m0 = document.querySelector('meta[name="theme-color"]'); if (m0 && root.getAttribute("data-theme") === "dark") m0.content = "#0b0d12";
+  try { matchMedia("(display-mode: standalone)").addEventListener("change", refreshInstall); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { applyLang(); refreshInstall(); }); else { applyLang(); refreshInstall(); }
 })();

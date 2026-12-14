@@ -1687,6 +1687,15 @@
     else if (el.hasAttribute("data-pop")) setD(function (x) { x.fo = +el.value / 100; if (!x.fill) x.fill = dcol(x); }); });
   document.addEventListener("pointerdown", function (e) { if (!ftp.hidden && !ftp.contains(e.target) && !ftb.contains(e.target)) ftpClose(); });
   floatBar(ftb, box, "qlc-ftbpos2", ".qlc-fgrip", 0.5, 0.02);
+  /* phone/PC notification for alerts: shown through the service worker so it STAYS in the notification panel until the user removes it
+     (requireInteraction); page-only "new Notification" is closed automatically by Android/Chrome. Each alert gets its own tag so none replace each other. */
+  function sysNotify(msg) {
+    try { if (!window.Notification || Notification.permission !== "granted") return; } catch (e) { return; }
+    var opt = { body: msg, icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: "qlc-" + Date.now(), renotify: true, requireInteraction: true, vibrate: [200, 100, 200], data: { url: location.pathname + location.search } };
+    function page() { try { new Notification("Qazi Forex Tips chart alert", opt); } catch (e) {} }
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (r) { if (r && r.showNotification) r.showNotification("Qazi Forex Tips chart alert", opt).catch(page); else page(); }).catch(page);
+    else page();
+  }
   /* price alerts on line drawings (checked on every price update while the page is open) */
   function lineAt(d, t) { if (d.type === "hline" || d.type === "hray" || d.type === "crossline") return d.p1; if (d.t2 === undefined || d.t2 === d.t1) return d.p1; return d.p1 + (d.p2 - d.p1) * (t - d.t1) / (d.t2 - d.t1); }
   var beepCx = null;
@@ -1694,7 +1703,7 @@
   function alertCheck() { var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, fired = false;
     drawings.forEach(function (d) { if (!d.alert || !ALT[d.type]) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
       if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
-        try { if (window.Notification && Notification.permission === "granted") new Notification("Qazi Forex Tips chart alert", { body: msg, icon: "/logo-128.webp" }); } catch (e) {} } });
+        sysNotify(msg); } });
     if (fired) { saveDrawings(); ftbFor = -2; } }
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
   var ddlg = document.createElement("div"); ddlg.className = "qlc-dlg qlc-edlg"; ddlg.hidden = true; ddlg.setAttribute("role", "dialog"); ddlg.setAttribute("aria-modal", "true"); root.appendChild(ddlg);
@@ -4181,7 +4190,7 @@
   function alSrvDel(a) { if (!SYNC.on || !a.sid) return; var id = a.sid; a.sid = null; SYNC.sb.rpc("del_ind_alert", { p_id: id }).catch(function () {}); }
   function alSrvSync() { if (!SYNC.on || !IAL.some(function (a) { return a.sid; })) return; SYNC.sb.rpc("my_ind_alerts").then(function (r) { if (r.error) return; var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; }); var ch = false;
       IAL.forEach(function (a) { var x = a.sid && by[a.sid]; if (a.sid && (!x || x.fired_at)) { if (x && x.fired_at) { a.n = (a.n || 0) + 1; a.on = false; } a.sid = null; ch = true; } }); if (ch) { ialSave(); if (!aldlg.hidden) alRender(); } }).catch(function () {}); }
-  function alFire(msg) { toastMsg("🔔 " + msg); beep(); try { if (window.Notification && Notification.permission === "granted") new Notification("Qazi Forex Tips chart alert", { body: msg, icon: "/logo-128.webp" }); } catch (e) {} }
+  function alFire(msg) { toastMsg("🔔 " + msg); beep(); sysNotify(msg); }
   function ialCheck() { if (!IAL.length || !raw.length) return; var bt = raw[raw.length - 1].time, ch = false;
     IAL.forEach(function (a) { if (!a.on || a.sym !== sym.id || (a.src !== "price" && a.tf !== tf[0])) return; var cur = alVal(a.src); if (cur === null) return; var pv = a._p; a._p = cur; if (a.op !== "gt" && a.op !== "lt" && pv === undefined) return;
       var hit = a.op === "cu" ? pv < a.v && cur >= a.v : a.op === "cd" ? pv > a.v && cur <= a.v : a.op === "cx" ? (pv < a.v && cur >= a.v) || (pv > a.v && cur <= a.v) : a.op === "gt" ? cur > a.v : cur < a.v;

@@ -2,7 +2,7 @@
    - push: QFT Academy results/streaks and live-chart price / indicator alerts
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are always loaded fresh from the network; nothing else is cached, so site updates show at once. */
-var CACHE = "qft-shell-v1";
+var CACHE = "qft-shell-v2";
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -18,7 +18,7 @@ self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Qazi Forex Tips", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "QFT Academy", {
-    body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true,
+    body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true, requireInteraction: true, vibrate: [200, 100, 200],
     data: { url: d.url || "/academy-dashboard.html" }
   }));
 });

@@ -71,7 +71,10 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 .inst{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:var(--g-soft);border:1px solid color-mix(in srgb,var(--g) 30%,transparent);margin-bottom:12px}
 .inst img{width:40px;height:40px;border-radius:50%}
 .inst p{flex:1;font-size:13px}.inst p b{display:block;font-size:14.5px}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:60}
+.inst[hidden],.sheet[hidden]{display:none!important}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:2147483600}
+.sheet>div{position:relative}.sheet .sx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:color-mix(in srgb,var(--mu) 14%,transparent);color:inherit;font:400 24px/1 system-ui,sans-serif;cursor:pointer}
+.sheet .btn{width:100%;justify-content:center}
 .sheet.show{display:flex}
 .sheet>div{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
 .sheet b{font:700 19px "Saira C",sans-serif}.sheet p{margin:8px 0 14px;color:var(--mu)}
@@ -144,10 +147,13 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
   <p class="note" data-t="note">Education tools, not signals. Trading forex and gold carries high risk.</p>
 </main>
 
-<div class="sheet" id="iosSheet"><div>
-  <b data-t="ios_t">Install on iPhone</b>
-  <p data-t="ios_p">In Safari tap the Share button (square with an arrow), then "Add to Home Screen".</p>
-  <button class="btn" data-act="close-sheet" type="button">OK</button>
+<div class="sheet" id="iosSheet" role="dialog" aria-modal="true"><div>
+  <button class="sx" data-act="close-sheet" type="button" aria-label="Close">&times;</button>
+  <div data-os="ios"><b data-t="ios_t">Install on iPhone</b>
+  <p data-t="ios_p">In Safari tap the Share button (square with an arrow), then "Add to Home Screen".</p></div>
+  <div data-os="and" hidden><b data-t="and_t">Install on Android</b>
+  <p data-t="and_p">In Chrome tap the menu (⋮) at the top right, then "Install app" or "Add to Home screen". If the app is already installed, open it from your home screen.</p></div>
+  <button class="btn" data-act="close-sheet" type="button" data-t="ok">OK</button>
 </div></div>
 
 <script>
@@ -155,9 +161,9 @@ window.QFT_UR={tag:"فاریکس اور گولڈ اردو میں، 2013 سے",hi
 gold:"گولڈ سپاٹ، فی اونس",open_chart:"لائیو چارٹ کھولیں",gold_pk:"پاکستان میں گولڈ ریٹ",rates:"ریٹس",all:"سب ریٹس ›",tola:"گولڈ 24 کیرٹ فی تولہ",pk_mkt:"پاکستان مارکیٹ",interbank:"ڈالر ریٹ",silver:"سلور فی تولہ",
 sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی بڑی نیوز",cal:"کیلنڈر ›",explore:"مزید دیکھیں",q_lot:"لاٹ سائز",q_calc:"کیلکولیٹرز",q_tools:"ایم ٹی فائیو ٹولز",q_chal:"چارٹ چیلنج",q_qa:"سوال جواب",q_pc:"پرافٹ کیلکولیٹر",q_hist:"گولڈ ہسٹری",
 new:"چارٹ پر نیا",f_t:"ٹریڈنگ ویو کے پیڈ ٹولز یہاں فری",f_p:"والیوم پروفائل، مارکیٹ پروفائل (TPO) اور ایس ایم سی ٹیچر موڈ، ہمارے لائیو گولڈ اور فاریکس چارٹ پر۔",f_b:"آزمائیں",
-note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
+note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",and_t:"اینڈرائیڈ پر انسٹال کریں",and_p:"کروم میں اوپر دائیں طرف مینیو (⋮) دبائیں، پھر \"Install app\" یا \"Add to Home screen\"۔ اگر ایپ پہلے سے انسٹال ہے تو ہوم سکرین سے کھولیں۔",ok:"ٹھیک ہے",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
 </script>
-<script src="/qft-app.js?v=2"></script>
+<script src="/qft-app.js?v=3"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);};

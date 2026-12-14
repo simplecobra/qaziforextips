@@ -19,7 +19,7 @@
   meta("theme-color", "#7a1426"); meta("mobile-web-app-capable", "yes"); meta("apple-mobile-web-app-capable", "yes");
   meta("apple-mobile-web-app-title", "Qazi Forex Tips"); meta("apple-mobile-web-app-status-bar-style", "black-translucent");
   if (!d.querySelector('link[rel="apple-touch-icon"]')) { var ai = d.createElement("link"); ai.rel = "apple-touch-icon"; ai.href = "/apple-touch-icon.png"; H.appendChild(ai); }
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(function () {});
 
   var q = new URLSearchParams(location.search);
   function ls0(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
