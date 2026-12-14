@@ -1,6 +1,8 @@
 # Deploys the QFT Feed relay (feed-worker/) to Cloudflare Workers.
-# Needs these repository secrets (Settings > Secrets and variables > Actions), added by the owner only:
-#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY
+# Needs 2 repository secrets (Settings > Secrets and variables > Actions), added by the owner only:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# The cTrader secrets (CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY) live only in Cloudflare
+# (Worker qft-feed > Settings > Variables and Secrets); deploys keep them.
 name: Deploy QFT Feed (cTrader relay)
 on:
   workflow_dispatch:
@@ -18,11 +20,8 @@ jobs:
         env:
           A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          C: ${{ secrets.CT_CLIENT_ID }}
-          D: ${{ secrets.CT_CLIENT_SECRET }}
-          E: ${{ secrets.FEED_ADMIN_KEY }}
         run: |
-          miss=""; [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"; [ -z "$B" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"; [ -z "$C" ] && miss="$miss CT_CLIENT_ID"; [ -z "$D" ] && miss="$miss CT_CLIENT_SECRET"; [ -z "$E" ] && miss="$miss FEED_ADMIN_KEY"
+          miss=""; [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"; [ -z "$B" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"
           if [ -n "$miss" ]; then echo "::warning::Missing secrets:$miss (deploy skipped)"; echo "SKIP=1" >> $GITHUB_ENV; fi
       - name: Deploy
         if: env.SKIP != '1'
@@ -32,11 +31,3 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: feed-worker
           wranglerVersion: "3.114.17"
-          secrets: |
-            CT_CLIENT_ID
-            CT_CLIENT_SECRET
-            FEED_ADMIN_KEY
-        env:
-          CT_CLIENT_ID: ${{ secrets.CT_CLIENT_ID }}
-          CT_CLIENT_SECRET: ${{ secrets.CT_CLIENT_SECRET }}
-          FEED_ADMIN_KEY: ${{ secrets.FEED_ADMIN_KEY }}
