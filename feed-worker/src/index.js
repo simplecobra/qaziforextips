@@ -17,6 +17,7 @@ const ORIGINS = [/^https:\/\/(www\.)?qaziforextips\.com$/, /^http:\/\/(localhost
 const PT = { HEARTBEAT: 51, ERR_COMMON: 50, APP_AUTH: 2100, APP_AUTH_RES: 2101, ACC_AUTH: 2102, ACC_AUTH_RES: 2103, SYMS: 2114, SYMS_RES: 2115,
   SYM_ID: 2116, SYM_ID_RES: 2117, SUB_SPOTS: 2127, SUB_SPOTS_RES: 2128, SPOT: 2131, BARS: 2137, BARS_RES: 2138, ERR: 2142,
   TOKEN_INVALID: 2147, CLIENT_DISC: 2148, ACCS: 2149, ACCS_RES: 2150, ACC_DISC: 2164 };
+const WARM_S = ["XAUUSDSPOT", "EURUSD", "GBPUSD", "USDJPY", "US30", "NAS100"], WARM_P = [1, 5, 7, 9, 10, 12];
 const PSEC = { 1: 60, 2: 120, 3: 180, 4: 240, 5: 300, 6: 600, 7: 900, 8: 1800, 9: 3600, 10: 14400, 11: 43200, 12: 86400, 13: 604800, 14: 2678400 };
 
 /* chart id -> broker names to look for (first match wins) */
@@ -66,7 +67,7 @@ export default {
 export class Feed {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
-    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.idleT = 0; this.err = "";
+    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.series = new Map(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
 
@@ -143,6 +144,7 @@ export class Feed {
     const type = N(f, 1), payload = f[2] ? dec(f[2][0]) : {}, id = S(f, 3);
     if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
+      this.tickSeries(k, b, t);
       const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
@@ -153,13 +155,13 @@ export class Feed {
   req(type, payload, ms) { const id = "q" + ++this.seq; return new Promise((res, rej) => { const to = setTimeout(() => { this.pend.delete(id); rej(new Error("timeout")); }, ms || 15000); this.pend.set(id, { res, rej, to }); this.send(type, payload, id); }); }
   down(why) { if (this.hb) clearInterval(this.hb); this.hb = null; const s = this.sock; this.sock = null; this.w = null; this.ready = null; this.subbed = new Set();
     for (const [, p] of this.pend) { clearTimeout(p.to); p.rej(new Error("connection " + why)); } this.pend.clear(); if (s) { try { s.close(); } catch (e) {} }
-    if (this.clients.size && why !== "idle" && why !== "re-auth" && why !== "listed") this.state.storage.setAlarm(Date.now() + 5000); }
+    if (why !== "re-auth" && why !== "listed" && this.tok) this.state.storage.setAlarm(Date.now() + 5000); }
   up() {
     if (this.ready) return this.ready;
     this.ready = (async () => {
       await this.refresh(); await this.open();
       await this.req(PT.ACC_AUTH, enc([[2, this.tok.acct], [3, this.tok.access]]));
-      await this.loadMap(); this.err = ""; this.touch(); this.resub();
+      await this.loadMap(); this.err = ""; this.touch(); for (const sr of this.series.values()) sr.t = 0; this.resub();
     })().catch((e) => { this.err = String(e.message || e); this.down("failed"); throw e; });
     return this.ready;
   }
@@ -179,21 +181,27 @@ export class Feed {
   }
   resub() { /* subscribe live prices for every symbol a chart is watching */
     if (!this.sock || !this.map) return; const need = new Set(); for (const c of this.clients) c.subs.forEach((k) => { if (this.map[k] && !this.subbed.has(k)) need.add(k); });
+    for (const sr of this.series.values()) if (!this.subbed.has(sr.k)) need.add(sr.k);
     if (!need.size) return; const ids = [...need].map((k) => this.map[k].id); need.forEach((k) => this.subbed.add(k));
     this.req(PT.SUB_SPOTS, enc([[2, this.tok.acct], [3, ids], [4, true]])).catch((e) => { if (!/ALREADY/i.test(e.code || "")) need.forEach((k) => this.subbed.delete(k)); });
   }
-  touch() { this.idleT = Date.now(); this.state.storage.setAlarm(Date.now() + 60000); }
-  async alarm() { /* every minute while busy: reconnect if needed, refresh the token, close the cTrader link when nobody has watched for 3 minutes */
+  touch() { this.idleT = Date.now(); this.state.storage.getAlarm().then((x) => { if (!x) this.state.storage.setAlarm(Date.now() + 3000); }).catch(() => {}); }
+  async alarm() { /* every minute: keep the cTrader link open, refresh the token, keep popular charts ready in memory */
     if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null; if (!this.tok) return;
-    if (this.clients.size) { try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; } this.idleT = Date.now(); }
-    else if (this.sock && Date.now() - this.idleT > 180000) { this.down("idle"); return; }
-    if (this.sock || this.clients.size) this.state.storage.setAlarm(Date.now() + 60000);
+    this.state.storage.setAlarm(Date.now() + 60000);
+    try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; }
+    this.warm().catch(() => {});
   }
-
+  async warm() { /* popular symbols x common timeframes stay loaded, so the first visitor also gets an instant chart */
+    const now = Date.now(); if (now - this.warmT < 50000) return; this.warmT = now;
+    for (const k of WARM_S) for (const p of WARM_P) { if (!this.map || !this.map[k]) continue; try { await this.getSeries(k, p, 1500, true); } catch (e) {} }
+    for (const [key, sr] of this.series) if (Date.now() - sr.used > 6 * 3600000 && !(WARM_S.includes(sr.k) && WARM_P.includes(sr.p))) this.series.delete(key);
+  }
   /* ---------- history (cached, max ~4 requests a second to stay under cTrader's 5/s limit) ---------- */
   async hist(k, p, n, to) {
     if (!PSEC[p]) throw new Error("bad period"); n = Math.max(10, Math.min(5000, n | 0));
     await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    if (!to) { const sr = await this.getSeries(k, p, n); return { s: sym.id, p, d: sym.d, bars: sr.bars.slice(-n) }; }
     const key = k + "|" + p + "|" + n + "|" + (to || ""), hit = this.cache.get(key), ttl = to ? 3600000 : p >= 12 ? 60000 : 8000;
     if (hit && Date.now() - hit.t < ttl) return hit.v;
     const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {});
@@ -204,7 +212,7 @@ export class Feed {
   async bars(sym, p, from, to) {
     const d = sym.d; let tries = 0;
     for (;;) {
-      await new Promise((r) => setTimeout(r, 230));
+      const wait = 210 - (Date.now() - this.lastH); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); this.lastH = Date.now();
       try { const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, Math.floor(from))], [4, Math.floor(to)], [5, p], [6, sym.id]]), 20000);
         const out = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
           return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).sort((a, b) => a[0] - b[0]);
@@ -212,6 +220,38 @@ export class Feed {
         return { bars: out, more: N(res, 7, 0) === 1 }; }
       catch (e) { (this.dbg = this.dbg || []).push({ p, err: e.code || String(e.message || e) }); if (e.code === "BLOCKED_PAYLOAD_TYPE" && ++tries < 5) { await new Promise((r) => setTimeout(r, 1500)); continue; } throw e; }
     }
+  }
+  /* ---------- live series in memory: loaded once, then kept current by live ticks + a light check every 2 minutes ---------- */
+  async getSeries(k, p, n, bg) {
+    const key = k + "|" + p, sym = this.map[k]; let sr = this.series.get(key); const now = Date.now();
+    if (sr && sr.n >= n) { if (!bg) sr.used = now; if (now - sr.t > 120000 && !sr.busy) { const j = this.hq.then(() => this.recon(sr, sym)); this.hq = j.catch(() => {}); if (bg || !sr.t) await j.catch(() => {}); } return sr; }
+    if (sr && sr.loading) { await sr.loading; return this.series.get(key); }
+    const nn = Math.max(n, 1500), ld = this.hq.then(() => this.pull(sym, p, nn)); this.hq = ld.catch(() => {});
+    const ph = { k, p, sec: PSEC[p], n: 0, bars: sr ? sr.bars : [], t: 0, used: now, loading: ld }; if (!sr) this.series.set(key, ph); else sr.loading = ld;
+    try { const v = await ld; const ns = { k, p, sec: PSEC[p], n: nn, bars: v.bars, t: Date.now(), used: bg ? 0 : now }; this.series.set(key, ns); this.resub(); return ns; }
+    catch (e) { if (!sr) this.series.delete(key); else sr.loading = null; throw e; }
+  }
+  async recon(sr, sym) { /* re-read the last closed bars and rebuild the open bar, fixing anything the ticks missed */
+    if (!sr.bars.length) return; sr.busy = true;
+    try { const closed = sr.bars.length > 2 ? sr.bars[sr.bars.length - 3] : sr.bars[0], now = Date.now();
+      const r = await this.bars(sym, sr.p, closed[0] * 1000, now + 60000), fresh = r.bars.filter((b) => b[0] >= closed[0]);
+      if (fresh.length) { const keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now); sr.bars = keep.concat(fresh, ob ? [ob] : []); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
+      sr.t = Date.now(); } finally { sr.busy = false; }
+  }
+  tickSeries(k, b, tms) {
+    const t = Math.floor(tms / 1000);
+    for (const sr of this.series.values()) { if (sr.k !== k || !sr.bars.length || sr.loading) continue; const last = sr.bars[sr.bars.length - 1];
+      if (t < last[0]) continue;
+      if (sr.p === 14 || t < last[0] + sr.sec) { if (sr.p === 14 && t - last[0] > 32 * 86400) continue; last[2] = Math.max(last[2], b); last[3] = Math.min(last[3], b); last[4] = b; last[5] += 1; }
+      else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 1]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n); } }
+  }
+  async openBar(sym, p, last, now) {
+    if (p <= 1) return null; const sec = PSEC[p];
+    const start = p === 14 ? (() => { const x = new Date(last[0] * 1000); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes()); })() : (last[0] + sec) * 1000;
+    if (start >= now) return null;
+    try { const r = await this.bars(sym, p >= 13 ? 9 : 1, start, now + 60000); let sub = r.bars.filter((b) => b[0] * 1000 >= start); if (!sub.length) return null;
+      let anc = Math.floor(start / 1000); if (p !== 14) { anc = last[0] + Math.floor((sub[0][0] - last[0]) / sec) * sec; sub = sub.filter((b) => b[0] >= anc); }
+      return [anc, sub[0][1], Math.max(...sub.map((b) => b[2])), Math.min(...sub.map((b) => b[3])), sub[sub.length - 1][4], sub.reduce((a, b) => a + b[5], 0)]; } catch (e) { return null; }
   }
   async pull(sym, p, n, to) {
     const sec = PSEC[p], now = Date.now(); let end = to || now + 60000, bars = [], pages = 0, empty = 0;
@@ -225,12 +265,7 @@ export class Feed {
       empty = 0; bars = got.concat(bars); end = got[0][0] * 1000;
     }
     bars = bars.slice(-n);
-    if (!to && bars.length) { /* the open bar */
-      const last = bars[bars.length - 1], start = p === 14 ? (() => { const x = new Date(last[0] * 1000); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes()); })() : (last[0] + sec) * 1000;
-      if (start < now && p > 1) { try { const sp = p >= 13 ? 9 : 1, r = await this.bars(sym, sp, start, now + 60000), sub = r.bars.filter((b) => b[0] * 1000 >= start);
-          if (sub.length && p !== 14) { const k = Math.floor((sub[0][0] - last[0]) / sec); const anc = last[0] + k * sec; for (let i = sub.length - 1; i >= 0; i--) if (sub[i][0] < anc) sub.splice(i, 1); sub.anc = anc; }
-          if (sub.length) bars.push([sub.anc || Math.floor(start / 1000), sub[0][1], Math.max(...sub.map((b) => b[2])), Math.min(...sub.map((b) => b[3])), sub[sub.length - 1][4], sub.reduce((a, b) => a + b[5], 0)]); } catch (e) {} }
-    }
+    if (!to && bars.length) { const ob = await this.openBar(sym, p, bars[bars.length - 1], now); if (ob) bars.push(ob); }
     return { s: sym.id, p, d: sym.d, bars };
   }
 
