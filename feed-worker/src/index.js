@@ -118,10 +118,12 @@ export class FeedV2 {
     if (!r.accessToken) return html("<h3>Token error</h3><p>" + (r.description || r.errorCode || "unknown") + "</p>", 400);
     const tok = { access: r.accessToken, refresh: r.refreshToken, exp: Date.now() + (r.expiresIn || 2628000) * 1000 };
     /* find the trading account(s) this token can see; prefer a live account */
-    const old = this.tok; this.down("re-auth"); this.tok = { ...tok, live: true }; let list = [];
-    try { await this.open(); const res = await this.req(PT.ACCS, enc([[2, tok.access]])); list = M(res, 4).map((a) => ({ id: N(a, 1), live: N(a, 2, 0) === 1, login: N(a, 3), broker: S(a, 6) })); }
-    catch (e) { this.tok = old; this.down("listed"); return html("<h3>cTrader error</h3><p>" + String(e.message || e) + "</p>", 502); }
-    this.down("listed");
+    /* list the accounts on a SEPARATE short connection, so chart visitors using the main link can't interfere */
+    const tmp = Object.assign(Object.create(Object.getPrototypeOf(this)), { state: this.state, env: this.env, pend: new Map(), seq: 0, clients: new Set(), series: new Map(), last: {}, subbed: new Set(), tok: { live: true }, retired: true });
+    let list = [];
+    try { await tmp.open(); const res = await tmp.req(PT.ACCS, enc([[2, tok.access]])); list = M(res, 4).map((a) => ({ id: N(a, 1), live: N(a, 2, 0) === 1, login: N(a, 3), broker: S(a, 6) })); }
+    catch (e) { tmp.down("listed"); return html("<h3>cTrader error</h3><p>" + String(e.message || e) + "</p><p>Please open the connect link again.</p>", 502); }
+    tmp.down("listed"); this.down("re-auth");
     const acc = list.filter((a) => a.live)[0] || list[0];
     if (!acc) return html("<h3>No trading account</h3><p>This cTrader ID has no account that allowed access.</p>", 400);
     this.tok = { ...tok, acct: acc.id, live: acc.live, login: acc.login, broker: acc.broker }; await this.vput("tok", this.tok); await this.vput("oauth", null);
