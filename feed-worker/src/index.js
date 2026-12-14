@@ -89,7 +89,10 @@ export class FeedV2 {
       if (p === "/__vault/get") return new Response(JSON.stringify((await this.state.storage.get("v:" + k)) ?? null));
       if (p === "/__vault/put") { const v = JSON.parse(await req.text()); if (v === null) await this.state.storage.delete("v:" + k); else await this.state.storage.put("v:" + k, v); return new Response("ok"); }
       return new Response("?", { status: 404 }); }
-    if (!this.build) { this.build = req.headers.get("x-qft-build") || "dev"; this.vput("build", this.build).catch(() => {}); }
+    const hb = req.headers.get("x-qft-build"), mine = this.env.VER && this.env.VER.id;
+    if (hb && mine && hb !== mine) { /* the Worker is on a newer version than this object's code (rollout lag): don't serve stale logic */
+      try { this.state.abort("code update"); } catch (e) {} return json({ err: "updating" }, 503, origin); }
+    if (!this.build) { this.build = hb || "dev"; this.vput("build", this.build).catch(() => {}); }
     await this.loadTok();
     try {
       if (p === "/ws") return this.wsAccept(req);
@@ -189,7 +192,7 @@ export class FeedV2 {
     return this.ready;
   }
   async loadMap() {
-    if (!this.map) { const m = await this.state.storage.get("map"); if (m && Date.now() - m.t < 86400000 && m.acct === this.tok.acct) this.map = m.map; }
+    if (!this.map) { const m = await this.state.storage.get("map"); if (m && Date.now() - m.t < 86400000 && m.acct === this.tok.acct && m.w === Object.keys(WANT).length) this.map = m.map; }
     if (!this.map) {
       const res = await this.req(PT.SYMS, enc([[2, this.tok.acct]])), list = M(res, 3).map((s) => ({ id: N(s, 1), name: S(s, 2), on: N(s, 3, 1) !== 0 }));
       const norm = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, ""), byName = {};
@@ -198,7 +201,7 @@ export class FeedV2 {
       const ids = Object.values(pick), info = {};
       for (let i = 0; i < ids.length; i += 50) { const r = await this.req(PT.SYM_ID, enc([[2, this.tok.acct], [3, ids.slice(i, i + 50)]])); M(r, 3).forEach((s) => { info[N(s, 1)] = N(s, 2, 5); }); }
       const map = {}; Object.keys(pick).forEach((k) => { map[k] = { id: pick[k], d: info[pick[k]] != null ? info[pick[k]] : 5 }; });
-      this.map = map; await this.state.storage.put("map", { t: Date.now(), acct: this.tok.acct, map });
+      this.map = map; await this.state.storage.put("map", { t: Date.now(), acct: this.tok.acct, w: Object.keys(WANT).length, map });
     }
     this.byId = {}; Object.keys(this.map).forEach((k) => { this.byId[this.map[k].id] = k; });
   }
