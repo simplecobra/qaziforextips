@@ -64,7 +64,7 @@ export default {
   },
 };
 
-export class Feed {
+export class FeedV2 {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
     this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
@@ -76,7 +76,7 @@ export class Feed {
     if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null;
     try {
       if (p === "/ws") return this.wsAccept(req);
-      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 4, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 5, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);

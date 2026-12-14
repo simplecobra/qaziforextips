@@ -5,11 +5,17 @@ workers_dev = true
 
 [[durable_objects.bindings]]
 name = "FEED"
-class_name = "Feed"
+class_name = "FeedV2"
 
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Feed"]
+
+# v2: the old object kept running old code after deploys; delete it and start a fresh class (tokens must be connected again once)
+[[migrations]]
+tag = "v2"
+deleted_classes = ["Feed"]
+new_sqlite_classes = ["FeedV2"]
 
 # Secrets (set from GitHub Actions, never written here):
 #   CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY
