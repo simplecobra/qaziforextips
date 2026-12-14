@@ -126,7 +126,7 @@ export class FeedV2 {
   redirect(url) { return url.origin + "/auth/callback"; }
   async authStart(url) {
     if (!this.env.FEED_ADMIN_KEY || url.searchParams.get("key") !== this.env.FEED_ADMIN_KEY) return html("<h3>Not allowed</h3><p>Admin key is missing or wrong.</p>", 403);
-    const st = (this.slot ? this.slot + "-" : "") + crypto.randomUUID(), pref = String(url.searchParams.get("broker") || (this.slot ? "icmarkets" : "fpmarkets")).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const st = (this.slot ? this.slot + "-" : "") + crypto.randomUUID(), pref = String(url.searchParams.get("broker") || (this.slot ? "icmarkets|rawtrading" : "fpmarkets")).toLowerCase().replace(/[^a-z0-9|]/g, "");
     await this.vput("oauth", { st, t: Date.now(), pref });
     const u = "https://id.ctrader.com/my/settings/openapi/grantingaccess/?client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&scope=accounts&product=web&state=" + st;
     return Response.redirect(u, 302);
@@ -146,7 +146,7 @@ export class FeedV2 {
     try { await tmp.open(); const res = await tmp.req(PT.ACCS, enc([[2, tok.access]])); list = M(res, 4).map((a) => ({ id: N(a, 1), live: N(a, 2, 0) === 1, login: N(a, 3), broker: S(a, 6) })); }
     catch (e) { tmp.down("listed"); return html("<h3>cTrader error</h3><p>" + String(e.message || e) + "</p><p>Please open the connect link again.</p>", 502); }
     tmp.down("listed"); this.down("re-auth");
-    const pref = o.pref || (this.slot ? "icmarkets" : "fpmarkets"), want = (a) => String(a.broker || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(pref);
+    const pref = o.pref || (this.slot ? "icmarkets|rawtrading" : "fpmarkets"), want = (a) => pref.split("|").some((x) => x && String(a.broker || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(x)); /* IC Markets shows as "Raw Trading Ltd" */
     const acc = list.filter((a) => a.live && want(a))[0] || list.filter(want)[0];
     if (!acc) return html("<h3>Account not found</h3><p>No " + pref + " account was shared. Accounts seen: " + list.map((a) => a.broker + " " + a.login + (a.live ? " (live)" : " (demo)")).join(", ") + "</p><p>Open the connect link again and tick the right account.</p>", 400);
     if (!acc) return html("<h3>No trading account</h3><p>This cTrader ID has no account that allowed access.</p>", 400);

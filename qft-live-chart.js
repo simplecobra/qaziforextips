@@ -73,6 +73,14 @@
   /* Broker feed: FP Markets prices through our own cTrader Open API relay (QFT Feed). When it has a symbol, that symbol is drawn
      from broker candles + live broker ticks; if the relay can't be reached, the symbol quietly goes back to Deriv / TradingView. */
   var FEED = "", CTN = 0; try { FEED = String(window.QFT_FEED || root.getAttribute("data-feed") || localStorage.getItem("qlc-feed") || "https://qft-feed.qazi-basit1.workers.dev").replace(/\/+$/, ""); } catch (e) {}
+  /* backup broker feed (IC Markets cTrader) on the same relay under /b: used only when the main feed stops answering */
+  var FEED0 = FEED, FEEDB = FEED ? FEED + "/b" : "", bkMap = null, bkWatch = 0;
+  function useBackup(cb) { if (!FEEDB || FEED === FEEDB) return cb(false);
+    var go = function () { if (!bkMap || !sym || !bkMap[sym.id]) return cb(false); FEED = FEEDB;
+      if (!bkWatch) bkWatch = setInterval(function () { /* every 5 minutes: go back to the main feed once it answers again */
+        getJ(FEED0 + "/status").then(function (j) { if (!j || !j.connected || !j.upstream || FEED === FEED0) return; FEED = FEED0; clearInterval(bkWatch); bkWatch = 0; if (sym && sym.ct) { sym._bktry = 0; load(); } }).catch(function () {}); }, 300000);
+      cb(true); };
+    if (bkMap) go(); else getJ(FEEDB + "/sym").then(function (j) { bkMap = j && j.map; go(); }).catch(function () { cb(false); }); }
   function ctApply(map) { if (!map) return; TVSYMS.forEach(function (s) { var m = map[s.id];
       if (m && !s._ctfail) { if (!s._orig) s._orig = { tv: s.tv, calc: s.calc, fut: s.fut, bin: s.bin, dp: s.dp, name: s.name }; s.ct = m.id; s.ct0 = m.id; s.ctd = m.d; s.name = s._orig.name.replace(" (calculated)", ""); s.dp = m.d; s.tv = null; s.calc = null; s.fut = false; } }); }
   function ctAct() { return !!(sym && sym.ct && !sym._ctfail && tf[1] >= 60); }
@@ -1077,11 +1085,15 @@
     if (tf[4]) return [14, 2678400, tf[4] === 1]; if (tf[1] >= 86400) return [12, 86400, tf[1] === 86400];
     for (var i = CTP.length - 1; i >= 0; i--) if (CTP[i][0] <= tf[1] && tf[1] % CTP[i][0] === 0) return [CTP[i][1], CTP[i][0], CTP[i][0] === tf[1]]; return [1, 60, tf[1] === 60]; }
   function ctDayLbl(t) { var r = ((t % 86400) + 86400) % 86400; return r === 0 ? t : r >= 43200 ? t + 86400 - r : t - r; } /* broker days start in the evening (UTC); label them by trading date like TradingView */
-  function ctFail(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}, fs = sym; sym._ctfail = 1;
+  function ctFail(my) { if (my !== gen || !sym.ct) return;
+    if (!sym._bktry && FEEDB && FEED !== FEEDB) { sym._bktry = 1; closeWs(); useBackup(function (ok) { if (my !== gen) return; if (ok) { sym._ctre = 0; ctLoad(my); } else ctFail0(my); }); return; }
+    ctFail0(my); }
+  function ctFail0(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}, fs = sym; sym._ctfail = 1;
     setTimeout(function () { /* try the broker feed again later; switch back quietly if this symbol is still open */ fs._ctfail = 0; fs._ctre = 0; var m = {}; m[fs.id] = { id: fs.ct0, d: fs.ctd }; if (fs.ct0) { ctApply(m); if (sym === fs) load(); } }, 120000); sym.ct = null; sym.tv = o.tv; sym.calc = o.calc; sym.fut = o.fut; sym.bin = o.bin; if (o.dp) sym.dp = o.dp; if (o.name) sym.name = o.name; load(); }
   function ctLoad(my) {
     closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), done = false, had = raw.length > 0 && shownKey === sym.id + "|" + tf[0];
-    var bad = function () { if (my !== gen) return; if (!had && (sym._ctre || 0) < 3) { sym._ctre = (sym._ctre || 0) + 1; setTimeout(function () { if (my === gen) ctLoad(my); }, 1200 * sym._ctre); return; } if (had) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); } else ctFail(my); };
+    var bad = function () { if (my !== gen) return; if (!had && (sym._ctre || 0) < 3) { sym._ctre = (sym._ctre || 0) + 1; setTimeout(function () { if (my === gen) ctLoad(my); }, 1200 * sym._ctre); return; } if (had && wsTry >= 3 && !sym._bktry && FEEDB && FEED !== FEEDB) { sym._bktry = 1; useBackup(function (ok) { if (my !== gen) return; wsTry = 0; ctLoad(my); }); return; }
+      if (had) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); } else ctFail(my); };
     var guard = setTimeout(function () { if (!done && my === gen) { done = true; bad(); } }, 12000);
     getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n).then(function (j) {
       if (my !== gen) return; done = true; clearTimeout(guard);
