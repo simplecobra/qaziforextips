@@ -3054,7 +3054,46 @@
       f: function (I, D) { var a = A_rma(A_tr(D), I.len), n = D.C.length, st = NA(n), dr = NA(n), up = true, mx = D.C[0], mn = D.C[0], s = null;
         for (var i = 0; i < n; i++) { if (a[i] === null) continue; var am = a[i] * I.m, c = D.C[i]; mx = Math.max(mx, c); mn = Math.min(mn, c); if (s === null) s = c - am; s = up ? Math.max(s, mx - am) : Math.min(s, mn + am); var u2 = c - s >= 0; if (u2 !== up) { up = u2; mx = c; mn = c; s = up ? mx - am : mn + am; } st[i] = s; dr[i] = up ? 1 : -1; }
         var sl = sideLines(st, dr); return { u: sl.u, d: sl.d }; } },
-    gann: { n: "Gann HiLo Activator", sh: "Gann HiLo", c: "trend", p: 0, ds: "Moving average of lows in up trends and of highs in down trends: a simple trailing line.", i: lenI(3, 1, 500), o: [["u", "Up", "#089981", 2], ["d", "Down", "#f23645", 2]],
+    gsq9: { n: "Gann Square of 9 Levels", sh: "Gann Sq9", c: "gann", p: 0, ds: "W. D. Gann's Square of 9: support and resistance every 45° around an anchor price (the period open, the previous close or the last swing), from the square-root rule (√price ± 0.125 per 45°).",
+      i: [["anc", "Anchor price", "open", [["open", "Period open"], ["pclose", "Previous period close"], ["swing", "Last swing high / low"]]], ["per", "Period", "D", PERS], ["n", "Levels each side (45° steps)", 4, [1, 8, 1]], ["keep", "Periods to show", 2, [1, 10, 1]], ["len", "Swing length (for swing anchor)", 10, [2, 100, 1]]],
+      o: [["a", "Anchor (0°)", "#ff9800", 1.5, "z"], ["r", "Resistance", "#f23645", 1, "z"], ["s", "Support", "#089981", 1, "z"]],
+      f: function (I, D) { var z = [], n = D.C.length; if (n < 2) return {};
+        function lv(base, k) { var f = Math.pow(10, Math.round(4 - Math.log10(Math.abs(base) || 1))), q = Math.sqrt(base * f) + k * 0.125; return q > 0 ? q * q / f : null; }
+        function put(base, t1, t2) { if (!(base > 0)) return; z.push({ k: "line", t1: t1, t2: t2, p: base, c: "a", txt: "0° " + base.toFixed(DP()), w: 1.5 });
+          for (var k = 1; k <= I.n; k++) { var u = lv(base, k), d = lv(base, -k), dg = k * 45 + "°"; if (u) z.push({ k: "line", t1: t1, t2: t2, p: u, c: "r", txt: "+" + dg }); if (d) z.push({ k: "line", t1: t1, t2: t2, p: d, c: "s", txt: "−" + dg, dash: k % 2 ? [4, 3] : null }); } }
+        if (I.anc === "swing") { var sw = msCore(D, I.len).sw; if (!sw.length) return {}; var b = sw[sw.length - 1]; put(b.p, D.T[b.i], null); return { _z: z }; }
+        var P = periods(D, I.per); for (var k = Math.max(I.anc === "pclose" ? 1 : 0, P.length - I.keep); k < P.length; k++) { var cu = P[k], base = I.anc === "pclose" ? P[k - 1].c : cu.o; put(base, D.T[cu.a], k === P.length - 1 ? null : tEnd(D, cu.b)); }
+        return { _z: z }; } },
+    gfan: { n: "Gann Fan (auto from last swing)", sh: "Gann Fan", c: "gann", p: 0, ds: "Gann angles 1x1, 1x2, 2x1, 1x4, 4x1, 1x8, 8x1 drawn automatically from the last swing low (rising fan) or swing high (falling fan). 1x1 = one price unit per bar.",
+      i: [["len", "Swing length", 10, [2, 100, 1]], ["from", "Start from", "auto", [["auto", "Last swing (auto)"], ["low", "Last swing low"], ["high", "Last swing high"]]], ["ppb", "Price per bar for 1x1 (0 = auto)", 0, [0, 100000, 0.00001]], ["ext", "Bars into the future", 60, [0, 500, 1]]],
+      o: [["m", "1x1", "#ff9800", 1.5, "z"], ["f", "Other angles", "#2962ff", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, sw = msCore(D, I.len).sw.filter(function (x) { return I.from === "auto" || (I.from === "low" ? !x.hi : x.hi); }); if (!sw.length || n < 20) return {};
+        var b = sw[sw.length - 1], up = !b.hi, L = Math.min(n, Math.max(50, I.len * 10)), hh = -Infinity, ll = Infinity; for (var i = n - L; i < n; i++) { hh = Math.max(hh, D.H[i]); ll = Math.min(ll, D.L[i]); }
+        var u = +I.ppb > 0 ? +I.ppb : (hh - ll) / L, bars = n - 1 - b.i + I.ext, t2 = D.T[n - 1] + I.ext * tf[1], z = [];
+        [["8x1", 8], ["4x1", 4], ["3x1", 3], ["2x1", 2], ["1x1", 1], ["1x2", 1 / 2], ["1x3", 1 / 3], ["1x4", 1 / 4], ["1x8", 1 / 8]].forEach(function (a) {
+          z.push({ k: "line", t1: D.T[b.i], t2: t2, p: b.p, p2: b.p + (up ? 1 : -1) * a[1] * u * bars, c: a[1] === 1 ? "m" : "f", txt: a[0], le: 1, w: a[1] === 1 ? 1.5 : 1, dash: a[1] === 1 ? null : [5, 3] }); });
+        return { _z: z }; } },
+    gcyc: { n: "Gann Time Cycles", sh: "Gann Cycles", c: "gann", p: 0, ds: "Gann's time counts from the last swing high or low: vertical lines 30, 45, 60, 90, 120, 144, 180, 270 and 360 bars later, where turns often come.",
+      i: [["len", "Swing length", 20, [2, 100, 1]], ["from", "Count from", "auto", [["auto", "Last swing (auto)"], ["low", "Last swing low"], ["high", "Last swing high"]]], ["set", "Cycles", "main", [["main", "30 45 60 90 120 144 180 270 360"], ["sq", "Squares: 49 64 81 100 121 144 169"], ["fib", "Fibonacci: 21 34 55 89 144 233"]]]],
+      o: [["v", "Cycle lines", "#9c27b0", 1, "z"]],
+      f: function (I, D) { var n = D.C.length, sw = msCore(D, I.len).sw.filter(function (x) { return I.from === "auto" || (I.from === "low" ? !x.hi : x.hi); }); if (!sw.length) return {};
+        var b = sw[sw.length - 1], hh = -Infinity, ll = Infinity; for (var i = 0; i < n; i++) { hh = Math.max(hh, D.H[i]); ll = Math.min(ll, D.L[i]); } var rg = (hh - ll) || 1, z = [];
+        var C = I.set === "sq" ? [49, 64, 81, 100, 121, 144, 169] : I.set === "fib" ? [21, 34, 55, 89, 144, 233] : [30, 45, 60, 90, 120, 144, 180, 270, 360];
+        z.push({ k: "line", t1: D.T[b.i], t2: D.T[b.i], p: hh + rg * 4, p2: ll - rg * 4, c: "v", w: 1.5, txt: "0 (" + (b.hi ? "swing high" : "swing low") + ")" });
+        C.forEach(function (c) { var ix = b.i + c, t = ix < n ? D.T[ix] : D.T[n - 1] + (ix - n + 1) * tf[1]; z.push({ k: "line", t1: t, t2: t, p: hh + rg * 4, p2: ll - rg * 4, c: "v", dash: [4, 4], txt: String(c) }); });
+        return { _z: z }; } },
+    gswing: { n: "Gann Swing Chart", sh: "Gann Swing", c: "gann", p: 0, ds: "Gann's swing chart (trend indicator): a new up swing after N bars with higher highs, a new down swing after N bars with lower lows. Inside bars are ignored.",
+      i: [["bars", "Bars for a new swing (1, 2 or 3)", 2, [1, 3, 1]]], o: [["u", "Up swing", "#089981", 2], ["d", "Down swing", "#f23645", 2]],
+      f: function (I, D) { var n = D.C.length, N = I.bars, piv = [], dir = 0, e = 0, uc = 0, dc = 0; if (n < 3) return {};
+        for (var i = 1; i < n; i++) { uc = D.H[i] > D.H[i - 1] ? uc + 1 : (D.L[i] < D.L[i - 1] ? 0 : uc); dc = D.L[i] < D.L[i - 1] ? dc + 1 : (D.H[i] > D.H[i - 1] ? 0 : dc);
+          if (dir >= 0 && D.H[i] >= D.H[e] && dir === 1) e = i; if (dir <= 0 && dir === -1 && D.L[i] <= D.L[e]) e = i;
+          if (dir === 0) { if (uc >= N) { dir = 1; piv.push([0, D.L[0], -1]); e = i; } else if (dc >= N) { dir = -1; piv.push([0, D.H[0], 1]); e = i; } continue; }
+          if (dir === 1 && dc >= N) { piv.push([e, D.H[e], 1]); var m = e; for (var j = e; j <= i; j++) if (D.L[j] <= D.L[m]) m = j; dir = -1; e = m; uc = 0; }
+          else if (dir === -1 && uc >= N) { piv.push([e, D.L[e], -1]); var m2 = e; for (var j2 = e; j2 <= i; j2++) if (D.H[j2] >= D.H[m2]) m2 = j2; dir = 1; e = m2; dc = 0; } }
+        if (!piv.length) return {}; piv.push([e, dir === 1 ? D.H[e] : D.L[e], dir]);
+        var v = NA(n), dr = NA(n); for (var k = 1; k < piv.length; k++) { var a = piv[k - 1], c = piv[k]; for (var x = a[0]; x <= c[0]; x++) { v[x] = a[1] + (c[1] - a[1]) * (x - a[0]) / ((c[0] - a[0]) || 1); dr[x] = c[1] >= a[1] ? 1 : -1; } }
+        var sl = sideLines(v, dr); return { u: sl.u, d: sl.d }; } },
+    gann: { n: "Gann HiLo Activator", sh: "Gann HiLo", c: "gann", p: 0, ds: "Moving average of lows in up trends and of highs in down trends: a simple trailing line.", i: lenI(3, 1, 500), o: [["u", "Up", "#089981", 2], ["d", "Down", "#f23645", 2]],
       f: function (I, D) { var h = A_sma(D.H, I.len), l = A_sma(D.L, I.len), n = D.C.length, v = NA(n), dr = NA(n), s = 0; for (var i = 1; i < n; i++) { if (h[i - 1] === null) continue; s = D.C[i] > h[i - 1] ? 1 : D.C[i] < l[i - 1] ? -1 : s; v[i] = s === 1 ? l[i] : h[i]; dr[i] = s === 1 ? 1 : -1; } var sl = sideLines(v, dr); return { u: sl.u, d: sl.d }; } },
     ssl: { n: "SSL Channel", sh: "SSL", c: "trend", p: 0, ds: "Two moving averages of highs and lows that swap places when the trend changes.", i: lenI(10, 1, 500), o: [["u", "SSL Up", "#089981", 2], ["d", "SSL Down", "#f23645", 2]],
       f: function (I, D) { var h = A_sma(D.H, I.len), l = A_sma(D.L, I.len), hl = 0, U = [], Dn = []; for (var i = 0; i < D.C.length; i++) { if (h[i] === null) { U.push(null); Dn.push(null); continue; } hl = D.C[i] > h[i] ? 1 : D.C[i] < l[i] ? -1 : hl; Dn.push(hl < 0 ? h[i] : l[i]); U.push(hl < 0 ? l[i] : h[i]); } return { u: U, d: Dn }; } },
@@ -3270,7 +3309,7 @@
     cdl_pierce: cdlDef("pierce", "Piercing Line / Dark Cloud Cover", "Second candle closes past the middle of the first: two-candle reversal.")
   });
   TOPL.splice(12, 0, ["ut", "Popular ATR stop with Buy / Sell labels."], ["sqz", "Spots the quiet before a big move."], ["wt", "Overbought / oversold with clear crosses."]);
-  var SCAT = [["fav", "Favorites"], ["top", "Top Indicators"], ["vp", "Volume Profile"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"], ["bw", "Bill Williams"], ["stats", "Statistics"], ["smc", "SMC"], ["ict", "ICT"], ["vsa", "VSA / Wyckoff"], ["snd", "Supply & Demand / Levels"], ["candle", "Candlestick patterns"]];
+  var SCAT = [["fav", "Favorites"], ["top", "Top Indicators"], ["vp", "Volume Profile"], ["all", "Technicals"], ["ma", "Moving averages"], ["trend", "Trend"], ["osc", "Oscillators"], ["vola", "Volatility"], ["vol", "Volume"], ["bw", "Bill Williams"], ["stats", "Statistics"], ["smc", "SMC"], ["ict", "ICT"], ["vsa", "VSA / Wyckoff"], ["snd", "Supply & Demand / Levels"], ["candle", "Candlestick patterns"], ["gann", "Gann"]];
   var LEGI = [["l_vol", "Volume", "vol"], ["l_pdhl", "Previous Day High / Low (PDH, PDL)", "trend"]];
   var STD = [], STSER = {}, stUid = 0, stSeen = "", stLast = 0;
   try { STD = JSON.parse(store("qlc-std") || "[]") || []; } catch (e) { STD = []; }
@@ -3387,7 +3426,9 @@
           if (z.txt && h >= 9) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var bx = z.tr ? Math.min(x2, W) - cx.measureText(z.txt).width - 60 : Math.max(x1, 0) + 4, byy = z.tb ? ty + h - 3 : ty + Math.min(11, h - 1); var bw = cx.measureText(z.txt).width; if (tmz) { var pp = tmPlace(bx, byy, bw, z.tb ? 1 : -1); bx = pp[0]; byy = pp[1]; } cx.fillText(z.txt, bx, byy); if (tmz) TMH.push({ u: s.u, z: z, x0: bx - 3, x1: bx + bw + 3, y0: byy - 11, y1: byy + 3, lb: 1 }); } if (tmz) TMH.push({ u: s.u, z: z, x0: x1, x1: x2, y0: ty - 2, y1: ty + h + 2 }); return; }
         if (z.k === "line") { var ya = p2y(z.p), yb = z.p2 !== undefined ? p2y(z.p2) : ya; if (ya === null || yb === null) return;
           cx.strokeStyle = act ? "#ff6d00" : c; cx.lineWidth = (z.w || 1) + (act ? 1 : 0); cx.setLineDash(z.dash || []); cx.beginPath(); cx.moveTo(x1, ya); cx.lineTo(x2, yb); cx.stroke(); cx.setLineDash([]);
-          if (z.txt) { cx.font = (act ? "800 11px" : "600 10px") + " 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var tw = cx.measureText(z.txt).width, tx = z.t2 === null || z.t2 === undefined ? W - tw - 6 : (x1 + x2) / 2 - tw / 2; var lyy = ya - 3; tx = Math.max(2, tx); if (tmz) { var lp = tmPlace(tx, lyy, tw, -1, 12, z.t2 === null || z.t2 === undefined ? tx - tw - 60 : undefined); tx = lp[0]; lyy = lp[1]; } cx.fillText(z.txt, tx, lyy);
+          if (z.txt) { cx.font = (act ? "800 11px" : "600 10px") + " 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var tw = cx.measureText(z.txt).width, tx = z.t2 === null || z.t2 === undefined ? W - tw - 6 : (x1 + x2) / 2 - tw / 2; var lyy = ya - 3;
+            if (z.t1 === z.t2 && z.t2 !== null && z.t2 !== undefined) { tx = x1 + 4; lyy = 14; } /* vertical line (Gann time cycles): number at the top */
+            if (z.le) { var lxe = Math.min(x2, W - 4); tx = lxe - tw - 2; lyy = ya + (yb - ya) * ((lxe - x1) / ((x2 - x1) || 1)) - 3; } /* label at the end of a sloped line (Gann fan) */ tx = Math.max(2, tx); if (tmz) { var lp = tmPlace(tx, lyy, tw, -1, 12, z.t2 === null || z.t2 === undefined ? tx - tw - 60 : undefined); tx = lp[0]; lyy = lp[1]; } cx.fillText(z.txt, tx, lyy);
             if (tmz) TMH.push({ u: s.u, z: z, x0: tx - 4, x1: tx + tw + 4, y0: lyy - 12, y1: lyy + 3, lb: 1 }); }
           if (tmz) TMH.push({ u: s.u, z: z, seg: [x1, ya, x2, yb] }); } }); }); }
   function stRebuild() { stSave(); stOverlays(); paneKey = ""; if (raw.length) fullData(); else setPanes(); dirty = true; }
