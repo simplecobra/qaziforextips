@@ -194,9 +194,9 @@ def main():
                 f'<figcaption style="color:var(--muted);font-size:14px;margin-top:6px">{E(cap)}</figcaption></figure>')
     svg2 = line_chart("t24", "#c9971f", "ghT2", f"Daily 24K gold price per tola in Pakistan since {fd(first_d)}",
                       f"Daily 24K gold price per tola in Pakistan, {fd(first_d)} to {fd(ld)}.", 100000)
-    title = f"Gold Rate in Pakistan by Year 1947–{cy} (Per Tola History)"
-    desc = (f"What was the gold rate in Pakistan in 1990, 2000 or 2010? 24K price per tola for every year 1947–{cy}, "
-            f"plus monthly rates and a date lookup.")
+    title = f"Gold Rate in Pakistan by Year 1947–{cy}: Tola Price Table"
+    desc = (f"Gold rate in Pakistan for every year 1947–{cy}: 24K price per tola in one table, "
+            f"monthly rates and a lookup for any date (1990, 2000, 2010…).")
     h1 = f"Gold rate history in Pakistan: tola price from 1947 to {cy}"
     faq = [
         ("What was the gold rate in Pakistan in 1947?",
