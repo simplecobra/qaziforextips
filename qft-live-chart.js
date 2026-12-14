@@ -529,7 +529,7 @@
       "#qlc .qlc-top{padding:6px 8px;gap:5px}#qlc .qlc-top button{font-size:12.5px;padding:5px 8px;min-height:28px;border-radius:6px}#qlc .qlc-symb{min-width:104px}#qlc .qlc-symb b{font-size:13px}" +
       "#qlc .qlc-act button,#qlc .qlc-ctb{padding:4px 6px!important}#qlc .qlc-act svg,#qlc .qlc-ctb svg{width:16px;height:16px}#qlc .qlc-tfs,#qlc .qlc-lang,#qlc .qlc-act{gap:3px}" +
       "#qlc .qlc-quote{padding:6px 10px 2px;gap:3px 10px}#qlc .qlc-name{font-size:14px}#qlc .qlc-px{font-size:19px}#qlc .qlc-ch{font-size:12px}#qlc .qlc-st{font-size:10.5px}" +
-      "#qlc .qlc-tools{padding:4px 3px;gap:1px}#qlc .qlc-tools button{width:38px;height:38px;border-radius:6px}#qlc .qlc-tools svg{width:26px;height:26px;stroke-width:1.05}#qlc .qlc-tools .qlc-ga{width:11px!important;height:13px!important;right:-3px;font-size:10px}#qlc .qlc-tools .qlc-ga{font-size:0!important;opacity:1!important;transform:none!important;width:15px!important;height:15px!important;right:-3px!important;bottom:-2px!important;color:#000!important;cursor:pointer}#qlc .qlc-tools .qlc-ga::before{content:'';position:absolute;right:2px;bottom:2px;width:0;height:0;border-left:7px solid transparent;border-bottom:7px solid currentColor;transition:transform .12s}#qlc .qlc-tools .qlc-ga:hover::before{transform:scale(1.25);transform-origin:100% 100%}html[data-theme=dark] #qlc .qlc-tools .qlc-ga{color:#fff!important}#qlc .qlc-sep{margin:3px 2px}" +
+      "#qlc .qlc-tools{padding:4px 3px;gap:1px}#qlc .qlc-tools button{width:38px;height:38px;border-radius:6px}#qlc .qlc-tools svg{width:26px;height:26px;stroke-width:1.05}#qlc .qlc-tools .qlc-ga{width:11px!important;height:13px!important;right:-3px;font-size:10px}#qlc .qlc-tools .qlc-ga{font-size:0!important;opacity:1!important;transform:none!important;width:15px!important;height:15px!important;right:-3px!important;bottom:-2px!important;color:#000!important;cursor:pointer}#qlc .qlc-tools .qlc-ga::before{content:'';position:absolute;right:2px;bottom:2px;width:0;height:0;border-left:7px solid transparent;border-bottom:7px solid currentColor;transition:transform .12s}#qlc .qlc-tools .qlc-ga:hover::before{transform:scale(1.25);transform-origin:100% 100%}html[data-theme=dark] #qlc .qlc-tools .qlc-ga{color:#fff!important}@media (hover:hover){#qlc .qlc-tools .qlc-ga::before{opacity:0;transition:opacity .12s,transform .12s}#qlc .qlc-tools .qlc-g:hover .qlc-ga::before,#qlc .qlc-tools .qlc-ga:focus-visible::before,#qlc .qlc-tools .qlc-ga[aria-expanded=true]::before{opacity:1}}#qlc .qlc-sep{margin:3px 2px}" +
       "#qlc .qlc-legend,#qlc .qlc-ileg .r{font-size:11px}#qlc .qlc-tip{font-size:12px;padding:6px 10px 8px}" +
       "#qlc .qlc-fly button,#qlc .qlc-cm button{font-size:13px;padding:6px 9px}#qlc .qlc-fly svg{width:17px;height:17px}#qlc .qlc-fly{min-width:220px}#qlc .qlc-cm{min-width:250px;max-height:min(80vh,620px);overflow-y:auto}" +
       "#qlc .qlc-ftb button{min-width:24px;height:24px}#qlc .qlc-ftb .sw{width:17px;min-width:17px;height:17px}" +
@@ -1352,7 +1352,7 @@
       qty = risk ? (ac * rk / 100) / (risk * ls) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls;
     return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls }; }
   /* mouse cursor like TradingView: hand on the body, double arrows on the resize points */
-  function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
+  function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "esz") return "nwse-resize"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
     var d = drawings[h.i]; if (d && d.type === "rect" && (p === "p1" || p === "p2" || p === "c12" || p === "c21")) { var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = p2y(d.p2), px = p === "p1" || p === "c12" ? x1 : x2, py = p === "p1" || p === "c21" ? y1 : y2, ox = px === x1 ? x2 : x1, oy = py === y1 ? y2 : y1; return (px < ox) === (py < oy) ? "nwse-resize" : "nesw-resize"; }
     return "pointer"; }
   var HOV = -1;
@@ -1504,8 +1504,9 @@
       else if (drag.part === "tp" || drag.part === "sl") { /* like TradingView: target and stop stop at the entry, they never cross to the other side */
         var tk = Math.pow(10, -DP()), up = (d.type === "long") === (drag.part === "tp"); d[drag.part] = up ? Math.max(p, d.p1 + tk) : Math.min(p, d.p1 - tk); }
       else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
+      else if (drag.part === "esz") { var ea2 = SP(d.t1, d.p1); if (ea2) d.sz = Math.round(Math.max(12, Math.min(200, Math.max(Math.abs(q.x - ea2.x), Math.abs(q.y - ea2.y)) / 0.68))); }
       else if (drag.part === "entry") { var tk2 = Math.pow(10, -DP()), lo = Math.min(d.tp, d.sl) + tk2, hi = Math.max(d.tp, d.sl) - tk2; d.p1 = lo <= hi ? Math.max(lo, Math.min(hi, p)) : (lo + hi) / 2; d.t1 = Math.min(tm, d.t2 - tf[1]); }
-      if (drag.part !== "body") { /* keep the crosshair line and its price label on the price scale while dragging, so you see the exact level */
+      if (drag.part !== "body" && drag.part !== "esz") { /* keep the crosshair line and its price label on the price scale while dragging, so you see the exact level */
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
@@ -4263,7 +4264,8 @@
       var tw2 = cw.reduce(function (s3, x) { return s3 + x; }, 0), th2 = rows.length * 24; cx.fillStyle = dark() ? "rgba(30,34,45,.95)" : "rgba(255,255,255,.97)"; cx.fillRect(a.x, a.y, tw2, th2); cx.strokeStyle = col; cx.lineWidth = 1; cx.strokeRect(a.x, a.y, tw2, th2);
       rows.forEach(function (r, ri) { var xo = a.x; if (ri) { cx.beginPath(); cx.moveTo(a.x, a.y + ri * 24); cx.lineTo(a.x + tw2, a.y + ri * 24); cx.stroke(); } for (var c4 = 0; c4 < nc; c4++) { if (c4) { cx.beginPath(); cx.moveTo(xo, a.y); cx.lineTo(xo, a.y + th2); cx.stroke(); } cx.fillStyle = ri ? P.ink : col; cx.font = (ri ? "500" : "700") + " 13px 'Source Sans 3',Arial,sans-serif"; cx.fillText((r[c4] || "").trim(), xo + 8, a.y + ri * 24 + 17); xo += cw[c4]; } });
     }
-    else if (T === "emoji") { cx.font = "28px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "center"; cx.fillStyle = "#000"; cx.fillText(d.ch || "⭐", a.x, a.y + 10); cx.textAlign = "left"; if (on) { cx.lineWidth = 1; cx.setLineDash([3, 2]); cx.strokeStyle = P.sel; cx.strokeRect(a.x - 19, a.y - 19, 38, 38); cx.setLineDash([]); } return; }
+    else if (T === "emoji") { var ez = emoSz(d), eh = ez * 0.68; cx.font = ez + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "center"; cx.fillStyle = "#000"; cx.fillText(d.ch || "⭐", a.x, a.y + ez * 0.36); cx.textAlign = "left";
+      if (on) { cx.lineWidth = 1; cx.setLineDash([3, 2]); cx.strokeStyle = P.sel; cx.strokeRect(a.x - eh, a.y - eh, eh * 2, eh * 2); cx.setLineDash([]); cx.fillStyle = dark() ? "#131722" : "#fff"; cx.fillRect(a.x + eh - 4, a.y + eh - 4, 8, 8); cx.strokeRect(a.x + eh - 4, a.y + eh - 4, 8, 8); } return; }
     if (on) { if (S) S.forEach(function (v) { handle(v.x, v.y); }); else handle(a.x, a.y); }
   }
   /* generic hit test: replay the drawing on a hidden canvas and ask the canvas if (x,y) is on a stroke, a fill, a label or a box */
@@ -4272,7 +4274,10 @@
   HC.setLineDash = function () {}; HC.stroke = function () { if (CP.isPointInStroke.call(this, HX, HY)) HHIT = true; }; HC.fill = function () { if (CP.isPointInPath.call(this, HX, HY)) HHIT = true; };
   HC.fillRect = HC.strokeRect = function (x, y, w, h) { if (HX >= Math.min(x, x + w) - 4 && HX <= Math.max(x, x + w) + 4 && HY >= Math.min(y, y + h) - 4 && HY <= Math.max(y, y + h) + 4) HHIT = true; };
   HC.fillText = function (s, x, y) { var w = CP.measureText.call(this, s).width, x0 = this.textAlign === "center" ? x - w / 2 : this.textAlign === "right" ? x - w : x; if (HX >= x0 - 3 && HX <= x0 + w + 3 && HY >= y - 14 && HY <= y + 5) HHIT = true; };
+  function emoSz(d) { return Math.max(12, Math.min(200, +d.sz || 28)); }
   function hitGen(d, x, y) {
+    if (d.type === "emoji") { var ea = SP(d.t1, d.p1); if (!ea) return null; var eh = emoSz(d) * 0.68; /* corner square = resize, inside = move */
+      if (Math.abs(x - (ea.x + eh)) < 7 && Math.abs(y - (ea.y + eh)) < 7) return "esz"; return Math.abs(x - ea.x) <= eh && Math.abs(y - ea.y) <= eh ? "body" : null; }
     if (d.pts && d.type !== "highlighter") { for (var i = 0; i < d.pts.length; i++) { var v = SP(d.pts[i].t, d.pts[i].p); if (v && Math.hypot(x - v.x, y - v.y) < 7) return "v" + i; } }
     HX = x; HY = y; HHIT = false; var keep = cx; cx = HC; try { HC.beginPath(); paintN(d, false); } catch (e) {} finally { cx = keep; }
     return HHIT ? "body" : null;
