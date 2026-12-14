@@ -3733,8 +3733,8 @@
   function wlBroker() { /* watchlist rows on the FP Markets feed: quotes + previous-day close once a minute, live prices over one SSE stream */
     if (wlCt) { var o = wlCt; wlCt = null; try { o.close(); } catch (e) {} } clearInterval(wlCtT);
     var ids = WL.map(wlSym).filter(ctOn).map(function (s) { return s.id; }); if (!ids.length || !wlOpen) return;
-    function q() { getJ(FEED + "/wq?s=" + encodeURIComponent(ids.join(","))).then(function (j) { if (!j || !j.q) return; Object.keys(j.q).forEach(function (k) { var x = j.q[k], w = WQ[k] = WQ[k] || {}; w.ref = x.ref; if (w.p == null || !wlCt || wlCt.readyState !== 1) w.p = x.p; if (w.ref) w.ch = (w.p / w.ref - 1) * 100; }); wlDirty = true; }).catch(function () {}); }
-    q(); wlCtT = setInterval(function () { if (!document.hidden) q(); }, 60000);
+    var tries = 0, me = {}; function q() { getJ(FEED + "/wq?s=" + encodeURIComponent(ids.join(","))).then(function (j) { var miss = !j || !j.q || ids.some(function (k) { return !j.q[k]; }); if (miss && wlCtT === me.t && tries++ < 6) setTimeout(q, 4000); if (!j || !j.q) return; Object.keys(j.q).forEach(function (k) { var x = j.q[k], w = WQ[k] = WQ[k] || {}; w.ref = x.ref; if (w.p == null || !wlCt || wlCt.readyState !== 1) w.p = x.p; if (w.ref) w.ch = (w.p / w.ref - 1) * 100; }); wlDirty = true; }).catch(function () {}); }
+    wlCtT = me.t = setInterval(function () { if (!document.hidden) { tries = 0; q(); } }, 60000); q();
     var st = wlCt = ctStream(ids, function (d) { var w = WQ[d.s] = WQ[d.s] || {}; w.p = +d.b; if (w.ref) w.ch = (w.p / w.ref - 1) * 100; wlDirty = true; });
     if (st) st.onclose = function () { if (wlCt === st && wlOpen) setTimeout(wlBroker, 5000); }; }
   function wlDeriv() { if (wlWs) { try { wlWs.close(); } catch (e) {} wlWs = null; } var ds = WL.map(wlSym).filter(function (s) { return s && s.der && !ctOn(s); }); if (!ds.length || !wlOpen) return;
