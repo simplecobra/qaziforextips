@@ -900,7 +900,8 @@
   function klinesN(bin, iv, pages) { var all = [];
     function page(end, left) { return rest("/api/v3/klines?symbol=" + bin + "&interval=" + iv + "&limit=1000" + (end ? "&endTime=" + end : "")).then(function (rows) { all = rows.concat(all); if (left > 1 && rows.length === 1000) return page(rows[0][0] - 1, left - 1); return all; }); }
     return page(0, pages || 1); }
-  function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function getJ(u) { var pre = window.__qftPre; if (pre && pre.u === u) { window.__qftPre = null; if (Date.now() - pre.t < 15000) return pre.p; } /* history started early by the page head */
+    return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { var m = path.match(/symbol=([A-Z0-9]+)/); if (m && FUTB[m[1]]) return getJ("https://fapi.binance.com" + path.replace("/api/v3/", "/fapi/v1/"));
     return getJ(REST[0] + path).catch(function () { return getJ(REST[1] + path); }); }
   var tvBox = $(".qlc-tv");
