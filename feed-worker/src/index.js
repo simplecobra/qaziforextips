@@ -105,6 +105,11 @@ export class FeedV2 {
       if (p === "/all") { await this.up(); const res = await this.req(PT.SYMS, enc([[2, this.tok.acct]])); const cats = {};
         M(res, 3).forEach((x) => { if (N(x, 3, 1) === 0) return; const c = N(x, 6, 0); (cats[c] = cats[c] || []).push(S(x, 2)); });
         return json({ ok: true, total: Object.values(cats).reduce((a, b) => a + b.length, 0), cats }, 200, origin); }
+      if (p === "/wq") { /* watchlist: last price + previous trading-day close for up to 30 symbols */
+        this.userT = Date.now(); await this.up(); const ks = String(url.searchParams.get("s") || "").split(",").filter((k) => this.map[k]).slice(0, 30), q = {};
+        for (const k of ks) { try { const sr = await this.getSeries(k, 12, 10); const b = sr.bars, n = b.length; if (!n) continue;
+          const last = this.last[k] ? this.last[k].b : b[n - 1][4], ref = n > 1 ? b[n - 2][4] : b[n - 1][1]; q[k] = { p: last, ref, d: this.map[k].d }; } catch (e) {} }
+        return json({ ok: true, q }, 200, origin); }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
       if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
       return json({ err: "not_found" }, 404, origin);
