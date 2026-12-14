@@ -277,9 +277,12 @@ export class FeedV2 {
   }
   async recon(sr, sym) { /* re-read the last closed bars and rebuild the open bar, fixing anything the ticks missed */
     if (!sr.bars.length) return; sr.busy = true;
-    try { const closed = sr.bars.length > 2 ? sr.bars[sr.bars.length - 3] : sr.bars[0], now = Date.now();
+    try { const closed = sr.bars[Math.max(0, sr.bars.length - 25)], now = Date.now(); /* last ~25 bars: tick-built bars that missed ticks get the broker's real values */
       const r = await this.bars(sym, sr.p, closed[0] * 1000, now + 60000, true), fresh = r.bars.filter((b) => b[0] >= closed[0]);
-      if (fresh.length) { const keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now, true); sr.bars = keep.concat(fresh, ob ? [ob] : []); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
+      if (fresh.length) { const lt = fresh[fresh.length - 1][0], keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now, true);
+        /* M1 has no smaller bars to rebuild the open bar from: keep the tick-built open bar instead of dropping it (dropping it made the next candle start late, with a wrong open) */
+        const tail = ob ? [ob] : sr.bars.filter((b) => b[0] > lt);
+        sr.bars = keep.concat(fresh, tail); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
       sr.t = Date.now(); } finally { sr.busy = false; }
   }
   tickSeries(k, b, tms) {

@@ -1119,6 +1119,15 @@
       if (curSt !== "live") status("live"); pending = true;
       if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
     };
+    if (B[1] < 86400) { /* every 2 minutes: put the broker's real values into the last closed candles (fixes candles built from missed ticks) */
+      var rs = setInterval(function () { if (my !== gen || ws !== sock) { clearInterval(rs); return; } if (document.hidden || !raw.length) return;
+        getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + (exact ? 30 : Math.min(1500, Math.ceil(30 * tf[1] / B[1])))).then(function (j) {
+          if (my !== gen || ws !== sock || !j || !j.bars || j.bars.length < 2) return; var o = ctBuild(j, B, exact).bars; if (!exact) o = o.slice(1);
+          var lt = raw[raw.length - 1].time, ch = false, i = raw.length - 1;
+          o.forEach(function (b) { if (b.time >= lt) return; while (i > 0 && raw[i].time > b.time) i--; var r = raw[i];
+            if (r.time === b.time) { if (r.open !== b.open || r.high !== b.high || r.low !== b.low || r.close !== b.close) { r.open = b.open; r.high = b.high; r.low = b.low; r.close = b.close; if (b.vol) r.vol = b.vol; ch = true; } }
+            else if (r.time < b.time) { raw.splice(i + 1, 0, { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); i++; lt = raw[raw.length - 1].time; ch = true; } });
+          if (ch) { fullNeeded = true; pending = true; } }).catch(function () {}); }, 120000); }
   }
   function ctOn(s) { return !!(s && s.ct && !s._ctfail && FEED); }
   function ctBuild(j, B, exact) { /* broker bars -> chart bars for the current timeframe (same rules as the main chart) */
