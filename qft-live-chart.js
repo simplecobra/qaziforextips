@@ -41,7 +41,7 @@
     ["AUDCHF", "OANDA:AUDCHF", "Australian Dollar / Swiss Franc", "fx"], ["CADJPY", "OANDA:CADJPY", "Canadian Dollar / Japanese Yen", "fx"], ["CHFJPY", "OANDA:CHFJPY", "Swiss Franc / Japanese Yen", "fx"],
     ["NZDJPY", "OANDA:NZDJPY", "New Zealand Dollar / Japanese Yen", "fx"], ["CADCHF", "OANDA:CADCHF", "Canadian Dollar / Swiss Franc", "fx"], ["USDTRY", "OANDA:USDTRY", "US Dollar / Turkish Lira", "fx"],
     ["USDPKR", "FX_IDC:USDPKR", "US Dollar / Pakistani Rupee", "fx"], ["USDINR", "FX_IDC:USDINR", "US Dollar / Indian Rupee", "fx"],
-    ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold (normal market hours, like your broker)", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
+    ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold (market hours, like your broker) · XAU/USD", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
     ["USOIL", "TVC:USOIL", "WTI Crude Oil", "energy"], ["UKOIL", "TVC:UKOIL", "Brent Crude Oil", "energy"],
     ["DXY", "CAPITALCOM:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
     ["SPX500", "OANDA:SPX500USD", "S&P 500", "index"], ["GER40", "OANDA:DE30EUR", "Germany 40 (DAX)", "index"], ["UK100", "OANDA:UK100GBP", "UK 100 (FTSE)", "index"], ["JPN225", "OANDA:JP225USD", "Japan 225 (Nikkei)", "index"]
@@ -1440,8 +1440,8 @@
   function renderList() {
     var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), n = 0;
     function ok(s) { return !t || s.id.indexOf(t) >= 0 || s.name.toUpperCase().indexOf(t) >= 0; }
-    var gold = SYMS.filter(function (s) { return s.gold && ok(s); }).map(function (s) { return row(s, "Live"); }).join("");
-    var tvh = TVSYMS.filter(ok).map(function (s) { return row(s, { fx: "Forex", metal: "Metal", energy: "Oil", index: "Index" }[s.grp]); }).join("");
+    var gold = TVSYMS.filter(function (s) { return s.id === "XAUUSDSPOT" && ok(s); }).concat(SYMS.filter(function (s) { return s.gold && ok(s); })).map(function (s) { return row(s, "Live"); }).join("");
+    var tvh = TVSYMS.filter(function (s) { return s.id !== "XAUUSDSPOT" && ok(s); }).map(function (s) { return row(s, { fx: "Forex", metal: "Metal", energy: "Oil", index: "Index" }[s.grp]); }).join("");
     var cr = SYMS.map(function (s, i) { if (s.gold || !ok(s) || n++ > 400) return ""; return row(s, "#" + i); }).join("");
     var html = (gold ? '<p class="qlc-sec">Gold · live chart with our tools</p>' + gold : "") +
       (tvh ? '<p class="qlc-sec">Forex · Metals · Indices · Oil · DXY</p>' + tvh : "") +
