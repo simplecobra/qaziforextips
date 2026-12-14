@@ -74,10 +74,12 @@
     "#qftExit svg{width:20px;height:20px}body.qft-imm #qftExit{display:grid}#qftExit.dim{opacity:.25}" +
     "#qftFs{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftFs svg{width:18px;height:18px}" +
     "#qftTh{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftTh svg{width:18px;height:18px}#qftTh .sun{display:none}html[data-theme=dark] #qftTh .sun{display:block}html[data-theme=dark] #qftTh .moon{display:none}" +
-    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:13px/1.35 system-ui,sans-serif}" +
-    "body:has(#qftInst) #waFloat,body:has(#qftInst) .wa-float{bottom:calc(84px + env(safe-area-inset-bottom))!important}" +
-    "#qftInst img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14px}" +
-    "#qftInst button{border:0;border-radius:9px;font:800 13px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px}#qftInst .x{background:transparent;color:#fff;opacity:.75;font-size:18px;padding:4px 6px}";
+    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:16px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.3);font:13px/1.4 system-ui,sans-serif;animation:qftUp .35s ease-out}" +
+    "@keyframes qftUp{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}" +
+    "body:has(#qftInst) #waFloat,body:has(#qftInst) .wa-float{bottom:calc(150px + env(safe-area-inset-bottom))!important}" +
+    "#qftInst img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a;flex:none}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14.5px}#qftInst b.k{display:inline;font-size:13px;color:#f3d27a}" +
+    "#qftInst .ur{display:block;font:14px/1.5 'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;opacity:.95;margin-top:1px}" +
+    "#qftInst button{border:0;border-radius:10px;font:800 14px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:10px 14px;flex:none}#qftInst .x{background:transparent;color:#fff;opacity:.8;font-size:22px;padding:2px 6px;align-self:flex-start}";
   H.appendChild(css);
 
   var SV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">';
@@ -169,26 +171,39 @@
   }
 
   var SHOW_BAR = true;
-  function installBar(onGo) {
+  /* install popup: shows right away on phones when the app is not installed (Qazi 14 Dec 2026).
+     Chrome only allows its own install dialog after a tap + ~30 s on the site, so until then the button shows the 2-tap steps. */
+  function instHow(b) { var p = b.querySelector("p"), how = ios ? 'Tap <b class="k">Share \u2191</b> at the bottom, then <b class="k">Add to Home Screen</b>.' : 'Tap <b class="k">\u22ee</b> (top right of Chrome), then <b class="k">Install app</b> or <b class="k">Add to Home screen</b>.';
+    p.innerHTML = '<b>Install in 2 taps</b>' + how; b.querySelector(".go").textContent = "OK"; b.querySelector(".go").onclick = function () { b.remove(); }; }
+  function installBar() {
     if (!SHOW_BAR || inApp || !phone || isAppScreen || path === "forex-app.html" || d.getElementById("qftInst")) return;
     if (+(ls.get("qft-inst-hide") || 0) > Date.now()) return;
-    var b = d.createElement("div"); b.id = "qftInst"; b.setAttribute("role", "dialog");
-    b.innerHTML = '<img src="/img/pwa-192.png" alt=""><p><b>Qazi Forex Tips app</b>Live chart, gold rate and alerts, one tap from your home screen.</p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
-    b.querySelector(".go").onclick = onGo;
-    b.querySelector(".x").onclick = function () { ls.set("qft-inst-hide", String(Date.now() + 14 * 864e5)); b.remove(); };
+    var b = d.createElement("div"); b.id = "qftInst"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Install the Qazi Forex Tips app");
+    b.innerHTML = '<img src="/img/pwa-192.png" alt="" width="44" height="44"><p><b>Qazi Forex Tips app (free)</b>Live chart, gold rate in PKR and news on your home screen.<span class="ur" dir="rtl" lang="ur">\u0641\u0631\u06cc \u0627\u06cc\u067e: \u0644\u0627\u0626\u06cc\u0648 \u0686\u0627\u0631\u0679 \u0627\u0648\u0631 \u06af\u0648\u0644\u0688 \u0631\u06cc\u0679</span></p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
+    b.querySelector(".go").onclick = function () { var pr = window.__qftInstall;
+      if (pr) { pr.prompt(); pr.userChoice.then(function (c) { if (c && c.outcome === "accepted") ls.set("qft-installed", "1"); b.remove(); window.__qftInstall = null; }); }
+      else instHow(b); };
+    b.querySelector(".x").onclick = function () { ls.set("qft-inst-hide", String(Date.now() + 3 * 864e5)); b.remove(); };
     d.body.appendChild(b);
   }
+  function maybeInstall() { /* is the app already on this phone? Chrome can tell (getInstalledRelatedApps); otherwise our own note */
+    if (!SHOW_BAR || inApp || !phone || isAppScreen || path === "forex-app.html") return;
+    var show = function (installed) { if (installed) { ls.set("qft-installed", "1"); return; } setTimeout(installBar, 300); };
+    if (navigator.getInstalledRelatedApps) { var done = false, t = setTimeout(function () { if (!done) { done = true; show(ls.get("qft-installed") === "1"); } }, 1200);
+      navigator.getInstalledRelatedApps().then(function (a) { if (done) return; done = true; clearTimeout(t); if (!a || !a.length) ls.set("qft-installed", ""); show(!!(a && a.length)); }).catch(function () { if (!done) { done = true; clearTimeout(t); show(ls.get("qft-installed") === "1"); } }); }
+    else show(ls.get("qft-installed") === "1");
+  }
   window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault(); window.__qftInstall = e; window.dispatchEvent(new Event("qft-installable"));
-    setTimeout(function () { installBar(function () { var p = window.__qftInstall; if (!p) return; p.prompt(); p.userChoice.then(function () { var b = d.getElementById("qftInst"); if (b) b.remove(); window.__qftInstall = null; }); }); }, 8000);
+    e.preventDefault(); window.__qftInstall = e; ls.set("qft-installed", ""); window.dispatchEvent(new Event("qft-installable"));
+    var b = d.getElementById("qftInst"); if (b && b.querySelector(".go").textContent === "OK") { b.remove(); installBar(); } /* steps were showing: the real Install works now */
   });
-  window.addEventListener("appinstalled", function () { ls.set("qft-installed", "1"); });
+  window.addEventListener("appinstalled", function () { ls.set("qft-installed", "1"); var b = d.getElementById("qftInst"); if (b) b.remove(); });
 
   function ready() {
     if (/^chart\.html$/.test(path)) chartFullScreen();
     if (inApp || isAppScreen) tabBar();
     if (inApp) topBar();
-    if (!inApp && ios && !isAppScreen && !ls.get("qft-installed")) setTimeout(function () { installBar(function () { location.href = "/forex-app.html#install"; }); }, 8000);
+    maybeInstall();
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();
 })();
