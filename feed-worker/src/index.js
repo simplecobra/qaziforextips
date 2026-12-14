@@ -273,10 +273,10 @@ export class Feed {
   wsAccept(req) {
     if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
     if (!this.tok) return new Response("not connected", { status: 503 });
-    const pair = new WebSocketPair(), ws = pair[1], c = { ws, subs: new Set() }; ws.accept(); this.clients.add(c);
+    const pair = new WebSocketPair(), ws = pair[1], c = { ws, subs: new Set() }; ws.accept(); this.clients.add(c); console.log("ws accept", this.clients.size);
     ws.addEventListener("message", (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (Array.isArray(m.sub)) { c.subs = new Set(m.sub.slice(0, 30).map(String)); c.subs.forEach((k) => { if (this.last[k]) { try { ws.send(JSON.stringify({ s: k, ...this.last[k] })); } catch (x) {} } }); this.up().then(() => this.resub()).catch(() => {}); } });
-    const bye = () => { this.clients.delete(c); }; ws.addEventListener("close", bye); ws.addEventListener("error", bye);
+    const bye = (e) => { this.clients.delete(c); console.log("ws bye", e && e.type, e && e.code, e && e.reason); }; ws.addEventListener("close", bye); ws.addEventListener("error", bye);
     this.up().then(() => this.resub()).catch(() => {}); this.touch();
     return new Response(null, { status: 101, webSocket: pair[0] });
   }

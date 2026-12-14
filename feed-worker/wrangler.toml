@@ -13,3 +13,6 @@ new_sqlite_classes = ["Feed"]
 
 # Secrets (set from GitHub Actions, never written here):
 #   CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY
+
+[observability]
+enabled = true
