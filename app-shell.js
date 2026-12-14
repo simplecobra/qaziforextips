@@ -91,7 +91,7 @@
     st.textContent =
       /* no blue tap flash, no pull-to-refresh / rubber band, no double-tap zoom delay, no long-press link/image menu */
       "html.qft-app{-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}" +
-      "html.qft-app body{overscroll-behavior:none}html.qft-app *{touch-action:manipulation}" +
+      "html.qft-app body{overscroll-behavior:none}:where(html.qft-app) :where(a,button,input,select,label,summary,[role=button]){touch-action:manipulation}" + /* zero weight: chart parts keep their own touch rules */
       "html.qft-app a,html.qft-app img,html.qft-app button{-webkit-touch-callout:none}html.qft-app img{-webkit-user-drag:none}" +
       /* app controls are not selectable text (lesson text still is, for copying) */
       "html.qft-app :is(button,nav,#qftTab,#qftBar,.btn,[role=button],label,summary,.qlc-top,.qlc-tools,.qlc-favb){-webkit-user-select:none;user-select:none}" +
