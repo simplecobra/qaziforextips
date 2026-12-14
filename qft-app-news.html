@@ -20,8 +20,9 @@
 .flt::-webkit-scrollbar{display:none}
 .flt button{flex:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;background:var(--card);border:1px solid var(--ln);color:var(--mu)}
 .flt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.nb{border-radius:18px;padding:14px 16px;color:#fff;background:linear-gradient(150deg,#8a1a2e,#4e0c18);display:flex;align-items:center;gap:14px;margin-bottom:6px;box-shadow:0 10px 26px rgba(78,12,24,.3)}
-html[data-theme=dark] .nb{background:linear-gradient(150deg,#5a1020,#1d0a10)}
+.nb{border-radius:18px;padding:14px 16px;color:var(--ink);background:radial-gradient(110% 90% at 100% 0%,rgba(241,207,119,.45),transparent 60%),linear-gradient(180deg,#fffdf8,#fff6e2);border:1px solid #f0dfb4;box-shadow:0 10px 26px rgba(150,110,20,.12);display:flex;align-items:center;gap:14px;margin-bottom:6px}
+html[data-theme=dark] .nb{color:#fff;border-color:transparent;background:linear-gradient(150deg,#5a1020,#1d0a10)}
+.nb .cd{color:var(--m)}html[data-theme=dark] .nb .cd{color:#f3d27a}
 .nb .cd{font:700 28px "Saira C",sans-serif;letter-spacing:.5px}
 .nb small{opacity:.8;font-size:12px}
 .day{font:700 13px "Saira C",sans-serif;letter-spacing:.8px;text-transform:uppercase;color:var(--mu);margin:16px 4px 6px;display:flex;justify-content:space-between}
@@ -114,6 +115,6 @@ note:"اوقات پاکستان ٹائم میں ہیں۔ بڑی نیوز گول�
   A.onLang.push(render);
 })();
 </script>
-<script src="/app-shell.js?v=2" defer></script>
+<script src="/app-shell.js?v=3" defer></script>
 </body>
 </html>

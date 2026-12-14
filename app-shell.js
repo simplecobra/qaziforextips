@@ -54,7 +54,15 @@
     "html[data-theme=dark] #qftBar button,html[data-theme=dark] #qftBar a{background:#151922;border-color:#252b37}" +
     "#qftBar svg{width:19px;height:19px}#qftBar .sun{display:none}html[data-theme=dark] #qftBar .sun{display:block}html[data-theme=dark] #qftBar .moon{display:none}" +
     "#qftBar img{width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 2px #f1cf77}" +
-    "@media (max-width:760px){body.qft-in-app .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-in-app .qlc-top::-webkit-scrollbar{display:none}body.qft-in-app .qlc-pick{flex:none!important}body.qft-in-app .qlc-symb{width:auto!important}body.qft-in-app #qlc .qlc-chart{min-height:calc(100dvh - 290px)!important}}" +
+    /* live chart inside the app: full screen like the TradingView app (only the bottom tabs stay) */
+    "body.qft-chart{padding-bottom:0!important;overflow:hidden!important}" +
+    "body.qft-chart #qlc{position:fixed!important;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(64px + env(safe-area-inset-bottom));height:auto!important;z-index:5}" +
+    "body.qft-chart #qlc .qlc-body{flex:1!important;min-height:0!important;height:auto!important}" +
+    "body.qft-chart #qlc .qlc-chart,body.qft-chart #qlc .qlc-tv{flex:1!important;min-height:0!important;height:auto!important}" +
+    "body.qft-chart .qlc-sync,body.qft-chart .qlc-tip{display:none!important}" +
+    "body.qft-chart .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-chart .qlc-top::-webkit-scrollbar{display:none}" +
+    "@media (max-width:760px){body.qft-chart .qlc-pick{flex:none!important}body.qft-chart .qlc-symb{width:auto!important}body.qft-chart .qlc-bbar{display:none!important}body.qft-chart .qlc-tools{flex-direction:row;overflow-x:auto}}" +
+    "#qftTh{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftTh svg{width:18px;height:18px}#qftTh .sun{display:none}html[data-theme=dark] #qftTh .sun{display:block}html[data-theme=dark] #qftTh .moon{display:none}" +
     "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:13px/1.35 system-ui,sans-serif}" +
     "#qftInst img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14px}" +
     "#qftInst button{border:0;border-radius:9px;font:800 13px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px}#qftInst .x{background:transparent;color:#fff;opacity:.75;font-size:18px;padding:4px 6px}";
@@ -81,8 +89,19 @@
     d.body.appendChild(nav); d.body.classList.add("qft-in-app");
   }
 
+  var MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  function flipTheme() { var n = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n); ls.set("qft-theme", n); }
+  function chartMode() {
+    d.body.classList.add("qft-chart");
+    var tries = 0, t = setInterval(function () {
+      var top = d.querySelector("#qlc .qlc-top"); tries++;
+      if (top && !d.getElementById("qftTh")) { var b = d.createElement("button"); b.id = "qftTh"; b.type = "button"; b.setAttribute("aria-label", "Light or dark theme"); b.innerHTML = MOON; b.onclick = flipTheme; top.appendChild(b); }
+      if (top || tries > 60) { clearInterval(t); window.dispatchEvent(new Event("resize")); }
+    }, 250);
+  }
   function topBar() {
     if (isAppScreen || d.getElementById("qftBar")) return;
+    if (/^chart\.html$/.test(path)) { chartMode(); return; }
     var h1 = d.querySelector("main h1, h1"), title = (h1 && h1.textContent || d.title.split(/[|–]/)[0]).replace(/\s+/g, " ").trim();
     if (/chart/.test(path)) title = "Live Chart";
     var bar = d.createElement("div"); bar.id = "qftBar";

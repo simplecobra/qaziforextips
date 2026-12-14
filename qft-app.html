@@ -22,18 +22,20 @@
 .hello b.ur{font:600 24px "Nastaliq",serif}
 .hello .row{margin-top:6px;gap:8px;flex-wrap:wrap}
 /* gold hero */
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 14px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,rgba(241,207,119,.35),transparent 55%),linear-gradient(155deg,#8a1a2e,#4e0c18 70%);box-shadow:0 14px 34px rgba(78,12,24,.35)}
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 18px 14px;color:var(--ink);background:radial-gradient(110% 90% at 100% 0%,rgba(241,207,119,.45),transparent 60%),linear-gradient(180deg,#fffdf8,#fff6e2);border:1px solid #f0dfb4;box-shadow:0 12px 30px rgba(150,110,20,.14)}
 html[data-theme=dark] .hero{background:radial-gradient(120% 90% at 100% 0%,rgba(231,185,79,.22),transparent 55%),linear-gradient(155deg,#5a1020,#1d0a10 75%)}
-.hero .k{font-size:12.5px;font-weight:600;opacity:.85;display:flex;align-items:center;gap:8px}
-.hero .k .sym{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 7px;font-weight:700;letter-spacing:.3px}
+.hero .k{font-size:12.5px;font-weight:600;color:var(--mu);display:flex;align-items:center;gap:8px}
+.hero .k .sym{background:var(--m);color:#fff;border-radius:6px;padding:2px 7px;font-weight:700;letter-spacing:.3px}
 .hero .p{font:700 44px/1.05 "Saira C",sans-serif;margin:8px 0 2px;letter-spacing:.5px}
-.hero .c{font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:3px 8px;background:rgba(255,255,255,.12)}
-.hero .c.up{color:#7ff0bd}.hero .c.dn{color:#ffb3bd}
+.hero .c{font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:3px 8px}
+.hero .c.up{color:var(--up);background:var(--up-soft)}.hero .c.dn{color:var(--dn);background:var(--dn-soft)}
+html[data-theme=dark] .hero .c.up{color:#7ff0bd}html[data-theme=dark] .hero .c.dn{color:#ffb3bd}html[data-theme=dark] .hero{color:#fff;border-color:transparent}html[data-theme=dark] .hero .k{color:rgba(255,255,255,.8)}
 .hero svg.sp{display:block;width:100%;height:70px;margin:10px 0 6px}
 .hero .acts{display:flex;gap:8px;margin-top:6px}
-.hero .acts a{flex:1;text-align:center;border-radius:12px;padding:10px 6px;font-weight:700;font-size:13.5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
-.hero .acts a.pri{background:linear-gradient(180deg,#f6dc93,#d9a83c);color:#2a1a02;border:0}
-.hero .upd{font-size:11.5px;opacity:.7;margin-top:10px}
+.hero .acts a{flex:1;text-align:center;border-radius:12px;padding:10px 6px;font-weight:700;font-size:13.5px;background:#fff;border:1px solid var(--ln);color:var(--ink)}
+.hero .acts a.pri{background:var(--m);color:#fff;border:0}
+html[data-theme=dark] .hero .acts a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:#fff}html[data-theme=dark] .hero .acts a.pri{background:linear-gradient(180deg,#f6dc93,#d9a83c);color:#2a1a02}
+.hero .upd{font-size:11.5px;color:var(--mu);margin-top:10px}html[data-theme=dark] .hero .upd{color:rgba(255,255,255,.65)}
 /* rates list */
 .rl a{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--ln)}
 .rl a:first-child{border-top:0;padding-top:2px}
@@ -123,7 +125,7 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 
   <div class="sec"><h2 data-t="explore">Explore</h2></div>
   <section class="qg">
-    <a href="/chart.html?ind=smc_tm"><span class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c3 2 7 2 10 0v-4.5"/></svg></span><span data-t="q_tm">Teacher Mode</span></a>
+    <a href="/lot-size-calculator.html"><span class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/><circle cx="18" cy="16" r="3"/></svg></span><span data-t="q_lot">Lot Size</span></a>
     <a href="/forex-calculators.html"><span class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/></svg></span><span data-t="q_calc">Calculators</span></a>
     <a href="/free-mt5-tools.html"><span class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></svg></span><span data-t="q_tools">MT5 Tools</span></a>
     <a href="/forex-replay-software.html"><span class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><path d="M10.5 9.5l4 2.5-4 2.5z"/></svg></span><span data-t="q_replay">Replay</span></a>
@@ -151,7 +153,7 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 <script>
 window.QFT_UR={tag:"فاریکس اور گولڈ اردو میں، 2013 سے",hi:"السلامُ علیکم",inst_t:"ایپ انسٹال کریں",inst_s:"ہوم سکرین سے فل سکرین کھلے گی، الرٹس کے ساتھ۔",inst_b:"انسٹال",
 gold:"گولڈ سپاٹ، فی اونس",open_chart:"لائیو چارٹ کھولیں",gold_pk:"پاکستان میں گولڈ ریٹ",rates:"ریٹس",all:"سب ریٹس ›",tola:"گولڈ 24 کیرٹ فی تولہ",pk_mkt:"پاکستان مارکیٹ",interbank:"ڈالر ریٹ",silver:"سلور فی تولہ",
-sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی بڑی نیوز",cal:"کیلنڈر ›",explore:"مزید دیکھیں",q_tm:"ٹیچر موڈ",q_calc:"کیلکولیٹرز",q_tools:"ایم ٹی فائیو ٹولز",q_replay:"ریپلے",q_qa:"سوال جواب",q_ta:"ٹریڈ اسسٹنٹ",q_hist:"گولڈ ہسٹری",
+sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی بڑی نیوز",cal:"کیلنڈر ›",explore:"مزید دیکھیں",q_lot:"لاٹ سائز",q_calc:"کیلکولیٹرز",q_tools:"ایم ٹی فائیو ٹولز",q_replay:"ریپلے",q_qa:"سوال جواب",q_ta:"ٹریڈ اسسٹنٹ",q_hist:"گولڈ ہسٹری",
 new:"چارٹ پر نیا",f_t:"ٹریڈنگ ویو کے پیڈ ٹولز یہاں فری",f_p:"والیوم پروفائل، مارکیٹ پروفائل (TPO) اور ایس ایم سی ٹیچر موڈ، ہمارے لائیو گولڈ اور فاریکس چارٹ پر۔",f_b:"آزمائیں",
 note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
 </script>
@@ -170,8 +172,8 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
     if(arr.length<5)return;var mn=Math.min.apply(0,arr),mx=Math.max.apply(0,arr),r=mx-mn||1,w=300,h=70;
     var pts=arr.map(function(v,i){return[(i/(arr.length-1))*w,h-6-((v-mn)/r)*(h-14)];});
     var d="M"+pts.map(function(p){return p[0].toFixed(1)+" "+p[1].toFixed(1);}).join(" L");
-    var up=arr[arr.length-1]>=arr[0],col=up?"#7ff0bd":"#ffb3bd";
-    $("spark").innerHTML='<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L300 70 L0 70Z" fill="url(#sg)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="3.5" fill="#fff"/>';
+    var up=arr[arr.length-1]>=arr[0],dk=document.documentElement.getAttribute("data-theme")==="dark",col=up?(dk?"#7ff0bd":"#13945d"):(dk?"#ffb3bd":"#d0333f");
+    $("spark").innerHTML='<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".35"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L300 70 L0 70Z" fill="url(#sg)"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="3.5" fill="'+col+'"/>';
   }
   fetch("/data/rates.json?"+Date.now()).then(function(r){return r.json();}).then(function(d){
     if(d.gold){prev=d.gold.usd_prev;$("xau").textContent="$"+f2(d.gold.usd_oz);chg($("xauc"),d.gold.chg_pct,Math.abs(d.gold.chg_pct).toFixed(2)+"% today",1);
@@ -228,6 +230,6 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   A.onLang.push(function(){sessions();nextNews();today();});
 })();
 </script>
-<script src="/app-shell.js?v=2" defer></script>
+<script src="/app-shell.js?v=3" defer></script>
 </body>
 </html>
