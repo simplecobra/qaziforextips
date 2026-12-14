@@ -177,7 +177,7 @@
   var SET = Object.assign({}, DEF);
   try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; } catch (e) {}
   function saveSet() { store("qlc-set", JSON.stringify(SET)); }
-  var magnet = +(store("qlc-mag") || 0) || 0, magLast = magnet || 1, stay = false, cmode = store("qlc-cm") || "cross", GSEL = {}, lockAll = false, hideAll = false, undoS = [], redoS = [];
+  var magnet = +(store("qlc-mag") || 0) || 0, magLast = magnet || 1, stay = store("qlc-stay") !== null ? store("qlc-stay") === "1" : !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), /* stay in drawing mode: on by default with a mouse (right-click on the chart ends it), off on touch screens */ cmode = store("qlc-cm") || "cross", GSEL = {}, lockAll = false, hideAll = false, undoS = [], redoS = [];
 
   /* ---------- DOM ---------- */
   var ICON = {
@@ -1261,6 +1261,9 @@
   function t2x(tm) { var lg = t2l(tm); if (lg === null) return null; var ts = chart.timeScale(), f = Math.floor(lg), fr = lg - f; /* the library mis-maps fractional bar positions (gives 0), so interpolate between whole bars */
     var a = ts.logicalToCoordinate(f); if (a === null) return null; if (fr < 1e-9) return a; var b = ts.logicalToCoordinate(f + 1); return b === null ? a : a + (b - a) * fr; }
   function x2t(x) { var lg = chart.timeScale().coordinateToLogical(x); if (lg === null || !raw.length) return null; return l2t(Math.round(lg * 1000) / 1000); }
+  function x2tf(x) { var ts = chart.timeScale(), lg = ts.coordinateToLogical(x); if (lg === null || !raw.length) return null; /* exact position between candles (the library rounds to whole bars): brush / highlighter stay smooth */
+    var L = Math.round(lg), a = ts.logicalToCoordinate(L), b = ts.logicalToCoordinate(L + 1); if (a !== null && b !== null && b !== a) lg = L + (x - a) / (b - a);
+    return l2t(Math.round(lg * 10000) / 10000); }
   function p2y(p) { return cs.priceToCoordinate(p); }
   function y2p(y) { return cs.coordinateToPrice(y); }
   function paneH() { var s = chart.paneSize(0); return s ? s.height : box.clientHeight; }
@@ -1494,7 +1497,7 @@
         else { temp = applyDef({ type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }); lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
         dirty = true; return;
       }
-      if (tool === "brush" || tool === "highlighter") { temp = applyDef({ type: tool, pts: [{ t: tm, p: y2p(q.y) }] }); if (temp.w === undefined) temp.w = 2; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
+      if (tool === "brush" || tool === "highlighter") { temp = applyDef({ type: tool, pts: [{ t: x2tf(q.x), p: y2p(q.y) }] }); if (temp.w === undefined) temp.w = 2; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} dirty = true; return; }
       if (tool === "text") { textIn(q, tm, p, -1); return; }
       if (temp) { temp.t2 = tm; temp.p2 = p; finT(); return; }
       var s = newShape(tool, tm, p);
@@ -1515,7 +1518,7 @@
     if (magnet && ((temp && temp.type !== "brush" && temp.type !== "highlighter" && temp.type !== "zoom") || (drag && drag.part !== "body"))) p = snapP(q.x, q.y, p);
     if (magOn) lastQ = q;
     if (temp) {
-      if (temp.type === "brush" || temp.type === "highlighter") { var lp = temp.pts[temp.pts.length - 1], lx = t2x(lp.t), ly = p2y(lp.p); if (lx === null || ly === null || Math.hypot(q.x - lx, q.y - ly) > 3) temp.pts.push({ t: tm, p: y2p(q.y) }); }
+      if (temp.type === "brush" || temp.type === "highlighter") { var lp = temp.pts[temp.pts.length - 1], lx = t2x(lp.t), ly = p2y(lp.p); if (lx === null || ly === null || Math.hypot(q.x - lx, q.y - ly) > 2) temp.pts.push({ t: x2tf(q.x), p: y2p(q.y) }); }
       else if (temp.pts) temp.pts[temp.pts.length - 1] = { t: tm, p: p };
       else { temp.t2 = tm; temp.p2 = p; }
       dirty = true; return;
@@ -1657,7 +1660,7 @@
       else if (a === "clear") { if (drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); dirty = true; } }
       else if (a === "undo") undo(); else if (a === "redo") redo(); else if (a === "set") setOpen("symbol");
       else if (a === "magnet") { magnet = magnet ? 0 : magLast; store("qlc-mag", magnet); toggles(); }
-      else if (a === "stay") { stay = !stay; toggles(); }
+      else if (a === "stay") { stay = !stay; store("qlc-stay", stay ? "1" : "0"); toggles(); }
       else if (a === "favtog") { if (!FAV.length) { toastMsg("Open any tool menu (the small › arrows) and tap ☆ next to a tool to add it to your favourites."); FAVSHOW = true; } else FAVSHOW = !FAVSHOW; store("qlc-favshow", FAVSHOW ? "1" : "0"); favRender(); }
       else if (a === "rmd") { flyOpen("rm", b.parentNode); }
       else if (a === "lockall") { lockAll = !lockAll; toggles(); } else if (a === "hideall") { hideAll = !hideAll; if (hideAll) sel = -1; toggles(); dirty = true; }
@@ -1998,6 +2001,8 @@
   }
   box.addEventListener("contextmenu", function (e) {
     if (sym.tv) return; e.preventDefault(); flyClose();
+    if (tool !== "cursor") { /* right-click ends the drawing tool (stay-in-drawing mode), like TradingView */
+      if (temp && temp.pts && temp.pts.length > 2 && NPTS[temp.type]) { temp.pts.pop(); finT(); } temp = null; setTool("cursor"); lockChart(false); dirty = true; return; }
     var q = pos(e), it = [], pw = paneW(), ph = paneH(); cmHit = null; cmPrice = y2p(q.y); cmT = x2t(q.x);
     if (q.x > pw || q.x < 0) { /* price scale */
       var M = SET.mode;
@@ -4145,6 +4150,8 @@
       t0 = now; x0 = q.x; y0 = q.y; }, true); })();
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
   var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
+  function smooth(S) { if (S.length < 3) return poly(S); cx.beginPath(); cx.moveTo(S[0].x, S[0].y); /* rounded free-hand line through the midpoints */
+    for (var i = 1; i < S.length - 1; i++) cx.quadraticCurveTo(S[i].x, S[i].y, (S[i].x + S[i + 1].x) / 2, (S[i].y + S[i + 1].y) / 2); cx.lineTo(S[S.length - 1].x, S[S.length - 1].y); }
   function poly(S, close) { cx.beginPath(); S.forEach(function (v, i) { if (i) cx.lineTo(v.x, v.y); else cx.moveTo(v.x, v.y); }); if (close) cx.closePath(); }
   function tag(text, x, y, up, col) { cx.font = "700 12px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.fillStyle = col; cx.fillText(text, x, up ? y - 8 : y + 17); cx.textAlign = "left"; }
   function ratio(a, b, c) { var r = Math.abs(b - a) ? Math.abs(c - b) / Math.abs(b - a) : 0; return r.toFixed(3); }
@@ -4154,7 +4161,7 @@
     cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.fillStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.pts) {
       var S = d.pts.map(function (v) { return SP(v.t, v.p); }); if (S.some(function (v) { return !v; })) return;
-      if (T === "brush") { cx.lineJoin = "round"; cx.lineCap = "round"; poly(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; if (on) { handle(S[0].x, S[0].y); handle(S[S.length - 1].x, S[S.length - 1].y); } return; }
+      if (T === "brush") { cx.lineJoin = "round"; cx.lineCap = "round"; smooth(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; if (on) { handle(S[0].x, S[0].y); handle(S[S.length - 1].x, S[S.length - 1].y); } return; }
       if (T === "channel") {
         cx.beginPath(); cx.moveTo(S[0].x, S[0].y); cx.lineTo(S[1].x, S[1].y); cx.stroke();
         if (S.length > 2) { var A = d.pts[0], B = d.pts[1], C = d.pts[2], k = B.t !== A.t ? (C.t - A.t) / (B.t - A.t) : 0, dp = C.p - (A.p + (B.p - A.p) * k), A2 = SP(A.t, A.p + dp), B2 = SP(B.t, B.p + dp), Am = SP(A.t, A.p + dp / 2), Bm = SP(B.t, B.p + dp / 2);
@@ -4369,7 +4376,7 @@
       var R3 = T === "fixedvp" ? barsIn(d.pts[0].t, d.pts[1].t) : (function () { var z = t2l(d.t1); return z === null ? null : [Math.max(0, Math.round(z)), raw.length - 1]; })(); if (!R3) return;
       var xL = lgx(R3[0]), xR = lgx(R3[1]); if (xL === null || xR === null) return; vprof(R3[0], R3[1], xL, xR, col, d); if (!S) a = { x: xL, y: a.y };
     }
-    else if (T === "highlighter") { cx.lineJoin = "round"; cx.lineCap = "round"; cx.lineWidth = 14; cx.strokeStyle = hexA(d.color || "#fbc02d", 0.35); poly(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; return; }
+    else if (T === "highlighter") { cx.lineJoin = "round"; cx.lineCap = "round"; cx.lineWidth = 14; cx.strokeStyle = hexA(d.color || "#fbc02d", 0.35); smooth(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; return; }
     else if (T === "arrowmarker") {
       var an = Math.atan2(b.y - a.y, b.x - a.x), L2 = Math.hypot(b.x - a.x, b.y - a.y), hw = 5, hh = Math.min(22, L2 * 0.4), hwid = 12, cs2 = Math.cos(an), sn = Math.sin(an), pt = function (u2, v3) { return { x: a.x + u2 * cs2 - v3 * sn, y: a.y + u2 * sn + v3 * cs2 }; };
       cx.fillStyle = fillA(col, 0.9); poly([pt(0, -hw), pt(L2 - hh, -hw), pt(L2 - hh, -hwid), pt(L2, 0), pt(L2 - hh, hwid), pt(L2 - hh, hw), pt(0, hw)], true); cx.fill();
