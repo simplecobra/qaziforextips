@@ -26,9 +26,9 @@ const WANT = { XAUUSDSPOT: ["XAUUSD", "GOLD"], XAGUSD: ["XAGUSD", "SILVER"], XPT
   US30: ["US30", "DJ30", "WS30", "US30CASH", "DOW30"], NAS100: ["NAS100", "US100", "USTEC", "NDX100", "NAS100CASH"], SPX500: ["SPX500", "US500", "SP500", "US500CASH"],
   GER40: ["GER40", "DE40", "DAX40", "GER30", "DE30"], UK100: ["UK100", "FTSE100"], JPN225: ["JPN225", "JP225", "NIKKEI225", "J225"],
   USOIL: ["XTIUSD", "USOIL", "WTI", "SPOTCRUDE", "CRUDEOIL"], UKOIL: ["XBRUSD", "UKOIL", "BRENT", "SPOTBRENT"], DXY: ["USDX", "DXY", "USDINDEX", "DOLLARINDEX"] };
-"USDNOK USDMXN USDSGD USDSEK NZDCAD EURSEK GBPSGD EURNOK EURHUF USDPLN USDDKK GBPNOK NZDCHF EURZAR USDZAR EURMXN EURPLN NZDSGD USDHUF EURCZK USDCZK EURDKK USDCNH GBPSEK GBPPLN AUDSGD CHFSGD EURSGD GBPDKK USDTHB USDBRL".split(" ").forEach((k) => FX.push(k));
+"USDNOK USDMXN USDSGD USDSEK NZDCAD EURSEK GBPSGD EURNOK EURHUF USDPLN USDDKK GBPNOK NZDCHF EURZAR USDZAR EURMXN EURPLN NZDSGD USDHUF EURCZK USDCZK EURDKK USDCNH GBPSEK GBPPLN AUDSGD CHFSGD EURSGD GBPDKK USDTHB".split(" ").forEach((k) => FX.push(k));
 FX.forEach((k) => { WANT[k] = [k]; });
-"XAUEUR XAUGBP XAUAUD XAUSGD XAUCNH XAGEUR XAGAUD XAGSGD XPDUSD XCUUSD XALUSD XNIUSD XZNUSD XPBUSD AUS200 HK50 CHINA50 EURO50 FRA40 SPA35 VIX COFFEE COCOA SUGAR COTTON WHEAT CORN GILT".split(" ").forEach((k) => { WANT[k] = [k]; });
+"XAUEUR XAUGBP XAUAUD XAUSGD XAUCNH XAGEUR XAGAUD XAGSGD XPDUSD XCUUSD XALUSD XNIUSD XZNUSD XPBUSD AUS200 HK50 CHINA50 EURO50 FRA40 SPA35 VIX COFFEE COCOA SUGAR COTTON WHEAT CORN".split(" ").forEach((k) => { WANT[k] = [k]; });
 WANT.NATGAS = ["XNGUSD", "NATGAS", "NGAS"]; WANT.US10YR = ["US10YR", "UST10Y", "US10Y"];
 
 /* ---------- minimal protobuf (only what the Open API needs) ---------- */
@@ -73,7 +73,7 @@ export default {
 export class FeedV2 {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
-    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
+    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.bq = Promise.resolve(); this.slotP = Promise.resolve(); this.uBusy = 0; this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
 
@@ -221,6 +221,8 @@ export class FeedV2 {
     if (this.retired) return; const cur = await this.vget("build"); if (this.build && cur && cur !== this.build) { this.retire(); return; }
     await this.loadTok(); if (!this.tok) return;
     this.state.storage.setAlarm(Date.now() + 20000); /* every 20 s, so Cloudflare keeps this object (and its cTrader link + loaded charts) in memory */
+    if (this.ready && this.tok.exp - Date.now() < 5 * 86400000 && Date.now() - (this.rfT || 0) > 3600000) { /* token near expiry on a long-lived link: renew it and sign in again with the new one */
+      this.rfT = Date.now(); const old = this.tok.access; await this.refresh(); if (this.tok.access !== old) this.down("re-auth"); }
     try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; }
     this.warm().catch(() => {});
   }
@@ -243,15 +245,17 @@ export class FeedV2 {
     if (!to) { const sr = await this.getSeries(k, p, n); return { s: sym.id, p, d: sym.d, bars: sr.bars.slice(-n) }; }
     const key = k + "|" + p + "|" + n + "|" + (to || ""), hit = this.cache.get(key), ttl = to ? 3600000 : p >= 12 ? 60000 : 8000;
     if (hit && Date.now() - hit.t < ttl) return hit.v;
-    const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {});
+    this.uBusy++; const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {}); const dn = () => { this.uBusy--; }; job.then(dn, dn);
     const v = await job; this.cache.set(key, { t: Date.now(), v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); return v;
   }
   /* cTrader sends only CLOSED bars, and "count" is not reliable for paging, so: ask for time windows (no count), walk backwards,
      then build the still-open bar from smaller bars (M1, or H1 for week/month) so the chart opens with the right open/high/low. */
-  async bars(sym, p, from, to) {
+  async bars(sym, p, from, to, bg) { /* bg = background job (warming / checks): it waits while a visitor's chart is loading */
     const d = sym.d; let tries = 0;
     for (;;) {
-      const wait = 210 - (Date.now() - this.lastH); if (wait > 0) await new Promise((r) => setTimeout(r, wait)); this.lastH = Date.now();
+      if (bg) while (this.uBusy > 0) await new Promise((r) => setTimeout(r, 150));
+      const sl = this.slotP.then(() => { const w = 210 - (Date.now() - this.lastH); return w > 0 ? new Promise((r) => setTimeout(r, w)) : 0; }).then(() => { this.lastH = Date.now(); });
+      this.slotP = sl; await sl; /* one shared 210 ms gap for everyone: stays under cTrader's 5 requests a second */
       try { const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, Math.floor(from))], [4, Math.floor(to)], [5, p], [6, sym.id]]), 20000);
         const out = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
           return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).sort((a, b) => a[0] - b[0]);
@@ -263,9 +267,10 @@ export class FeedV2 {
   /* ---------- live series in memory: loaded once, then kept current by live ticks + a light check every 2 minutes ---------- */
   async getSeries(k, p, n, bg) {
     const key = k + "|" + p, sym = this.map[k]; let sr = this.series.get(key); const now = Date.now();
-    if (sr && sr.n >= n) { if (!bg) sr.used = now; if (now - sr.t > (now - sr.used < 600000 ? 120000 : 600000) && !sr.busy) { const j = this.hq.then(() => this.recon(sr, sym)); this.hq = j.catch(() => {}); if (bg || !sr.t) await j.catch(() => {}); } return sr; }
+    if (sr && sr.n >= n) { if (!bg) sr.used = now; if (now - sr.t > (now - sr.used < 600000 ? 120000 : 600000) && !sr.busy) { const j = this.bq.then(() => this.recon(sr, sym)); this.bq = j.catch(() => {}); if (bg || !sr.t) await j.catch(() => {}); } return sr; }
     if (sr && sr.loading) { await sr.loading; return this.series.get(key); }
-    const nn = Math.max(n, 1500), ld = this.hq.then(() => this.pull(sym, p, nn)); this.hq = ld.catch(() => {});
+    const nn = Math.max(n, 1500), qn = bg ? "bq" : "hq"; if (!bg) this.uBusy++;
+    const ld = this[qn].then(() => this.pull(sym, p, nn, 0, bg)); this[qn] = ld.catch(() => {}); if (!bg) { const dn = () => { this.uBusy--; }; ld.then(dn, dn); }
     const ph = { k, p, sec: PSEC[p], n: 0, bars: sr ? sr.bars : [], t: 0, used: now, loading: ld }; if (!sr) this.series.set(key, ph); else sr.loading = ld;
     try { const v = await ld; const ns = { k, p, sec: PSEC[p], n: nn, bars: v.bars, t: Date.now(), used: bg ? 0 : now }; this.series.set(key, ns); this.resub(); return ns; }
     catch (e) { if (!sr) this.series.delete(key); else sr.loading = null; throw e; }
@@ -273,8 +278,8 @@ export class FeedV2 {
   async recon(sr, sym) { /* re-read the last closed bars and rebuild the open bar, fixing anything the ticks missed */
     if (!sr.bars.length) return; sr.busy = true;
     try { const closed = sr.bars.length > 2 ? sr.bars[sr.bars.length - 3] : sr.bars[0], now = Date.now();
-      const r = await this.bars(sym, sr.p, closed[0] * 1000, now + 60000), fresh = r.bars.filter((b) => b[0] >= closed[0]);
-      if (fresh.length) { const keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now); sr.bars = keep.concat(fresh, ob ? [ob] : []); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
+      const r = await this.bars(sym, sr.p, closed[0] * 1000, now + 60000, true), fresh = r.bars.filter((b) => b[0] >= closed[0]);
+      if (fresh.length) { const keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now, true); sr.bars = keep.concat(fresh, ob ? [ob] : []); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
       sr.t = Date.now(); } finally { sr.busy = false; }
   }
   tickSeries(k, b, tms) {
@@ -284,19 +289,19 @@ export class FeedV2 {
       if (sr.p === 14 || t < last[0] + sr.sec) { if (sr.p === 14 && t - last[0] > 32 * 86400) continue; last[2] = Math.max(last[2], b); last[3] = Math.min(last[3], b); last[4] = b; last[5] += 1; }
       else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 1]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n); } }
   }
-  async openBar(sym, p, last, now) {
+  async openBar(sym, p, last, now, bg) {
     if (p <= 1) return null; const sec = PSEC[p];
     const start = p === 14 ? (() => { const x = new Date(last[0] * 1000); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes()); })() : (last[0] + sec) * 1000;
     if (start >= now) return null;
-    try { const r = await this.bars(sym, p >= 13 ? 9 : 1, start, now + 60000); let sub = r.bars.filter((b) => b[0] * 1000 >= start); if (!sub.length) return null;
+    try { const r = await this.bars(sym, p >= 13 ? 9 : 1, start, now + 60000, bg); let sub = r.bars.filter((b) => b[0] * 1000 >= start); if (!sub.length) return null;
       let anc = Math.floor(start / 1000); if (p !== 14) { anc = last[0] + Math.floor((sub[0][0] - last[0]) / sec) * sec; sub = sub.filter((b) => b[0] >= anc); }
       return [anc, sub[0][1], Math.max(...sub.map((b) => b[2])), Math.min(...sub.map((b) => b[3])), sub[sub.length - 1][4], sub.reduce((a, b) => a + b[5], 0)]; } catch (e) { return null; }
   }
-  async pull(sym, p, n, to) {
+  async pull(sym, p, n, to, bg) {
     const sec = PSEC[p], now = Date.now(); let end = to || now + 60000, bars = [], pages = 0, empty = 0;
     let span = Math.min(Math.min(n, 1500) * sec * 1000 * 1.5 + 3 * 86400000, p <= 5 ? 5 * 86400000 : p <= 9 ? 150 * 86400000 : 7300 * 86400000);
     while (bars.length < n && pages < 14) {
-      let r; try { r = await this.bars(sym, p, end - span, end); } catch (e) { if (span <= sec * 4000) throw e; span = Math.floor(span / 2); pages++; continue; }
+      let r; try { r = await this.bars(sym, p, end - span, end, bg); } catch (e) { if (span <= sec * 4000) throw e; span = Math.floor(span / 2); pages++; continue; }
       pages++;
       if (r.more && span > sec * 20000) { span = Math.floor(span / 2); continue; } /* answer was cut: smaller window */
       const got = r.bars.filter((b) => b[0] * 1000 < end && (!bars.length || b[0] < bars[0][0]));
@@ -304,7 +309,7 @@ export class FeedV2 {
       empty = 0; bars = got.concat(bars); end = got[0][0] * 1000;
     }
     bars = bars.slice(-n);
-    if (!to && bars.length) { const ob = await this.openBar(sym, p, bars[bars.length - 1], now); if (ob) bars.push(ob); }
+    if (!to && bars.length) { const ob = await this.openBar(sym, p, bars[bars.length - 1], now, bg); if (ob) bars.push(ob); }
     return { s: sym.id, p, d: sym.d, bars };
   }
 
