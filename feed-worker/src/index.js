@@ -81,6 +81,9 @@ export class Feed {
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
       if (p === "/sym") { await this.up(); return json({ ok: true, broker: this.tok.broker, live: this.tok.live, map: this.map }, 200, origin); }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
+      if (p === "/dbg" && this.env.FEED_ADMIN_KEY && url.searchParams.get("key") === this.env.FEED_ADMIN_KEY) { await this.up(); const q = url.searchParams, sym = this.map[q.get("s")];
+        const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, +q.get("from")], [4, +q.get("to")], [5, +q.get("p")], [6, sym.id], [7, q.get("count") ? +q.get("count") : undefined]]), 20000);
+        const b = M(res, 5).map((x) => N(x, 9, 0) * 60); return json({ n: b.length, hasMore: N(res, 7, 0), first: b[0] && new Date(b[0] * 1000).toISOString(), last: b.length && new Date(b[b.length - 1] * 1000).toISOString(), order: b.length > 1 ? (b[1] > b[0] ? "asc" : "desc") : "" }, 200, origin); }
       if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
       return json({ err: "not_found" }, 404, origin);
     } catch (e) { return json({ err: String((e && e.message) || e) }, 502, origin); }
