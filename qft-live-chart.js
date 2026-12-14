@@ -8,7 +8,7 @@
   if (!LC || !root) return;
 
   var SYMS = [
-    { id: "XAUUSD", name: "Gold · XAU/USD", bin: "PAXGUSDT", gold: true, dp: 2 },
+    { id: "XAUUSD", name: "Gold 24/7 · XAU/USD (Binance, weekends too)", bin: "PAXGUSDT", gold: true, dp: 2 },
     { id: "BTCUSD", name: "Bitcoin · BTC/USD", bin: "BTCUSDT", dp: 2 },
     { id: "ETHUSD", name: "Ethereum · ETH/USD", bin: "ETHUSDT", dp: 2 },
     { id: "SOLUSD", name: "Solana · SOL/USD", bin: "SOLUSDT", dp: 2 },
@@ -41,7 +41,7 @@
     ["AUDCHF", "OANDA:AUDCHF", "Australian Dollar / Swiss Franc", "fx"], ["CADJPY", "OANDA:CADJPY", "Canadian Dollar / Japanese Yen", "fx"], ["CHFJPY", "OANDA:CHFJPY", "Swiss Franc / Japanese Yen", "fx"],
     ["NZDJPY", "OANDA:NZDJPY", "New Zealand Dollar / Japanese Yen", "fx"], ["CADCHF", "OANDA:CADCHF", "Canadian Dollar / Swiss Franc", "fx"], ["USDTRY", "OANDA:USDTRY", "US Dollar / Turkish Lira", "fx"],
     ["USDPKR", "FX_IDC:USDPKR", "US Dollar / Pakistani Rupee", "fx"], ["USDINR", "FX_IDC:USDINR", "US Dollar / Indian Rupee", "fx"],
-    ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold spot (broker feed)", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
+    ["XAUUSDSPOT", "OANDA:XAUUSD", "Gold (normal market hours, like your broker)", "metal"], ["XAGUSD", "OANDA:XAGUSD", "Silver / US Dollar", "metal"], ["XPTUSD", "OANDA:XPTUSD", "Platinum / US Dollar", "metal"],
     ["USOIL", "TVC:USOIL", "WTI Crude Oil", "energy"], ["UKOIL", "TVC:UKOIL", "Brent Crude Oil", "energy"],
     ["DXY", "CAPITALCOM:DXY", "US Dollar Index", "index"], ["US30", "OANDA:US30USD", "Dow Jones 30", "index"], ["NAS100", "OANDA:NAS100USD", "Nasdaq 100", "index"],
     ["SPX500", "OANDA:SPX500USD", "S&P 500", "index"], ["GER40", "OANDA:DE30EUR", "Germany 40 (DAX)", "index"], ["UK100", "OANDA:UK100GBP", "UK 100 (FTSE)", "index"], ["JPN225", "OANDA:JP225USD", "Japan 225 (Nikkei)", "index"]
@@ -104,6 +104,10 @@
   /* ---------- state ---------- */
   var qs = new URLSearchParams(location.search);
   var want = String(qs.get("symbol") || store("qlc-sym") || root.getAttribute("data-symbol") || "XAUUSD").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function symLbl(id) { return id === "XAUUSD" ? "XAUUSD 24/7" : String(id).replace(/SPOT$/, ""); }
+  /* plain "XAUUSD" is the normal broker-hours gold chart; the Binance feed is "XAUUSD 24/7". Visitors who never picked a gold chart themselves move to the normal one once, with their drawings */
+  if (want === "XAUUSD" && !qs.get("symbol") && store("qlc-gold2") !== "1") { want = "XAUUSDSPOT"; try { if (!store("qlc-draw-XAUUSDSPOT") && store("qlc-draw-XAUUSD")) store("qlc-draw-XAUUSDSPOT", store("qlc-draw-XAUUSD")); } catch (e) {} }
+  store("qlc-gold2", "1");
   function findSym(id) { return SYMS.concat(TVSYMS).filter(function (s) { return s.id === id; })[0]; }
   var sym = findSym(want) || SYMS[0];
   function findTf(id) { return TFS.filter(function (x) { return x[0] === id; })[0]; }
@@ -593,7 +597,10 @@
     if (SET.ctype !== "columns" || !cs || !raw.length) return; var vr = chart.timeScale().getVisibleLogicalRange(), i0 = Math.max(0, Math.floor(vr ? vr.from : raw.length - 150)), i1 = Math.min(raw.length - 1, Math.ceil(vr ? vr.to : raw.length - 1)), lo = Infinity, hi = -Infinity;
     for (var i = i0; i <= i1; i++) { lo = Math.min(lo, raw[i].close); hi = Math.max(hi, raw[i].close); } if (!isFinite(lo)) return; try { cs.applyOptions({ base: lo + off - (hi - lo) * 0.08 }); } catch (e) {} }
   setTimeout(function () { try { chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (SET.ctype === "columns") colBase(); }); } catch (e) {} }, 0);
-  function mainPt(i) {
+  function wkOff(t) { if (!sym.gold || sym.der || tf[1] >= 604800) return false; var d = new Date(nyT(t + Math.min(tf[1], 3600) - 1) * 1000), wd = d.getUTCDay(), h = d.getUTCHours(); return wd === 6 || (wd === 0 && h < 18) || (wd === 5 && h >= 17); }
+  var WKU = "#b39ddb", WKD = "#7e57c2";
+  function mainPt(i) { var p0 = mainPt0(i), b0 = raw[i]; if (p0 && p0.open !== undefined && wkOff(b0.time)) { var wu = b0.close >= b0.open, wc = wu ? WKU : WKD; p0.color = SET.ctype === "hollow" && wu ? "rgba(0,0,0,0)" : wc; p0.borderColor = wc; p0.wickColor = wc; } return p0; }
+  function mainPt0(i) {
     var b = raw[i], T = SET.ctype;
     if (T === "line" || T === "area" || T === "baseline" || T === "linem" || T === "step") return { time: b.time, value: b.close + off };
     if (T === "columns") return { time: b.time, value: b.close + off, color: hexA(i > 0 && b.close < raw[i - 1].close ? dnc() : upc(), 0.75) };
@@ -643,7 +650,7 @@
   }
   new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   function setWatermark() {
-    if (wm) wm.applyOptions({ lines: !SET.wmark ? [] : [{ text: sym.id + " · " + tf[2], color: dark() ? "rgba(231,185,79,.07)" : "rgba(122,20,38,.06)", fontSize: 54, fontStyle: "bold" }, { text: "qaziforextips.com", color: dark() ? "rgba(238,241,247,.06)" : "rgba(26,18,20,.05)", fontSize: 18 }] });
+    if (wm) wm.applyOptions({ lines: !SET.wmark ? [] : [{ text: symLbl(sym.id) + " · " + tf[2], color: dark() ? "rgba(231,185,79,.07)" : "rgba(122,20,38,.06)", fontSize: 54, fontStyle: "bold" }, { text: "qaziforextips.com", color: dark() ? "rgba(238,241,247,.06)" : "rgba(26,18,20,.05)", fontSize: 18 }] });
   }
 
   /* ---------- maths ---------- */
@@ -758,7 +765,7 @@
   var BOT = /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || ""), lastTitle = "";
   function tabTitle(px) {
     if (BOT) return;
-    var id = sym.id.replace("SPOT", ""), tt;
+    var id = symLbl(sym.id), tt;
     if (px == null) tt = id + " Live Chart · " + sym.name.split(" · ")[0] + " | Qazi Forex Tips";
     else tt = id + " " + fmt(px) + (ch24 !== null ? " " + (ch24 >= 0 ? "▲ +" : "▼ ") + ch24.toFixed(2) + "%" : "") + " | Qazi Forex Tips";
     if (tt !== lastTitle) { lastTitle = tt; document.title = tt; }
@@ -775,7 +782,7 @@
   function showLegend(p, rb) {
     var b = p || raw[raw.length - 1], vb = rb || raw[raw.length - 1]; if (!b) return;
     var o = b.open + (p ? 0 : off), h = b.high + (p ? 0 : off), l = b.low + (p ? 0 : off), c = b.close + (p ? 0 : off), d = c - o, cl = d >= 0 ? "up" : "dn";
-    var html = (SET.slTitle ? "<b>" + sym.id + " · " + tf[2] + "</b> " : "") +
+    var html = (SET.slTitle ? "<b>" + symLbl(sym.id) + " · " + tf[2] + "</b> " : "") +
       (SET.slOhlc ? "O <i>" + fmt(o) + "</i> H <i>" + fmt(h) + "</i> L <i>" + fmt(l) + "</i> C <i class=\"" + cl + "\">" + fmt(c) + "</i> " : "") +
       (SET.slChg ? "<i class=\"" + cl + "\">" + (d >= 0 ? "+" : "") + fmt(d) + " (" + (o ? (d / o * 100).toFixed(2) : "0.00") + "%)</i> " : "") +
       (SET.slVol && vb ? "Vol <i>" + fmtV(vb.vol || 0) + "</i>" : "");
@@ -832,7 +839,7 @@
     var w = document.createElement("div"); w.className = "tradingview-widget-container"; w.style.height = "100%"; w.style.width = "100%";
     var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.height = "calc(100% - 24px)"; inner.style.width = "100%";
     var cr = document.createElement("div"); cr.className = "tradingview-widget-copyright";
-    cr.innerHTML = '<a href="https://www.tradingview.com/symbols/' + sym.tv.replace(":", "-") + '/" rel="noopener nofollow" target="_blank"><span>' + sym.id.replace("SPOT", "") + ' chart</span></a><span> by TradingView</span>';
+    cr.innerHTML = '<a href="https://www.tradingview.com/symbols/' + sym.tv.replace(":", "-") + '/" rel="noopener nofollow" target="_blank"><span>' + symLbl(sym.id) + ' chart</span></a><span> by TradingView</span>';
     var sc = document.createElement("script"); sc.type = "text/javascript"; sc.async = true; sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
     var zone = /^(Asia\/Karachi|Asia\/Kolkata|Asia\/Dubai|Asia\/Riyadh|Europe\/London|America\/New_York|Asia\/Tokyo|Asia\/Singapore|Australia\/Sydney)$/.test(tz) ? tz : "Etc/UTC";
     sc.text = JSON.stringify({ autosize: true, symbol: sym.tv, interval: tvInterval(), timezone: zone, theme: dark() ? "dark" : "light", style: "1", locale: "en",
@@ -854,8 +861,8 @@
     tabTitle(null);
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
     
-    $(".qlc-symb b").textContent = sym.id;
-    try { var u = new URL(location.href); if (sym.id === "XAUUSD") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
+    $(".qlc-symb b").textContent = symLbl(sym.id);
+    try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
     if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc)) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
     try { chart.timeScale().applyOptions({ secondsVisible: tf[1] < 60 }); } catch (e) {}
@@ -1140,13 +1147,19 @@
     var row = el.closest(".qlc-vrow"); if (row) { row.querySelectorAll("[data-" + A + "vr]").forEach(function (x) { if (x !== el) x.value = r[+x.getAttribute("data-" + A + "vr").split(".")[1]]; }); var du = row.querySelector(".qlc-dual"); if (du) { du.style.setProperty("--a", vPct(V, r[0])); du.style.setProperty("--b", vPct(V, r[1])); } }
     return true; }
 
+  function wkPaint(pw, ph) { if (!sym.gold || sym.der || tf[1] >= 604800 || !raw.length) return; var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return; var a = Math.max(0, Math.floor(vr.from) - 1), b = Math.min(raw.length - 1, Math.ceil(vr.to) + 1), bs = chart.timeScale().options().barSpacing || 6, i = a;
+    var T = lang === "ur" ? "ویک اینڈ · Binance 24/7 ڈیٹا · گولڈ مارکیٹ بند" : lang === "hi" ? "वीकेंड · Binance 24/7 डेटा · गोल्ड मार्केट बंद" : "Weekend · Binance 24/7 data · gold market closed";
+    while (i <= b) { if (!wkOff(raw[i].time)) { i++; continue; } var j = i; while (j + 1 <= b && wkOff(raw[j + 1].time)) j++;
+      var x1 = t2x(raw[i].time), x2 = t2x(raw[j].time); if (x1 !== null && x2 !== null) { x1 -= bs / 2; x2 += bs / 2; cx.fillStyle = dark() ? "rgba(179,157,219,.08)" : "rgba(126,87,194,.06)"; cx.fillRect(x1, 0, x2 - x1, ph);
+        if (x2 - x1 > 90) { cx.save(); cx.font = "600 11px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.fillStyle = WKD; var cxm = Math.min(Math.max((x1 + x2) / 2, x1 + 50), x2 - 50), tw = cx.measureText(T).width, tt = tw > x2 - x1 - 8 ? "Weekend · Binance 24/7" : T; cx.fillText(tt, cxm, ph - 8); cx.restore(); } }
+      i = j + 1; } }
   function render() {
     var dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
     if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); ov.style.width = W + "px"; ov.style.height = H + "px"; }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
-    stCloud(); stShapes(); anPaint(pw); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && visOK(d)) { paint(d, i === sel);
+    wkPaint(pw, ph); stCloud(); stShapes(); anPaint(pw); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && visOK(d)) { paint(d, i === sel);
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
@@ -1419,7 +1432,7 @@
   /* symbol picker: gold + every Binance crypto/USDT pair (list file is ~4 KB, loaded once) */
   var symb = $(".qlc-symb"), pm = $(".qlc-pm"), q = $(".qlc-q"), list = $(".qlc-list");
   function fmtVolRank(i) { return "#" + i; }
-  function row(s, tag) { return '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + s.id.replace(/SPOT$/, "") + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + tag + "</i></button>"; }
+  function row(s, tag) { return '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + symLbl(s.id) + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + tag + "</i></button>"; }
   function renderList() {
     var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), n = 0;
     function ok(s) { return !t || s.id.indexOf(t) >= 0 || s.name.toUpperCase().indexOf(t) >= 0; }
@@ -1475,7 +1488,7 @@
     function tx(t, x, y, font, col) { g.font = font; g.lineJoin = "round"; g.lineWidth = Math.max(2, 3 * s); g.strokeStyle = halo; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     var x0 = Math.round(12 * s);
-    tx(sym.id.replace("SPOT", "") + " · " + tf[2], x0, Math.round(26 * s), "800 " + Math.round(17 * s) + "px 'Source Sans 3',Arial", ink);
+    tx(symLbl(sym.id) + " · " + tf[2], x0, Math.round(26 * s), "800 " + Math.round(17 * s) + "px 'Source Sans 3',Arial", ink);
     tx(new Date().toLocaleString("en-GB", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (tz === "Asia/Karachi" ? " PKT" : ""), x0, Math.round(45 * s), "600 " + Math.round(12.5 * s) + "px 'Source Sans 3',Arial", sub);
     var ls = Math.round(30 * s), yb = c.height - Math.round(34 * s), ly = yb - ls;
     if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(x0 + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, x0, ly, ls, ls); g.restore(); }
@@ -1668,7 +1681,7 @@
   function beep() { try { beepCx = beepCx || new (window.AudioContext || window.webkitAudioContext)(); var o = beepCx.createOscillator(), g = beepCx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(beepCx.destination); o.start(); setTimeout(function () { o.frequency.value = 660; }, 180); setTimeout(function () { o.stop(); }, 420); } catch (e) {} }
   function alertCheck() { var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, fired = false;
     drawings.forEach(function (d) { if (!d.alert || !ALT[d.type]) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
-      if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = sym.id.replace("SPOT", "") + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
+      if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
         try { if (window.Notification && Notification.permission === "granted") new Notification("Qazi Forex Tips chart alert", { body: msg, icon: "/logo-128.webp" }); } catch (e) {} } });
     if (fired) { saveDrawings(); ftbFor = -2; } }
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
@@ -3138,7 +3151,7 @@
   tmDrag(tmi, "qlc-tmipos"); var TMIMIN = window.innerWidth < 640, tmiPlaced = false, TMAL = false, TMPREV = {}, TMK = ""; try { TMAL = localStorage.getItem("qlc-tmal") === "1"; } catch (e) {}
   function tmAlert(tm) { var k = sym.id + "|" + tf[0], cur = {}; (tm.ideas || []).forEach(function (x) { cur[x.dir] = x.now ? x.z.i + ":" + x.z.top : ""; });
     if (TMK && TMK !== k && TMSEL) { TMSEL = null; TMFOCUS = false; dirty = true; setTimeout(tmRender, 0); } TMK = k; var pv = TMPREV[k]; TMPREV[k] = cur; if (!pv || !TMAL) return;
-    (tm.ideas || []).forEach(function (x) { if (x.now && cur[x.dir] !== pv[x.dir]) { toastMsg("🔔 " + sym.id + " " + tf[2] + ": " + (x.dir > 0 ? "BUY" : "SELL") + " POSSIBLE NOW · " + x.sc + "/10 · " + fmt(x.z.bot) + " – " + fmt(x.z.top) + tmL(" (idea, not a signal)", " (idea hai, signal nahi)")); beep(); } }); }
+    (tm.ideas || []).forEach(function (x) { if (x.now && cur[x.dir] !== pv[x.dir]) { toastMsg("🔔 " + symLbl(sym.id) + " " + tf[2] + ": " + (x.dir > 0 ? "BUY" : "SELL") + " POSSIBLE NOW · " + x.sc + "/10 · " + fmt(x.z.bot) + " – " + fmt(x.z.top) + tmL(" (idea, not a signal)", " (idea hai, signal nahi)")); beep(); } }); }
   function tmGrade(sc) { return sc >= 8 ? tmL("strong", "mazboot") : sc >= 6 ? tmL("good", "acha") : sc >= 4 ? tmL("moderate", "darmiyana") : tmL("weak", "kamzor"); }
   function tmIdeaHtml(x, full) { var f = function (v) { return fmt(v); }, B = x.dir > 0, nm = B ? "BUY" : "SELL", st = x.now ? nm + " POSSIBLE NOW" : x.at ? nm + " POSSIBLE · " + tmL("wait for confirmation", "confirmation ka intezar") : tmL("Next " + nm.toLowerCase() + " area · waiting for price", "Agla " + nm.toLowerCase() + " area · price ka intezar");
     var h = '<div class="idc ' + (B ? "b" : "s") + (x.now ? " now" : "") + '"><div class="ih"><b>' + st + '</b><span class="sc">' + x.sc + "/10 · " + tmGrade(x.sc) + "</span></div>" +
@@ -3436,7 +3449,7 @@
   legc.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
   setInterval(legcSync, 1200); legcSync();
   /* watchlist (right panel like TradingView): live price + daily change, click to open */
-  var WLD = ["XAUUSD", "XAUUSDSPOT", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "US30", "NAS100", "BTCUSD", "ETHUSD", "SOLUSD"];
+  var WLD = ["XAUUSDSPOT", "XAUUSD", "XAGUSD", "EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "US30", "NAS100", "BTCUSD", "ETHUSD", "SOLUSD"];
   var WL = WLD.slice(); try { var w0 = JSON.parse(store("qlc-wl") || "null"); if (Array.isArray(w0)) WL = w0; } catch (e) {}
   var wlp = document.createElement("aside"); wlp.className = "qlc-wl"; wlp.setAttribute("aria-label", "Watchlist"); $(".qlc-body").appendChild(wlp);
   var goldOff = null, wlAdd = false; var WQ = {}, wlWs = null, wlTimer = null, wlOpen = store("qlc-wlopen") ? store("qlc-wlopen") === "1" : root.clientWidth >= 1100;
@@ -3447,8 +3460,8 @@
     wlp.innerHTML = '<div class="qlc-wlh"><b>Watchlist</b><span><button type="button" data-wl="add" title="Add symbol" aria-label="Add symbol">+</button><button type="button" data-wl="close" title="Hide watchlist" aria-label="Hide watchlist">×</button></span></div>' +
       '<div class="qlc-wlc"><span>Symbol</span><span>Last</span><span>Chg%</span></div><div class="qlc-wll">' +
       WL.map(function (id) { var x = WQ[id] || {}, s = wlSym(id), dp = s ? (s.dp || (s.der ? derDp(id) : 2)) : 2, up = x.ch >= 0;
-        return '<div class="qlc-wlr' + (id === cur.id ? " on" : "") + '" data-wls="' + id + '" role="button" tabindex="0" title="' + QE(wlName(id)) + '"><span class="s">' + id.replace("SPOT", "") + (id === "XAUUSDSPOT" ? '<small>spot</small>' : "") + '</span><span class="p">' + (x.p != null ? (+x.p).toFixed(dp) : (s && s.tv && !s.der ? "chart" : "…")) + '</span><span class="c ' + (x.ch == null ? "" : up ? "up" : "dn") + '">' + (x.ch == null ? "" : (up ? "+" : "") + x.ch.toFixed(2) + "%") + '</span><button type="button" data-wlrm="' + id + '" aria-label="Remove ' + id + '">×</button></div>'; }).join("") + "</div>" +
-      '<div class="qlc-wld"><b>' + QE(cur.id.replace("SPOT", "")) + '</b><small>' + QE(cur.name || "") + '</small><div class="big">' + ($(".qlc-px") ? $(".qlc-px").textContent : "") + '</div><div class="' + (ch24 == null ? "" : ch24 >= 0 ? "up" : "dn") + '">' + (ch24 == null ? "" : (ch24 >= 0 ? "+" : "") + (+ch24).toFixed(2) + "% (24h)") + '</div><span class="st">' + ($(".qlc-st em") ? $(".qlc-st em").textContent : "") + "</span></div>";
+        return '<div class="qlc-wlr' + (id === cur.id ? " on" : "") + '" data-wls="' + id + '" role="button" tabindex="0" title="' + QE(wlName(id)) + '"><span class="s">' + id.replace("SPOT", "") + (id === "XAUUSD" ? '<small>24/7</small>' : "") + '</span><span class="p">' + (x.p != null ? (+x.p).toFixed(dp) : (s && s.tv && !s.der ? "chart" : "…")) + '</span><span class="c ' + (x.ch == null ? "" : up ? "up" : "dn") + '">' + (x.ch == null ? "" : (up ? "+" : "") + x.ch.toFixed(2) + "%") + '</span><button type="button" data-wlrm="' + id + '" aria-label="Remove ' + id + '">×</button></div>'; }).join("") + "</div>" +
+      '<div class="qlc-wld"><b>' + QE(symLbl(cur.id)) + '</b><small>' + QE(cur.name || "") + '</small><div class="big">' + ($(".qlc-px") ? $(".qlc-px").textContent : "") + '</div><div class="' + (ch24 == null ? "" : ch24 >= 0 ? "up" : "dn") + '">' + (ch24 == null ? "" : (ch24 >= 0 ? "+" : "") + (+ch24).toFixed(2) + "% (24h)") + '</div><span class="st">' + ($(".qlc-st em") ? $(".qlc-st em").textContent : "") + "</span></div>";
   }
   function wlCrypto() { var bins = WL.map(wlSym).filter(function (s) { return s && s.bin && !s.der && !s.fut; });
     WL.map(wlSym).filter(function (s) { return s && s.fut; }).forEach(function (s) { rest("/api/v3/ticker/24hr?symbol=" + s.bin).then(function (t) { WQ[s.id] = { p: +t.lastPrice + (s.gold && goldOff != null ? goldOff : 0), ch: +t.priceChangePercent }; if (wlOpen) wlRender(); }).catch(function () {}); });
@@ -3519,7 +3532,7 @@
   function layMenu(btn) { var LS = jget("qlc-lay", {}), names = Object.keys(LS);
     lpopOpen(btn, (SLOT ? "" : '<b>Charts on screen</b><div class="qlc-grids">' + GRIDS.map(function (g) { return '<button type="button" data-grid="' + g[0] + '" title="' + g[1] + '"' + ((store("qlc-grid") || "1") === g[0] ? ' class="on"' : "") + ">" + gridIcon(g[0]) + "</button>"; }).join("") + "</div>") +
       "<b>Save layout</b><div class=\"qlc-lrow\"><input type=\"text\" maxlength=\"40\" placeholder=\"Layout name, e.g. Gold H1 SMC\"><button type=\"button\" class=\"ok\" data-lsave>Save</button></div>" +
-      "<b>My layouts</b>" + (names.length ? names.map(function (n) { var L = LS[n]; return '<div class="qlc-litem"><button type="button" data-lload="' + QE(n) + '"><span>' + QE(n) + "</span><small>" + QE(L.sym.replace("SPOT", "")) + " · " + QE((findTf(L.tf) || [0, 0, L.tf])[2]) + " · " + (L.std || []).length + ' indicators</small></button><button type="button" data-ldel="' + QE(n) + '" aria-label="Delete ' + QE(n) + '">×</button></div>'; }).join("") : '<p class="qlc-snone">No saved layouts yet. Set up the chart, give it a name and press Save.</p>'), "lay"); }
+      "<b>My layouts</b>" + (names.length ? names.map(function (n) { var L = LS[n]; return '<div class="qlc-litem"><button type="button" data-lload="' + QE(n) + '"><span>' + QE(n) + "</span><small>" + QE(symLbl(L.sym)) + " · " + QE((findTf(L.tf) || [0, 0, L.tf])[2]) + " · " + (L.std || []).length + ' indicators</small></button><button type="button" data-ldel="' + QE(n) + '" aria-label="Delete ' + QE(n) + '">×</button></div>'; }).join("") : '<p class="qlc-snone">No saved layouts yet. Set up the chart, give it a name and press Save.</p>'), "lay"); }
   function lpopClick(e) { var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
     if (b.hasAttribute("data-grid")) { lpop.hidden = true; gridSet(b.getAttribute("data-grid")); return; }
     if (b.hasAttribute("data-lsave")) { var n = (lpop.querySelector("input").value || "").trim().slice(0, 40); if (!n) { lpop.querySelector("input").focus(); return; } var LS = jget("qlc-lay", {}); LS[n] = layNow(); LS[n].ctf = !!tf[7]; store("qlc-lay", JSON.stringify(LS)); lpop.hidden = true; toastMsg("Layout “" + n + "” saved."); return; }
@@ -3569,7 +3582,7 @@
   var cmpl = document.createElement("div"); cmpl.className = "qlc-cmpl"; lw.insertBefore(cmpl, sleg);
   function cmpSave() { store("qlc-cmp", JSON.stringify(CMP)); }
   function cmpLegend() { cmpl.innerHTML = sym.tv ? "" : CMP.map(function (id, i) { var c = CS[id], v = c && c.last != null ? c.last : null;
-      return '<div class="r" data-cmp="' + id + '"><span><i style="background:' + CMPC[i % CMPC.length] + '"></i>' + id.replace("SPOT", "") + '</span><span class="v">' + (v == null ? (c && c.err ? c.err : "…") : (+v).toFixed(c.dp)) + '</span><button type="button" data-cmprm="' + id + '" title="Remove" aria-label="Remove ' + id + '">✕</button></div>'; }).join(""); }
+      return '<div class="r" data-cmp="' + id + '"><span><i style="background:' + CMPC[i % CMPC.length] + '"></i>' + symLbl(id) + '</span><span class="v">' + (v == null ? (c && c.err ? c.err : "…") : (+v).toFixed(c.dp)) + '</span><button type="button" data-cmprm="' + id + '" title="Remove" aria-label="Remove ' + id + '">✕</button></div>'; }).join(""); }
   function cmpDrop() { Object.keys(CS).forEach(function (id) { var c = CS[id]; if (c.ser) try { chart.removeSeries(c.ser); } catch (e) {} if (c.ws) { c.ws.onclose = null; try { c.ws.close(); } catch (e) {} } }); CS = {}; clearInterval(cmpTimer); }
   function cmpMode() { try { chart.priceScale(SID()).applyOptions({ mode: CMP.length && !sym.tv ? 2 : +SET.mode }); } catch (e) {} }
   function cmpSet(id, bars) { var c = CS[id]; if (!c || !c.ser) return; c.bars = bars; c.ser.setData(bars.map(function (b) { return { time: b.time, value: b.close }; })); c.last = bars.length ? bars[bars.length - 1].close : null; cmpLegend(); }
@@ -3577,7 +3590,7 @@
     CMP.forEach(function (id, i) { var s2 = findSym(id); if (!s2 || s2.id === sym.id) return; var c = CS[id] = { dp: s2.dp || (s2.der ? derDp(id) : 2), last: null };
       if ((s2.tv && !s2.der) || s2.calc) { c.err = "no free data"; return; }
       if (tf[1] < 60 && s2.der) { c.err = "1m and up"; return; }
-      c.ser = chart.addSeries(LC.LineSeries, { color: CMPC[i % CMPC.length], lineWidth: 2, priceScaleId: SID(), priceLineVisible: false, lastValueVisible: true, title: id.replace("SPOT", ""), crosshairMarkerRadius: 3, priceFormat: { type: "price", precision: c.dp, minMove: Math.pow(10, -c.dp) } }, 0);
+      c.ser = chart.addSeries(LC.LineSeries, { color: CMPC[i % CMPC.length], lineWidth: 2, priceScaleId: SID(), priceLineVisible: false, lastValueVisible: true, title: symLbl(id), crosshairMarkerRadius: 3, priceFormat: { type: "price", precision: c.dp, minMove: Math.pow(10, -c.dp) } }, 0);
       if (s2.der) { var g = derGran(), cnt = Math.min(5000, Math.ceil(1100 * (tf[4] ? 31 * tf[4] : tf[1] / g))), base = [], sock;
         try { sock = c.ws = new WebSocket(DWS); } catch (e) { c.err = "offline"; return; }
         sock.onopen = function () { sock.send(JSON.stringify({ ticks_history: s2.der, style: "candles", granularity: g, count: cnt, end: "latest", adjust_start_time: 1, subscribe: 1 })); };
@@ -4018,9 +4031,9 @@
   var IAL = []; try { IAL = JSON.parse(localStorage.getItem("qlc-ial") || "[]") || []; } catch (e) { IAL = []; }
   function ialSave() { try { localStorage.setItem("qlc-ial", JSON.stringify(IAL.map(function (a) { var c = {}; for (var k in a) if (k.charAt(0) !== "_") c[k] = a[k]; return c; }))); } catch (e) {} }
   var ALOPS = [["cu", "Crossing up"], ["cd", "Crossing down"], ["cx", "Crossing"], ["gt", "Greater than"], ["lt", "Less than"]];
-  function alSrcs() { var out = [["price", "Price (" + sym.id.replace("SPOT", "") + ")"]]; STD.forEach(function (s) { var d = SDEF[s.t], r = stRes[s.u]; if (!d || !r) return; d.o.forEach(function (pl) { if (pl[4] === "z" || !Array.isArray(r[pl[0]])) return; out.push(["st:" + s.u + ":" + pl[0], stName(s) + " · " + pl[1]]); }); }); return out; }
+  function alSrcs() { var out = [["price", "Price (" + symLbl(sym.id) + ")"]]; STD.forEach(function (s) { var d = SDEF[s.t], r = stRes[s.u]; if (!d || !r) return; d.o.forEach(function (pl) { if (pl[4] === "z" || !Array.isArray(r[pl[0]])) return; out.push(["st:" + s.u + ":" + pl[0], stName(s) + " · " + pl[1]]); }); }); return out; }
   function alVal(src) { var n = raw.length; if (!n) return null; if (src === "price") return raw[n - 1].close + off; var p = src.split(":"), r = stRes[p[1]], a = r && r[p[2]]; return a ? nz(a[n - 1]) : null; }
-  function alLabel(a) { var nm = a.lbl || a.src; return a.sym.replace("SPOT", "") + (a.src === "price" ? "" : " · " + a.tf) + " · " + nm + " " + (ALOPS.filter(function (o) { return o[0] === a.op; })[0] || ["", ""])[1].toLowerCase() + " " + fmt(a.v); }
+  function alLabel(a) { var nm = a.lbl || a.src; return symLbl(a.sym) + (a.src === "price" ? "" : " · " + a.tf) + " · " + nm + " " + (ALOPS.filter(function (o) { return o[0] === a.op; })[0] || ["", ""])[1].toLowerCase() + " " + fmt(a.v); }
   function alFire(msg) { toastMsg("🔔 " + msg); beep(); try { if (window.Notification && Notification.permission === "granted") new Notification("Qazi Forex Tips chart alert", { body: msg, icon: "/logo-128.webp" }); } catch (e) {} }
   function ialCheck() { if (!IAL.length || !raw.length) return; var bt = raw[raw.length - 1].time, ch = false;
     IAL.forEach(function (a) { if (!a.on || a.sym !== sym.id || (a.src !== "price" && a.tf !== tf[0])) return; var cur = alVal(a.src); if (cur === null) return; var pv = a._p; a._p = cur; if (a.op !== "gt" && a.op !== "lt" && pv === undefined) return;
@@ -4030,7 +4043,7 @@
   var aldlg = document.createElement("div"); aldlg.className = "qlc-dlg"; aldlg.hidden = true; aldlg.setAttribute("role", "dialog"); aldlg.setAttribute("aria-modal", "true"); aldlg.setAttribute("aria-label", "Alerts"); root.appendChild(aldlg);
   function alRender() { var S = alSrcs(), dl = drawings.filter(function (d) { return d.alert && ALT[d.type]; }), cur = alVal("price");
     var h = '<div class="qlc-dbox qlc-albox"><div class="qlc-dhd"><span>🔔 Alerts</span><button type="button" data-ax="close" aria-label="Close">×</button></div><div class="qlc-dpane">' +
-      '<h4>New alert · ' + sym.id.replace("SPOT", "") + " · " + tf[2] + '</h4><div class="qlc-alf">' +
+      '<h4>New alert · ' + symLbl(sym.id) + " · " + tf[2] + '</h4><div class="qlc-alf">' +
       '<label>Condition<select data-af="src">' + S.map(function (x) { return '<option value="' + x[0] + '">' + QE(x[1]) + "</option>"; }).join("") + "</select></label>" +
       '<label>&nbsp;<select data-af="op">' + ALOPS.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + "</select></label>" +
       '<label>Value<input type="number" step="any" data-af="v" value="' + (cur === null ? "" : +cur.toFixed(DP())) + '"></label>' +
@@ -4100,7 +4113,7 @@
   function brkHead() { var t = BRKON, bx = BRKS.box[t], bxT = t === "lbreak" ? "" : '<label>' + (t === "kagi" ? "Reversal" : t === "range" ? "Range" : "Box size") + ' <input type="number" step="any" min="0" data-bk="box" placeholder="Auto" value="' + (bx || "") + '"></label><span class="mu">' + (bx ? "fixed" : "auto = ATR 14") + ": " + fmt(brkBox) + "</span>";
     brkHd.innerHTML = BRK.map(function (b) { return '<button type="button" data-bt="' + b[0] + '"' + (b[0] === t ? ' class="on"' : "") + ">" + b[1] + "</button>"; }).join("") + bxT +
       (t === "pnf" ? '<label>Reversal boxes <input type="number" min="1" max="10" step="1" data-bk="rev" value="' + BRKS.rev + '"></label>' : "") + (t === "lbreak" ? '<label>Lines <input type="number" min="1" max="10" step="1" data-bk="lines" value="' + BRKS.lines + '"></label>' : "") +
-      '<span class="sp"></span><span class="mu">' + sym.id.replace("SPOT", "") + " · " + tf[2] + ' data · price only, no time</span><button type="button" class="x" data-bt="close">✕ Back to candles</button>'; }
+      '<span class="sp"></span><span class="mu">' + symLbl(sym.id) + " · " + tf[2] + ' data · price only, no time</span><button type="button" class="x" data-bt="close">✕ Back to candles</button>'; }
   function brkBuild() { if (!BRKON || !raw.length) return; var t = BRKON; brkBox = BRKS.box[t] > 0 ? +BRKS.box[t] : brkAtr(); brkData = brkCalc(t, brkBox);
     if (!brk2) { var o = chart.options(); brk2 = LC.createChart(brkEl.querySelector(".bc"), { autoSize: true, layout: { background: o.layout.background, textColor: o.layout.textColor, fontFamily: o.layout.fontFamily, attributionLogo: true }, grid: o.grid, rightPriceScale: { borderColor: o.rightPriceScale.borderColor }, timeScale: { borderColor: o.timeScale.borderColor, timeVisible: true, secondsVisible: false, rightOffset: 6, tickMarkFormatter: o.timeScale.tickMarkFormatter }, localization: o.localization, crosshair: { mode: LC.CrosshairMode.Normal } });
       brk2.timeScale().subscribeVisibleLogicalRangeChange(function () { brkPnf(); }); }
