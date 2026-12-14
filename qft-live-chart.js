@@ -1089,7 +1089,7 @@
       if (!had) { resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); }
       else fullData();
       quote(); status(Date.now() / 1000 - j.bars[j.bars.length - 1][0] < 1800 + Math.min(B[1], 86400) ? "live" : "closed");
-      if (!CTN) { CTN = 1; toastMsg(symLbl(sym.id) + ": live broker prices (FP Markets, cTrader)."); }
+      CTN = 1; /* no "live broker prices" toast: visitors do not need it */
       ctDay(my); ctLive(my, B, exact);
     }).catch(function () { if (my === gen && !done) { done = true; clearTimeout(guard); bad(); } });
   }
