@@ -95,6 +95,9 @@ export class FeedV2 {
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
       if (p === "/sym") { await this.up(); return json({ ok: true, broker: this.tok.broker, live: this.tok.live, map: this.map }, 200, origin); }
+      if (p === "/all") { await this.up(); const res = await this.req(PT.SYMS, enc([[2, this.tok.acct]])); const cats = {};
+        M(res, 3).forEach((x) => { if (N(x, 3, 1) === 0) return; const c = N(x, 6, 0); (cats[c] = cats[c] || []).push(S(x, 2)); });
+        return json({ ok: true, total: Object.values(cats).reduce((a, b) => a + b.length, 0), cats }, 200, origin); }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
       if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
       return json({ err: "not_found" }, 404, origin);
