@@ -62,7 +62,8 @@
     "body.qft-chart #qlc .qlc-body{flex:1!important;min-height:0!important;height:auto!important}" +
     "body.qft-chart #qlc .qlc-chart,body.qft-chart #qlc .qlc-tv{flex:1!important;min-height:0!important;height:auto!important}" +
     "body.qft-chart .qlc-sync,body.qft-chart .qlc-tip{display:none!important}" +
-    "body.qft-chart .qlc-pm{position:fixed!important;left:8px!important;right:8px!important;width:auto!important;max-width:520px;top:var(--qpm-top,60px)!important;z-index:10050!important}body.qft-chart .qlc-list{max-height:calc(100vh - var(--qpm-top,60px) - 140px)!important;max-height:calc(100dvh - var(--qpm-top,60px) - 140px)!important}" +
+    "body.qft-chart .qlc-pm{position:fixed!important;left:8px!important;right:8px!important;width:auto!important;max-width:520px;top:var(--qpm-top,60px)!important;z-index:10050!important}body.qft-chart #qlc :is(.qlc-tfm,.qlc-langm,.qlc-acm,.qlc-ctm,.qlc-tplm){position:fixed!important;top:var(--qpm-top,60px)!important;left:auto!important;right:8px!important;bottom:auto!important;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - var(--qpm-top,60px) - 90px)!important;overflow-y:auto!important;z-index:10050!important}" +
+    "body.qft-chart .qlc-list{max-height:calc(100vh - var(--qpm-top,60px) - 140px)!important;max-height:calc(100dvh - var(--qpm-top,60px) - 140px)!important}" +
     "body.qft-chart .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:4px!important;padding:5px 6px!important}body.qft-chart .qlc-top::-webkit-scrollbar{display:none}" +
     "@media (max-width:760px){body.qft-chart .qlc-pick{flex:none!important}body.qft-chart .qlc-symb{width:auto!important}body.qft-chart .qlc-bbar{display:none!important}body.qft-chart .qlc-tools{flex-direction:row;overflow-x:auto}}" +
     /* chart full screen (all buttons hidden, Back / Esc / the small button exits) */
