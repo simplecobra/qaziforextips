@@ -49,6 +49,15 @@
     return { id: x[0], tv: d || fb || cal ? null : x[1], tvAlt: x[1], der: d || null, bin: fb || undefined, fut: !!fb, calc: cal ? "dxy" : null, dp: d ? derDp(x[0]) : cal ? 3 : 2, name: (cal ? x[2] + " (calculated)" : x[2]) + " · " + x[0], grp: x[3] }; });
   /* Oil: Binance USDT-margined WTI (CLUSDT) and Brent (BZUSDT) perpetuals; DXY: calculated live from the Deriv forex feed (ICE formula) */
   var FUTB = { XAUUSDT: 1 }; Object.keys(FUTB_ID).forEach(function (k) { FUTB[FUTB_ID[k]] = 1; });
+  /* Broker feed: FP Markets prices through our own cTrader Open API relay (QFT Feed). When it has a symbol, that symbol is drawn
+     from broker candles + live broker ticks; if the relay can't be reached, the symbol quietly goes back to Deriv / TradingView. */
+  var FEED = "", CTN = 0; try { FEED = String(window.QFT_FEED || root.getAttribute("data-feed") || localStorage.getItem("qlc-feed") || "").replace(/\/+$/, ""); } catch (e) {}
+  function ctApply(map) { if (!map) return; TVSYMS.forEach(function (s) { var m = map[s.id];
+      if (m && !s._ctfail) { if (!s._orig) s._orig = { tv: s.tv, calc: s.calc, fut: s.fut, bin: s.bin, dp: s.dp }; s.ct = m.id; s.dp = m.d; s.tv = null; s.calc = null; s.fut = false; } }); }
+  function ctAct() { return !!(sym && sym.ct && !sym._ctfail && tf[1] >= 60); }
+  try { var ctc = JSON.parse(localStorage.getItem("qlc-ctmap") || "null"); if (ctc && Date.now() - ctc.t < 7 * 86400000) ctApply(ctc.map); } catch (e) {}
+  if (FEED) setTimeout(function () { getJ(FEED + "/sym").then(function (j) { if (!j || !j.map) return; var had = sym && sym.ct; try { localStorage.setItem("qlc-ctmap", JSON.stringify({ t: Date.now(), map: j.map })); } catch (e) {}
+      ctApply(j.map); if (sym && sym.ct && !had && typeof load === "function") load(); }).catch(function () {}); }, 0);
   /* [id, nominal seconds, label, Binance interval, months per bar (0 = fixed length), name, group] */
   var TFS = [
     ["1s", 1, "1s", "1s", 0, "1 second", "sec"], ["5s", 5, "5s", "1s", 0, "5 seconds", "sec", true], ["15s", 15, "15s", "1s", 0, "15 seconds", "sec", true], ["30s", 30, "30s", "1s", 0, "30 seconds", "sec", true],
@@ -729,7 +738,7 @@
     if (SET.pdc && pdhl[2]) pdL.push(cs.createPriceLine({ price: pdhl[2] + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Prev close" }));
   }
   function loadPdhl(my) {
-    pdhl = null; if (sym.tv) return; if (sym.der || sym.calc) { derPdhl(); return; }
+    pdhl = null; if (sym.tv) return; if (ctAct()) { ctDay(my); return; } if (sym.der || sym.calc) { derPdhl(); return; }
     rest("/api/v3/klines?symbol=" + sym.bin + "&interval=1d&limit=2").then(function (r) { if (my !== gen || !r || r.length < 2) return; pdhl = [+r[0][2], +r[0][3], +r[0][4]]; setPdhl(); }).catch(function () {});
   }
   function setRsiPane() {
@@ -872,13 +881,14 @@
     $(".qlc-symb b").textContent = symLbl(sym.id);
     try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
-    if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc)) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
+    if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc || (sym.ct && !sym.der && !sym._ctfail))) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
     try { chart.timeScale().applyOptions({ secondsVisible: tf[1] < 60 }); } catch (e) {}
     root.classList.toggle("tvmode", !!sym.tv);
     if (typeof CMP !== "undefined" && CMP) setTimeout(cmpLoad, 0);
     if (sym.tv) { tvEmbed(); return Promise.resolve(); }
     tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false;
     if (tf[1] >= 60 && !sym.calc) { cacheKey = "qlc-c:" + sym.id + ":" + tf[0] + (sym.gold && !sym.der ? ":" + (tf[1] < 86400 ? "f" : "p") : ""); cLoad(); }
+    if (ctAct()) { ctLoad(my); return Promise.resolve(); }
     if (sym.der) { derLoad(my); return Promise.resolve(); }
     if (sym.calc) { dxyLoad(my); return Promise.resolve(); }
     /* gold: intraday on Binance XAUUSDT perpetual (about 40 trades a second, so the price moves like TradingView); daily and up on PAXG (longer history) */
@@ -1014,6 +1024,54 @@
     sock.onerror = function () { try { sock.close(); } catch (e) {} };
   }
   function dxyFail(my) { if (my !== gen || !sym.calc) return; closeWs(); sym.tv = sym.tvAlt; sym.calc = null; load(); }
+  /* ---------- broker feed (FP Markets via QFT Feed / cTrader Open API) ---------- */
+  var CTP = [[60, 1], [120, 2], [180, 3], [240, 4], [300, 5], [600, 6], [900, 7], [1800, 8], [3600, 9], [14400, 10], [43200, 11], [86400, 12]], ctShift = 0;
+  function ctBase() { /* cTrader period for this timeframe: exact when it exists, otherwise a smaller one that is joined into bigger candles */
+    if (tf[4]) return [14, 2678400, tf[4] === 1]; if (tf[1] >= 86400) return [12, 86400, tf[1] === 86400];
+    for (var i = CTP.length - 1; i >= 0; i--) if (CTP[i][0] <= tf[1] && tf[1] % CTP[i][0] === 0) return [CTP[i][1], CTP[i][0], CTP[i][0] === tf[1]]; return [1, 60, tf[1] === 60]; }
+  function ctDayLbl(t) { var r = ((t % 86400) + 86400) % 86400; return r === 0 ? t : r >= 43200 ? t + 86400 - r : t - r; } /* broker days start in the evening (UTC); label them by trading date like TradingView */
+  function ctFail(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}; sym._ctfail = 1; sym.ct = null; sym.tv = o.tv; sym.calc = o.calc; sym.fut = o.fut; sym.bin = o.bin; if (o.dp) sym.dp = o.dp; load(); }
+  function ctLoad(my) {
+    closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), done = false;
+    var guard = setTimeout(function () { if (!done && my === gen) ctFail(my); }, 12000);
+    getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n).then(function (j) {
+      if (my !== gen) return; done = true; clearTimeout(guard);
+      if (!j || !j.bars || !j.bars.length) return ctFail(my);
+      var big = B[1] >= 86400; if (big) { var lt = j.bars[j.bars.length - 1][0]; ctShift = ctDayLbl(lt) - lt; }
+      dBase = j.bars.map(function (b) { return { time: big ? ctDayLbl(b[0]) : b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5] }; });
+      if (exact) raw = dBase.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }; });
+      else { raw = []; dBase.forEach(function (b) { var k = bucket(b.time), o = raw[raw.length - 1];
+        if (o && o.time === k) { o.high = Math.max(o.high, b.high); o.low = Math.min(o.low, b.low); o.close = b.close; o.vol += b.vol; }
+        else raw.push({ time: k, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); }); }
+      var first = true; resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime();
+      quote(); status(Date.now() / 1000 - j.bars[j.bars.length - 1][0] < 1800 + Math.min(B[1], 86400) ? "live" : "closed");
+      if (!CTN) { CTN = 1; toastMsg(symLbl(sym.id) + ": live broker prices (FP Markets, cTrader)."); }
+      ctDay(my); ctLive(my, B, exact);
+    }).catch(function () { if (my === gen && !done) { done = true; clearTimeout(guard); ctFail(my); } });
+  }
+  function ctLive(my, B, exact) {
+    var sock; try { sock = ws = new WebSocket(FEED.replace(/^http/, "ws") + "/ws"); } catch (e) { return retry(my); }
+    sock.onopen = function () { if (my !== gen) return; wsTry = 0; sock.send(JSON.stringify({ sub: [sym.id] })); };
+    sock.onmessage = function (e) {
+      if (my !== gen) return; var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.s !== sym.id || !raw.length) return; lastMsg = Date.now();
+      var p = +d.b, t = Math.floor(d.t / 1000), last = raw[raw.length - 1], k;
+      if (B[1] >= 86400) { var dl = Math.floor((t + ctShift) / 86400) * 86400; k = exact && !tf[4] ? dl : bucket(dl); }
+      else if (exact) k = t >= last.time ? last.time + Math.floor((t - last.time) / B[1]) * B[1] : last.time - 1;
+      else k = bucket(t);
+      if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 1; }
+      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > 6000) raw = raw.slice(-4000); }
+      else return;
+      if (curSt !== "live") status("live"); pending = true;
+      if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
+    };
+    sock.onclose = function () { if (my === gen && ws === sock) retry(my); };
+    sock.onerror = function () { try { sock.close(); } catch (e) {} };
+  }
+  function ctDay(my) { /* previous trading day high / low / close and the daily change, from broker daily candles */
+    getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=12&n=3").then(function (j) { if (my !== gen || !j || !j.bars || j.bars.length < 2) return;
+      var pv = j.bars[j.bars.length - 2]; pdhl = [pv[2], pv[3], pv[4]]; try { setPdhl(); } catch (x) {}
+      var lc = raw.length ? raw[raw.length - 1].close : j.bars[j.bars.length - 1][4]; ch24 = (lc / pv[4] - 1) * 100; quote(); }).catch(function () {});
+  }
   function derFail(my) { /* feed blocked or down: show the TradingView widget for this symbol instead */
     if (my !== gen || !sym.der) return; closeWs();
     /* try the broker feed once more, then show our own chart on the Binance gold feed (lined up with spot gold) instead of the TradingView widget */
@@ -1033,7 +1091,7 @@
     try { setPdhl(); } catch (e) {}
   }
   function catchUp() { /* after sleep / reconnect: refresh the last bars so no gap is left */
-    if (!raw.length || sym.der || sym.calc) return Promise.resolve();
+    if (!raw.length || sym.der || sym.calc || ctAct()) return Promise.resolve();
     var my = gen, ftf = tf, start = tf[4] > 1 ? "" : "&startTime=" + raw[raw.length - 1].time * 1000;
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000" + start).then(function (rows) {
       if (my !== gen || ftf !== tf) return;
@@ -1044,9 +1102,10 @@
       fullData(); quote();
     });
   }
-  function tick24() { if (sym.der || sym.calc) { derCh24(); return; } rest("/api/v3/ticker/24hr?symbol=" + sym.bin).then(function (j) { ch24 = +j.priceChangePercent; quote(); }).catch(function () {}); }
+  function tick24() { if (ctAct()) { ctDay(gen); return; } if (sym.der || sym.calc) { derCh24(); return; } rest("/api/v3/ticker/24hr?symbol=" + sym.bin).then(function (j) { ch24 = +j.priceChangePercent; quote(); }).catch(function () {}); }
   function closeWs() { if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) {} ws = null; } }
   function openWs(my) {
+    if (ctAct()) { ctLoad(my); return; }
     if (sym.der) { derLoad(my); return; }
     if (sym.calc) { dxyLoad(my); return; }
     closeWs();
@@ -1071,7 +1130,7 @@
   function retry(my) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) catchUp().catch(function () {}).then(function () { openWs(my); }); }, Math.min(15000, 1000 * wsTry)); }
   var pending = false, fullNeeded = false, bgT = 0;
   setInterval(function () { if (sym.tv) return; if (sym.gold && !document.hidden) align(); if (!document.hidden) tick24(); }, 60000);
-  setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > (sym.der || sym.calc ? (curSt === "closed" ? 3600000 : 600000) : 120000)) { closeWs(); retry(gen); } }, 30000);
+  setInterval(function () { if (ws && ws.readyState === 1 && lastMsg && Date.now() - lastMsg > (sym.der || sym.calc || ctAct() ? (curSt === "closed" ? 3600000 : 600000) : 120000)) { closeWs(); retry(gen); } }, 30000);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) { hiddenAt = Date.now(); return; }
     if (!sym.tv && hiddenAt && Date.now() - hiddenAt > 20000) catchUp().then(align).catch(function () {});

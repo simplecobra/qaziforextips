@@ -1,0 +1,228 @@
+/* QFT Feed: relay between the cTrader Open API (FP Markets account) and the qaziforextips.com live chart.
+   One Durable Object ("main") keeps ONE connection to cTrader (TCP + TLS, protobuf, port 5035), keeps the tokens,
+   serves cached candle history and fans live prices out to every open chart over WebSocket.
+   The client secret and tokens never leave this server.
+
+   Endpoints (all GET):
+     /sym                      -> which chart symbols the broker has, with digits
+     /h?s=EURUSD&p=7&n=1500    -> candle history (p = cTrader period number, n = bars)
+     /q                        -> last bid of every symbol
+     /ws                       -> WebSocket; send {"sub":["EURUSD"]}, receive {"s":"EURUSD","b":1.08123,"t":1734000000000}
+     /status                   -> health
+     /auth/start?key=ADMIN     -> owner only: connect the cTrader account (OAuth)
+     /auth/callback            -> OAuth redirect target */
+import { connect } from "cloudflare:sockets";
+
+const ORIGINS = [/^https:\/\/(www\.)?qaziforextips\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
+const PT = { HEARTBEAT: 51, ERR_COMMON: 50, APP_AUTH: 2100, APP_AUTH_RES: 2101, ACC_AUTH: 2102, ACC_AUTH_RES: 2103, SYMS: 2114, SYMS_RES: 2115,
+  SYM_ID: 2116, SYM_ID_RES: 2117, SUB_SPOTS: 2127, SUB_SPOTS_RES: 2128, SPOT: 2131, BARS: 2137, BARS_RES: 2138, ERR: 2142,
+  TOKEN_INVALID: 2147, CLIENT_DISC: 2148, ACCS: 2149, ACCS_RES: 2150, ACC_DISC: 2164 };
+const PSEC = { 1: 60, 2: 120, 3: 180, 4: 240, 5: 300, 6: 600, 7: 900, 8: 1800, 9: 3600, 10: 14400, 11: 43200, 12: 86400, 13: 604800, 14: 2678400 };
+
+/* chart id -> broker names to look for (first match wins) */
+const FX = "AUDCAD AUDCHF AUDJPY AUDNZD AUDUSD CADCHF CADJPY CHFJPY EURAUD EURCAD EURCHF EURGBP EURJPY EURNZD EURUSD GBPAUD GBPCAD GBPCHF GBPJPY GBPNZD GBPUSD NZDJPY NZDUSD USDCAD USDCHF USDJPY USDTRY USDPKR USDINR".split(" ");
+const WANT = { XAUUSDSPOT: ["XAUUSD", "GOLD"], XAGUSD: ["XAGUSD", "SILVER"], XPTUSD: ["XPTUSD", "PLATINUM"],
+  US30: ["US30", "DJ30", "WS30", "US30CASH", "DOW30"], NAS100: ["NAS100", "US100", "USTEC", "NDX100", "NAS100CASH"], SPX500: ["SPX500", "US500", "SP500", "US500CASH"],
+  GER40: ["GER40", "DE40", "DAX40", "GER30", "DE30"], UK100: ["UK100", "FTSE100"], JPN225: ["JPN225", "JP225", "NIKKEI225", "J225"],
+  USOIL: ["XTIUSD", "USOIL", "WTI", "SPOTCRUDE", "CRUDEOIL"], UKOIL: ["XBRUSD", "UKOIL", "BRENT", "SPOTBRENT"], DXY: ["USDX", "DXY", "USDINDEX", "DOLLARINDEX"] };
+FX.forEach((k) => { WANT[k] = [k]; });
+
+/* ---------- minimal protobuf (only what the Open API needs) ---------- */
+const te = new TextEncoder(), td = new TextDecoder();
+function varint(v) { let n = BigInt(v); if (n < 0n) n += 1n << 64n; const out = []; do { let b = Number(n & 0x7fn); n >>= 7n; if (n) b |= 0x80; out.push(b); } while (n); return out; }
+function cat(parts) { let len = 0; parts.forEach((p) => { len += p.length; }); const o = new Uint8Array(len); let i = 0; parts.forEach((p) => { o.set(p, i); i += p.length; }); return o; }
+/* fields: [[num, value], ...]; value: number/bigint/bool -> varint, string -> utf8, Uint8Array -> bytes; arrays repeat the field */
+function enc(fields) { const parts = [];
+  for (const [num, val] of fields) { if (val === undefined || val === null) continue; const vals = Array.isArray(val) ? val : [val];
+    for (const v of vals) {
+      if (typeof v === "string" || v instanceof Uint8Array) { const b = typeof v === "string" ? te.encode(v) : v; parts.push(Uint8Array.from(varint((num << 3) | 2)), Uint8Array.from(varint(b.length)), b); }
+      else parts.push(Uint8Array.from(varint((num << 3) | 0)), Uint8Array.from(varint(typeof v === "boolean" ? (v ? 1 : 0) : v))); } }
+  return cat(parts); }
+function dec(buf) { const f = {}; let i = 0;
+  function rv() { let r = 0n, s = 0n, b; do { b = buf[i++]; r |= BigInt(b & 0x7f) << s; s += 7n; } while (b & 0x80); return r; }
+  while (i < buf.length) { const key = Number(rv()), num = key >> 3, w = key & 7; let v;
+    if (w === 0) v = rv(); else if (w === 2) { const l = Number(rv()); v = buf.subarray(i, i + l); i += l; } else if (w === 1) { v = buf.subarray(i, i + 8); i += 8; } else if (w === 5) { v = buf.subarray(i, i + 4); i += 4; } else throw new Error("wire " + w);
+    (f[num] = f[num] || []).push(v); }
+  return f; }
+const N = (f, k, d) => (f[k] ? Number(BigInt.asIntN(64, f[k][0])) : d);
+const S = (f, k) => (f[k] ? td.decode(f[k][0]) : "");
+const M = (f, k) => (f[k] || []).map((b) => dec(b));
+
+function json(o, st, origin) { return new Response(JSON.stringify(o), { status: st || 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(origin) } }); }
+function cors(origin) { return origin && ORIGINS.some((r) => r.test(origin)) ? { "access-control-allow-origin": origin, vary: "Origin" } : {}; }
+function html(body, st) { return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QFT Feed</title><body style="font:16px system-ui;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.5">' + body, { status: st || 200, headers: { "content-type": "text/html; charset=utf-8" } }); }
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), origin = req.headers.get("origin");
+    if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors(origin), "access-control-allow-methods": "GET", "access-control-max-age": "86400" } });
+    if (url.pathname === "/") return html("<h2>QFT Feed</h2><p>Live chart data relay for qaziforextips.com.</p>");
+    if (origin && !ORIGINS.some((r) => r.test(origin)) && !url.pathname.startsWith("/auth")) return new Response("forbidden", { status: 403 });
+    const stub = env.FEED.get(env.FEED.idFromName("main"));
+    return stub.fetch(req);
+  },
+};
+
+export class Feed {
+  constructor(state, env) {
+    this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
+    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.idleT = 0; this.err = "";
+  }
+  host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
+
+  async fetch(req) {
+    const url = new URL(req.url), origin = req.headers.get("origin"), p = url.pathname;
+    if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null;
+    try {
+      if (p === "/ws") return this.wsAccept(req);
+      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/auth/start") return this.authStart(url);
+      if (p === "/auth/callback") return this.authCb(url);
+      if (!this.tok) return json({ err: "not_connected" }, 503, origin);
+      if (p === "/sym") { await this.up(); return json({ ok: true, broker: this.tok.broker, live: this.tok.live, map: this.map }, 200, origin); }
+      if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
+      if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
+      return json({ err: "not_found" }, 404, origin);
+    } catch (e) { return json({ err: String((e && e.message) || e) }, 502, origin); }
+  }
+
+  /* ---------- OAuth (owner connects the FP Markets cTrader account once; tokens then refresh themselves) ---------- */
+  redirect(url) { return url.origin + "/auth/callback"; }
+  async authStart(url) {
+    if (!this.env.FEED_ADMIN_KEY || url.searchParams.get("key") !== this.env.FEED_ADMIN_KEY) return html("<h3>Not allowed</h3><p>Admin key is missing or wrong.</p>", 403);
+    const st = crypto.randomUUID(); await this.state.storage.put("oauth", { st, t: Date.now() });
+    const u = "https://id.ctrader.com/my/settings/openapi/grantingaccess/?client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&scope=accounts&product=web&state=" + st;
+    return Response.redirect(u, 302);
+  }
+  async authCb(url) {
+    const code = url.searchParams.get("code"), o = await this.state.storage.get("oauth");
+    if (!code) return html("<h3>No code</h3><p>" + (url.searchParams.get("error") || "Access was not granted.") + "</p>", 400);
+    if (!o || Date.now() - o.t > 15 * 60000 || (url.searchParams.get("state") && url.searchParams.get("state") !== o.st)) return html("<h3>Expired</h3><p>Please start again from the connect link.</p>", 400);
+    const tu = (this.env.CT_TOKEN_URL || "https://openapi.ctrader.com/apps/token") + "?grant_type=authorization_code&code=" + encodeURIComponent(code) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&client_secret=" + encodeURIComponent(this.env.CT_CLIENT_SECRET);
+    const r = await (await fetch(tu)).json();
+    if (!r.accessToken) return html("<h3>Token error</h3><p>" + (r.description || r.errorCode || "unknown") + "</p>", 400);
+    const tok = { access: r.accessToken, refresh: r.refreshToken, exp: Date.now() + (r.expiresIn || 2628000) * 1000 };
+    /* find the trading account(s) this token can see; prefer a live account */
+    const old = this.tok; this.down("re-auth"); this.tok = { ...tok, live: true }; let list = [];
+    try { await this.open(); const res = await this.req(PT.ACCS, enc([[2, tok.access]])); list = M(res, 4).map((a) => ({ id: N(a, 1), live: N(a, 2, 0) === 1, login: N(a, 3), broker: S(a, 6) })); }
+    catch (e) { this.tok = old; this.down("listed"); return html("<h3>cTrader error</h3><p>" + String(e.message || e) + "</p>", 502); }
+    this.down("listed");
+    const acc = list.filter((a) => a.live)[0] || list[0];
+    if (!acc) return html("<h3>No trading account</h3><p>This cTrader ID has no account that allowed access.</p>", 400);
+    this.tok = { ...tok, acct: acc.id, live: acc.live, login: acc.login, broker: acc.broker }; await this.state.storage.put("tok", this.tok); await this.state.storage.delete("oauth");
+    this.map = null; await this.state.storage.delete("map");
+    let n = 0; try { await this.up(); n = Object.keys(this.map || {}).length; } catch (e) { this.err = String(e.message || e); }
+    return html("<h2>✅ Connected</h2><p>Account " + acc.login + " (" + (acc.broker || "broker") + ", " + (acc.live ? "live" : "demo") + ") is now feeding the QFT live chart.</p><p>Symbols found: " + n + "</p><p>You can close this page.</p>");
+  }
+  async refresh() {
+    if (!this.tok || this.tok.exp - Date.now() > 5 * 86400000) return;
+    const base = (this.env.CT_TOKEN_URL || "https://openapi.ctrader.com/apps/token") + "?grant_type=refresh_token&refresh_token=" + encodeURIComponent(this.tok.refresh) + "&client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&client_secret=" + encodeURIComponent(this.env.CT_CLIENT_SECRET);
+    let r = null; try { r = await (await fetch(base, { method: "POST" })).json(); } catch (e) {}
+    if (!r || !r.accessToken) { try { r = await (await fetch(base)).json(); } catch (e) {} }
+    if (r && r.accessToken) { this.tok = { ...this.tok, access: r.accessToken, refresh: r.refreshToken || this.tok.refresh, exp: Date.now() + (r.expiresIn || 2628000) * 1000 }; await this.state.storage.put("tok", this.tok); }
+    else this.err = "token refresh failed: " + ((r && (r.description || r.errorCode)) || "no answer");
+  }
+
+  /* ---------- cTrader connection ---------- */
+  async open() {
+    const s = connect(this.host(), { secureTransport: this.env.CT_TLS === "off" ? "off" : "on", allowHalfOpen: false });
+    this.sock = s; this.w = s.writable.getWriter(); this.readLoop(s);
+    this.hb = setInterval(() => { this.send(PT.HEARTBEAT, new Uint8Array(0)); }, 9000);
+    await this.req(PT.APP_AUTH, enc([[2, this.env.CT_CLIENT_ID], [3, this.env.CT_CLIENT_SECRET]]));
+  }
+  async readLoop(s) {
+    const r = s.readable.getReader(); let buf = new Uint8Array(0);
+    try {
+      for (;;) { const { value, done } = await r.read(); if (done) break; buf = buf.length ? cat([buf, value]) : value;
+        while (buf.length >= 4) { const len = ((buf[0] << 24) >>> 0) + (buf[1] << 16) + (buf[2] << 8) + buf[3]; if (buf.length < 4 + len) break;
+          const msg = buf.slice(4, 4 + len); buf = buf.slice(4 + len); this.onMsg(dec(msg)); } }
+    } catch (e) { this.err = "read: " + (e.message || e); }
+    if (this.sock === s) this.down("closed");
+  }
+  onMsg(f) {
+    const type = N(f, 1), payload = f[2] ? dec(f[2][0]) : {}, id = S(f, 3);
+    if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
+      const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
+      const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { c.ws.send(m); } catch (e) {} } return; }
+    if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
+    if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
+      if (type === PT.ERR || type === PT.ERR_COMMON) { const code = type === PT.ERR ? S(payload, 3) : S(payload, 2), desc = type === PT.ERR ? S(payload, 4) : S(payload, 3); const e = new Error(code + (desc ? ": " + desc : "")); e.code = code; p.rej(e); }
+      else p.res(payload); }
+  }
+  send(type, payload, id) { if (!this.w) return; const m = enc([[1, type], [2, payload], [3, id]]), h = new Uint8Array(4), l = m.length; h[0] = l >>> 24; h[1] = (l >> 16) & 255; h[2] = (l >> 8) & 255; h[3] = l & 255; this.w.write(cat([h, m])).catch(() => {}); }
+  req(type, payload, ms) { const id = "q" + ++this.seq; return new Promise((res, rej) => { const to = setTimeout(() => { this.pend.delete(id); rej(new Error("timeout")); }, ms || 15000); this.pend.set(id, { res, rej, to }); this.send(type, payload, id); }); }
+  down(why) { if (this.hb) clearInterval(this.hb); this.hb = null; const s = this.sock; this.sock = null; this.w = null; this.ready = null; this.subbed = new Set();
+    for (const [, p] of this.pend) { clearTimeout(p.to); p.rej(new Error("connection " + why)); } this.pend.clear(); if (s) { try { s.close(); } catch (e) {} }
+    if (this.clients.size && why !== "idle" && why !== "re-auth" && why !== "listed") this.state.storage.setAlarm(Date.now() + 5000); }
+  up() {
+    if (this.ready) return this.ready;
+    this.ready = (async () => {
+      await this.refresh(); await this.open();
+      await this.req(PT.ACC_AUTH, enc([[2, this.tok.acct], [3, this.tok.access]]));
+      await this.loadMap(); this.err = ""; this.touch(); this.resub();
+    })().catch((e) => { this.err = String(e.message || e); this.down("failed"); throw e; });
+    return this.ready;
+  }
+  async loadMap() {
+    if (!this.map) { const m = await this.state.storage.get("map"); if (m && Date.now() - m.t < 86400000 && m.acct === this.tok.acct) this.map = m.map; }
+    if (!this.map) {
+      const res = await this.req(PT.SYMS, enc([[2, this.tok.acct]])), list = M(res, 3).map((s) => ({ id: N(s, 1), name: S(s, 2), on: N(s, 3, 1) !== 0 }));
+      const norm = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, ""), byName = {};
+      list.forEach((s) => { const n = norm(s.name); if (s.on && !(n in byName)) byName[n] = s.id; });
+      const pick = {}; Object.keys(WANT).forEach((k) => { for (const c of WANT[k]) { if (byName[c] !== undefined) { pick[k] = byName[c]; break; } } });
+      const ids = Object.values(pick), info = {};
+      for (let i = 0; i < ids.length; i += 50) { const r = await this.req(PT.SYM_ID, enc([[2, this.tok.acct], [3, ids.slice(i, i + 50)]])); M(r, 3).forEach((s) => { info[N(s, 1)] = N(s, 2, 5); }); }
+      const map = {}; Object.keys(pick).forEach((k) => { map[k] = { id: pick[k], d: info[pick[k]] != null ? info[pick[k]] : 5 }; });
+      this.map = map; await this.state.storage.put("map", { t: Date.now(), acct: this.tok.acct, map });
+    }
+    this.byId = {}; Object.keys(this.map).forEach((k) => { this.byId[this.map[k].id] = k; });
+  }
+  resub() { /* subscribe live prices for every symbol a chart is watching */
+    if (!this.sock || !this.map) return; const need = new Set(); for (const c of this.clients) c.subs.forEach((k) => { if (this.map[k] && !this.subbed.has(k)) need.add(k); });
+    if (!need.size) return; const ids = [...need].map((k) => this.map[k].id); need.forEach((k) => this.subbed.add(k));
+    this.req(PT.SUB_SPOTS, enc([[2, this.tok.acct], [3, ids], [4, true]])).catch((e) => { if (!/ALREADY/i.test(e.code || "")) need.forEach((k) => this.subbed.delete(k)); });
+  }
+  touch() { this.idleT = Date.now(); this.state.storage.setAlarm(Date.now() + 60000); }
+  async alarm() { /* every minute while busy: reconnect if needed, refresh the token, close the cTrader link when nobody has watched for 3 minutes */
+    if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null; if (!this.tok) return;
+    if (this.clients.size) { try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; } this.idleT = Date.now(); }
+    else if (this.sock && Date.now() - this.idleT > 180000) { this.down("idle"); return; }
+    if (this.sock || this.clients.size) this.state.storage.setAlarm(Date.now() + 60000);
+  }
+
+  /* ---------- history (cached, max ~4 requests a second to stay under cTrader's 5/s limit) ---------- */
+  async hist(k, p, n, to) {
+    if (!PSEC[p]) throw new Error("bad period"); n = Math.max(10, Math.min(5000, n | 0));
+    await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    const key = k + "|" + p + "|" + n + "|" + (to || ""), hit = this.cache.get(key), ttl = to ? 3600000 : p >= 12 ? 60000 : 8000;
+    if (hit && Date.now() - hit.t < ttl) return hit.v;
+    const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {});
+    const v = await job; this.cache.set(key, { t: Date.now(), v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); return v;
+  }
+  async pull(sym, p, n, to) {
+    const sec = PSEC[p], d = sym.d, bars = []; let end = to || Date.now() + 60000, span = Math.min(n * sec * 1000 * 1.6 + 4 * 86400000, p <= 5 ? 5 * 86400000 : p <= 9 ? 120 * 86400000 : 3650 * 86400000), pages = 0, fails = 0;
+    while (bars.length < n && pages < 12) {
+      await new Promise((r) => setTimeout(r, 230));
+      let res; try { res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, end - span)], [4, end], [5, p], [6, sym.id], [7, n - bars.length]]), 20000); }
+      catch (e) { if (e.code === "BLOCKED_PAYLOAD_TYPE") { await new Promise((r) => setTimeout(r, 1500)); continue; } if (++fails > 6) throw e; span = Math.floor(span / 2); continue; }
+      pages++; const got = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
+        return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).filter((b) => b[0] * 1000 < end).sort((a, b) => a[0] - b[0]);
+      if (!got.length) { if (end - span < Date.UTC(2005, 0, 1)) break; end -= span; if (++fails > 8) break; continue; }
+      const first = bars.length ? bars[0][0] : Infinity; bars.unshift(...got.filter((b) => b[0] < first)); end = got[0][0] * 1000;
+      if (end < Date.UTC(2003, 0, 1)) break;
+    }
+    return { s: sym.id, p, d, bars: bars.slice(-n) };
+  }
+
+  /* ---------- browser WebSockets ---------- */
+  wsAccept(req) {
+    if (req.headers.get("upgrade") !== "websocket") return new Response("expected websocket", { status: 426 });
+    if (!this.tok) return new Response("not connected", { status: 503 });
+    const pair = new WebSocketPair(), ws = pair[1], c = { ws, subs: new Set() }; ws.accept(); this.clients.add(c);
+    ws.addEventListener("message", (e) => { let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (Array.isArray(m.sub)) { c.subs = new Set(m.sub.slice(0, 30).map(String)); c.subs.forEach((k) => { if (this.last[k]) { try { ws.send(JSON.stringify({ s: k, ...this.last[k] })); } catch (x) {} } }); this.up().then(() => this.resub()).catch(() => {}); } });
+    const bye = () => { this.clients.delete(c); }; ws.addEventListener("close", bye); ws.addEventListener("error", bye);
+    this.up().then(() => this.resub()).catch(() => {}); this.touch();
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+}

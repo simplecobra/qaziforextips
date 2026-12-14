@@ -1,0 +1,42 @@
+# Deploys the QFT Feed relay (feed-worker/) to Cloudflare Workers.
+# Needs these repository secrets (Settings > Secrets and variables > Actions), added by the owner only:
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, CT_CLIENT_ID, CT_CLIENT_SECRET, FEED_ADMIN_KEY
+name: Deploy QFT Feed (cTrader relay)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["feed-worker/**", ".github/workflows/feed-worker.yml"]
+concurrency: { group: feed-worker, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets are set
+        env:
+          A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          C: ${{ secrets.CT_CLIENT_ID }}
+          D: ${{ secrets.CT_CLIENT_SECRET }}
+          E: ${{ secrets.FEED_ADMIN_KEY }}
+        run: |
+          miss=""; [ -z "$A" ] && miss="$miss CLOUDFLARE_API_TOKEN"; [ -z "$B" ] && miss="$miss CLOUDFLARE_ACCOUNT_ID"; [ -z "$C" ] && miss="$miss CT_CLIENT_ID"; [ -z "$D" ] && miss="$miss CT_CLIENT_SECRET"; [ -z "$E" ] && miss="$miss FEED_ADMIN_KEY"
+          if [ -n "$miss" ]; then echo "::warning::Missing secrets:$miss (deploy skipped)"; echo "SKIP=1" >> $GITHUB_ENV; fi
+      - name: Deploy
+        if: env.SKIP != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: feed-worker
+          wranglerVersion: "3.114.17"
+          secrets: |
+            CT_CLIENT_ID
+            CT_CLIENT_SECRET
+            FEED_ADMIN_KEY
+        env:
+          CT_CLIENT_ID: ${{ secrets.CT_CLIENT_ID }}
+          CT_CLIENT_SECRET: ${{ secrets.CT_CLIENT_SECRET }}
+          FEED_ADMIN_KEY: ${{ secrets.FEED_ADMIN_KEY }}
