@@ -188,7 +188,7 @@ export class Feed {
   touch() { this.idleT = Date.now(); this.state.storage.getAlarm().then((x) => { if (!x) this.state.storage.setAlarm(Date.now() + 3000); }).catch(() => {}); }
   async alarm() { /* every minute: keep the cTrader link open, refresh the token, keep popular charts ready in memory */
     if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null; if (!this.tok) return;
-    this.state.storage.setAlarm(Date.now() + 60000);
+    this.state.storage.setAlarm(Date.now() + 20000); /* every 20 s, so Cloudflare keeps this object (and its cTrader link + loaded charts) in memory */
     try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; }
     this.warm().catch(() => {});
   }

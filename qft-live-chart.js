@@ -1041,7 +1041,7 @@
   function ctFail(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}; sym._ctfail = 1; sym.ct = null; sym.tv = o.tv; sym.calc = o.calc; sym.fut = o.fut; sym.bin = o.bin; if (o.dp) sym.dp = o.dp; if (o.name) sym.name = o.name; load(); }
   function ctLoad(my) {
     closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), done = false, had = raw.length > 0 && shownKey === sym.id + "|" + tf[0];
-    var bad = function () { if (my !== gen) return; if (had) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); } else ctFail(my); };
+    var bad = function () { if (my !== gen) return; if (!had && !sym._ctre) { sym._ctre = 1; setTimeout(function () { if (my === gen) ctLoad(my); }, 1200); return; } if (had) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); } else ctFail(my); };
     var guard = setTimeout(function () { if (!done && my === gen) { done = true; bad(); } }, 12000);
     getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n).then(function (j) {
       if (my !== gen) return; done = true; clearTimeout(guard);
