@@ -417,6 +417,8 @@
       ".qlc-tmp .lg button.on,.qlc-tmp .tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.qlc-tmp .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-bottom:1px solid var(--line)}.qlc-tmp .tr{padding:6px 10px 0;font-size:12px}" +
       ".qlc-tmp .ls{padding:6px 12px 12px;overflow-y:auto}.qlc-tmp .ls p{margin:4px 0 6px}.qlc-tmp h4{margin:4px 0 6px;font-size:14px;font-weight:600}.qlc-tmp ol,.qlc-tmp ul{margin:2px 0 8px;padding-left:18px}.qlc-tmp li{margin:1px 0}.qlc-tmp .mu{opacity:.7;font-size:11.5px}.qlc-tmp a{color:#2962ff}" +
       ".qlc-tmp .oc{background:rgba(255,109,0,.09);border-left:3px solid #ff6d00;padding:6px 8px;border-radius:4px;margin:6px 0 8px}.qlc-tmp .ok{color:#089981}.qlc-tmp .no{color:#f23645}" +
+      ".qlc-navb{position:absolute;z-index:6;transform:translateX(-50%);display:flex;gap:6px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s}.qlc-navb.on,.qlc-navb:focus-within{opacity:1;pointer-events:auto}.qlc-navb i{width:10px}" +
+      ".qlc-navb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;cursor:pointer;background:var(--surface,#fff);color:var(--ink,#131722);box-shadow:0 1px 4px rgba(0,0,0,.18)}.qlc-navb button:hover{background:var(--line,#f0f3fa)}.qlc-navb svg{width:16px;height:16px}@media (hover:none){.qlc-navb{display:none}}" +
       ".qlc-brk{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--surface)}.qlc-brk[hidden]{display:none}.qlc-brk .bh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font:400 12px var(--f-body);color:var(--ink)}" +
       ".qlc-brk .bh button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:3px 8px}.qlc-brk .bh button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.qlc-brk .bh .x{border-color:#f23645;color:#f23645}.qlc-brk .bh input{width:76px;font:inherit;padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink)}.qlc-brk .bh .mu{opacity:.7}.qlc-brk .bh .sp{flex:1}" +
       ".qlc-brk .bh .sep{width:1px;height:18px;background:var(--line);margin:0 2px}.qlc-brk .bc{position:relative;flex:1;min-height:0}.qlc-brk canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.qlc-ctsep{margin:6px 10px 2px;font:700 10px/1.4 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;opacity:.6}" +
@@ -4236,6 +4238,27 @@
     else if (b.hasAttribute("data-bi")) { var bi = b.getAttribute("data-bi"); BRKS.ind[bi] = BRKS.ind[bi] ? 0 : 1; brkSave(); brkKey = ""; brkBuild(); } else if (t) { BRKON = t; brkKey = ""; brkBuild(); brkFit(); } });
   brkHd.addEventListener("change", function (e) { var k = e.target.getAttribute("data-bk"); if (!k) return; var v = parseFloat(e.target.value); if (k === "box") BRKS.box[BRKON] = v > 0 ? v : 0; else BRKS[k] = v > 0 ? Math.round(v) : 3; try { localStorage.setItem("qlc-brk", JSON.stringify(BRKS)); } catch (x) {} brkKey = ""; brkBuild(); brkFit(); });
   root.querySelectorAll("[data-brk]").forEach(function (b) { b.addEventListener("click", function () { var m = root.querySelector(".qlc-ctm"); if (m) m.hidden = true; brkOpen(b.getAttribute("data-brk")); }); });
+  /* navigation buttons like TradingView: zoom out / in, scroll left / right, reset; shown when the mouse is near the bottom of the chart, hidden again by themselves */
+  var navb = document.createElement("div"); navb.className = "qlc-navb"; navb.setAttribute("role", "toolbar"); navb.setAttribute("aria-label", "Chart navigation");
+  var NVI = { zo: '<path d="M5 12h14"/>', zi: '<path d="M5 12h14M12 5v14"/>', l: '<path d="M14 6l-6 6 6 6"/>', r: '<path d="M10 6l6 6-6 6"/>', rs: '<path d="M6.5 8.5A7 7 0 1 1 5 13"/><path d="M6 4v5h5"/>' };
+  navb.innerHTML = [["zo", "Zoom out"], ["zi", "Zoom in"], 0, ["l", "Scroll to the left"], ["r", "Scroll to the right"], 0, ["rs", "Reset chart view"]].map(function (x) { return x ? '<button type="button" data-nv="' + x[0] + '" title="' + x[1] + '" aria-label="' + x[1] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + NVI[x[0]] + "</svg></button>" : '<i></i>'; }).join("");
+  box.appendChild(navb); var nvT = null, nvRep = null;
+  function nvShow() { navb.classList.add("on"); clearTimeout(nvT); nvT = setTimeout(function () { if (!navb.matches(":hover")) navb.classList.remove("on"); }, 1800); }
+  function nvPos() { var pw = paneW(), ph = paneH(); navb.style.left = (XO() + pw / 2) + "px"; navb.style.top = Math.max(10, ph - 54) + "px"; }
+  function nvDo(a) { var ts = chart.timeScale(), bs = ts.options().barSpacing || 6;
+    if (a === "zi" || a === "zo") { var nb = Math.max(0.5, Math.min(60, a === "zi" ? bs * 1.25 : bs / 1.25)); ts.applyOptions({ barSpacing: nb }); }
+    else if (a === "l" || a === "r") { var vr = ts.getVisibleLogicalRange(), w = vr ? vr.to - vr.from : 60, st = Math.max(1, Math.round(w / 12)); ts.scrollToPosition(ts.scrollPosition() + (a === "r" ? st : -st), false); }
+    else if (a === "rs") { resetScales(); ts.applyOptions({ barSpacing: BS0(), rightOffset: +SET.rOff || 12 }); ts.scrollToRealTime(); }
+    dirty = true; }
+  box.addEventListener("mousemove", function (e) { if (e.pointerType === "touch") return; var r = box.getBoundingClientRect(), y = e.clientY - r.top, ph = paneH(); if (y > ph - 110 && y < ph + 4) { nvPos(); nvShow(); } });
+  box.addEventListener("mouseleave", function () { if (!navb.matches(":hover")) navb.classList.remove("on"); });
+  navb.addEventListener("mouseenter", function () { clearTimeout(nvT); navb.classList.add("on"); });
+  navb.addEventListener("mouseleave", function () { nvShow(); });
+  ["pointerdown", "wheel", "dblclick", "contextmenu", "mousemove"].forEach(function (ev) { navb.addEventListener(ev, function (e) { if (ev !== "mousemove") e.stopPropagation(); }, true); });
+  navb.addEventListener("pointerdown", function (e) { var b = e.target.closest("button"); if (!b || e.button > 0) return; e.preventDefault(); var a = b.getAttribute("data-nv"); nvDo(a);
+    if (a !== "rs") { clearInterval(nvRep); var t0 = setTimeout(function () { nvRep = setInterval(function () { nvDo(a); }, 90); }, 350); var stop = function () { clearTimeout(t0); clearInterval(nvRep); window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); }; window.addEventListener("pointerup", stop); window.addEventListener("pointercancel", stop); } }, true);
+  navb.addEventListener("keydown", function (e) { var b = e.target.closest("button"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); nvDo(b.getAttribute("data-nv")); } });
+  navb.addEventListener("focusin", function () { nvPos(); navb.classList.add("on"); });
   /* deep link: chart.html?ind=smc_tm opens the chart with that indicator added (used by the SMC pages) */
   (function () { var k = qs.get("ind"); if (!k || !SDEF[k]) return; setTimeout(function () { if (!STD.some(function (s) { return s.t === k; })) { STD.push(stNew(k)); stRebuild(); } }, 900); })();
   (function frame() {
