@@ -67,7 +67,7 @@ export default {
 export class Feed {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
-    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.series = new Map(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
+    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
 
@@ -76,7 +76,7 @@ export class Feed {
     if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null;
     try {
       if (p === "/ws") return this.wsAccept(req);
-      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 3, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 4, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
@@ -144,7 +144,7 @@ export class Feed {
     const type = N(f, 1), payload = f[2] ? dec(f[2][0]) : {}, id = S(f, 3);
     if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
-      this.tickSeries(k, b, t);
+      this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t);
       const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
