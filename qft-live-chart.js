@@ -417,6 +417,7 @@
       ".qlc-tmp .lg button.on,.qlc-tmp .tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.qlc-tmp .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-bottom:1px solid var(--line)}.qlc-tmp .tr{padding:6px 10px 0;font-size:12px}" +
       ".qlc-tmp .ls{padding:6px 12px 12px;overflow-y:auto}.qlc-tmp .ls p{margin:4px 0 6px}.qlc-tmp h4{margin:4px 0 6px;font-size:14px;font-weight:600}.qlc-tmp ol,.qlc-tmp ul{margin:2px 0 8px;padding-left:18px}.qlc-tmp li{margin:1px 0}.qlc-tmp .mu{opacity:.7;font-size:11.5px}.qlc-tmp a{color:#2962ff}" +
       ".qlc-tmp .oc{background:rgba(255,109,0,.09);border-left:3px solid #ff6d00;padding:6px 8px;border-radius:4px;margin:6px 0 8px}.qlc-tmp .ok{color:#089981}.qlc-tmp .no{color:#f23645}" +
+      "#qlc .qlc-sbtn{font:inherit;font-size:12px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:2px 10px}#qlc .qlc-edlg .qlc-row.qlc-psub{display:flex;flex-wrap:wrap;gap:10px;padding:3px 0 3px 26px}#qlc .qlc-edlg .qlc-psub .c2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.qlc-prow{border-bottom:1px solid var(--line);padding:4px 0 6px}.qlc-prow .qlc-row{margin:2px 0}.qlc-psub{gap:10px;flex-wrap:wrap;justify-content:flex-start;padding-left:22px;font-size:12px}.qlc-psub label{display:inline-flex;gap:4px;align-items:center}.qlc-psub select{font-size:12px}.qlc-opv{font-style:normal;font-size:11px;opacity:.7;min-width:32px}.qlc-prow input[type=range]{width:80px}" +
       ".qlc-navb{position:absolute;z-index:6;transform:translateX(-50%);display:flex;gap:6px;align-items:center;opacity:0;pointer-events:none;transition:opacity .25s}.qlc-navb.on,.qlc-navb:focus-within{opacity:1;pointer-events:auto}.qlc-navb i{width:10px}" +
       ".qlc-navb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;cursor:pointer;background:var(--surface,#fff);color:var(--ink,#131722);box-shadow:0 1px 4px rgba(0,0,0,.18)}.qlc-navb button:hover{background:var(--line,#f0f3fa)}.qlc-navb svg{width:16px;height:16px}@media (hover:none){.qlc-navb{display:none}}" +
       ".qlc-brk{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--surface)}.qlc-brk[hidden]{display:none}.qlc-brk .bh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font:400 12px var(--f-body);color:var(--ink)}" +
@@ -617,6 +618,8 @@
   function mainData() { haArr = []; return raw.map(function (b, i) { return mainPt(i); }); }
   mkMain();
   var vs = chart.addSeries(LC.HistogramSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
+  var vmS = chart.addSeries(LC.LineSeries, { priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false, lineWidth: 1.5, crosshairMarkerVisible: false, color: "#2962ff" });
+  function volMA() { var L = +IS.vol.ma || 0; if (!ind.vol || L < 1) return []; var out = [], sm = 0; raw.forEach(function (b, i) { sm += b.vol || 0; if (i >= L) sm -= raw[i - L].vol || 0; out.push(i >= L - 1 ? { time: b.time, value: sm / L } : { time: b.time }); }); return out; }
   chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
   var EMA = { ema20: [20, "#2962ff"], ema50: [50, "#f59e0b"], ema200: [200, "#9c27b0"] }, es = {};
   Object.keys(EMA).forEach(function (k) { es[k] = chart.addSeries(LC.LineSeries, { color: IS[k].color, lineWidth: IS[k].w, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }); });
@@ -636,7 +639,9 @@
   function scO() { return { borderColor: P.border, mode: typeof CMP !== "undefined" && CMP && CMP.length && !sym.tv ? 2 : +SET.mode, invertScale: !!SET.inv, scaleMargins: { top: (+SET.mTop || 0) / 100, bottom: (+SET.mBot || 0) / 100 } }; }
   function applyInd(noData) { /* push indicator colours, widths, visibility and price-scale side to the series */
     if (!es.ema20) return;
-    Object.keys(EMA).forEach(function (k) { es[k].applyOptions({ color: IS[k].color, lineWidth: +IS[k].w, visible: !IS[k].hid, priceScaleId: SID() }); });
+    Object.keys(EMA).forEach(function (k) { es[k].applyOptions({ color: IS[k].color, lineWidth: +IS[k].w, visible: !IS[k].hid, priceScaleId: SID(), crosshairMarkerVisible: IS[k].mk !== false }); });
+    ["u", "m", "l"].forEach(function (q) { bbS[q].applyOptions({ crosshairMarkerVisible: IS.bb.mk === true }); }); vwS.applyOptions({ crosshairMarkerVisible: IS.vwap.mk === true });
+    vmS.applyOptions({ color: IS.vol.mac || "#2962ff", visible: !IS.vol.hid && +IS.vol.ma > 0 }); vs.applyOptions({ lastValueVisible: !!IS.vol.lbl });
     bbS.u.applyOptions({ color: IS.bb.up, lineWidth: +IS.bb.w, visible: !IS.bb.hid, priceScaleId: SID() }); bbS.m.applyOptions({ color: IS.bb.mid, lineWidth: +IS.bb.w, visible: !IS.bb.hid, priceScaleId: SID() }); bbS.l.applyOptions({ color: IS.bb.lo, lineWidth: +IS.bb.w, visible: !IS.bb.hid, priceScaleId: SID() });
     vwS.applyOptions({ color: IS.vwap.color, lineWidth: +IS.vwap.w, visible: !IS.vwap.hid, priceScaleId: SID() }); vs.applyOptions({ visible: !IS.vol.hid });
     paneKey = ""; ilegKey = ""; inames();
@@ -658,7 +663,7 @@
 
   /* ---------- maths ---------- */
   function disp(b) { return { time: b.time, open: b.open + off, high: b.high + off, low: b.low + off, close: b.close + off }; }
-  function volBar(b) { var a = Math.max(5, Math.min(100, +IS.vol.op || 30)) / 100; return { time: b.time, value: b.vol, color: hexA(b.close >= b.open ? IS.vol.up : IS.vol.dn, a) }; }
+  function volBar(b, i) { var a = Math.max(5, Math.min(100, +IS.vol.op || 30)) / 100, j = i === undefined ? raw.indexOf(b) : i, up = IS.vol.prev && j > 0 ? b.close >= raw[j - 1].close : b.close >= b.open; return { time: b.time, value: b.vol, color: hexA(up ? IS.vol.up : IS.vol.dn, a) }; }
   var emaArr = {};
   function emaAll(k) { var n = eLen(k), a = 2 / (n + 1), out = [], e = null; raw.forEach(function (b, i) { var c = b.close + off; e = e === null ? c : (c - e) * a + e; out.push(e); }); emaArr[k] = out; return out; }
   function emaLast(k) { var n = eLen(k), a = 2 / (n + 1), arr = emaArr[k], i = raw.length - 1; if (!arr) return; var prev = i > 0 ? arr[i - 1] : null, c = raw[i].close + off; arr[i] = prev === null ? c : (c - prev) * a + prev; return arr[i]; }
@@ -740,7 +745,7 @@
     cs.applyOptions({ priceFormat: pfmt() });
     if (SET.ctype === "baseline") { var bs = raw.slice(-200), av = bs.reduce(function (a, b) { return a + b.close; }, 0) / bs.length + off; cs.applyOptions({ baseValue: { type: "price", price: av } }); }
     cs.setData(mainData()); hlKey = "";
-    vs.setData(ind.vol ? raw.map(volBar) : []);
+    vs.setData(ind.vol ? raw.map(function (b, i) { return volBar(b, i); }) : []); vmS.setData(volMA());
     Object.keys(EMA).forEach(function (k) { if (ind[k] && raw.length > eLen(k)) { var a = emaAll(k); es[k].setData(raw.map(function (b, i) { return { time: b.time, value: a[i] }; }).slice(Math.min(eLen(k), raw.length - 1))); } else { emaArr[k] = null; es[k].setData([]); } });
     if (ind.bb) { var bu = [], bm = [], bl = []; raw.forEach(function (b, i) { var v = bbAt(i); if (v) { bu.push({ time: b.time, value: v[0] }); bm.push({ time: b.time, value: v[1] }); bl.push({ time: b.time, value: v[2] }); } }); bbS.u.setData(bu); bbS.m.setData(bm); bbS.l.setData(bl); }
     else { bbS.u.setData([]); bbS.m.setData([]); bbS.l.setData([]); }
@@ -752,7 +757,7 @@
   }
   function lastUpdate() {
     var b = raw[raw.length - 1]; if (!b) return;
-    cs.update(mainPt(raw.length - 1)); if (ind.vol) vs.update(volBar(b));
+    cs.update(mainPt(raw.length - 1)); if (ind.vol) { vs.update(volBar(b, raw.length - 1)); var vmL = +IS.vol.ma || 0; if (vmL > 0 && raw.length >= vmL) { var sv = 0; for (var q = raw.length - vmL; q < raw.length; q++) sv += raw[q].vol || 0; try { vmS.update({ time: b.time, value: sv / vmL }); } catch (e) {} } }
     Object.keys(EMA).forEach(function (k) { if (ind[k] && emaArr[k]) es[k].update({ time: b.time, value: emaLast(k) }); });
     if (rs) { var r = rsiLast(); if (r !== null) rs.update({ time: b.time, value: r }); }
     if (ind.bb) { var bv = bbAt(raw.length - 1); if (bv) { bbS.u.update({ time: b.time, value: bv[0] }); bbS.m.update({ time: b.time, value: bv[1] }); bbS.l.update({ time: b.time, value: bv[2] }); } }
@@ -1999,13 +2004,13 @@
   ileg.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
   ileg.addEventListener("dblclick", function (e) { e.stopPropagation(); });
   root.querySelectorAll("[data-iset]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); indm.hidden = true; iOpen(b.getAttribute("data-iset")); }); });
-  var W4 = [["1", "1px"], ["1.5", "2px"], ["2.5", "3px"], ["3.5", "4px"]];
+  var W4 = [["1", "1px"], ["1.5", "2px"], ["2.5", "3px"], ["3.5", "4px"]], LST = [[0, "Solid ───"], [2, "Dashed ‒ ‒ ‒"], [1, "Dotted ·····"], [3, "Long dash — —"]], PLT = [["line", "Line"], ["step", "Step line"], ["curve", "Smooth line"], ["circles", "Circles (dots)"], ["area", "Area"], ["hist", "Histogram / columns"]];
   var ISPEC = {
-    ema: { i: [["len", "Length", 1, 500, 1]], s: [["c", "color", "Line colour"], ["w", "w", "Line width"]] },
-    bb: { i: [["len", "Length", 1, 500, 1], ["mult", "StdDev (multiplier)", 0.1, 10, 0.1]], s: [["c", "up", "Upper band"], ["c", "mid", "Basis"], ["c", "lo", "Lower band"], ["w", "w", "Line width"]] },
-    vwap: { i: [], s: [["c", "color", "VWAP colour"], ["w", "w", "Line width"]] },
+    ema: { i: [["len", "Length", 1, 500, 1]], s: [["c", "color", "Line colour"], ["w", "w", "Line width"], ["b", "mk", "Crosshair dot", true]] },
+    bb: { i: [["len", "Length", 1, 500, 1], ["mult", "StdDev (multiplier)", 0.1, 10, 0.1]], s: [["c", "up", "Upper band"], ["c", "mid", "Basis"], ["c", "lo", "Lower band"], ["w", "w", "Line width"], ["b", "mk", "Crosshair dot", false]] },
+    vwap: { i: [], s: [["c", "color", "VWAP colour"], ["w", "w", "Line width"], ["b", "mk", "Crosshair dot", false]] },
     pdhl: { i: [], s: [["c", "hi", "Previous day high"], ["c", "lo", "Previous day low"]] },
-    vol: { i: [], s: [["c", "up", "Growing (up) bars"], ["c", "dn", "Falling (down) bars"], ["n", "op", "Opacity (%)", 5, 100, 1]] },
+    vol: { i: [["ma", "Volume MA length (0 = off)", 0, 500, 1]], s: [["c", "up", "Growing (up) bars"], ["c", "dn", "Falling (down) bars"], ["n", "op", "Opacity (%)", 5, 100, 1], ["b", "prev", "Colour by previous close", false], ["c", "mac", "Volume MA colour"], ["b", "lbl", "Label on scale", false]] },
     rsi: { i: [["len", "Length", 1, 200, 1], ["ob", "Upper band (overbought)", 50, 100, 1], ["os", "Lower band (oversold)", 0, 50, 1]], s: [["c", "color", "RSI line"], ["w", "w", "Line width"]] },
     macd: { i: [["fast", "Fast length", 1, 200, 1], ["slow", "Slow length", 1, 400, 1], ["sig", "Signal smoothing", 1, 100, 1]], s: [["c", "mcol", "MACD line"], ["c", "scol", "Signal line"], ["c", "hup", "Histogram (above zero)"], ["c", "hdn", "Histogram (below zero)"]] }
   };
@@ -2015,6 +2020,8 @@
     var x = IS[iCur], rows = (iTab === "inputs" ? sp.i.map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-in="' + r[0] + '" min="' + r[2] + '" max="' + r[3] + '" step="' + r[4] + '" value="' + x[r[0]] + '" aria-label="' + r[1] + '"></div>'; })
       : sp.s.map(function (r) {
         if (r[0] === "c") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="color" data-ic="' + r[1] + '" value="' + hx(x[r[1]]) + '" aria-label="' + r[2] + '"></div>';
+        if (r[0] === "b") return '<div class="qlc-row"><label><input type="checkbox" data-ib="' + r[1] + '"' + ((x[r[1]] === undefined ? r[3] : x[r[1]]) ? " checked" : "") + "> " + r[2] + "</label></div>";
+        if (r[0] === "c" && x[r[1]] === undefined) x[r[1]] = "#2962ff";
         if (r[0] === "n") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="number" data-in="' + r[1] + '" min="' + r[3] + '" max="' + r[4] + '" step="' + r[5] + '" value="' + x[r[1]] + '" aria-label="' + r[2] + '"></div>';
         return '<div class="qlc-row"><span>' + r[2] + '</span><select data-iw="' + r[1] + '" aria-label="' + r[2] + '">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (String(x[r[1]]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       }).concat(['<div class="qlc-row"><label><input type="checkbox" data-ivis' + (x.hid ? "" : " checked") + "> Visible on the chart</label></div>"])).join("");
@@ -2036,7 +2043,8 @@
     else if (el.hasAttribute("data-in")) { var v = +el.value; if (!isNaN(v) && el.value !== "") { x[el.getAttribute("data-in")] = Math.max(+el.min, Math.min(+el.max, v)); iApply(); idlg.querySelector(".qlc-dhd span").textContent = iname(iCur); } } });
   idlg.addEventListener("change", function (e) { var el = e.target, x = IS[iCur];
     if (el.hasAttribute("data-iw")) { x[el.getAttribute("data-iw")] = +el.value; iApply(); }
-    else if (el.hasAttribute("data-ivis")) { x.hid = !el.checked; iApply(); } });
+    else if (el.hasAttribute("data-ivis")) { x.hid = !el.checked; iApply(); }
+    else if (el.hasAttribute("data-ib")) { x[el.getAttribute("data-ib")] = el.checked; iApply(); } });
   document.addEventListener("keydown", function (e) { if (!idlg.hidden && e.key === "Escape") iClose(false); });
   inames();
   /* ---------- Indicators, metrics & strategies (TradingView-style): unlimited indicators, many copies of each ---------- */
@@ -3112,27 +3120,35 @@
     if (d.hc === "macd") return v >= 0 ? (pv !== null && v < pv ? hexA("#26a69a", 0.5) : "#26a69a") : (pv !== null && v > pv ? hexA("#ef5350", 0.5) : "#ef5350");
     if (d.hc === "ao") return pv === null || v >= pv ? "#089981" : "#f23645";
     if (d.hc === "vol") return D_last && D_last.C[i] >= D_last.O[i] ? hexA("#26a69a", 0.6) : hexA("#ef5350", 0.6);
-    return hexA(c, 0.85); }
+    var op0 = s.pl[key].op === undefined ? 100 : +s.pl[key].op; return hexA(c, 0.85 * op0 / 100); }
   var D_last = null, stRes = {};
-  function stMkSeries(s, pane) { var d = SDEF[s.t], show = stShow(s), out = { pane: pane, p: {} };
-    d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l"; if (kind === "z") return; var base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: false, lastValueVisible: s.scale !== false && kind !== "h" && show && st.on, title: "" };
-      var ser = kind === "h" ? chart.addSeries(LC.HistogramSeries, Object.assign(base, { color: st.c, priceFormat: { type: "price", precision: Math.max(2, DP()), minMove: Math.pow(10, -Math.max(2, DP())) } }), pane)
-        : chart.addSeries(LC.LineSeries, Object.assign(base, { color: st.c, lineWidth: +st.w, crosshairMarkerVisible: kind !== "d", lineVisible: kind !== "d", pointMarkersVisible: kind === "d", pointMarkersRadius: 1.5, priceFormat: pane ? { type: "price", precision: 2, minMove: 0.01 } : pfmt() }), pane);
+  /* plot style (like TradingView's Style tab): type, opacity, line style, price line, last value label, crosshair dot */
+  function plType(st, kind) { return st.pt || (kind === "h" ? "hist" : kind === "d" ? "circles" : "line"); }
+  function plCol(st) { var op = st.op === undefined ? 100 : +st.op; return op >= 100 ? st.c : hexA(st.c, op / 100); }
+  function stMkSeries(s, pane) { var d = SDEF[s.t], show = stShow(s), out = { pane: pane, p: {}, h: {} };
+    var pf = s.prec !== undefined && s.prec !== "" ? { type: "price", precision: +s.prec, minMove: Math.pow(10, -s.prec) } : null;
+    d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l"; if (kind === "z") return; var pt = plType(st, kind), col = plCol(st), lw = Math.max(1, +st.w || 1), ls = +st.ls || 0;
+      var base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: !!st.pln, priceLineColor: col, lastValueVisible: (st.lvl !== undefined ? !!st.lvl : s.scale !== false && kind !== "h") && show && st.on, title: "" }, ser;
+      if (pt === "hist") { var ovh = !pane && kind !== "h"; if (ovh) { base.priceScaleId = "oh" + s.u + o[0]; base.lastValueVisible = false; }
+        ser = chart.addSeries(LC.HistogramSeries, Object.assign(base, { color: col, priceFormat: pf || { type: "price", precision: Math.max(2, DP()), minMove: Math.pow(10, -Math.max(2, DP())) } }), pane); out.h[o[0]] = kind === "h" ? 2 : 1;
+        if (ovh) try { ser.priceScale().applyOptions({ scaleMargins: { top: 0.72, bottom: 0 } }); } catch (e) {} }
+      else if (pt === "area") ser = chart.addSeries(LC.AreaSeries, Object.assign(base, { lineColor: col, topColor: hexA(st.c, 0.3 * (st.op === undefined ? 1 : st.op / 100)), bottomColor: hexA(st.c, 0.02), lineWidth: lw, lineStyle: ls, crosshairMarkerVisible: st.mk !== false, priceFormat: pf || (pane ? { type: "price", precision: 2, minMove: 0.01 } : pfmt()) }), pane);
+      else ser = chart.addSeries(LC.LineSeries, Object.assign(base, { color: col, lineWidth: lw, lineStyle: ls, lineType: pt === "step" ? 1 : pt === "curve" ? 2 : 0, crosshairMarkerVisible: st.mk !== false && pt !== "circles", lineVisible: pt !== "circles", pointMarkersVisible: pt === "circles", pointMarkersRadius: Math.max(1.5, lw), priceFormat: pf || (pane ? { type: "price", precision: 2, minMove: 0.01 } : pfmt()) }), pane);
       out.p[o[0]] = ser; });
-    var fo = d.o.filter(function (o) { return o[4] !== "z"; })[0], first = fo && out.p[fo[0]]; if (first && d.lv) d.lv.forEach(function (l, j) { var L = s.lv[j]; if (L && L.on && show) first.createPriceLine({ price: +L.v, color: L.c, lineStyle: 2, lineWidth: 1, axisLabelVisible: false }); });
+    var fo = d.o.filter(function (o) { return o[4] !== "z"; })[0], first = fo && out.p[fo[0]]; if (first && d.lv) d.lv.forEach(function (l, j) { var L = s.lv[j]; if (L && L.on && show) first.createPriceLine({ price: +L.v, color: L.c, lineStyle: L.ls === undefined ? 2 : +L.ls, lineWidth: +L.w || 1, axisLabelVisible: !!L.lab }); });
     STSER[s.u] = out; }
   function stDropSeries(onlyPane) { Object.keys(STSER).forEach(function (u) { var o = STSER[u]; if (onlyPane !== undefined && !!o.pane !== onlyPane) return; Object.keys(o.p).forEach(function (k) { try { chart.removeSeries(o.p[k]); } catch (e) {} }); delete STSER[u]; }); }
-  function stPaneKey() { return JSON.stringify(STD.filter(function (s) { return (SDEF[s.t].p && stShow(s)) || stHost(s); }).map(function (s) { return [s.u, s.pl, s.lv, s.scale, s.inp.src || "", s.hid, s.vis]; })); }
+  function stPaneKey() { return JSON.stringify(STD.filter(function (s) { return (SDEF[s.t].p && stShow(s)) || stHost(s); }).map(function (s) { return [s.u, s.pl, s.lv, s.scale, s.inp.src || "", s.hid, s.vis, s.prec]; })); }
   function stMakePanes(pi) { STD.forEach(function (s) { if (SDEF[s.t].p && stShow(s)) { stMkSeries(s, pi); STD.forEach(function (d) { if (!SDEF[d.t].p && stHost(d) === s) stMkSeries(d, pi); }); pi++; } }); return pi; }
   function stOverlays() { Object.keys(STSER).forEach(function (u) { var o = STSER[u], st = stFind(u); if (o.pane && !(st && !SDEF[st.t].p)) return; Object.keys(o.p).forEach(function (k) { try { chart.removeSeries(o.p[k]); } catch (e) {} }); delete STSER[u]; });
     STD.forEach(function (s) { if (!SDEF[s.t].p && !stHost(s)) stMkSeries(s, 0); }); }
   function stSet(s, D) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r;
-    SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], h = (pl[4] || "l") === "h"; if (!ser) return;
-      ser.setData(raw.map(function (b, i) { var v = nz(a[i]); return v === null ? { time: b.time } : h ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }; })); }); }
+    SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], h = o.h && o.h[pl[0]]; if (!ser) return;
+      ser.setData(raw.map(function (b, i) { var v = nz(a[i]); return v === null ? { time: b.time } : h ? { time: b.time, value: v, color: h === 2 ? hcol(s, pl[0], a, i) : plCol(s.pl[pl[0]]) } : { time: b.time, value: v }; })); }); }
   function stData() { if (!raw.length || sym.tv) return; var D = stData0(); D_last = D; stOrder().forEach(function (s) { stSet(s, D); }); stLegRender(); stLeg(-1); }
   var stCost = 0;
   function stTick() { var now = Date.now(); if (!STD.length || now - stLast < Math.max(300, stCost * 6) || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
-    stOrder().forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; try { ser.update((pl[4] || "l") === "h" ? { time: b.time, value: v, color: hcol(s, pl[0], a, i) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
+    stOrder().forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; var hh = o.h && o.h[pl[0]]; try { ser.update(hh ? { time: b.time, value: v, color: hh === 2 ? hcol(s, pl[0], a, i) : plCol(s.pl[pl[0]]) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
   var _stT = stTick; stTick = function () { var t0 = performance.now(), was = stLast; _stT(); if (stLast !== was) stCost = stCost * 0.6 + (performance.now() - t0) * 0.4; };
   function stCloud() { STD.forEach(function (s) { if (s.t !== "ichi" || !stShow(s) || !stRes[s.u] || s.cloud === false) return; var r = stRes[s.u], A = r.a, B = r.b2, vr = chart.timeScale().getVisibleLogicalRange(); if (!A || !B || !vr) return;
       var i0 = Math.max(1, Math.floor(vr.from) - 1), i1 = Math.min(A.length - 1, Math.ceil(vr.to) + 1), cu = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.a.c) ? s.pl.a.c : "#43a047", 0.22), cd = hexA(/^#[0-9a-f]{6}$/i.test(s.pl.b2.c) ? s.pl.b2.c : "#f23645", 0.22);
@@ -3338,7 +3354,7 @@
     stLegPos(); setTimeout(stLegPos, 80); setTimeout(stLegPos, 480); tmSync(); tmRender(); tmiRender(); }
   function stLegPos() { var br = box.getBoundingClientRect(), hid = 0; pleg.querySelectorAll(".qlc-pl").forEach(function (el) { var u = el.getAttribute("data-pu"), o = u && STSER[u]; if (!o) { el.style.top = (paneH() - 24 - 22 * hid++) + "px"; return; } var pn = chart.panes()[o.pane]; if (!pn) return; var he = pn.getHTMLElement && pn.getHTMLElement(); if (!he) return; var r = he.getBoundingClientRect(); el.style.top = (r.top - br.top + 3) + "px"; }); }
   function stLeg(i) { if (i < 0) i = raw.length - 1; root.querySelectorAll("[data-su]").forEach(function (r) { var s = STD.filter(function (x) { return String(x.u) === r.getAttribute("data-su"); })[0], res = s && stRes[s.u]; if (!s || !res) return;
-    var v = SDEF[s.t].o.map(function (pl) { var a = res[pl[0]], x = a ? nz(a[i]) : null; if (x === null || !s.pl[pl[0]].on) return ""; var dp = SDEF[s.t].p ? (Math.abs(x) >= 1e5 ? 0 : 2) : DP(); return '<i style="color:' + s.pl[pl[0]].c + '">' + (SDEF[s.t].p && Math.abs(x) >= 1e5 ? fmtV(x) : (+x).toFixed(dp)) + "</i> "; }).join(""), sp = r.querySelector(".v"); if (sp && sp.innerHTML !== v) sp.innerHTML = v; }); }
+    var v = s.slv === false ? "" : SDEF[s.t].o.map(function (pl) { var a = res[pl[0]], x = a ? nz(a[i]) : null; if (x === null || !s.pl[pl[0]].on) return ""; var dp = SDEF[s.t].p ? (Math.abs(x) >= 1e5 ? 0 : 2) : DP(); return '<i style="color:' + s.pl[pl[0]].c + '">' + (SDEF[s.t].p && Math.abs(x) >= 1e5 ? fmtV(x) : (+x).toFixed(dp)) + "</i> "; }).join(""), sp = r.querySelector(".v"); if (sp && sp.innerHTML !== v) sp.innerHTML = v; }); }
   setInterval(function () { if (!document.hidden && pleg.children.length) stLegPos(); }, 700);
   function stFind(u) { return STD.filter(function (x) { return String(x.u) === String(u); })[0]; }
   function stAct(a, s, anchor) {
@@ -3395,9 +3411,19 @@
   function edRender() { var s = eCur, d = SDEF[s.t], h = "";
     if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && typeof r[3][0] === "string") r = [r[0], r[1], r[2], r[3].map(function (x) { return [x, x]; })]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-ei="' + r[0] + '" min="' + r[3][0] + '" max="' + r[3][1] + '" step="' + r[3][2] + '" value="' + v + '"></div>'; }).join("") || '<p class="qlc-snone">This indicator has no inputs.</p>';
-    else if (eTab === "style") h = d.o.map(function (o) { var p = s.pl[o[0]]; return '<div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> " + o[1] + '</label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour">' + ((o[4] || "l") === "h" ? "" : '<select data-ew="' + o[0] + '" aria-label="' + o[1] + ' width">' + W4.map(function (w) { return '<option value="' + w[0] + '"' + (String(p.w) === w[0] ? " selected" : "") + ">" + w[1] + "</option>"; }).join("") + "</select>") + "</span></div>"; }).join("") +
-      (d.lv ? "<h4>Levels</h4>" + d.lv.map(function (l, j) { var L = s.lv[j]; return '<div class="qlc-row"><label><input type="checkbox" data-lon="' + j + '"' + (L.on ? " checked" : "") + "> " + l[0] + '</label><span class="c2"><input type="color" data-lc="' + j + '" value="' + hx2(L.c) + '"><input type="number" data-lv="' + j + '" step="any" value="' + L.v + '"></span></div>'; }).join("") : "") +
-      '<h4>Outputs</h4><div class="qlc-row"><label><input type="checkbox" data-escale' + (s.scale !== false ? " checked" : "") + "> Labels on price scale</label></div>";
+    else if (eTab === "style") { var sel2 = function (attr, k, list, v, lbl) { return '<select ' + attr + '="' + k + '" aria-label="' + lbl + '">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (String(v) === String(x[0]) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>"; };
+      h = d.o.map(function (o) { var p = s.pl[o[0]], kind = o[4] || "l";
+        if (kind === "z") return '<div class="qlc-prow"><div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> " + o[1] + '</label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour"></span></div></div>';
+        var pt = plType(p, kind), op = p.op === undefined ? 100 : +p.op, lvl = p.lvl !== undefined ? !!p.lvl : s.scale !== false && kind !== "h";
+        return '<div class="qlc-prow"><div class="qlc-row"><label><input type="checkbox" data-eon="' + o[0] + '"' + (p.on ? " checked" : "") + "> <b>" + o[1] + '</b></label><span class="c2"><input type="color" data-ec="' + o[0] + '" value="' + hx2(p.c) + '" aria-label="' + o[1] + ' colour">' +
+          '<input type="range" min="5" max="100" step="5" data-eop="' + o[0] + '" value="' + op + '" title="Opacity ' + op + '%" aria-label="' + o[1] + ' opacity"><em class="qlc-opv">' + op + "%</em></span></div>" +
+          '<div class="qlc-row qlc-psub"><span class="c2">' + sel2("data-ept", o[0], PLT, pt, o[1] + " plot type") + (pt === "hist" ? "" : sel2("data-ew", o[0], W4, p.w, o[1] + " width") + sel2("data-els", o[0], LST, +p.ls || 0, o[1] + " line style")) + "</span></div>" +
+          '<div class="qlc-row qlc-psub"><label><input type="checkbox" data-epl="' + o[0] + '"' + (p.pln ? " checked" : "") + '> Price line</label><label><input type="checkbox" data-elv="' + o[0] + '"' + (lvl ? " checked" : "") + '> Label on scale</label>' + (pt === "hist" || pt === "circles" ? "" : '<label><input type="checkbox" data-emk="' + o[0] + '"' + (p.mk !== false ? " checked" : "") + "> Crosshair dot</label>") + "</div></div>"; }).join("") +
+      (d.lv ? "<h4>Levels</h4>" + d.lv.map(function (l, j) { var L = s.lv[j]; return '<div class="qlc-prow"><div class="qlc-row"><label><input type="checkbox" data-lon="' + j + '"' + (L.on ? " checked" : "") + "> " + l[0] + '</label><span class="c2"><input type="color" data-lc="' + j + '" value="' + hx2(L.c) + '"><input type="number" data-lv="' + j + '" step="any" value="' + L.v + '"></span></div>' +
+        '<div class="qlc-row qlc-psub"><span class="c2">' + sel2("data-llw", j, W4, L.w || 1, l[0] + " width") + sel2("data-lls", j, LST, L.ls === undefined ? 2 : L.ls, l[0] + " line style") + '</span><label><input type="checkbox" data-llb="' + j + '"' + (L.lab ? " checked" : "") + "> Label on scale</label></div></div>"; }).join("") : "") +
+      '<h4>Outputs</h4><div class="qlc-row"><label><input type="checkbox" data-escale' + (s.scale !== false ? " checked" : "") + '> Labels on price scale (all)</label></div><div class="qlc-row"><label><input type="checkbox" data-eslv' + (s.slv !== false ? " checked" : "") + "> Values in status line</label></div>" +
+      '<div class="qlc-row"><span>Precision</span>' + sel2("data-eprec", "p", [["", "Default"], [0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [8, "8"]], s.prec === undefined ? "" : s.prec, "Precision") + "</div>" +
+      '<div class="qlc-row qlc-psub"><span>Crosshair dots:</span><button type="button" class="qlc-sbtn" data-ex="mkall">All off</button><button type="button" class="qlc-sbtn" data-ex="mkon">All on</button></div>'; }
     else h = visHTML(s, "e");
     edlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span>' + SDEF[s.t].n + '</span><button type="button" data-ex="close" aria-label="Close">×</button></div><div class="qlc-htabs">' +
       [["inputs", "Inputs"], ["style", "Style"], ["vis", "Visibility"]].map(function (t2) { return '<button type="button" data-etab="' + t2[0] + '"' + (t2[0] === eTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") + '</div><div class="qlc-dpane">' + h + "</div>" +
@@ -3408,12 +3434,24 @@
   edlg.addEventListener("click", function (e) { if (e.target === edlg) return edClose(false); var b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-etab")) { eTab = b.getAttribute("data-etab"); edRender(); return; }
     var a = b.getAttribute("data-ex"); if (a === "ok") edClose(true); else if (a === "cancel" || a === "close") edClose(false);
+    else if (a === "mkall" || a === "mkon") { Object.keys(eCur.pl).forEach(function (k) { eCur.pl[k].mk = a === "mkon"; }); stRebuild(); edRender(); }
     else if (a === "def") { var n = stNew(eCur.t); n.u = eCur.u; Object.keys(n).forEach(function (k) { eCur[k] = n[k]; }); stRebuild(); edRender(); } });
   function edChange(e) { var el = e.target, s = eCur; if (!s) return;
     if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
     else if (el.hasAttribute("data-eon")) s.pl[el.getAttribute("data-eon")].on = el.checked;
     else if (el.hasAttribute("data-ec")) s.pl[el.getAttribute("data-ec")].c = el.value;
     else if (el.hasAttribute("data-ew")) s.pl[el.getAttribute("data-ew")].w = +el.value;
+    else if (el.hasAttribute("data-eop")) { s.pl[el.getAttribute("data-eop")].op = +el.value; var ov = el.parentNode.querySelector(".qlc-opv"); if (ov) ov.textContent = el.value + "%"; }
+    else if (el.hasAttribute("data-ept")) { s.pl[el.getAttribute("data-ept")].pt = el.value; stRebuild(); edRender(); return; }
+    else if (el.hasAttribute("data-els")) s.pl[el.getAttribute("data-els")].ls = +el.value;
+    else if (el.hasAttribute("data-epl")) s.pl[el.getAttribute("data-epl")].pln = el.checked;
+    else if (el.hasAttribute("data-elv")) s.pl[el.getAttribute("data-elv")].lvl = el.checked;
+    else if (el.hasAttribute("data-emk")) s.pl[el.getAttribute("data-emk")].mk = el.checked;
+    else if (el.hasAttribute("data-llw")) s.lv[el.getAttribute("data-llw")].w = +el.value;
+    else if (el.hasAttribute("data-lls")) s.lv[el.getAttribute("data-lls")].ls = +el.value;
+    else if (el.hasAttribute("data-llb")) s.lv[el.getAttribute("data-llb")].lab = el.checked;
+    else if (el.hasAttribute("data-eslv")) s.slv = el.checked;
+    else if (el.hasAttribute("data-eprec")) { if (el.value === "") delete s.prec; else s.prec = +el.value; }
     else if (el.hasAttribute("data-lon")) s.lv[el.getAttribute("data-lon")].on = el.checked;
     else if (el.hasAttribute("data-lc")) s.lv[el.getAttribute("data-lc")].c = el.value;
     else if (el.hasAttribute("data-lv")) { if (el.value === "" || isNaN(+el.value)) return; s.lv[el.getAttribute("data-lv")].v = +el.value; }
