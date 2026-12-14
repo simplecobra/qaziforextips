@@ -330,8 +330,17 @@
     alarm: '<circle cx="11" cy="13" r="6.5"/><path d="M11 9.5V13l2.2 1.6M4.5 5.5L7 3.5M17.5 5.5L15 3.5M18.5 16.5h4M20.5 14.5v4"/>',
     dots: '<circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/>'
   });
-  var ICH = ["😀", "😂", "😎", "🤔", "😱", "🚀", "🔥", "💰", "💎", "📈", "📉", "🎯", "⭐", "❤️", "👍", "👎", "✅", "❌", "⚠️", "⏰", "🔔", "📌", "🐂", "🐻"];
+  var ICH = ["😀", "😂", "😎", "🤔", "😱", "🚀", "🔥", "💰", "💎", "📈", "📉", "🎯", "⭐", "❤️", "👍", "👎", "✅", "❌", "⚠️", "⏰", "🔔", "📌", "🐂", "🐻",
+    /* forex & trading (added 14 Dec 2026; new ones only at the end, so saved charts keep their icons) */
+    "💵", "💶", "💷", "💴", "🪙", "🥇", "🛢️", "🏦", "💹", "📊", "🔺", "🔻", "⬆️", "⬇️", "↗️", "↘️", "🛑", "⚡", "📰", "⏳", "🌍", "🐋", "🧠", "💡", "🔒", "🏁", "🤑", "😭", "💪", "🙏", "👀", "🎉"];
   ICH.forEach(function (c, i) { ICON["ic" + i] = ""; });
+  /* Qazi Forex Tips stickers: the round logo and trading labels in brand colours */
+  var QS = [["logo", "Qazi Forex Tips logo"], ["QFT", "Qazi Forex Tips", "#7a1426", "#f3d27a"], ["BUY", "Buy", "#089981", "#fff"], ["SELL", "Sell", "#f23645", "#fff"], ["ENTRY", "Entry", "#2962ff", "#fff"],
+    ["TP", "Take profit", "#089981", "#fff"], ["SL", "Stop loss", "#f23645", "#fff"], ["BE", "Break even", "#787b86", "#fff"], ["BOS", "Break of structure", "#7a1426", "#fff"], ["CHoCH", "Change of character", "#7a1426", "#fff"],
+    ["FVG", "Fair value gap", "#b8860b", "#fff"], ["OB", "Order block", "#5d4037", "#fff"], ["LIQ", "Liquidity", "#6a1b9a", "#fff"], ["NEWS", "News time", "#ff6d00", "#fff"]];
+  QS.forEach(function (q, i) { ICON["qs" + i] = ""; });
+  var QSLOGO = null; function qsLogo() { if (!QSLOGO) { QSLOGO = new Image(); QSLOGO.onload = function () { dirty = true; }; QSLOGO.src = "/img/pwa-192.png"; } return QSLOGO; }
+  function qsHTML(i) { var q = QS[i]; return q[0] === "logo" ? '<img src="/img/pwa-192.png" alt="" style="width:26px;height:26px;border-radius:50%">' : '<span style="display:inline-block;background:' + q[2] + ";color:" + q[3] + ';border-radius:5px;padding:2px 5px;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap">' + (q[0] === "QFT" ? "QFT" : q[0]) + "</span>"; }
   /* drawing tools in TradingView-style groups: [group, [[tool, name, shortcut], ...]] */
   var GROUPS = [
     ["cursor", [["cross", "Cross"], ["dot", "Dot"], ["arrowc", "Arrow"], ["demo", "Demonstration"], ["eraser", "Eraser"]]],
@@ -350,7 +359,7 @@
       ["#", "Arrows"], ["arrowmarker", "Arrow marker"], ["arrow", "Arrow"], ["arrowup", "Arrow mark up"], ["arrowdown", "Arrow mark down"],
       ["#", "Shapes"], ["rect", "Rectangle"], ["rotrect", "Rotated rectangle"], ["path", "Path"], ["circle", "Circle"], ["ellipse", "Ellipse"], ["polyline", "Polyline"], ["triangle", "Triangle"], ["arc", "Arc"], ["curve", "Curve"], ["dcurve", "Double curve"]]],
     ["notes", [["#", "Text and notes"], ["text", "Text"], ["anchoredtext", "Anchored text"], ["note", "Note"], ["pricenote", "Price note"], ["pin", "Pin"], ["table", "Table"], ["callout", "Callout"], ["comment", "Comment"], ["pricelabel", "Price label"], ["signpost", "Signpost"], ["flag", "Flag mark"]]],
-    ["icons", ICH.map(function (c, i) { return ["ic" + i, "Icon " + c]; })]
+    ["icons", ICH.map(function (c, i) { return ["ic" + i, "Icon " + c]; }).concat(QS.map(function (q, i) { return ["qs" + i, q[1]]; }))]
   ];
   var TNAME = {}, TSC = {}, TGRP = {};
   GROUPS.forEach(function (g) { g[1].forEach(function (x) { if (x[0] === "#") return; TNAME[x[0]] = x[1]; if (x[2]) TSC[x[0]] = x[2]; TGRP[x[0]] = g[0]; }); });
@@ -359,11 +368,11 @@
   var EXTRA = { extline: 1, info: 1, arrow: 1, circle: 1, ellipse: 1, fibtz: 1, pricerange: 1, daterange: 1, zoom: 1, crossline: 1, pricelabel: 1, arrowup: 1, arrowdown: 1, flag: 1, text: 1 };
   var NEWT = {}, MULTI = { ghostfeed: 1, path: 1, polyline: 1 }, TXT = { anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, callout: 1 };
   "trendangle regression flattop disjoint schiff mschiff inside fibchannel fibfan fibtbtime fibcircles fibspiral fibarcs fibwedge pitchfan gannbox gannsqfixed gannsq gannfan cypher cyclic timecycles sine forecast barspattern ghostfeed projection avwap fixedvp anchoredvp highlighter arrowmarker rotrect path polyline arc curve dcurve anchoredtext note pricenote pin table callout comment signpost emoji".split(" ").forEach(function (k) { NEWT[k] = 1; EXTRA[k] = 1; });
-  ICH.forEach(function (c, i) { SINGLE["ic" + i] = 1; });
+  ICH.forEach(function (c, i) { SINGLE["ic" + i] = 1; }); QS.forEach(function (q, i) { SINGLE["qs" + i] = 1; });
   var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["linem", "Line with markers"], ["step", "Step line"], ["area", "Area"], ["baseline", "Baseline"], ["columns", "Columns"], ["hilo", "High-low"]];
   ICON.brk_renko = '<path d="M3 19h5v-5H3zM8 14h5V9H8zM13 9h5V4h-5zM18 14h3v5h-3z"/>'; ICON.brk_range = '<path d="M6 4v16M4 8h2M6 15h2M12 6v13M10 9h2M12 16h2M18 3v15M16 6h2M18 13h2"/>';
   ICON.brk_lbreak = '<path d="M3 16h4v4H3zM7 11h4v5H7zM11 6h4v5h-4zM15 10h4v6h-4z"/>'; ICON.brk_kagi = '<path d="M3 18h4V8h5v7h4V4h5"/>'; ICON.brk_pnf = '<path d="M4 4l4 4M8 4l-4 4M4 10l4 4M8 10l-4 4"/><circle cx="16" cy="9" r="2"/><circle cx="16" cy="15" r="2"/><path d="M20 15l2 2"/>';
-  function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
+  function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; if (/^qs\d+$/.test(n)) return qsHTML(+n.slice(2)); return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
     '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
       '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
@@ -402,7 +411,7 @@
   if (!document.getElementById("qlc-x-css")) { var st0 = document.createElement("style"); st0.id = "qlc-x-css";
     st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:24px;height:24px}.qlc-grip{cursor:grab;color:color-mix(in srgb,var(--muted) 55%,transparent);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}" +
       ".qlc-fly .qlc-star{display:grid;place-items:center;width:20px;height:20px;margin-left:6px;opacity:0;color:var(--muted);font-style:normal}.qlc-fly button:hover .qlc-star{opacity:.7}.qlc-fly .qlc-star:hover{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on svg{fill:#f5a623}#qlc .qlc-fly .qlc-star svg{width:15px;height:15px}" +
-      ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
+      ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-stg{grid-template-columns:repeat(4,auto);justify-content:start;gap:4px}.qlc-fly .qlc-stg button{padding:4px 3px!important;min-width:38px;font:inherit!important}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
       ".qlc-sbox{width:min(780px,100%);height:min(86vh,600px);grid-template-rows:auto auto 1fr}.qlc-ssearch{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}.qlc-ssearch svg{width:18px;height:18px;color:var(--muted);flex:none}.qlc-ssearch input{flex:1;border:0;background:transparent;color:var(--ink);font:400 15px var(--f-body);outline:0;padding:4px 0}" +
       ".qlc-smain{display:grid;grid-template-columns:190px 1fr;min-height:0}.qlc-snav{border-right:1px solid var(--line);padding:8px;overflow-y:auto;display:grid;align-content:start;gap:1px}.qlc-snav p{margin:10px 8px 4px;font:600 10.5px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--muted)}" +
       ".qlc-snav button{display:flex;align-items:center;gap:8px;text-align:left;font:400 14px/1 var(--f-body);color:var(--ink);background:none;border:0;border-radius:7px;padding:9px 10px;cursor:pointer}.qlc-snav button:hover{background:color-mix(in srgb,var(--gold) 10%,transparent)}.qlc-snav button.on{background:color-mix(in srgb,var(--gold) 20%,transparent);font-weight:600}.qlc-snav svg{width:16px;height:16px}.qlc-snav button span{flex:1}" +
@@ -1476,6 +1485,7 @@
   function pos(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left - XO(), y: e.clientY - r.top }; }
   function newShape(type, tm, p) {
     if (/^ic\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, ch: ICH[+type.slice(2)] };
+    if (/^qs\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, st: QS[+type.slice(2)][0] };
     if (SINGLE[type]) { var sd = { type: type, t1: tm, p1: p }; if (DSTY[type] && DSTY[type].color) return sd; if (type === "arrowup") sd.color = "#089981"; if (type === "arrowdown") sd.color = "#f23645"; if (type === "flag") sd.color = "#f23645"; return sd; }
     if (type === "long" || type === "short") {
       var span = raw.slice(-50), hi = Math.max.apply(null, span.map(function (b) { return b.high; })), lo = Math.min.apply(null, span.map(function (b) { return b.low; })), r = Math.max((hi - lo) * 0.25, p * 0.002), s = type === "long" ? 1 : -1;
@@ -1534,7 +1544,7 @@
       else if (drag.part === "tp" || drag.part === "sl") { /* like TradingView: target and stop stop at the entry, they never cross to the other side */
         var tk = Math.pow(10, -DP()), up = (d.type === "long") === (drag.part === "tp"); d[drag.part] = up ? Math.max(p, d.p1 + tk) : Math.min(p, d.p1 - tk); }
       else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
-      else if (drag.part === "esz") { var ea2 = SP(d.t1, d.p1); if (ea2) d.sz = Math.round(Math.max(12, Math.min(200, Math.max(Math.abs(q.x - ea2.x), Math.abs(q.y - ea2.y)) / 0.68))); }
+      else if (drag.part === "esz") { var ea2 = SP(d.t1, d.p1); if (ea2) d.sz = Math.round(Math.max(12, Math.min(200, (d.st && d.st !== "logo" ? Math.abs(q.y - ea2.y) : Math.max(Math.abs(q.x - ea2.x), Math.abs(q.y - ea2.y))) / 0.68))); }
       else if (drag.part === "entry") { var tk2 = Math.pow(10, -DP()), lo = Math.min(d.tp, d.sl) + tk2, hi = Math.max(d.tp, d.sl) - tk2; d.p1 = lo <= hi ? Math.max(lo, Math.min(hi, p)) : (lo + hi) / 2; d.t1 = Math.min(tm, d.t2 - tf[1]); }
       if (drag.part !== "body" && drag.part !== "esz") { /* keep the crosshair line and its price label on the price scale while dragging, so you see the exact level */
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
@@ -4409,6 +4419,11 @@
       var tw2 = cw.reduce(function (s3, x) { return s3 + x; }, 0), th2 = rows.length * 24; cx.fillStyle = dark() ? "rgba(30,34,45,.95)" : "rgba(255,255,255,.97)"; cx.fillRect(a.x, a.y, tw2, th2); cx.strokeStyle = col; cx.lineWidth = 1; cx.strokeRect(a.x, a.y, tw2, th2);
       rows.forEach(function (r, ri) { var xo = a.x; if (ri) { cx.beginPath(); cx.moveTo(a.x, a.y + ri * 24); cx.lineTo(a.x + tw2, a.y + ri * 24); cx.stroke(); } for (var c4 = 0; c4 < nc; c4++) { if (c4) { cx.beginPath(); cx.moveTo(xo, a.y); cx.lineTo(xo, a.y + th2); cx.stroke(); } cx.fillStyle = ri ? P.ink : col; cx.font = (ri ? "500" : "700") + " 13px 'Source Sans 3',Arial,sans-serif"; cx.fillText((r[c4] || "").trim(), xo + 8, a.y + ri * 24 + 17); xo += cw[c4]; } });
     }
+    else if (T === "emoji" && d.st) { var ez = emoSz(d), eh = ez * 0.68, ew = emoW(d), q = QS.filter(function (x) { return x[0] === d.st; })[0] || QS[1];
+      if (d.st === "logo") { var im = qsLogo(); cx.save(); cx.beginPath(); cx.arc(a.x, a.y, eh, 0, Math.PI * 2); cx.closePath(); cx.fillStyle = "#7a1426"; cx.fill(); if (im.complete && im.naturalWidth) { cx.clip(); cx.drawImage(im, a.x - eh, a.y - eh, eh * 2, eh * 2); } cx.restore(); cx.lineWidth = Math.max(1.5, eh * 0.08); cx.strokeStyle = "#f3d27a"; cx.beginPath(); cx.arc(a.x, a.y, eh, 0, Math.PI * 2); cx.stroke(); }
+      else { var bh = eh * 1.3, rr = bh * 0.25, bx = a.x - ew, by = a.y - bh / 2; cx.fillStyle = q[2]; cx.beginPath(); if (cx.roundRect) cx.roundRect(bx, by, ew * 2, bh, rr); else cx.rect(bx, by, ew * 2, bh); cx.fill();
+        cx.fillStyle = q[3]; cx.font = "700 " + Math.round(bh * 0.58) + "px system-ui,'Segoe UI',Arial,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText(d.st === "QFT" ? "Qazi Forex Tips" : d.st, a.x, a.y + 1); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+      if (on) { cx.lineWidth = 1; cx.setLineDash([3, 2]); cx.strokeStyle = P.sel; cx.strokeRect(a.x - ew, a.y - eh, ew * 2, eh * 2); cx.setLineDash([]); cx.fillStyle = dark() ? "#131722" : "#fff"; cx.fillRect(a.x + ew - 4, a.y + eh - 4, 8, 8); cx.strokeRect(a.x + ew - 4, a.y + eh - 4, 8, 8); } return; }
     else if (T === "emoji") { var ez = emoSz(d), eh = ez * 0.68; cx.font = ez + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "center"; cx.fillStyle = "#000"; cx.fillText(d.ch || "⭐", a.x, a.y + ez * 0.36); cx.textAlign = "left";
       if (on) { cx.lineWidth = 1; cx.setLineDash([3, 2]); cx.strokeStyle = P.sel; cx.strokeRect(a.x - eh, a.y - eh, eh * 2, eh * 2); cx.setLineDash([]); cx.fillStyle = dark() ? "#131722" : "#fff"; cx.fillRect(a.x + eh - 4, a.y + eh - 4, 8, 8); cx.strokeRect(a.x + eh - 4, a.y + eh - 4, 8, 8); } return; }
     if (on) { if (S) S.forEach(function (v) { handle(v.x, v.y); }); else handle(a.x, a.y); }
@@ -4420,9 +4435,11 @@
   HC.fillRect = HC.strokeRect = function (x, y, w, h) { if (HX >= Math.min(x, x + w) - 4 && HX <= Math.max(x, x + w) + 4 && HY >= Math.min(y, y + h) - 4 && HY <= Math.max(y, y + h) + 4) HHIT = true; };
   HC.fillText = function (s, x, y) { var w = CP.measureText.call(this, s).width, x0 = this.textAlign === "center" ? x - w / 2 : this.textAlign === "right" ? x - w : x; if (HX >= x0 - 3 && HX <= x0 + w + 3 && HY >= y - 14 && HY <= y + 5) HHIT = true; };
   function emoSz(d) { return Math.max(12, Math.min(200, +d.sz || 28)); }
+  function emoW(d) { var eh = emoSz(d) * 0.68; if (!d.st || d.st === "logo") return eh; var t = d.st === "QFT" ? "Qazi Forex Tips" : d.st; var bh = eh * 1.3; MCX = MCX || document.createElement("canvas").getContext("2d"); MCX.font = "700 " + Math.round(bh * 0.58) + "px system-ui,'Segoe UI',Arial,sans-serif"; return MCX.measureText(t).width / 2 + bh * 0.4; } /* half width of a label sticker (measured text + padding) */
+  var MCX = null;
   function hitGen(d, x, y) {
-    if (d.type === "emoji") { var ea = SP(d.t1, d.p1); if (!ea) return null; var eh = emoSz(d) * 0.68; /* corner square = resize, inside = move */
-      if (Math.abs(x - (ea.x + eh)) < 7 && Math.abs(y - (ea.y + eh)) < 7) return "esz"; return Math.abs(x - ea.x) <= eh && Math.abs(y - ea.y) <= eh ? "body" : null; }
+    if (d.type === "emoji") { var ea = SP(d.t1, d.p1); if (!ea) return null; var eh = emoSz(d) * 0.68, ew = emoW(d); /* corner square = resize, inside = move */
+      if (Math.abs(x - (ea.x + ew)) < 7 && Math.abs(y - (ea.y + eh)) < 7) return "esz"; return Math.abs(x - ea.x) <= ew && Math.abs(y - ea.y) <= eh ? "body" : null; }
     if (d.pts && d.type !== "highlighter") { for (var i = 0; i < d.pts.length; i++) { var v = SP(d.pts[i].t, d.pts[i].p); if (v && Math.hypot(x - v.x, y - v.y) < 7) return "v" + i; } }
     HX = x; HY = y; HHIT = false; var keep = cx; cx = HC; try { HC.beginPath(); paintN(d, false); } catch (e) {} finally { cx = keep; }
     return HHIT ? "body" : null;
@@ -4452,7 +4469,8 @@
     if (g === "magnet") html = '<button type="button" data-fm="1"' + (magnet === 1 ? ' class="on"' : "") + ">" + svg("magnet") + "<span>Weak magnet</span></button>" + '<button type="button" data-fm="2"' + (magnet === 2 ? ' class="on"' : "") + ">" + svg("magnet2") + "<span>Strong magnet</span></button>";
     else if (g === "hide") html = '<button type="button" data-fx="hd">' + svg("eye") + "<span>" + (hideAll ? "Show" : "Hide") + " drawings</span></button>" + '<button type="button" data-fx="hi">' + svg("eye") + "<span>Hide / show indicators</span></button>" + '<button type="button" data-fx="ha">' + svg("eye") + "<span>Hide / show all</span></button>";
     else if (g === "rm") html = '<button type="button" data-fx="rd">' + svg("del") + "<span>Remove all drawings (" + drawings.length + ")</span></button>" + '<button type="button" data-fx="ri">' + svg("del") + "<span>Remove all indicators (" + nInd() + ")</span></button>" + '<button type="button" data-fx="ra">' + svg("del") + "<span>Remove drawings and indicators</span></button>";
-    else if (g === "icons") html = '<p>Emojis</p><div class="qlc-icg">' + ICH.map(function (c, i) { return '<button type="button" data-ft="ic' + i + '" title="' + c + '">' + c + "</button>"; }).join("") + "</div>";
+    else if (g === "icons") html = '<p>Qazi Forex Tips</p><div class="qlc-icg qlc-stg">' + QS.map(function (q, i) { return '<button type="button" data-ft="qs' + i + '" title="' + q[1] + '">' + qsHTML(i) + "</button>"; }).join("") + "</div>" +
+      '<p>Emojis</p><div class="qlc-icg">' + ICH.map(function (c, i) { return '<button type="button" data-ft="ic' + i + '" title="' + c + '">' + c + "</button>"; }).join("") + "</div>";
     else { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], cur = grpTool(g);
       html = G[1].map(function (x) { if (x[0] === "#") return "<p>" + x[1] + "</p>"; var fv = FAV.indexOf(x[0]) >= 0; return '<button type="button" data-ft="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + svg(x[0]) + "<span>" + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + '<i class="qlc-star' + (fv ? " on" : "") + '" data-fav="' + x[0] + '" title="' + (fv ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + "</i></button>"; }).join(""); }
     fly.innerHTML = html; fly.hidden = false;
