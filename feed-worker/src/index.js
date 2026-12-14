@@ -75,7 +75,7 @@ export class Feed {
     if (!this.tok) this.tok = (await this.state.storage.get("tok")) || null;
     try {
       if (p === "/ws") return this.wsAccept(req);
-      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 3, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
@@ -208,8 +208,9 @@ export class Feed {
       try { const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, Math.floor(from))], [4, Math.floor(to)], [5, p], [6, sym.id]]), 20000);
         const out = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
           return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).sort((a, b) => a[0] - b[0]);
+        (this.dbg = this.dbg || []).push({ p, from: new Date(from).toISOString().slice(0, 16), to: new Date(to).toISOString().slice(0, 16), n: out.length, first: out[0] && new Date(out[0][0] * 1000).toISOString().slice(0, 16), last: out.length && new Date(out[out.length - 1][0] * 1000).toISOString().slice(0, 16), more: N(res, 7, 0) }); if (this.dbg.length > 12) this.dbg.shift();
         return { bars: out, more: N(res, 7, 0) === 1 }; }
-      catch (e) { if (e.code === "BLOCKED_PAYLOAD_TYPE" && ++tries < 5) { await new Promise((r) => setTimeout(r, 1500)); continue; } throw e; }
+      catch (e) { (this.dbg = this.dbg || []).push({ p, err: e.code || String(e.message || e) }); if (e.code === "BLOCKED_PAYLOAD_TYPE" && ++tries < 5) { await new Promise((r) => setTimeout(r, 1500)); continue; } throw e; }
     }
   }
   async pull(sym, p, n, to) {
