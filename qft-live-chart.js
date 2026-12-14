@@ -65,8 +65,7 @@
     ["EURO50", "OANDA:EU50EUR", "Euro Stoxx 50", "index"], ["FRA40", "OANDA:FR40EUR", "France 40 (CAC)", "index"], ["SPA35", "OANDA:ESPIXEUR", "Spain 35 (IBEX)", "index"],
     ["VIX", "TVC:VIX", "Volatility Index (VIX)", "index"], ["NATGAS", "OANDA:NATGASUSD", "Natural Gas", "energy"], ["COFFEE", "ICEUS:KC1!", "Coffee", "agri"],
     ["COCOA", "ICEUS:CC1!", "Cocoa", "agri"], ["SUGAR", "ICEUS:SB1!", "Sugar", "agri"], ["COTTON", "ICEUS:CT1!", "Cotton", "agri"],
-    ["WHEAT", "OANDA:WHEATUSD", "Wheat", "agri"], ["CORN", "OANDA:CORNUSD", "Corn", "agri"], ["US10YR", "TVC:US10Y", "US 10-Year Treasury Note", "bond"],
-    ["GILT", "TVC:GB10Y", "UK Gilt (10-Year)", "bond"]
+    ["WHEAT", "OANDA:WHEATUSD", "Wheat", "agri"], ["CORN", "OANDA:CORNUSD", "Corn", "agri"], ["US10YR", "TVC:US10Y", "US 10-Year Treasury Note", "bond"]
   ].map(function (x) { var d = DER[x[0]], fb = FUTB_ID[x[0]], cal = x[0] === "DXY";
     return { id: x[0], tv: d || fb || cal ? null : x[1], tvAlt: x[1], der: d || null, bin: fb || undefined, fut: !!fb, calc: cal ? "dxy" : null, dp: d ? derDp(x[0]) : cal ? 3 : 2, name: (cal ? x[2] + " (calculated)" : x[2]) + " · " + x[0], grp: x[3] }; });
   /* Oil: Binance USDT-margined WTI (CLUSDT) and Brent (BZUSDT) perpetuals; DXY: calculated live from the Deriv forex feed (ICE formula) */
