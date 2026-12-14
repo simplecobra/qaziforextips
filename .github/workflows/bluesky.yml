@@ -1,0 +1,33 @@
+name: Bluesky daily post
+# Once a day (about 6:45 PM Pakistan time) posts the next item from bluesky/queue.json to
+# Bluesky @qaziforextips.com, adds the website link as the first reply, and records it in
+# bluesky/state.json so nothing is posted twice. Needs the BLUESKY_APP_PASSWORD repository secret.
+on:
+  schedule:
+    - cron: "43 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: bluesky-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Post next item
+        env:
+          BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+        run: python3 .github/scripts/bluesky-post.py
+      - name: Save progress
+        run: |
+          if git diff --quiet -- bluesky/; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bluesky/state.json
+          git commit -m "Bluesky: record daily post (automatic)"
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done
