@@ -81,9 +81,6 @@ export class Feed {
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
       if (p === "/sym") { await this.up(); return json({ ok: true, broker: this.tok.broker, live: this.tok.live, map: this.map }, 200, origin); }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
-      if (p === "/dbg" && this.env.FEED_ADMIN_KEY && url.searchParams.get("key") === this.env.FEED_ADMIN_KEY) { await this.up(); const q = url.searchParams, sym = this.map[q.get("s")];
-        const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, +q.get("from")], [4, +q.get("to")], [5, +q.get("p")], [6, sym.id], [7, q.get("count") ? +q.get("count") : undefined]]), 20000);
-        const b = M(res, 5).map((x) => N(x, 9, 0) * 60); return json({ n: b.length, hasMore: N(res, 7, 0), first: b[0] && new Date(b[0] * 1000).toISOString(), last: b.length && new Date(b[b.length - 1] * 1000).toISOString(), order: b.length > 1 ? (b[1] > b[0] ? "asc" : "desc") : "" }, 200, origin); }
       if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
       return json({ err: "not_found" }, 404, origin);
     } catch (e) { return json({ err: String((e && e.message) || e) }, 502, origin); }
@@ -202,19 +199,38 @@ export class Feed {
     const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {});
     const v = await job; this.cache.set(key, { t: Date.now(), v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); return v;
   }
-  async pull(sym, p, n, to) {
-    const sec = PSEC[p], d = sym.d, bars = []; let end = to || Date.now() + 60000, span = Math.min(n * sec * 1000 * 1.6 + 4 * 86400000, p <= 5 ? 5 * 86400000 : p <= 9 ? 120 * 86400000 : 3650 * 86400000), pages = 0, fails = 0;
-    while (bars.length < n && pages < 12) {
+  /* cTrader sends only CLOSED bars, and "count" is not reliable for paging, so: ask for time windows (no count), walk backwards,
+     then build the still-open bar from smaller bars (M1, or H1 for week/month) so the chart opens with the right open/high/low. */
+  async bars(sym, p, from, to) {
+    const d = sym.d; let tries = 0;
+    for (;;) {
       await new Promise((r) => setTimeout(r, 230));
-      let res; try { res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, end - span)], [4, end], [5, p], [6, sym.id], [7, n - bars.length]]), 20000); }
-      catch (e) { if (e.code === "BLOCKED_PAYLOAD_TYPE") { await new Promise((r) => setTimeout(r, 1500)); continue; } if (++fails > 6) throw e; span = Math.floor(span / 2); continue; }
-      pages++; const got = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
-        return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).filter((b) => b[0] * 1000 < end).sort((a, b) => a[0] - b[0]);
-      if (!got.length) { if (end - span < Date.UTC(2005, 0, 1)) break; end -= span; if (++fails > 8) break; continue; }
-      const first = bars.length ? bars[0][0] : Infinity; bars.unshift(...got.filter((b) => b[0] < first)); end = got[0][0] * 1000;
-      if (end < Date.UTC(2003, 0, 1)) break;
+      try { const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, Math.floor(from))], [4, Math.floor(to)], [5, p], [6, sym.id]]), 20000);
+        const out = M(res, 5).map((b) => { const lo = N(b, 5, 0), t = N(b, 9, 0) * 60, r = (x) => +(x / 1e5).toFixed(d);
+          return [t, r(lo + N(b, 6, 0)), r(lo + N(b, 8, 0)), r(lo), r(lo + N(b, 7, 0)), N(b, 3, 0)]; }).sort((a, b) => a[0] - b[0]);
+        return { bars: out, more: N(res, 7, 0) === 1 }; }
+      catch (e) { if (e.code === "BLOCKED_PAYLOAD_TYPE" && ++tries < 5) { await new Promise((r) => setTimeout(r, 1500)); continue; } throw e; }
     }
-    return { s: sym.id, p, d, bars: bars.slice(-n) };
+  }
+  async pull(sym, p, n, to) {
+    const sec = PSEC[p], now = Date.now(); let end = to || now + 60000, bars = [], pages = 0, empty = 0;
+    let span = Math.min(Math.min(n, 1500) * sec * 1000 * 1.5 + 3 * 86400000, p <= 5 ? 5 * 86400000 : p <= 9 ? 150 * 86400000 : 7300 * 86400000);
+    while (bars.length < n && pages < 14) {
+      let r; try { r = await this.bars(sym, p, end - span, end); } catch (e) { if (span <= sec * 4000) throw e; span = Math.floor(span / 2); pages++; continue; }
+      pages++;
+      if (r.more && span > sec * 20000) { span = Math.floor(span / 2); continue; } /* answer was cut: smaller window */
+      const got = r.bars.filter((b) => b[0] * 1000 < end && (!bars.length || b[0] < bars[0][0]));
+      if (!got.length) { if (++empty > 3 || end - span < Date.UTC(2004, 0, 1)) break; end -= span; span *= 2; continue; }
+      empty = 0; bars = got.concat(bars); end = got[0][0] * 1000;
+    }
+    bars = bars.slice(-n);
+    if (!to && bars.length) { /* the open bar */
+      const last = bars[bars.length - 1], start = p === 14 ? (() => { const x = new Date(last[0] * 1000); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes()); })() : (last[0] + sec) * 1000;
+      if (start < now && p > 1) { try { const sp = p >= 13 ? 9 : 1, r = await this.bars(sym, sp, start, now + 60000), sub = r.bars.filter((b) => b[0] * 1000 >= start);
+          if (sub.length && p !== 14) { const k = Math.floor((sub[0][0] - last[0]) / sec); const anc = last[0] + k * sec; for (let i = sub.length - 1; i >= 0; i--) if (sub[i][0] < anc) sub.splice(i, 1); sub.anc = anc; }
+          if (sub.length) bars.push([sub.anc || Math.floor(start / 1000), sub[0][1], Math.max(...sub.map((b) => b[2])), Math.min(...sub.map((b) => b[3])), sub[sub.length - 1][4], sub.reduce((a, b) => a + b[5], 0)]); } catch (e) {} }
+    }
+    return { s: sym.id, p, d: sym.d, bars };
   }
 
   /* ---------- browser WebSockets ---------- */
