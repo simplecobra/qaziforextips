@@ -300,7 +300,8 @@
     trend: '<path d="M6.3 17.7L17.7 6.3"/><circle cx="5" cy="19" r="1.8"/><circle cx="19" cy="5" r="1.8"/>',
     fib: '<path d="M3 4.5h18M3 9.5h18M3 14.5h18M3 19.5h18"/><circle cx="5.5" cy="19.5" r="1.6"/><circle cx="18.5" cy="4.5" r="1.6"/>',
     xabcd: '<path d="M5 17.4l3.3-8.8M10 8.4l3.2 5.8M15 13.8l4-7.6"/><circle cx="4.4" cy="19" r="1.6"/><circle cx="9" cy="7" r="1.6"/><circle cx="14.1" cy="15.6" r="1.6"/><circle cx="19.8" cy="4.8" r="1.6"/>',
-    long: '<path d="M4 4v16M4 12h16"/><rect x="7" y="5" width="13" height="7"/><rect x="7" y="12" width="13" height="7" stroke-dasharray="2 2"/>',
+    long: '<rect x="4.5" y="3.5" width="15" height="9" rx="1"/><path d="M4.5 16.5h15M4.5 20.5h15" opacity=".55"/><path d="M10.5 5.8v4.6h3.6" stroke-width="1.25"/>',
+    short: '<path d="M4.5 3.5h15M4.5 7.5h15" opacity=".55"/><rect x="4.5" y="11.5" width="15" height="9" rx="1"/><path d="M13.9 14.4c-.4-.6-1.1-.9-1.9-.9-1 0-1.8.6-1.8 1.4 0 1.9 3.8 1.1 3.8 3.1 0 .8-.8 1.4-1.9 1.4-.8 0-1.6-.4-2-1" stroke-width="1.2"/>',
     rect: '<path d="M7.5 5.5h9M7.5 18.5h9M5.5 7.5v9M18.5 7.5v9"/><rect x="3.5" y="3.5" width="4" height="4"/><rect x="16.5" y="3.5" width="4" height="4"/><rect x="3.5" y="16.5" width="4" height="4"/><rect x="16.5" y="16.5" width="4" height="4"/>',
     text: '<path d="M5.5 6.5V4.5h13v2M12 4.5v15M9.5 19.5h5"/>',
     heart: '<path d="M12 19.5s-7.5-4.4-7.5-9.7A4.1 4.1 0 0112 7.6a4.1 4.1 0 017.5 2.2c0 5.3-7.5 9.7-7.5 9.7z"/>',
@@ -390,7 +391,7 @@
     "</div>" +
     '<p class="qlc-tip"></p><div class="qlc-dlg" hidden role="dialog" aria-modal="true" aria-label="Chart settings"></div><div class="qlc-dlg qlc-idlg" hidden role="dialog" aria-modal="true" aria-label="Indicator settings"></div><div class="qlc-dlg qlc-odlg" hidden role="dialog" aria-modal="true" aria-label="Object tree"></div>';
   if (!document.getElementById("qlc-x-css")) { var st0 = document.createElement("style"); st0.id = "qlc-x-css";
-    st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:18px;height:18px}.qlc-grip{cursor:grab;color:var(--muted);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}" +
+    st0.textContent = ".qlc-favb{position:absolute;z-index:8;left:50%;top:44px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:0 6px 18px rgba(0,0,0,.18)}.qlc-favb[hidden]{display:none}.qlc-favb button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;padding:0}.qlc-favb button:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.qlc-favb button.on{color:var(--gold-t,var(--gold));background:color-mix(in srgb,var(--gold) 18%,transparent)}.qlc-favb svg{width:24px;height:24px}.qlc-grip{cursor:grab;color:color-mix(in srgb,var(--muted) 55%,transparent);font:700 11px/1 var(--f-mono);padding:0 3px;letter-spacing:-2px;user-select:none;touch-action:none}" +
       ".qlc-fly .qlc-star{display:grid;place-items:center;width:20px;height:20px;margin-left:6px;opacity:0;color:var(--muted);font-style:normal}.qlc-fly button:hover .qlc-star{opacity:.7}.qlc-fly .qlc-star:hover{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on{opacity:1;color:#f5a623}.qlc-fly .qlc-star.on svg{fill:#f5a623}#qlc .qlc-fly .qlc-star svg{width:15px;height:15px}" +
       ".qlc-icg{display:grid;grid-template-columns:repeat(6,38px);gap:2px;padding:2px 4px 6px}.qlc-fly .qlc-icg button{justify-content:center;padding:4px;font:22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}.qlc-emo{font:18px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;display:block}" +
       ".qlc-sbox{width:min(780px,100%);height:min(86vh,600px);grid-template-rows:auto auto 1fr}.qlc-ssearch{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}.qlc-ssearch svg{width:18px;height:18px;color:var(--muted);flex:none}.qlc-ssearch input{flex:1;border:0;background:transparent;color:var(--ink);font:400 15px var(--f-body);outline:0;padding:4px 0}" +
@@ -486,7 +487,7 @@
       "#qlc .qlc-cm button{display:grid!important;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;font:400 14px/1.2 var(--f-body)!important;padding:8px 16px 8px 12px!important;border-radius:0!important;min-height:36px}#qlc .qlc-cm button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}" +
       "#qlc .qlc-cm .ci{display:grid;place-items:center;width:24px;height:24px;font-style:normal;color:var(--ink)}#qlc .qlc-cm .ci svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}#qlc .qlc-cm kbd{font:400 12px var(--f-body)!important;color:var(--muted);padding-left:24px;white-space:nowrap}#qlc .qlc-cm p.h{margin:6px 16px 4px}" +
       "#qlc{font-family:var(--f-body)}:where(#qlc) :where(button,input,select,textarea){font-family:inherit}#qlc .qlc-cm button,#qlc .qlc-fly button,#qlc .qlc-ftp button,#qlc .qlc-lay button,#qlc .qlc-lpop button,#qlc .qlc-dlg .qlc-dnav button,#qlc .qlc-dlg .qlc-snav button,#qlc .qlc-dlg .qlc-htabs button{font-family:var(--f-body)!important;font-size:12.5px!important;font-weight:400!important;letter-spacing:0!important}#qlc .qlc-dlg .qlc-dnav button.on,#qlc .qlc-dlg .qlc-snav button.on,#qlc .qlc-dlg .qlc-htabs button.on{font-weight:500!important}#qlc .qlc-dlg .qlc-row,#qlc .qlc-dlg label,#qlc .qlc-dlg select,#qlc .qlc-dlg input{font-size:13px;font-weight:400}#qlc .qlc-dhd span{font-size:17px!important;font-weight:500!important}#qlc .qlc-cm{min-width:0!important;width:max-content;max-width:340px;padding:4px 0!important}#qlc .qlc-cm button{grid-template-columns:18px 1fr auto!important;gap:8px!important;padding:5px 12px 5px 10px!important;min-height:28px!important;line-height:1.2!important;white-space:nowrap}#qlc .qlc-cm .ci{width:18px!important;height:18px!important}#qlc .qlc-cm .ci svg{width:16px!important;height:16px!important;stroke-width:1.15!important}#qlc .qlc-cm kbd{font-size:10.5px!important;padding-left:16px!important;color:var(--muted)!important;opacity:.75}#qlc .qlc-cm hr{margin:3px 0!important}#qlc .qlc-cm,#qlc .qlc-fly,#qlc .qlc-ftp,#qlc .qlc-tfm{border-color:color-mix(in srgb,var(--ink) 12%,transparent)!important}#qlc .qlc-cm hr,#qlc .qlc-fly hr{border-top-color:color-mix(in srgb,var(--ink) 10%,transparent)!important}#qlc .qlc-dlg h4,#qlc .qlc-tfm p,#qlc .qlc-fly p.h,#qlc .qlc-cm p.h{font-family:var(--f-body)!important;font-weight:500!important;letter-spacing:.4px!important}#qlc .qlc-fly{min-width:200px!important}#qlc .qlc-fly button{padding:6px 10px!important}#qlc .qlc-ftp button{padding:6px 10px!important}" +
-      "#qlc :is(.qlc-favb,.qlc-fly,.qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-top,.qlc-act,.qlc-lpop,.qlc-tfm,.qlc-dlg,.qlc-wl,.qlc-bbar,.qlc-ileg,.qlc-legend) svg{stroke-width:1.1!important}#qlc .qlc-tools svg{stroke-width:1!important}#qlc .qlc-fly button:hover,#qlc .qlc-fly button.on,#qlc .qlc-ftp button:hover,#qlc .qlc-ftp button.on,#qlc .qlc-lpop button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important}#qlc .qlc-fly,#qlc .qlc-ftp,#qlc .qlc-lpop{box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.14)!important}#qlc .qlc-favb{padding:2px!important;gap:0!important;box-shadow:0 1px 3px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.08)!important;border-color:color-mix(in srgb,var(--ink) 12%,transparent)!important}#qlc .qlc-favb button{width:32px!important;height:32px!important}#qlc .qlc-favb svg{width:20px!important;height:20px!important}#qlc .qlc-favb button.on{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--ink)!important}" +
+      "#qlc :is(.qlc-favb,.qlc-fly,.qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-top,.qlc-act,.qlc-lpop,.qlc-tfm,.qlc-dlg,.qlc-wl,.qlc-bbar,.qlc-ileg,.qlc-legend) svg{stroke-width:1.1!important}#qlc .qlc-tools svg{stroke-width:1!important}#qlc .qlc-fly button:hover,#qlc .qlc-fly button.on,#qlc .qlc-ftp button:hover,#qlc .qlc-ftp button.on,#qlc .qlc-lpop button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important;color:var(--ink)!important}#qlc .qlc-fly,#qlc .qlc-ftp,#qlc .qlc-lpop{box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.14)!important}#qlc .qlc-favb{padding:2px!important;gap:0!important;box-shadow:0 1px 3px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.08)!important;border-color:color-mix(in srgb,var(--ink) 12%,transparent)!important}#qlc .qlc-favb{padding:3px 4px!important;gap:2px!important}#qlc .qlc-favb button{width:38px!important;height:38px!important}#qlc .qlc-favb svg{width:26px!important;height:26px!important;stroke-width:1!important}#qlc .qlc-favb button.on{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--ink)!important}" +
       "#qlc .qlc-tools{overflow-x:hidden!important;scrollbar-width:none}#qlc .qlc-tools::-webkit-scrollbar{display:none}#qlc .qlc-tools>button,#qlc .qlc-tools .qlc-gb{width:34px!important;height:34px!important}#qlc .qlc-tools>button svg,#qlc .qlc-tools .qlc-gb svg{width:22px!important;height:22px!important}#qlc .qlc-tools .qlc-tfill{flex:1 1 auto;min-height:8px}#qlc .qlc-favtog.on{background:var(--ink)!important;color:var(--surface)!important;border-radius:6px}#qlc .qlc-favtog svg{width:20px!important;height:20px!important}#qlc .qlc-favtog.on svg path{fill:currentColor}" +
       "#qlc .qlc-tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:2px 0 10px}#qlc .qlc-tpls button{display:grid;gap:5px;justify-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:400 12px/1.2 var(--f-body);cursor:pointer;text-align:center}#qlc .qlc-tpls button:hover{border-color:var(--muted)}#qlc .qlc-tpls button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}#qlc .qlc-tpls svg{width:100%;max-width:96px;height:auto;display:block}@media(max-width:600px){#qlc .qlc-tpls{grid-template-columns:repeat(2,1fr)}}" +
       "#qlc .qlc-cm{min-width:300px!important;padding:6px 0!important}#qlc .qlc-cset{width:min(680px,100%);height:min(88vh,560px)}#qlc .qlc-tin{position:absolute;z-index:6;transform-origin:0 0;margin:0;padding:2px 3px;border:1px dashed var(--ink);border-radius:3px;background:transparent;outline:none;resize:none;overflow:hidden;white-space:pre;box-sizing:content-box;caret-color:currentColor}#qlc .qlc-ebox{height:min(86vh,560px);grid-template-rows:auto auto 1fr auto}" +
@@ -535,11 +536,21 @@
     document.head.appendChild(st0); }
   var $ = function (s) { return root.querySelector(s); };
   var box = $(".qlc-chart"), ov = $(".qlc-ov"), cx = ov.getContext("2d"), legend = $(".qlc-legend"), note = $(".qlc-note");
+  (function () { /* TradingView style: symbol, price and O/H/L/C on ONE line (the quote row); indicator lines stay on the chart */
+    var q = $(".qlc-quote"); if (!q || !legend) return; q.insertBefore(legend, q.querySelector(".qlc-st")); legend.classList.add("qlc-inq");
+    var st = document.createElement("style"); st.textContent = "#qlc .qlc-quote{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;align-items:baseline}#qlc .qlc-quote::-webkit-scrollbar{display:none}#qlc .qlc-quote>*{flex:none}" +
+      "#qlc .qlc-quote .qlc-legend{position:static!important;background:none!important;padding:0!important;max-width:none!important;border-radius:0;font-size:12px!important;white-space:nowrap;pointer-events:auto}#qlc .qlc-quote .qlc-legend b{margin-right:8px;color:var(--muted);font-weight:600}#qlc .qlc-quote .qlc-st{margin-left:auto;padding-left:10px}" +
+      "@media (max-width:760px){#qlc .qlc-quote>.qlc-name{flex:0 1 auto;min-width:70px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}";
+    document.head.appendChild(st); })();
   (function () { /* our logo in the bottom-left corner (TradingView's logo is off; its credit line is under the chart) */
     var a = document.createElement("a"); a.className = "qlc-logo"; a.href = "https://qaziforextips.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Qazi Forex Tips";
-    a.style.cssText = "position:absolute;left:10px;bottom:38px;z-index:5;width:34px;height:34px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:.92;line-height:0";
-    a.innerHTML = '<img src="/logo-128.webp" alt="Qazi Forex Tips" width="34" height="34" style="width:34px;height:34px;border-radius:50%">';
-    box.appendChild(a);
+    a.innerHTML = '<img src="/logo-128.webp" alt="" width="34" height="34"><span>Qazi Forex Tips</span>'; a.setAttribute("aria-label", "Qazi Forex Tips");
+    var st = document.createElement("style"); /* logo + name like TradingView's corner mark: readable on light and dark, never blocks the chart for long */
+    st.textContent = "#qlc .qlc-logo{position:absolute;left:10px;bottom:38px;z-index:5;display:flex;align-items:center;gap:7px;text-decoration:none;opacity:.92;line-height:1}#qlc .qlc-logo:hover{opacity:1}" +
+      "#qlc .qlc-logo img{width:34px;height:34px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}" +
+      "#qlc .qlc-logo span{font:700 15px/1 'Saira Condensed','Saira FB','Arial Narrow',sans-serif;letter-spacing:.2px;color:var(--ink);text-shadow:0 0 3px var(--surface),0 0 6px var(--surface),0 0 10px var(--surface);white-space:nowrap}" +
+      "@media (max-width:600px){#qlc .qlc-logo{gap:5px}#qlc .qlc-logo img{width:28px;height:28px}#qlc .qlc-logo span{font-size:12.5px}}";
+    document.head.appendChild(st); box.appendChild(a);
   })();
 
   /* ---------- theme ---------- */
@@ -830,7 +841,7 @@
   function showLegend(p, rb) {
     var b = p || raw[raw.length - 1], vb = rb || raw[raw.length - 1]; if (!b) return;
     var o = b.open + (p ? 0 : off), h = b.high + (p ? 0 : off), l = b.low + (p ? 0 : off), c = b.close + (p ? 0 : off), d = c - o, cl = d >= 0 ? "up" : "dn";
-    var html = (SET.slTitle ? "<b>" + symLbl(sym.id) + " · " + tf[2] + "</b> " : "") +
+    var html = (SET.slTitle ? "<b>" + (legend.classList.contains("qlc-inq") ? "· " + tf[2] : symLbl(sym.id) + " · " + tf[2]) + "</b> " : "") +
       (SET.slOhlc ? "O <i>" + fmt(o) + "</i> H <i>" + fmt(h) + "</i> L <i>" + fmt(l) + "</i> C <i class=\"" + cl + "\">" + fmt(c) + "</i> " : "") +
       (SET.slChg ? "<i class=\"" + cl + "\">" + (d >= 0 ? "+" : "") + fmt(d) + " (" + (o ? (d / o * 100).toFixed(2) : "0.00") + "%)</i> " : "") +
       (SET.slVol && vb ? "Vol <i>" + fmtV(vb.vol || 0) + "</i>" : "");
@@ -1484,8 +1495,12 @@
       else if (drag.part === "p1") { d.t1 = tm; d.p1 = p; } else if (drag.part === "p2") { d.t2 = tm; d.p2 = p; }
       else if (drag.part === "c12") { d.t1 = tm; d.p2 = p; } else if (drag.part === "c21") { d.t2 = tm; d.p1 = p; }
       else if (drag.part === "et1") d.t1 = tm; else if (drag.part === "et2") d.t2 = tm; else if (drag.part === "ep1") d.p1 = p; else if (drag.part === "ep2") d.p2 = p;
-      else if (drag.part === "tp") { d.tp = p; } else if (drag.part === "sl") { d.sl = p; } else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
-      else if (drag.part === "entry") { var lo = Math.min(d.tp, d.sl), hi = Math.max(d.tp, d.sl); d.p1 = Math.max(lo, Math.min(hi, p)); d.t1 = Math.min(tm, d.t2 - tf[1]); }
+      else if (drag.part === "tp" || drag.part === "sl") { /* like TradingView: target and stop stop at the entry, they never cross to the other side */
+        var tk = Math.pow(10, -DP()), up = (d.type === "long") === (drag.part === "tp"); d[drag.part] = up ? Math.max(p, d.p1 + tk) : Math.min(p, d.p1 - tk); }
+      else if (drag.part === "edge") { d.t2 = Math.max(tm, d.t1 + tf[1]); }
+      else if (drag.part === "entry") { var tk2 = Math.pow(10, -DP()), lo = Math.min(d.tp, d.sl) + tk2, hi = Math.max(d.tp, d.sl) - tk2; d.p1 = lo <= hi ? Math.max(lo, Math.min(hi, p)) : (lo + hi) / 2; d.t1 = Math.min(tm, d.t2 - tf[1]); }
+      if (drag.part !== "body") { /* keep the crosshair line and its price label on the price scale while dragging, so you see the exact level */
+        try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
     if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh);
@@ -1497,7 +1512,7 @@
       var q = pos(e); if (Math.hypot(q.x - temp._x, q.y - temp._y) > 12) finT();
     }
     magEnd(); lastQ = null;
-    if (drag) { if (box.style.cursor === "grabbing") box.style.cursor = "grab"; drag = null; saveDrawings(); lockChart(false); }
+    if (drag) { if (box.style.cursor === "grabbing") box.style.cursor = "grab"; if (drag.part !== "body" && e && e.pointerType === "touch") { try { chart.clearCrosshairPosition(); } catch (x) {} } drag = null; saveDrawings(); lockChart(false); }
   }
   box.addEventListener("pointerup", endDrag, true); box.addEventListener("pointercancel", endDrag, true);
   document.addEventListener("keydown", function (e) {
@@ -3948,7 +3963,30 @@
     var q = pos(e); if (!temp) for (var ti = drawings.length - 1; ti >= 0; ti--) { var td = drawings[ti]; if (!td.hid && !td.lock && (LBLT[td.type] || td.type === "text") && onText(td, q.x, q.y)) { e.preventDefault(); e.stopPropagation(); sel = ti; textEdit(ti); return; } }
     var h = hit(q.x, q.y); if (h && TXT[drawings[h.i].type]) { e.preventDefault(); e.stopPropagation(); var dq = drawings[h.i], ap = dq.pts ? dq.pts[dq.pts.length - 1] : { t: dq.t1, p: dq.p1 }; textIn({ x: t2x(ap.t), y: p2y(ap.p) }, 0, 0, h.i); return; }
     if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); return; }
-    if (h && !temp) { e.preventDefault(); e.stopPropagation(); sel = h.i; dirty = true; dsOpen(h.i); } }, true); /* double-click a drawing opens its settings, like TradingView */
+    if (h && !temp) { e.preventDefault(); e.stopPropagation(); sel = h.i; dirty = true; dsOpen(h.i); return; }
+    if (!temp && Date.now() - dblT > 600) { var so = serHit(q.x, q.y); if (so) { e.preventDefault(); e.stopPropagation(); so(); } } }, true); /* double-click a drawing or an indicator line opens its settings, like TradingView */
+  /* indicator lines: which line is under the pointer (checked only on a double click / double tap, so it costs nothing while you use the chart) */
+  var dblT = 0;
+  function serHit(x, y) {
+    var L = [], R = 7; try {
+      Object.keys(es).forEach(function (k) { if (ind[k]) L.push([es[k], function () { iOpen(k); }]); });
+      if (ind.bb) ["u", "m", "l"].forEach(function (k) { L.push([bbS[k], function () { iOpen("bb"); }]); });
+      if (ind.vwap) L.push([vwS, function () { iOpen("vwap"); }]);
+      if (ind.vol) L.push([vmS, function () { iOpen("vol"); }]);
+      if (rs) L.push([rs, function () { iOpen("rsi"); }]);
+      if (mc) ["m", "s"].forEach(function (k) { L.push([mc[k], function () { iOpen("macd"); }]); });
+      Object.keys(STSER).forEach(function (u) { var o = STSER[u], st = stFind(u); if (st) Object.keys(o.p).forEach(function (k) { L.push([o.p[k], function () { sdOpen(st); }]); }); });
+    } catch (e) { return null; }
+    var lg = chart.timeScale().coordinateToLogical(x); if (lg === null) return null; var ix = Math.round(lg), br = box.getBoundingClientRect(), best = null, bd = R;
+    L.forEach(function (c) { var se = c[0]; try { if (!se || se.options().visible === false) return; var dp = se.dataByIndex(ix); if (!dp || dp.value === undefined) return;
+      var py = se.priceToCoordinate(dp.value); if (py === null) return; var pe = se.getPane ? se.getPane().getHTMLElement() : null, top = pe ? pe.getBoundingClientRect().top - br.top : 0;
+      var dd = Math.abs(top + py - y); if (dd <= bd) { bd = dd; best = c[1]; } } catch (e) {} });
+    return best; }
+  (function () { /* phones: double tap on a drawing or an indicator line opens its settings */
+    var t0 = 0, x0 = 0, y0 = 0;
+    box.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch" || temp || drag) return; var q = pos(e), now = Date.now();
+      if (now - t0 < 320 && Math.hypot(q.x - x0, q.y - y0) < 24) { t0 = 0; var h = hit(q.x, q.y); if (h) { dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; } var so = serHit(q.x, q.y); if (so) { dblT = now; so(); } return; }
+      t0 = now; x0 = q.x; y0 = q.y; }, true); })();
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
   var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
   function poly(S, close) { cx.beginPath(); S.forEach(function (v, i) { if (i) cx.lineTo(v.x, v.y); else cx.moveTo(v.x, v.y); }); if (close) cx.closePath(); }
