@@ -280,6 +280,8 @@ export class FeedV2 {
     try { const closed = sr.bars[Math.max(0, sr.bars.length - 25)], now = Date.now(); /* last ~25 bars: tick-built bars that missed ticks get the broker's real values */
       const r = await this.bars(sym, sr.p, closed[0] * 1000, now + 60000, true), fresh = r.bars.filter((b) => b[0] >= closed[0]);
       if (fresh.length) { const lt = fresh[fresh.length - 1][0], keep = sr.bars.filter((b) => b[0] < fresh[0][0]); const ob = await this.openBar(sym, sr.p, fresh[fresh.length - 1], now, true);
+        const was = new Map(sr.bars.map((b) => [b[0], b])), fix = fresh.filter((b) => { const o = was.get(b[0]); return !o || o[1] !== b[1] || o[2] !== b[2] || o[3] !== b[3] || o[4] !== b[4]; });
+        if (fix.length) this.sendFix(sr.k, sr.p, fix);
         /* M1 has no smaller bars to rebuild the open bar from: keep the tick-built open bar instead of dropping it (dropping it made the next candle start late, with a wrong open) */
         const tail = ob ? [ob] : sr.bars.filter((b) => b[0] > lt);
         sr.bars = keep.concat(fresh, tail); if (sr.bars.length > sr.n + 300) sr.bars = sr.bars.slice(-sr.n); }
@@ -290,8 +292,14 @@ export class FeedV2 {
     for (const sr of this.series.values()) { if (sr.k !== k || !sr.bars.length || sr.loading) continue; const last = sr.bars[sr.bars.length - 1];
       if (t < last[0]) continue;
       if (sr.p === 14 || t < last[0] + sr.sec) { if (sr.p === 14 && t - last[0] > 32 * 86400) continue; last[2] = Math.max(last[2], b); last[3] = Math.min(last[3], b); last[4] = b; last[5] += 1; }
-      else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 1]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n); } }
+      else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 1]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n);
+        if (sr.p <= 11 && Date.now() - sr.used < 900000 && !sr.fixT) sr.fixT = setTimeout(() => { sr.fixT = 0; this.fixNow(sr); }, 4000); } }
   }
+  fixNow(sr) { /* a candle just closed: read it from the broker a few seconds later, so every closed candle matches the broker exactly */
+    if (sr.busy || this.retired) return; const sym = this.map && this.map[sr.k]; if (!sym) return;
+    this.recon(sr, sym).catch(() => {}); } /* not behind the warm-up queue: the shared 210 ms request gap still keeps cTrader's limit */
+  sendFix(k, p, bars) { /* corrected closed candles go to open charts as a named SSE event ("fx"), which older chart versions simply ignore */
+    const m = JSON.stringify({ s: k, p, bars }); for (const c of this.clients) if (c.subs.has(k) && c.sendEv) { try { c.sendEv("fx", m); } catch (e) {} } }
   async openBar(sym, p, last, now, bg) {
     if (p <= 1) return null; const sec = PSEC[p];
     const start = p === 14 ? (() => { const x = new Date(last[0] * 1000); return Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCHours(), x.getUTCMinutes()); })() : (last[0] + sec) * 1000;
@@ -323,6 +331,7 @@ export class FeedV2 {
     const c = { subs: new Set(String(url.searchParams.get("s") || "").split(",").filter((k) => this.map ? this.map[k] : true).slice(0, 30)) };
     const drop = () => { if (c.ka) clearInterval(c.ka); this.clients.delete(c); };
     c.send = (m) => { w.write(te2.encode("data: " + m + "\n\n")).catch(drop); };
+    c.sendEv = (ev, m) => { w.write(te2.encode("event: " + ev + "\ndata: " + m + "\n\n")).catch(drop); };
     c.end = () => { drop(); w.close().catch(() => {}); };
     c.ka = setInterval(() => { w.write(te2.encode(": k\n\n")).catch(drop); }, 15000);
     this.clients.add(c); w.write(te2.encode("retry: 3000\n\n")).catch(drop);
