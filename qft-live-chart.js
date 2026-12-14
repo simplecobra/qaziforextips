@@ -888,7 +888,7 @@
     tabTitle(null);
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
     
-    $(".qlc-symb b").textContent = symLbl(sym.id);
+    $(".qlc-symb b").textContent = symLbl(sym.id); store("qlc-sym", sym.id); /* a refresh reopens the same symbol, also when it came from a link */
     try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); u.searchParams.delete("tf"); history.replaceState(null, "", u); } catch (e) {}
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
     if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc || (sym.ct && !sym.der && !sym._ctfail))) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
