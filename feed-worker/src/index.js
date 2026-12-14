@@ -103,7 +103,8 @@ export class FeedV2 {
     try {
       if (p === "/ws") return this.wsAccept(req);
       if (p === "/sse") return this.sseAccept(url, origin);
-      if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 6, build: this.build, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
+      if (p === "/status") { if (!this.colo) { this.colo = "?"; fetch("https://www.cloudflare.com/cdn-cgi/trace").then((r) => r.text()).then((x) => { const m = /colo=(\w+)/.exec(x); this.colo = m ? m[1] : "?"; }).catch(() => { this.colo = ""; }); } }
+      if (p === "/status") return json({ ok: true, colo: this.colo, now: Date.now(), up: this.upMs || 0, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 6, build: this.build, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
       if (!this.tok) return json({ err: "not_connected" }, 503, origin);
@@ -185,7 +186,7 @@ export class FeedV2 {
     if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
       this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t);
-      const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
+      const m = JSON.stringify({ s: k, b, t, r: Date.now() }); for (const c of this.clients) if (c.subs.has(k)) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
       if (type === PT.ERR || type === PT.ERR_COMMON) { const code = type === PT.ERR ? S(payload, 3) : S(payload, 2), desc = type === PT.ERR ? S(payload, 4) : S(payload, 3); const e = new Error(code + (desc ? ": " + desc : "")); e.code = code; p.rej(e); }
