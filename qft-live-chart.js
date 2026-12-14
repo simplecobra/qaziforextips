@@ -2361,7 +2361,7 @@
       lv.push({ s: k, hi: true, p: x.hi, i: x.hiI, a: x.a, b: x.b, tk: tH }); lv.push({ s: k, hi: false, p: x.lo, i: x.loI, a: x.a, b: x.b, tk: tL }); }); return lv; }
   function tmSesName(t) { var h = new Date(nyT(t) * 1000).getUTCHours(); return h >= 19 || h < 2 ? "Asia" : h < 7 ? "London" : h < 16 ? "New York" : "Late NY"; }
   /* past ideas: the same rules walked through the loaded candles (entry on confirmation, stop beyond the zone, target 2R) */
-  function tmHistory(D, A, m, mi, obs, fv) { var n = D.C.length, res = [], Z = [], q, k;
+  function tmHistory(D, A, m, mi, obs, fv, sws) { sws = sws || []; var n = D.C.length, res = [], Z = [], q, k;
     obs.forEach(function (o) { Z.push({ dir: o.dir, top: o.top, bot: o.bot, made: o.made, src: "chart", q: tmObScore(D, o, A, fv).filter(function (x) { return x[1]; }).length }); });
     var trs = [];
     tmHtfs().forEach(function (hq, big) { var h = tmAgg(D, hq); if (h.C.length < 25) return; var ms = msCore(h, 3), Ah = ATR14(h), fh = fvgCore(h, 0.1), isBig = big === 1 || tmHtfs().length === 1;
@@ -2388,13 +2388,27 @@
       if (sh !== null && slw !== null && sh > slw) { var mid = (z.top + z.bot) / 2, eqp = (sh + slw) / 2; if (d > 0 ? mid < eqp : mid > eqp) sc += 1; }
       sc += cpt; if (fv.some(function (g) { return g.dir === d && g.i <= c && g.bot <= z.top && g.top >= z.bot; })) sc += 1;
       if (z.src === "htf" && obs.some(function (o) { return o.dir === d && o.made < c && o.top <= z.top + a * 0.05 && o.bot >= z.bot - a * 0.05; })) sc += 1;
-      res.push({ dir: d, c: c, sc: Math.min(10, sc), win: out > 0, ctx: ctx.replace(/^small (BOS|CHoCH)$/, "small CHoCH / BOS"), ses: tf[1] < 86400 ? tmSesName(D.T[c]) : "" }); });
+      /* every piece of evidence on its own, so the score can be checked against the results */
+      var ctr = 0; for (q = 0; q < m.ev.length && m.ev[q].i <= c; q++) ctr = m.ev[q].dir;
+      var rmx = null; m.sw.forEach(function (w) { if (w.i + 1 > c || w.hi !== (d > 0)) return; if (d > 0 ? w.p <= ent : w.p >= ent) return; for (var j = w.i + 1; j <= c; j++) if (d > 0 ? D.H[j] > w.p : D.L[j] < w.p) return; var dist = Math.abs(w.p - ent); if (rmx === null || dist < rmx) rmx = dist; });
+      var tbg = trs.filter(function (tr) { return tr.big; })[0], tsm = trs.filter(function (tr) { return !tr.big; })[0];
+      var cp2 = { hb: z.src === "htf" ? !!z.big : hz.some(function (y) { return y.big; }), hs: z.src === "htf" ? !z.big : hz.some(function (y) { return !y.big; }), ins: z.src === "chart" && hz.length > 0, st: z.q >= 4,
+        tb: tbg ? trAt(tbg, c) === d : false, tbx: tbg ? trAt(tbg, c) === -d : false, ts: tsm ? trAt(tsm, c) === d : false, ct: ctr === d, disc: sh !== null && slw !== null && sh > slw && (d > 0 ? (z.top + z.bot) / 2 < (sh + slw) / 2 : (z.top + z.bot) / 2 > (sh + slw) / 2),
+        fvg: fv.some(function (g) { return g.dir === d && g.i <= c && g.bot <= z.top && g.top >= z.bot; }), inner: z.src === "htf" && obs.some(function (o) { return o.dir === d && o.made < c && o.top <= z.top + a * 0.05 && o.bot >= z.bot - a * 0.05; }),
+        room: rmx === null ? true : rmx >= 2 * r, swb: sws.some(function (w) { return (w.hi ? -1 : 1) === d && w.i <= c && w.i >= c - 30; }), src: z.src, zw: +((z.top - z.bot) / a).toFixed(2), wait: c - touch };
+      res.push({ dir: d, c: c, sc: Math.min(10, sc), win: out > 0, ctx: ctx.replace(/^small (BOS|CHoCH)$/, "small CHoCH / BOS"), ses: tf[1] < 86400 ? tmSesName(D.T[c]) : "", cp: cp2 }); });
     var g = function (f) { var L = res.filter(f), w = L.filter(function (x) { return x.win; }).length; return { n: L.length, w: w, p: L.length ? Math.round(w * 100 / L.length) : null, ex: L.length ? +((w * 2 - (L.length - w)) / L.length).toFixed(2) : null }; };
     var by = function (key, vals) { return vals.map(function (v) { return [v, g(function (x) { return x[key] === v; })]; }).filter(function (x) { return x[1].n; }); };
     var all = g(function () { return true; });
     return { all: all, sc: [["8-10", g(function (x) { return x.sc >= 8; })], ["6-7", g(function (x) { return x.sc >= 6 && x.sc < 8; })], ["4-5", g(function (x) { return x.sc >= 4 && x.sc < 6; })], ["0-3", g(function (x) { return x.sc < 4; })]].filter(function (x) { return x[1].n; }),
       cf: by("ctx", ["small CHoCH / BOS", "engulfing", "momentum candle", "rejection wick"]), ses: by("ses", ["Asia", "London", "New York", "Late NY"]), dir: [["Buy", g(function (x) { return x.dir > 0; })], ["Sell", g(function (x) { return x.dir < 0; })]].filter(function (x) { return x[1].n; }),
-      bars: n, scOf: function (s2) { return s2 >= 8 ? g(function (x) { return x.sc >= 8; }) : s2 >= 6 ? g(function (x) { return x.sc >= 6 && x.sc < 8; }) : s2 >= 4 ? g(function (x) { return x.sc >= 4 && x.sc < 6; }) : g(function (x) { return x.sc < 4; }); } }; }
+      raw: res, bars: n, scOf: function (s2) { return s2 >= 8 ? g(function (x) { return x.sc >= 8; }) : s2 >= 6 ? g(function (x) { return x.sc >= 6 && x.sc < 8; }) : s2 >= 4 ? g(function (x) { return x.sc >= 4 && x.sc < 6; }) : g(function (x) { return x.sc < 4; }); } }; }
+  /* research hook: run the past-ideas test on any candles (used to calibrate the score; changes nothing on the chart) */
+  window.__qlcTMTest = function (D, sec) { var tf0 = tf, t2 = TFS.filter(function (x) { return x[1] === sec && !x[4]; })[0]; if (t2) tf = t2;
+    try { var n = D.C.length, A = ATR14(D), m = msCore(D, 10), mi = msCore(D, 3), obs = obCore(D, 10), fv = fvgCore(D, 0.1), sws = [], sh = null, sl = null, len = 5;
+      for (var i = 0; i < n; i++) { var j = i - len; if (j >= 0 && pivH(D.H, len, j)) sh = { p: D.H[j], i: j }; if (j >= 0 && pivL(D.L, len, j)) sl = { p: D.L[j], i: j };
+        if (sh && D.H[i] > sh.p) { if (D.C[i] < sh.p) sws.push({ hi: true, a: sh.i, i: i, p: sh.p }); sh = null; } if (sl && D.L[i] < sl.p) { if (D.C[i] > sl.p) sws.push({ hi: false, a: sl.i, i: i, p: sl.p }); sl = null; } }
+      return tmHistory(D, A, m, mi, obs, fv, sws).raw; } finally { tf = tf0; } };
   function tmCore(I, D) {
     var n = D.C.length, Z = [], A = ATR14(D), last = n - 1; if (n < 30) return { _z: [] };
     var m = msCore(D, I.slen), mi = msCore(D, I.ilen), dirW = function (d) { return d > 0 ? "bu" : "be"; };
@@ -2464,7 +2478,7 @@
       { dir: h.dir, top: h.top, bot: h.bot, i: h.i, tf: h.tf, q: h.q, tested: h.tested, ev: ev2 }, [[h.i, h.tf + " last opposite candle"], [h.made, h.tf + " structure break"]]); });
     var ID = tmIdeas(D, A, m, mi, obs, fv, sws, hiL, loL, eq, idmO, rdd, HZ);
     if (I.ideas !== "no") ID.ideas.forEach(function (x) { add({ k: "box", t1: D.T[x.z.i], t2: null, p1: x.z.top, p2: x.z.bot, c: x.dir > 0 ? "bu" : "be", txt: (x.dir > 0 ? "BUY idea " : "SELL idea ") + x.sc + "/10", a: 0.02, dash: [1, 2], tr: 1, tb: x.dir > 0 ? 1 : 0 }, "idea", "idea" + x.dir, x, x.hl); });
-    var HI = I.ideas !== "no" ? tmHistory(D, A, m, mi, obs, fv) : null;
+    var HI = I.ideas !== "no" ? tmHistory(D, A, m, mi, obs, fv, sws) : null;
     return { _z: Z, _tm: { trend: m.trend, itrend: mi.trend, lh: lh, ll: ll, ideas: I.ideas !== "no" ? ID.ideas : [], ck: ID.ck, ckDir: ID.ckDir, tr: ID.tr, hist: HI } };
   }
   /* ---------- Volume Profile and TPO (Market Profile): TradingView paid features, free here ---------- */
