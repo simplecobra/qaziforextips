@@ -5,7 +5,7 @@
        * bottom tab bar on every page: Home, Chart, News, Learn, Portal (app screens qft-app*.html)
        * on normal website pages: the website header/footer are hidden and an app top bar is shown
          (back button, page title, light/dark button), so every screen looks like the app
-   Install bar on other pages: SHOW_BAR (off for now, Qazi 14 Dec 2026). */
+   Install bar on other pages: SHOW_BAR (on since the app launch, Qazi 14 Dec 2026). */
 (function () {
   if (window.__qftShell >= 2 || window.top !== window.self) return;
   window.__qftShell = 2;
@@ -75,6 +75,7 @@
     "#qftFs{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftFs svg{width:18px;height:18px}" +
     "#qftTh{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftTh svg{width:18px;height:18px}#qftTh .sun{display:none}html[data-theme=dark] #qftTh .sun{display:block}html[data-theme=dark] #qftTh .moon{display:none}" +
     "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:13px/1.35 system-ui,sans-serif}" +
+    "body:has(#qftInst) #waFloat,body:has(#qftInst) .wa-float{bottom:calc(84px + env(safe-area-inset-bottom))!important}" +
     "#qftInst img{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14px}" +
     "#qftInst button{border:0;border-radius:9px;font:800 13px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px}#qftInst .x{background:transparent;color:#fff;opacity:.75;font-size:18px;padding:4px 6px}";
   H.appendChild(css);
@@ -167,9 +168,9 @@
     d.body.insertBefore(bar, d.body.firstChild); d.body.classList.add("qft-site");
   }
 
-  var SHOW_BAR = false;
+  var SHOW_BAR = true;
   function installBar(onGo) {
-    if (!SHOW_BAR || inApp || !phone || isAppScreen || d.getElementById("qftInst")) return;
+    if (!SHOW_BAR || inApp || !phone || isAppScreen || path === "forex-app.html" || d.getElementById("qftInst")) return;
     if (+(ls.get("qft-inst-hide") || 0) > Date.now()) return;
     var b = d.createElement("div"); b.id = "qftInst"; b.setAttribute("role", "dialog");
     b.innerHTML = '<img src="/img/pwa-192.png" alt=""><p><b>Qazi Forex Tips app</b>Live chart, gold rate and alerts, one tap from your home screen.</p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
@@ -187,7 +188,7 @@
     if (/^chart\.html$/.test(path)) chartFullScreen();
     if (inApp || isAppScreen) tabBar();
     if (inApp) topBar();
-    if (!inApp && ios && !isAppScreen && !ls.get("qft-installed")) setTimeout(function () { installBar(function () { location.href = "/qft-app.html"; }); }, 8000);
+    if (!inApp && ios && !isAppScreen && !ls.get("qft-installed")) setTimeout(function () { installBar(function () { location.href = "/forex-app.html#install"; }); }, 8000);
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();
 })();

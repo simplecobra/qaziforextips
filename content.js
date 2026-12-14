@@ -124,14 +124,18 @@ window.SITE = {
                Nayi khabar par "id" zaroor badlein (warna jis ne band ki thi usay nazar nahi aayegi).
      versions: Simulator / Trade Assistant pages par "Version history". Naya version = list mein sab se upar 1 line. */
   announce: {
-    id: "sim-307",
-    text: "New: QFT Replay Simulator 3.07 – replay crypto in MT5 (393 Binance coins, 24/7 incl. weekends) and search any pair by typing.",
-    short: "Simulator 3.07: crypto replay, 393 coins",   /* mobile par yeh chhota text dikhta hai */
-    link: "crypto-replay-simulator-mt5.html", linkText: "See what's new",
-    until: "2027-01-31"
+    id: "app-1214",
+    text: "New: the free Qazi Forex Tips app – live chart on real broker prices (gold, forex, indices, DXY), gold rate in PKR and Urdu courses. Install in 2 taps.",
+    short: "New: free Qazi Forex Tips app",   /* mobile par yeh chhota text dikhta hai */
+    link: "forex-app.html", linkText: "Get the app",
+    until: "2027-02-28"
   },
 
   updates: [
+    { date: "2026-12-14", type: "new", products: ["website"],
+      title: "The free Qazi Forex Tips app is live, and the live chart now runs on real broker prices",
+      text: "Install the Qazi Forex Tips app from the website in two taps on Android, iPhone, Windows or Mac (no Play Store needed, about 1 MB). The live chart now streams FP Markets broker prices through the cTrader Open API for gold, silver, 70+ forex pairs, indices, oil, metals, commodities and the US Dollar Index: charts open faster, candles match MT5 closely, refresh keeps your symbol and timeframe, and drawings stay in place. The watchlist and compare lines use the same live prices. Crypto and the weekend XAUUSD 24/7 chart stay on Binance.",
+      link: "forex-app.html", linkText: "Get the app" },
     { date: "2026-12-08", type: "new", products: ["simulator"],
       title: "Replay Simulator 3.07 – crypto replay with 393 Binance coins and type-to-search (MT5 & MT4)",
       text: "MT5: Data Center now has a Crypto part – free 1-minute candles of 393 Binance coin/USDT pairs (Bitcoin, Ethereum, XRP, Solana, Pepe, Tether Gold …), every day including weekends, even if your broker has no crypto. Replay them like any pair with 4 pairs at once, SMC / ICT and Prop Firm mode. MT5 & MT4: search a pair by typing in the symbol list (Data Center, New Simulation, Extra symbols); forex and crypto in separate parts of every list. Fixed: Next Bar crash after changing timeframes. Installed simulators update from Main Menu → Updates.",
