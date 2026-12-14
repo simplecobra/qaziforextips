@@ -1,0 +1,32 @@
+{
+  "name": "Qazi Forex Tips – Forex & Gold in Urdu",
+  "short_name": "Qazi Forex Tips",
+  "description": "Free live gold (XAUUSD) and forex chart with Volume Profile, TPO and SMC Teacher Mode, gold rate in Pakistan, forex news in Pakistan time, free Urdu courses and the QFT student portal.",
+  "id": "/qft-app.html",
+  "start_url": "/qft-app.html?src=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "background_color": "#ffffff",
+  "theme_color": "#7a1426",
+  "categories": ["education", "finance"],
+  "icons": [
+    { "src": "/img/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/pwa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Live Chart", "short_name": "Chart", "url": "/chart.html?src=pwa", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] },
+    { "name": "Gold Rate in Pakistan", "short_name": "Gold Rate", "url": "/gold-rate-pakistan.html?src=pwa", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] },
+    { "name": "Forex News Today", "short_name": "News", "url": "/forex-calendar.html?src=pwa", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] },
+    { "name": "Student Portal", "short_name": "Portal", "url": "/academy.html?src=pwa", "icons": [{ "src": "/img/pwa-192.png", "sizes": "192x192" }] }
+  ],
+  "screenshots": [
+    { "src": "/img/app/app-home-phone.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Home: live gold rate, market sessions and forex news in Pakistan time" },
+    { "src": "/img/app/app-chart-phone.png", "sizes": "1080x2160", "type": "image/png", "form_factor": "narrow", "label": "Free live chart with Volume Profile, TPO and SMC Teacher Mode" },
+    { "src": "/img/app/app-chart-wide.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Live gold chart on desktop" }
+  ]
+}

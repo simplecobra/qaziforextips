@@ -1,3 +1,10 @@
+/* QFT app shell (installable app, bottom tabs inside the app): loaded on every page that has this file. */
+(function () {
+  if (document.getElementById("qftShellLoader")) return;
+  var s = document.createElement("script"); s.id = "qftShellLoader"; s.src = "/app-shell.js?v=1"; s.defer = true;
+  (document.head || document.body).appendChild(s);
+})();
+
 /* QFT AI Assistant: chat button har us page pe load hota hai jahan yeh file lagi hai. */
 (function () {
   if (document.getElementById("qftBotLoader")) return;

@@ -1,9 +1,22 @@
-/* QFT Academy service worker: shows result / streak notifications and opens the dashboard when one is tapped. */
-self.addEventListener("install", function () { self.skipWaiting(); });
-self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
+/* Qazi Forex Tips service worker (whole site, scope "/").
+   - push: QFT Academy results/streaks and live-chart price / indicator alerts
+   - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
+   Pages are always loaded fresh from the network; nothing else is cached, so site updates show at once. */
+var CACHE = "qft-shell-v1";
+var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("qft-shell-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  if (e.request.mode !== "navigate") return;
+  e.respondWith(fetch(e.request).catch(function () { return caches.match("/offline.html"); }));
+});
 self.addEventListener("push", function (e) {
   var d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "QFT Academy", body: e.data ? e.data.text() : "" }; }
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Qazi Forex Tips", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "QFT Academy", {
     body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true,
     data: { url: d.url || "/academy-dashboard.html" }
@@ -12,8 +25,9 @@ self.addEventListener("push", function (e) {
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/academy-dashboard.html";
+  var page = url.split("?")[0];
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) { if (list[i].url.indexOf("/academy-dashboard.html") > -1 && "focus" in list[i]) { list[i].navigate(url); return list[i].focus(); } }
+    for (var i = 0; i < list.length; i++) { if (list[i].url.indexOf(page) > -1 && "focus" in list[i]) { list[i].navigate(url); return list[i].focus(); } }
     return self.clients.openWindow(url);
   }));
 });
