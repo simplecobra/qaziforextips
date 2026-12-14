@@ -64,8 +64,11 @@ export default {
     if (origin && !ORIGINS.some((r) => r.test(origin)) && !url.pathname.startsWith("/auth")) return new Response("forbidden", { status: 403 });
     if (url.pathname.startsWith("/__")) return new Response("not found", { status: 404 });
     /* every deploy gets a fresh object (Cloudflare can keep an old object running old code); tokens live in the fixed "vault" object */
-    const build = (env.VER && env.VER.id) || "dev", stub = env.FEED.get(env.FEED.idFromName("main-" + build));
-    const r2 = new Request(req); r2.headers.set("x-qft-build", build);
+    /* "/b/..." = the backup broker feed (its own object and its own token); the cTrader callback finds it by its "b-" state */
+    const pth = url.pathname, isB = pth === "/b" || pth.startsWith("/b/"), slot = isB || (pth === "/auth/callback" && String(url.searchParams.get("state") || "").startsWith("b-")) ? "b" : "";
+    const build = (env.VER && env.VER.id) || "dev", stub = env.FEED.get(env.FEED.idFromName((slot ? "bk-" : "main-") + build));
+    let r2; if (isB) { const u2 = new URL(req.url); u2.pathname = pth.slice(2) || "/"; r2 = new Request(u2, req); } else r2 = new Request(req);
+    r2.headers.set("x-qft-build", build); if (slot) r2.headers.set("x-qft-slot", slot);
     return stub.fetch(r2);
   },
 };
@@ -74,12 +77,14 @@ export class FeedV2 {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
     this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.bq = Promise.resolve(); this.slotP = Promise.resolve(); this.uBusy = 0; this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
+    this.slot = ""; state.blockConcurrencyWhile(async () => { this.slot = (await state.storage.get("slot")) || ""; });
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
 
   vault() { return this.env.FEED.get(this.env.FEED.idFromName("vault")); }
-  async vget(k) { try { const r = await this.vault().fetch("https://v/__vault/get?k=" + k); return r.ok ? await r.json() : null; } catch (e) { return null; } }
-  async vput(k, v) { await this.vault().fetch("https://v/__vault/put?k=" + k, { method: "POST", body: JSON.stringify(v === undefined ? null : v) }); }
+  vk(k) { return k !== "build" && this.slot ? k + "_" + this.slot : k; } /* each feed keeps its own token */
+  async vget(k) { k = this.vk(k); try { const r = await this.vault().fetch("https://v/__vault/get?k=" + k); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+  async vput(k, v) { k = this.vk(k); await this.vault().fetch("https://v/__vault/put?k=" + k, { method: "POST", body: JSON.stringify(v === undefined ? null : v) }); }
   async loadTok() { if (!this.tok) this.tok = (await this.vget("tok")) || null; return this.tok; }
   retire() { /* a newer deploy is live: hand everyone over to it */
     this.retired = true; this.down("retired"); for (const c of this.clients) { try { if (c.end) c.end(); else c.ws.close(1012, "new version"); } catch (e) {} } this.clients.clear(); this.series.clear(); this.state.storage.deleteAlarm().catch(() => {}); }
@@ -89,6 +94,7 @@ export class FeedV2 {
       if (p === "/__vault/get") return new Response(JSON.stringify((await this.state.storage.get("v:" + k)) ?? null));
       if (p === "/__vault/put") { const v = JSON.parse(await req.text()); if (v === null) await this.state.storage.delete("v:" + k); else await this.state.storage.put("v:" + k, v); return new Response("ok"); }
       return new Response("?", { status: 404 }); }
+    const hs = req.headers.get("x-qft-slot") || ""; if (hs && hs !== this.slot) { this.slot = hs; this.tok = null; await this.state.storage.put("slot", hs); }
     const hb = req.headers.get("x-qft-build"), mine = this.env.VER && this.env.VER.id;
     if (hb && mine && hb !== mine) { /* the Worker is on a newer version than this object's code (rollout lag): don't serve stale logic */
       try { this.state.abort("code update"); } catch (e) {} return json({ err: "updating" }, 503, origin); }
@@ -120,7 +126,8 @@ export class FeedV2 {
   redirect(url) { return url.origin + "/auth/callback"; }
   async authStart(url) {
     if (!this.env.FEED_ADMIN_KEY || url.searchParams.get("key") !== this.env.FEED_ADMIN_KEY) return html("<h3>Not allowed</h3><p>Admin key is missing or wrong.</p>", 403);
-    const st = crypto.randomUUID(); await this.vput("oauth", { st, t: Date.now() });
+    const st = (this.slot ? this.slot + "-" : "") + crypto.randomUUID(), pref = String(url.searchParams.get("broker") || (this.slot ? "icmarkets" : "fpmarkets")).toLowerCase().replace(/[^a-z0-9]/g, "");
+    await this.vput("oauth", { st, t: Date.now(), pref });
     const u = "https://id.ctrader.com/my/settings/openapi/grantingaccess/?client_id=" + encodeURIComponent(this.env.CT_CLIENT_ID) + "&redirect_uri=" + encodeURIComponent(this.redirect(url)) + "&scope=accounts&product=web&state=" + st;
     return Response.redirect(u, 302);
   }
@@ -139,7 +146,9 @@ export class FeedV2 {
     try { await tmp.open(); const res = await tmp.req(PT.ACCS, enc([[2, tok.access]])); list = M(res, 4).map((a) => ({ id: N(a, 1), live: N(a, 2, 0) === 1, login: N(a, 3), broker: S(a, 6) })); }
     catch (e) { tmp.down("listed"); return html("<h3>cTrader error</h3><p>" + String(e.message || e) + "</p><p>Please open the connect link again.</p>", 502); }
     tmp.down("listed"); this.down("re-auth");
-    const acc = list.filter((a) => a.live)[0] || list[0];
+    const pref = o.pref || (this.slot ? "icmarkets" : "fpmarkets"), want = (a) => String(a.broker || "").toLowerCase().replace(/[^a-z0-9]/g, "").includes(pref);
+    const acc = list.filter((a) => a.live && want(a))[0] || list.filter(want)[0];
+    if (!acc) return html("<h3>Account not found</h3><p>No " + pref + " account was shared. Accounts seen: " + list.map((a) => a.broker + " " + a.login + (a.live ? " (live)" : " (demo)")).join(", ") + "</p><p>Open the connect link again and tick the right account.</p>", 400);
     if (!acc) return html("<h3>No trading account</h3><p>This cTrader ID has no account that allowed access.</p>", 400);
     this.tok = { ...tok, acct: acc.id, live: acc.live, login: acc.login, broker: acc.broker }; await this.vput("tok", this.tok); await this.vput("oauth", null);
     this.map = null; await this.state.storage.delete("map");
@@ -224,7 +233,7 @@ export class FeedV2 {
     if (this.ready && this.tok.exp - Date.now() < 5 * 86400000 && Date.now() - (this.rfT || 0) > 3600000) { /* token near expiry on a long-lived link: renew it and sign in again with the new one */
       this.rfT = Date.now(); const old = this.tok.access; await this.refresh(); if (this.tok.access !== old) this.down("re-auth"); }
     try { await this.up(); this.resub(); } catch (e) { this.state.storage.setAlarm(Date.now() + 15000); return; }
-    this.warm().catch(() => {});
+    if (!this.slot) this.warm().catch(() => {}); /* the backup feed stays connected but does not pre-load charts */
   }
   async warm() { /* popular symbols x common timeframes stay loaded, so the first visitor also gets an instant chart */
     const now = Date.now(); if (this.warming || now - this.warmT < 50000) return; this.warmT = now; this.warming = true; try { await this.warm2(); } finally { this.warming = false; }
