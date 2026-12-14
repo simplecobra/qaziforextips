@@ -4086,7 +4086,7 @@
     if (window.Notification && Notification.permission === "default") try { Notification.requestPermission(); } catch (e) {} toastMsg("🔔 Alert set at " + fmt(price) + (SYNC.on ? "." : ". It works while this page is open; log in to the Student Portal to also get it when the page is closed.")); }
 
   /* ---------- extra drawing tools (TradingView-style set): painting, hit testing, toolbar groups, flyouts ---------- */
-  function afterDraw() { if (!stay) setTool("cursor"); else { temp = null; } }
+  function afterDraw() { if (!stay || tool === "long" || tool === "short" || /^fib/.test(tool)) setTool("cursor"); else { temp = null; } } /* long / short position and every Fibonacci tool: one at a time, then back to the cursor (Qazi 14 Dec 2026) */
   function finT() {
     var tt = temp; temp = null; if (!tt) return; delete tt._x; delete tt._y; lockChart(false);
     if (tt.type === "zoom") { doZoom(tt); setTool("cursor"); dirty = true; return; }
