@@ -79,7 +79,7 @@ export class FeedV2 {
   async vput(k, v) { await this.vault().fetch("https://v/__vault/put?k=" + k, { method: "POST", body: JSON.stringify(v === undefined ? null : v) }); }
   async loadTok() { if (!this.tok) this.tok = (await this.vget("tok")) || null; return this.tok; }
   retire() { /* a newer deploy is live: hand everyone over to it */
-    this.retired = true; this.down("retired"); for (const c of this.clients) { try { c.ws.close(1012, "new version"); } catch (e) {} } this.clients.clear(); this.series.clear(); this.state.storage.deleteAlarm().catch(() => {}); }
+    this.retired = true; this.down("retired"); for (const c of this.clients) { try { if (c.end) c.end(); else c.ws.close(1012, "new version"); } catch (e) {} } this.clients.clear(); this.series.clear(); this.state.storage.deleteAlarm().catch(() => {}); }
   async fetch(req) {
     const url = new URL(req.url), origin = req.headers.get("origin"), p = url.pathname;
     if (p.startsWith("/__vault/")) { const k = url.searchParams.get("k"); /* only reached object-to-object: the Worker blocks /__ paths */
@@ -90,6 +90,7 @@ export class FeedV2 {
     await this.loadTok();
     try {
       if (p === "/ws") return this.wsAccept(req);
+      if (p === "/sse") return this.sseAccept(url, origin);
       if (p === "/status") return json({ ok: true, connected: !!this.tok, account: this.tok ? { login: this.tok.login, broker: this.tok.broker, live: this.tok.live } : null, upstream: !!this.sock, clients: this.clients.size, symbols: this.map ? Object.keys(this.map).length : 0, err: this.err, ver: 6, build: this.build, boot: this.boot, series: this.series.size, ticks: this.nt || 0, pages: this.dbg || [], expires: this.tok ? new Date(this.tok.exp).toISOString() : null }, 200, origin);
       if (p === "/auth/start") return this.authStart(url);
       if (p === "/auth/callback") return this.authCb(url);
@@ -164,7 +165,7 @@ export class FeedV2 {
     if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
       this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t);
-      const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { c.ws.send(m); } catch (e) {} } return; }
+      const m = JSON.stringify({ s: k, b, t }); for (const c of this.clients) if (c.subs.has(k)) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
       if (type === PT.ERR || type === PT.ERR_COMMON) { const code = type === PT.ERR ? S(payload, 3) : S(payload, 2), desc = type === PT.ERR ? S(payload, 4) : S(payload, 3); const e = new Error(code + (desc ? ": " + desc : "")); e.code = code; p.rej(e); }
@@ -287,6 +288,21 @@ export class FeedV2 {
     bars = bars.slice(-n);
     if (!to && bars.length) { const ob = await this.openBar(sym, p, bars[bars.length - 1], now); if (ob) bars.push(ob); }
     return { s: sym.id, p, d: sym.d, bars };
+  }
+
+  /* ---------- live prices over Server-Sent Events (plain HTTPS stream; works where WebSockets get blocked) ---------- */
+  sseAccept(url, origin) {
+    if (!this.tok) return json({ err: "not_connected" }, 503, origin);
+    const ts = new TransformStream(), w = ts.writable.getWriter(), te2 = new TextEncoder();
+    const c = { subs: new Set(String(url.searchParams.get("s") || "").split(",").filter((k) => this.map ? this.map[k] : true).slice(0, 30)) };
+    const drop = () => { if (c.ka) clearInterval(c.ka); this.clients.delete(c); };
+    c.send = (m) => { w.write(te2.encode("data: " + m + "\n\n")).catch(drop); };
+    c.end = () => { drop(); w.close().catch(() => {}); };
+    c.ka = setInterval(() => { w.write(te2.encode(": k\n\n")).catch(drop); }, 15000);
+    this.clients.add(c); w.write(te2.encode("retry: 3000\n\n")).catch(drop);
+    c.subs.forEach((k) => { if (this.last[k]) c.send(JSON.stringify({ s: k, ...this.last[k] })); });
+    this.up().then(() => this.resub()).catch(() => {}); this.touch();
+    return new Response(ts.readable, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", ...cors(origin) } });
   }
 
   /* ---------- browser WebSockets ---------- */

@@ -122,6 +122,7 @@
   var sym = findSym(want) || SYMS[0];
   function findTf(id) { return TFS.filter(function (x) { return x[0] === id; })[0]; }
   var tf = findTf(qs.get("tf") || store("qlc-tf") || "15m") || findTf("15m");
+  if (qs.get("tf") && findTf(qs.get("tf"))) store("qlc-tf", tf[0]); /* a link's timeframe becomes the user's choice; the URL keeps no tf, so a refresh shows the last timeframe picked */
   /* timeframe bar like TradingView: every timeframe the user picks joins the bar (saved); the star in "More" adds or removes it */
   try { var qq = JSON.parse(store("qlc-qtf") || "null"); if (Array.isArray(qq) && qq.length) QUICK = qq.filter(function (x) { return typeof x === "string"; }).slice(0, 12); } catch (e) {}
   function quickHTML() { return QUICK.map(findTf).filter(Boolean).sort(function (a, b) { return a[1] - b[1]; }).map(function (x) { return '<button type="button" data-tf="' + x[0] + '" title="' + x[5] + '">' + x[2] + "</button>"; }).join(""); }
@@ -888,7 +889,7 @@
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
     
     $(".qlc-symb b").textContent = symLbl(sym.id);
-    try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); history.replaceState(null, "", u); } catch (e) {}
+    try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); u.searchParams.delete("tf"); history.replaceState(null, "", u); } catch (e) {}
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
     if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc || (sym.ct && !sym.der && !sym._ctfail))) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
     try { chart.timeScale().applyOptions({ secondsVisible: tf[1] < 60 }); } catch (e) {}
@@ -1060,8 +1061,13 @@
     }).catch(function () { if (my === gen && !done) { done = true; clearTimeout(guard); bad(); } });
   }
   function ctLive(my, B, exact) {
-    var sock; try { sock = ws = new WebSocket(FEED.replace(/^http/, "ws") + "/ws"); } catch (e) { return retry(my); }
-    sock.onopen = function () { if (my !== gen) return; wsTry = 0; sock.send(JSON.stringify({ sub: [sym.id] })); };
+    /* live broker prices as a Server-Sent Events stream (plain HTTPS); the wrapper looks like a socket to the rest of the chart */
+    var es, sock = { readyState: 0, onclose: null, onmessage: null, close: function () { sock.readyState = 3; try { es.close(); } catch (x) {} } };
+    try { es = new EventSource(FEED + "/sse?s=" + encodeURIComponent(sym.id)); } catch (e) { return retry(my); }
+    ws = sock;
+    es.onopen = function () { if (my !== gen) return; sock.readyState = 1; wsTry = 0; lastMsg = Date.now(); };
+    es.onerror = function () { if (my !== gen || ws !== sock) { try { es.close(); } catch (x) {} return; } if (es.readyState === 2 || sock.readyState === 1) { sock.close(); retry(my); } };
+    es.onmessage = function (e) { if (sock.onmessage) sock.onmessage(e); };
     sock.onmessage = function (e) {
       if (my !== gen) return; var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.s !== sym.id || !raw.length) return; lastMsg = Date.now();
       var p = +d.b, t = Math.floor(d.t / 1000), last = raw[raw.length - 1], k;
@@ -1074,8 +1080,6 @@
       if (curSt !== "live") status("live"); pending = true;
       if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
     };
-    sock.onclose = function () { if (my === gen && ws === sock) retry(my); };
-    sock.onerror = function () { try { sock.close(); } catch (e) {} };
   }
   function ctDay(my) { /* previous trading day high / low / close and the daily change, from broker daily candles */
     getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=12&n=3").then(function (j) { if (my !== gen || !j || !j.bars || j.bars.length < 2) return;
