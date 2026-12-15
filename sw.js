@@ -12,7 +12,7 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.mode !== "navigate") return;
-  e.respondWith(fetch(e.request).catch(function () { return caches.match("/offline.html"); }));
+  e.respondWith(fetch(e.request.mode === "navigate" ? new Request(e.request, { cache: "no-cache" }) : e.request).catch(function () { return caches.match("/offline.html"); }));
 });
 self.addEventListener("push", function (e) {
   var d = {};
