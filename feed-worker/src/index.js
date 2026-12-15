@@ -199,7 +199,7 @@ export class FeedV2 {
   req(type, payload, ms) { const id = "q" + ++this.seq; return new Promise((res, rej) => { const to = setTimeout(() => { this.pend.delete(id); rej(new Error("timeout")); }, ms || 15000); this.pend.set(id, { res, rej, to }); this.send(type, payload, id); }); }
   down(why) { if (this.hb) clearInterval(this.hb); this.hb = null; const s = this.sock; this.sock = null; this.w = null; this.ready = null; this.subbed = new Set();
     for (const [, p] of this.pend) { clearTimeout(p.to); p.rej(new Error("connection " + why)); } this.pend.clear(); if (s) { try { s.close(); } catch (e) {} }
-    if (why !== "re-auth" && why !== "listed" && why !== "retired" && this.tok && !this.retired) this.state.storage.setAlarm(Date.now() + 5000); }
+    if (why !== "re-auth" && why !== "listed" && why !== "retired" && why !== "idle" && this.tok && !this.retired) this.state.storage.setAlarm(Date.now() + 5000); }
   up() {
     if (this.ready) return this.ready;
     this.ready = (async () => {
@@ -233,6 +233,7 @@ export class FeedV2 {
   async alarm() { /* every minute: keep the cTrader link open, refresh the token, keep popular charts ready in memory */
     if (this.retired) return; const cur = await this.vget("build"); if (this.build && cur && cur !== this.build) { this.retire(); return; }
     await this.loadTok(); if (!this.tok) return;
+    if (this.slot && !this.clients.size && Date.now() - (this.idleT || 0) > 600000) { this.down("idle"); return; } /* backup feed sleeps when nobody uses it (keeps the Cloudflare free limit for real failovers) */
     this.state.storage.setAlarm(Date.now() + 20000); /* every 20 s, so Cloudflare keeps this object (and its cTrader link + loaded charts) in memory */
     if (this.ready && this.tok.exp - Date.now() < 5 * 86400000 && Date.now() - (this.rfT || 0) > 3600000) { /* token near expiry on a long-lived link: renew it and sign in again with the new one */
       this.rfT = Date.now(); const old = this.tok.access; await this.refresh(); if (this.tok.access !== old) this.down("re-auth"); }

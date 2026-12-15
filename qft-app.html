@@ -197,7 +197,7 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   /* Live gold: the SAME broker feed as the live chart (FP Markets cTrader via our QFT Feed relay, symbol XAUUSDSPOT).
      Quote + previous-day close from /wq, last 24h of M15 closes from /h for the spark line, then every tick over SSE.
      If the relay can't be reached, fall back to a public spot price once a minute. */
-  var FEED="https://qft-feed.qazi-basit1.workers.dev",GS="XAUUSDSPOT",es=null,live=false,last=0,lastTick=0,dirty=false,fbT=null;
+  var FEED="https://129-151-228-240.sslip.io",GS="XAUUSDSPOT",es=null,live=false,last=0,lastTick=0,dirty=false,fbT=null;
   function gj(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();});}
   function showGold(p,src){if(!p||!isFinite(p))return;last=p;$("xau").textContent="$"+f2(p);
     if(prev){var c=(p-prev)/prev*100;chg($("xauc"),c,Math.abs(c).toFixed(2)+"% "+A.t("today_c","today"),1);}
