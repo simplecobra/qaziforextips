@@ -810,8 +810,11 @@
      like TradingView: at the live edge it stays live; scrolled back, it stays exactly where it was, so drawings don't move */
   var shownRaw = null, shownKey = "";
   function oldT(arr, lg) { var n = arr.length; if (!n) return null; if (lg <= 0) return arr[0].time + lg * tf[1]; if (lg >= n - 1) return arr[n - 1].time + (lg - n + 1) * tf[1]; var i = Math.floor(lg); return arr[i].time + (lg - i) * (arr[i + 1].time - arr[i].time); }
+  function rawClean() { /* safety net: candles must be in time order with no repeats, or every line on the chart jumps back in time */
+    for (var i = 1; i < raw.length; i++) if (!(raw[i].time > raw[i - 1].time)) break; if (i >= raw.length) return;
+    var m = {}; raw.forEach(function (b) { m[b.time] = b; }); raw = Object.keys(m).map(Number).sort(function (a, b) { return a - b; }).map(function (t) { return m[t]; }); }
   function fullData() {
-    if (!raw.length) return;
+    if (!raw.length) return; rawClean();
     var ts0 = chart.timeScale(), vk = sym.id + "|" + tf[0], lr0 = null, sp0 = 0, tFrom = null;
     if (shownRaw && shownRaw.length && shownKey === vk) { try { lr0 = ts0.getVisibleLogicalRange(); sp0 = ts0.scrollPosition(); if (lr0) tFrom = oldT(shownRaw, lr0.from); } catch (e) { lr0 = null; } }
     cs.applyOptions({ priceFormat: pfmt() });
@@ -1143,10 +1146,12 @@
     };
     /* closed candles: the relay re-reads every candle from the broker a few seconds after it closes and pushes any correction here ("fx" event);
        a light check every 5 minutes stays as a safety net */
-    var mergeFix = function (o) { if (!raw.length) return; var lt = raw[raw.length - 1].time, ch = false, i = raw.length - 1;
-      o.forEach(function (b) { if (b.time >= lt) return; while (i > 0 && raw[i].time > b.time) i--; var r = raw[i];
+    /* corrections arrive oldest first: find each candle by binary search (the old walk only moved backwards, so after the first
+       candle every later one was inserted again as a copy, out of time order: moving averages then showed a second line "jumping back") */
+    var mergeFix = function (o) { if (!raw.length) return; var lt = raw[raw.length - 1].time, ch = false;
+      o.forEach(function (b) { if (b.time >= lt) return; var lo = 0, hi = raw.length - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (raw[m].time <= b.time) lo = m; else hi = m - 1; } var r = raw[lo];
         if (r.time === b.time) { if (r.open !== b.open || r.high !== b.high || r.low !== b.low || r.close !== b.close) { r.open = b.open; r.high = b.high; r.low = b.low; r.close = b.close; if (b.vol) r.vol = b.vol; ch = true; } }
-        else if (r.time < b.time) { raw.splice(i + 1, 0, { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); i++; lt = raw[raw.length - 1].time; ch = true; } });
+        else if (r.time < b.time) { raw.splice(lo + 1, 0, { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); ch = true; } });
       if (ch) { fullNeeded = true; pending = true; } };
     var rsBusy = 0, rsync = function () { if (my !== gen || ws !== sock || !raw.length || B[1] >= 86400 || Date.now() - rsBusy < 15000) return; rsBusy = Date.now();
       getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + (exact ? 30 : Math.min(1500, Math.ceil(30 * tf[1] / B[1])))).then(function (j) {
