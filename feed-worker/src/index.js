@@ -13,7 +13,7 @@
      /auth/callback            -> OAuth redirect target */
 import { connect } from "cloudflare:sockets";
 
-const ORACLE = "https://129-151-228-240.sslip.io"; /* QFT Feed on Oracle Cloud Always Free */
+const ORACLE = "https://feed.qaziforextips.com"; /* QFT Feed on Oracle Cloud Always Free */
 const ORIGINS = [/^https:\/\/(www\.)?qaziforextips\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const PT = { HEARTBEAT: 51, ERR_COMMON: 50, APP_AUTH: 2100, APP_AUTH_RES: 2101, ACC_AUTH: 2102, ACC_AUTH_RES: 2103, SYMS: 2114, SYMS_RES: 2115,
   SYM_ID: 2116, SYM_ID_RES: 2117, SUB_SPOTS: 2127, SUB_SPOTS_RES: 2128, SPOT: 2131, BARS: 2137, BARS_RES: 2138, ERR: 2142,

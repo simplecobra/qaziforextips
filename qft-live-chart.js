@@ -72,7 +72,7 @@
   var FUTB = { XAUUSDT: 1 }; Object.keys(FUTB_ID).forEach(function (k) { FUTB[FUTB_ID[k]] = 1; });
   /* Broker feed: FP Markets prices through our own cTrader Open API relay (QFT Feed). When it has a symbol, that symbol is drawn
      from broker candles + live broker ticks; if the relay can't be reached, the symbol quietly goes back to Deriv / TradingView. */
-  var FEED = "", CTN = 0; try { FEED = String(window.QFT_FEED || root.getAttribute("data-feed") || localStorage.getItem("qlc-feed") || "https://129-151-228-240.sslip.io").replace(/\/+$/, ""); } catch (e) {}
+  var FEED = "", CTN = 0; try { FEED = String(window.QFT_FEED || root.getAttribute("data-feed") || localStorage.getItem("qlc-feed") || "https://feed.qaziforextips.com").replace(/\/+$/, ""); } catch (e) {}
   /* backup broker feed (IC Markets cTrader) on the same relay under /b: used only when the main feed stops answering */
   var FEED0 = FEED, FEEDB = "https://qft-feed.qazi-basit1.workers.dev/b" /* main feed: Oracle server; backup: Cloudflare (IC Markets) */, bkMap = null, bkWatch = 0;
   function useBackup(cb) { if (!FEEDB || FEED === FEEDB) return cb(false);

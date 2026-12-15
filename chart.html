@@ -5,13 +5,13 @@
 <link rel="preconnect" href="https://fapi.binance.com" crossorigin>
 <link rel="preconnect" href="https://data-api.binance.vision" crossorigin>
 <link rel="dns-prefetch" href="https://api.derivws.com">
-<link rel="preconnect" href="https://129-151-228-240.sslip.io" crossorigin>
+<link rel="preconnect" href="https://feed.qaziforextips.com" crossorigin>
 <script>/* start the first chart's history download while the chart code is still loading (the chart picks it up if the address matches) */
 (function(){try{var q=new URLSearchParams(location.search),sl=q.get("slot");sl=/^[1-8]$/.test(sl||"")?"-s"+sl:"";var L=localStorage,g=function(k){try{return L.getItem(k)}catch(e){return null}};
 var s=String(q.get("symbol")||g("qlc-sym"+sl)||"XAUUSDSPOT").toUpperCase().replace(/[^A-Z0-9]/g,"");if(s==="XAUUSD"&&!q.get("symbol")&&g("qlc-gold2")!=="1")s="XAUUSDSPOT";
 var m=null;try{m=JSON.parse(g("qlc-ctmap")||"null")}catch(e){}if(s!=="XAUUSDSPOT"&&!(m&&m.map&&m.map[s]))return;
 var P={"1m":1,"3m":3,"5m":5,"15m":7,"30m":8,"1h":9,"4h":10,"12h":11,"1d":12},p=P[q.get("tf")||g("qlc-tf"+sl)||"15m"];if(!p)return;
-var F=String(g("qlc-feed")||"https://129-151-228-240.sslip.io").replace(/\/+$/,""),u=F+"/h?s="+encodeURIComponent(s)+"&p="+p+"&n=1500";
+var F=String(g("qlc-feed")||"https://feed.qaziforextips.com").replace(/\/+$/,""),u=F+"/h?s="+encodeURIComponent(s)+"&p="+p+"&n=1500";
 window.__qftPre={u:u,t:Date.now(),p:fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})};window.__qftPre.p.catch(function(){});}catch(e){}})();</script>
 
 <script>try{window.__qlcDW=new WebSocket("wss://api.derivws.com/trading/v1/options/ws/public")}catch(e){}</script>
@@ -654,7 +654,7 @@ body{overflow:hidden}
 <body>
 <div id="qlc" data-symbol="XAUUSD" data-home="/"><p style="padding:40px;text-align:center;color:var(--muted)">Loading the live chart…</p></div>
 <script src="lightweight-charts-5.3.0.js" defer></script>
-<script src="qft-live-chart.min.js?v=120" defer></script>
+<script src="qft-live-chart.min.js?v=121" defer></script>
 <script src="/app-shell.js?v=9" defer></script>
 </body>
 </html>
