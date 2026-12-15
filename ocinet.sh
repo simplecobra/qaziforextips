@@ -1,0 +1,3 @@
+#!/bin/bash
+clear
+ssh -n -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 ubuntu@129.151.228.240 'IF=$(ip route | awk "/default/{print \$5; exit}"); S=$(cut -d. -f1 /proc/uptime); TX=$(cat /sys/class/net/$IF/statistics/tx_bytes); RX=$(cat /sys/class/net/$IF/statistics/rx_bytes); echo "uptime_min=$((S/60)) tx_MB=$((TX/1048576)) rx_MB=$((RX/1048576))"; sleep 60; TX2=$(cat /sys/class/net/$IF/statistics/tx_bytes); echo "tx_last_60s_KB=$(((TX2-TX)/1024))"; echo "https_conns=$(ss -tn state established "( sport = :443 )" | tail -n +2 | wc -l)"; curl -s -H "origin: https://qaziforextips.com" localhost:8787/status | grep -o "\"clients\":[0-9]*"'
