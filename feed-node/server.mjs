@@ -4,6 +4,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { WebSocketServer } from "ws";
+import zlib from "node:zlib";
 
 const DIR = process.env.QFT_STATE || "/var/lib/qft-feed", ENVF = process.env.QFT_ENV || "/etc/qft-feed/env.json";
 const PUBLIC_CB = "https://qft-feed.qazi-basit1.workers.dev"; /* cTrader only knows this callback; the Worker forwards "o-" callbacks here */
@@ -89,18 +90,24 @@ async function handle(req, body) {
     const h = new Headers(r.headers); h.set("access-control-allow-origin", "null"); return new Response(r.body, { status: r.status, headers: h }); }
   return worker.fetch(toRequest(req, body), ENV);
 }
-async function send(res, r) {
+async function send(res, r, req) {
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
-  if ((h["content-type"] || "").includes("event-stream")) { h["x-accel-buffering"] = "no"; }
+  const sse = (h["content-type"] || "").includes("event-stream");
+  /* live ticks: gzip with a flush after every event (same instant delivery, ~60-70% less data) */
+  const gz = sse && r.body && /\bgzip\b/.test(String((req && req.headers["accept-encoding"]) || "")) ? zlib.createGzip({ level: 6 }) : null;
+  if (sse) { h["x-accel-buffering"] = "no"; }
+  if (gz) { h["content-encoding"] = "gzip"; h["vary"] = h["vary"] ? h["vary"] + ", Accept-Encoding" : "Accept-Encoding"; delete h["content-length"]; }
   res.writeHead(r.status, h);
   if (!r.body) return res.end();
-  const rd = r.body.getReader(); res.on("close", () => { rd.cancel().catch(() => {}); });
-  try { for (;;) { const { value, done } = await rd.read(); if (done) break; res.write(value); } } catch (e) {}
+  const rd = r.body.getReader(); res.on("close", () => { rd.cancel().catch(() => {}); if (gz) gz.destroy(); });
+  if (gz) gz.on("data", (c) => res.write(c));
+  try { for (;;) { const { value, done } = await rd.read(); if (done) break; if (gz) { gz.write(value); gz.flush(zlib.constants.Z_SYNC_FLUSH); } else res.write(value); } } catch (e) {}
+  if (gz) { gz.end(); await new Promise((ok) => gz.once("end", ok).once("error", ok).once("close", ok)); }
   res.end();
 }
 const srv = http.createServer((req, res) => {
   const chunks = []; req.on("data", (c) => chunks.push(c)); req.on("end", async () => {
-    try { await send(res, await handle(req, Buffer.concat(chunks))); }
+    try { await send(res, await handle(req, Buffer.concat(chunks)), req); }
     catch (e) { console.error("req", req.url, String(e && e.stack || e)); try { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ err: String(e.message || e) })); } catch (x) {} } });
 });
 srv.keepAliveTimeout = 65000; srv.requestTimeout = 0;
