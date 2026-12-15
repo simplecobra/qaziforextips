@@ -18,20 +18,20 @@
   "via": "UrduPoint"
  },
  "usd_open": {
-  "date": "2026-12-14",
-  "buy": 277.28,
-  "sell": 278.2,
+  "date": "2026-12-15",
+  "buy": 277.25,
+  "sell": 278.17,
   "source": "ECAP via State Bank of Pakistan",
-  "url": "https://www.sbp.org.pk/assets/document/open-market-closing-exchange-rates-14-December-2026.pdf"
+  "url": "https://www.sbp.org.pk/assets/document/open-market-closing-exchange-rates-15-December-2026.pdf"
  },
  "board": {
   "date": "2026-12-15",
-  "time": "15:44",
-  "tola": 405000,
-  "g10": 347228,
+  "time": "18:54",
+  "tola": 403500,
+  "g10": 345942,
   "source": "Karachi Sarafa board",
   "url": "https://gold.pk/",
   "via": "gold.pk",
-  "chg": -500
+  "chg": -2000
  }
 }
