@@ -27,7 +27,7 @@ cat > /etc/caddy/Caddyfile <<CF
 {
 	admin off
 }
-${HOSTN} {
+${HOSTN}, feed.qaziforextips.com {
 	@zip not path /sse* /ws*
 	encode @zip zstd gzip
 	reverse_proxy 127.0.0.1:8787 {
