@@ -13,6 +13,7 @@
      /auth/callback            -> OAuth redirect target */
 import { connect } from "cloudflare:sockets";
 
+const ORACLE = "https://129-151-228-240.sslip.io"; /* QFT Feed on Oracle Cloud Always Free */
 const ORIGINS = [/^https:\/\/(www\.)?qaziforextips\.com$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const PT = { HEARTBEAT: 51, ERR_COMMON: 50, APP_AUTH: 2100, APP_AUTH_RES: 2101, ACC_AUTH: 2102, ACC_AUTH_RES: 2103, SYMS: 2114, SYMS_RES: 2115,
   SYM_ID: 2116, SYM_ID_RES: 2117, SUB_SPOTS: 2127, SUB_SPOTS_RES: 2128, SPOT: 2131, BARS: 2137, BARS_RES: 2138, ERR: 2142,
@@ -62,6 +63,7 @@ export default {
     if (req.method === "OPTIONS") return new Response(null, { headers: { ...cors(origin), "access-control-allow-methods": "GET", "access-control-max-age": "86400" } });
     if (url.pathname === "/") return html("<h2>QFT Feed</h2><p>Live chart data relay for qaziforextips.com.</p>");
     if (origin && !ORIGINS.some((r) => r.test(origin)) && !url.pathname.startsWith("/auth")) return new Response("forbidden", { status: 403 });
+    if (url.pathname === "/auth/callback" && String(url.searchParams.get("state") || "").startsWith("o-")) return Response.redirect(ORACLE + "/auth/callback" + url.search, 302); /* cTrader login for the Oracle server */
     if (url.pathname.startsWith("/__")) return new Response("not found", { status: 404 });
     /* every deploy gets a fresh object (Cloudflare can keep an old object running old code); tokens live in the fixed "vault" object */
     /* "/b/..." = the backup broker feed (its own object and its own token); the cTrader callback finds it by its "b-" state */

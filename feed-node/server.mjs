@@ -47,6 +47,16 @@ const relay = await import("./relay.mjs");
 Klass = relay.FeedV2; ENV = makeEnv();
 const worker = relay.default;
 
+function SETUP_HTML(done, msg) {
+  return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>QFT Feed setup</title><body style="font:16px system-ui;max-width:560px;margin:40px auto;padding:0 16px">' +
+    '<h2>QFT Feed (Oracle) setup</h2>' + (msg ? '<p style="padding:10px;background:#fff6d6;border-radius:8px">' + msg + '</p>' : '') +
+    (done ? '<p>✅ Keys are set. This page is closed.</p>' :
+    '<p>Paste the cTrader Open API app keys (openapi.ctrader.com → Applications → your app) and choose an admin key (a password for the connect link, 8+ characters).</p>' +
+    '<form method="post"><p><label>Client ID<br><input name="CT_CLIENT_ID" required style="width:100%;padding:8px" autocomplete="off"></label></p>' +
+    '<p><label>Client Secret<br><input name="CT_CLIENT_SECRET" type="password" required style="width:100%;padding:8px" autocomplete="off"></label></p>' +
+    '<p><label>Admin key (your own password for this feed)<br><input name="FEED_ADMIN_KEY" type="password" required minlength="8" style="width:100%;padding:8px" autocomplete="new-password"></label></p>' +
+    '<p><button style="padding:10px 18px;font-size:16px">Save</button></p></form>');
+}
 function adminOk(u) { return SECRETS.FEED_ADMIN_KEY && u.searchParams.get("key") === SECRETS.FEED_ADMIN_KEY; }
 function toRequest(req, body) {
   let u = new URL(req.url, "https://" + (req.headers.host || "localhost"));
@@ -58,12 +68,16 @@ function toRequest(req, body) {
 }
 async function handle(req, body) {
   const u = new URL(req.url, "http://x");
-  if (u.pathname === "/__setup" && req.method === "POST") { /* one time: the Cloudflare Worker hands over the cTrader app keys */
+  if (u.pathname === "/__setup" && req.method === "GET") return new Response(SETUP_HTML(!!SECRETS.CT_CLIENT_ID), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
+  if (u.pathname === "/__setup" && req.method === "POST") { /* one time: the owner pastes the cTrader app keys (page closes itself once set) */
     if (SECRETS.CT_CLIENT_ID) return new Response("already set", { status: 409 });
-    let v = {}; try { v = JSON.parse(String(body)); } catch (e) {}
+    let v = {}; try { v = JSON.parse(String(body)); } catch (e) { v = Object.fromEntries(new URLSearchParams(String(body))); }
+    for (const k of ["CT_CLIENT_ID", "CT_CLIENT_SECRET", "FEED_ADMIN_KEY"]) v[k] = String(v[k] || "").trim();
+    if (v.FEED_ADMIN_KEY.length < 8) return new Response(SETUP_HTML(false, "Admin key must be at least 8 characters."), { status: 400, headers: { "content-type": "text/html; charset=utf-8" } });
     if (!v.CT_CLIENT_ID || !v.CT_CLIENT_SECRET || !v.FEED_ADMIN_KEY) return new Response("missing", { status: 400 });
     fs.mkdirSync(path.dirname(ENVF), { recursive: true }); fs.writeFileSync(ENVF, JSON.stringify({ CT_CLIENT_ID: v.CT_CLIENT_ID, CT_CLIENT_SECRET: v.CT_CLIENT_SECRET, FEED_ADMIN_KEY: v.FEED_ADMIN_KEY }), { mode: 0o600 });
-    console.log("setup: keys stored, restarting"); setTimeout(() => process.exit(0), 300); return new Response("ok"); }
+    console.log("setup: keys stored, restarting"); setTimeout(() => process.exit(0), 300);
+    return new Response(SETUP_HTML(true, "Saved. The feed restarts now; next step: connect the cTrader account."), { headers: { "content-type": "text/html; charset=utf-8" } }); }
   if (u.pathname === "/__ver") return new Response(JSON.stringify({ build: BUILD, setup: !!SECRETS.CT_CLIENT_ID, up: Math.round(process.uptime()) }), { headers: { "content-type": "application/json" } });
   if (u.pathname === "/__log") return adminOk(u) ? new Response(LOG.join("\n")) : new Response("no", { status: 403 });
   if (u.pathname === "/b" || u.pathname.startsWith("/b/")) return new Response(JSON.stringify({ err: "backup lives on Cloudflare" }), { status: 404, headers: { "content-type": "application/json" } });
