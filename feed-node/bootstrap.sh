@@ -8,7 +8,7 @@ apt-get update -y
 apt-get install -y ca-certificates curl git iptables-persistent
 if ! command -v node >/dev/null || ! node -v | grep -q '^v22'; then curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; apt-get install -y nodejs; fi
 ARCH=$(dpkg --print-architecture)
-curl -fsSL "https://caddyserver.com/api/download?os=linux&arch=${ARCH}" -o /usr/local/bin/caddy; chmod +x /usr/local/bin/caddy
+[ -x /usr/local/bin/caddy ] || { curl -fsSL "https://caddyserver.com/api/download?os=linux&arch=${ARCH}" -o /tmp/caddy && install -m 755 /tmp/caddy /usr/local/bin/caddy; }
 id qft >/dev/null 2>&1 || useradd --system --home /var/lib/qft-feed --shell /usr/sbin/nologin qft
 id caddy >/dev/null 2>&1 || useradd --system --home /var/lib/caddy --shell /usr/sbin/nologin caddy
 mkdir -p /var/lib/qft-feed /etc/qft-feed /var/lib/caddy /etc/caddy; chown qft:qft /var/lib/qft-feed /etc/qft-feed; chown caddy:caddy /var/lib/caddy
