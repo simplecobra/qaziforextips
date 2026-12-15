@@ -2944,7 +2944,7 @@
         return { _z: [{ k: "line", t1: D.T[cu.a], t2: null, p: cu.l + avg, c: "h", txt: "ADR High", dash: [4, 3] }, { k: "line", t1: D.T[cu.a], t2: null, p: cu.h - avg, c: "l", txt: "ADR Low", dash: [4, 3] }] }; } }
   });
   /* Top indicators: the most used tools of professional traders, in the order a student should learn them */
-  var TOPL = [["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["vp_ses", "Volume profile for every day: daily POC and value area."], ["vp_fix", "Volume profile of the last N candles."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
+  var TOPL = [["crt", "CRT – Candle Range Theory: every sweep-and-close-back setup, plus 1H/4H/Daily CRT on lower charts (MTF)."], ["vfi", "Volume Flow Indicator (LazyBear): is money flowing in or out?"], ["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["vp_ses", "Volume profile for every day: daily POC and value area."], ["vp_fix", "Volume profile of the last N candles."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
     ["bb", "Volatility squeeze and mean reversion."], ["vwap", "Intraday fair price used by institutions."], ["st", "Simple trend-following stop and direction."], ["atr", "Stop loss and position size by volatility."],
     ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
     ["piv", "Daily support and resistance levels."], ["ict_pwl", "Previous day / week high and low: liquidity."], ["srsi", "Fast entries in a trend."], ["adx", "Is there a trend at all? Above 25 = trending."], ["ichi", "Complete trend system in one indicator."], ["vsa_sig", "Smart money footprints in volume."], ["afib", "Pullback levels on the last swing."]];
@@ -3280,10 +3280,14 @@
       f: function (I, D) { return { v: D.V.map(function (v, i) { return i >= I.len && D.V[i - I.len] ? 100 * (v - D.V[i - I.len]) / D.V[i - I.len] : null; }) }; } },
     tmf: { n: "Twiggs Money Flow", sh: "TMF", c: "vol", p: 1, ds: "Improved Chaikin Money Flow using true range: above 0 = accumulation.", i: lenI(21, 1, 500), o: o1("t", "TMF", "#089981"), lv: [["Zero", 0, "#787b86"]],
       f: function (I, D) { var ad = D.C.map(function (c, i) { if (!i) return 0; var th = Math.max(D.H[i], D.C[i - 1]), tl = Math.min(D.L[i], D.C[i - 1]), r = th - tl; return r ? ((c - tl) - (th - c)) / r * D.V[i] : 0; }), a = A_rma(ad, I.len), b = A_rma(D.V, I.len); return { t: a.map(function (v, i) { return v === null || !b[i] ? null : v / b[i]; }) }; } },
-    vfi: { n: "Volume Flow Indicator (VFI)", sh: "VFI", c: "vol", p: 1, ds: "Money flow that ignores tiny moves and caps volume spikes. Above 0 = buying pressure.", i: [["len", "Length", 130, [10, 1000, 1]], ["co", "Coefficient", 0.2, [0.01, 2, 0.01]], ["vc", "Max volume cut-off", 2.5, [0.5, 10, 0.1]]], o: [["v", "VFI", "#2962ff", 1.5], ["s", "Signal", "#ff9800", 1]], lv: [["Zero", 0, "#787b86"]],
-      f: function (I, D) { var t = D.S("hlc3"), it = t.map(function (v, i) { return i ? Math.log(v) - Math.log(t[i - 1]) : null; }), vi = A_std(it, 30), va = A_shift(A_sma(D.V, I.len), 1);
-        var vcp = t.map(function (v, i) { if (!i || vi[i] === null || !va[i]) return 0; var cut = I.co * vi[i] * D.C[i], vc = Math.min(D.V[i], va[i] * I.vc), mf = v - t[i - 1]; return mf > cut ? vc : mf < -cut ? -vc : 0; }), s = A_sum(vcp, I.len), v = A_sma(s.map(function (x, i) { return x === null || !va[i] ? null : x / va[i]; }), 3);
-        return { v: v, s: A_ema(v, 5) }; } },
+    vfi: { n: "Volume Flow Indicator (VFI)", sh: "VFI", c: "vol", p: 1, ds: "Volume Flow Indicator by Markos Katsanos (LazyBear version): money flowing in (above 0) or out (below 0), using price moves bigger than normal noise and capped volume. Signal = EMA; histogram = VFI minus signal. Forex volume is tick volume.",
+      i: [["len", "VFI length", 130, [2, 1000, 1]], ["co", "Coefficient", 0.2, [0.01, 2, 0.01]], ["vc", "Max volume cut-off", 2.5, [0.1, 20, 0.1]], ["sig", "Signal length", 5, [1, 100, 1]], ["sm", "Smooth VFI (SMA 3)", "no", YN], ["hist", "Show histogram", "yes", YN]],
+      o: [["v", "VFI", "#2962ff", 1.5], ["s", "Signal (EMA)", "#ff9800", 1], ["h", "Histogram", "#26a69a", 1, "h"]], lv: [["Zero", 0, "#787b86"]],
+      f: function (I, D) { var n = D.C.length, ty = D.S("hlc3"), inter = ty.map(function (v, i) { return i && v > 0 && ty[i - 1] > 0 ? Math.log(v) - Math.log(ty[i - 1]) : null; }),
+          sd = A_std(inter.map(function (v) { return v === null ? 0 : v; }), 30), va = A_shift(A_sma(D.V, I.len), 1), vcp = [];
+        for (var i = 0; i < n; i++) { if (!i || sd[i] === null || va[i] === null) { vcp.push(0); continue; } var cut = I.co * sd[i] * D.C[i], vmax = va[i] * I.vc, vc = Math.min(D.V[i], vmax), mf = ty[i] - ty[i - 1]; vcp.push(mf > cut ? vc : mf < -cut ? -vc : 0); }
+        var sm = A_sum(vcp, I.len), v = sm.map(function (x, i) { return x === null || !va[i] ? null : x / va[i]; }); if (I.sm === "yes") v = A_sma(v, 3);
+        var e = A_ema(v, I.sig); return { v: v, s: e, h: I.hist === "yes" ? v.map(function (x, i) { return x === null || e[i] === null ? null : x - e[i]; }) : v.map(function () { return null; }) }; } },
     vzo: { n: "Volume Zone Oscillator", sh: "VZO", c: "vol", p: 1, ds: "Volume signed by price direction: above +40 bullish zone, below −40 bearish zone.", i: lenI(14, 1, 500), o: o1("v", "VZO", "#e91e63"), lv: LV([["60", 60], ["40", 40], ["0", 0], ["-40", -40], ["-60", -60]]),
       f: function (I, D) { var r = D.V.map(function (v, i) { return i && D.C[i] < D.C[i - 1] ? -v : v; }), a = A_ema(r, I.len), b = A_ema(D.V, I.len); return { v: a.map(function (x, i) { return x === null || !b[i] ? null : 100 * x / b[i]; }) }; } },
     cvd: { n: "Cumulative Volume Delta (estimated)", sh: "CVD", c: "vol", p: 1, ds: "Buying minus selling volume estimated from where each candle closes in its range; resets every day.", i: [], o: o1("c", "CVD", "#26a69a"),
@@ -3330,6 +3334,33 @@
     /* ---------- extra ICT / levels ---------- */
     ict_ar: { n: "ICT Asian Range + breakout levels", sh: "Asian Range", c: "ict", p: 0, ds: "High and low of the Asian session (20:00–00:00 New York) extended into London: London often sweeps one side first.", i: [["keep", "Days to show", 5, [1, 30, 1]]], o: [["b", "Asian range", "#7e57c2", 1, "z"], ["l", "Range levels", "#7e57c2", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var b = sessZ(D, "America/New_York", 1200, 0, "b", "Asian Range", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "Asia High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "Asia Low" }); }); return { _z: z }; } },
+    crt: { n: "CRT – Candle Range Theory (+ MTF)", sh: "CRT", c: "ict", p: 0, ds: "Candle 1 makes the range (CRH / CRL). Candle 2 sweeps one side with a wick and CLOSES back inside the range: CRT Buy after a low sweep (target CRH), CRT Sell after a high sweep (target CRL). Marks every CRT on this chart; choose Higher timeframe or Both in settings to see 1H / 4H / Daily / Weekly CRT ranges on a lower chart (MTF). Education only, not a signal service.",
+      i: [["mode", "Show", "ctf", [["ctf", "Every CRT on this chart"], ["htf", "Higher timeframe CRT only (MTF)"], ["both", "Both"]]], ["htf", "Higher timeframe", "auto", [["auto", "Auto"], ["1H", "1 hour"], ["4H", "4 hours"], ["D", "Daily"], ["W", "Weekly"]]], ["keep", "CRTs to show (this chart)", 100, [1, 1000, 1]], ["hkeep", "CRTs to show (higher TF)", 20, [1, 300, 1]], ["mid", "Show 50% level", "yes", YN], ["ext", "Max line length (candles)", 20, [1, 300, 1]]],
+      o: [["bu", "CRT Buy (low sweep)", "#089981", 1, "z"], ["be", "CRT Sell (high sweep)", "#f23645", 1, "z"], ["md", "50% level", "#787b86", 1, "z"], ["hb", "HTF CRT Buy", "#2962ff", 1.5, "z"], ["hs", "HTF CRT Sell", "#ff6d00", 1.5, "z"]],
+      f: function (I, D) { var n = D.C.length, z = []; if (n < 3) return {};
+        var bars = function (per) { var P = [], cur = null, sec = per === "1H" ? 3600 : per === "4H" ? 14400 : 0;
+          for (var i = 0; i < n; i++) { var k = sec ? Math.floor((nyT(D.T[i]) + 7 * 3600) / sec) : periodOf(D.T[i], per);
+            if (!cur || cur.k !== k) { cur = { k: k, a: i, b: i, h: D.H[i], l: D.L[i], c: D.C[i] }; P.push(cur); } else { cur.b = i; cur.h = Math.max(cur.h, D.H[i]); cur.l = Math.min(cur.l, D.L[i]); cur.c = D.C[i]; } }
+          return P; };
+        var scan = function (B, done, keep, cb, cs, tag, w, extB) { var out = [];
+          for (var k = 1; k < B.length; k++) { if (k === B.length - 1 && !done) break; var R = B[k - 1], S = B[k];
+            var lo = S.l < R.l && S.c > R.l && S.c < R.h && S.h <= R.h, hi = S.h > R.h && S.c < R.h && S.c > R.l && S.l >= R.l; if (!lo && !hi) continue;
+            var tgt = lo ? R.h : R.l, hitI = -1;
+            for (var j = S.b + 1; j < n && j <= S.b + extB; j++) if (lo ? D.H[j] >= tgt : D.L[j] <= tgt) { hitI = j; break; }
+            var end = hitI >= 0 ? hitI : Math.min(n - 1, S.b + extB);
+            out.push({ R: R, S: S, lo: lo, end: end, hit: hitI >= 0 }); }
+          var L = lastN(out, keep); L.forEach(function (x, q) { var c = x.lo ? cb : cs, t1 = D.T[x.R.a], t2 = tEnd(D, x.end), lb = q >= L.length - 3;
+            z.push({ k: "line", t1: t1, t2: t2, p: x.R.h, c: c, w: w, dash: x.lo ? [] : [4, 3], txt: lb ? tag + "CRH" + (x.lo && x.hit ? " ✓" : "") : "" });
+            z.push({ k: "line", t1: t1, t2: t2, p: x.R.l, c: c, w: w, dash: x.lo ? [4, 3] : [], txt: lb ? tag + "CRL" + (!x.lo && x.hit ? " ✓" : "") : "" });
+            if (I.mid === "yes") z.push({ k: "line", t1: t1, t2: t2, p: (x.R.h + x.R.l) / 2, c: "md", dash: [2, 3], txt: lb ? tag + "50%" : "" });
+            var si = x.lo ? x.S.a + D.L.slice(x.S.a, x.S.b + 1).indexOf(x.S.l) : x.S.a + D.H.slice(x.S.a, x.S.b + 1).indexOf(x.S.h);
+            z.push({ k: "mark", t: D.T[si], p: x.lo ? D.L[si] : D.H[si], up: x.lo, txt: tag + "CRT" + (lb ? (x.lo ? " Buy" : " Sell") : ""), c: c }); }); };
+        if (I.mode !== "htf") scan(D.C.map(function (c, i) { return { a: i, b: i, h: D.H[i], l: D.L[i], c: c }; }), false, I.keep, "bu", "be", "", 1, I.ext);
+        if (I.mode !== "ctf") { var H = I.htf, s0 = tf[1];
+          if (H === "auto") H = s0 <= 300 ? "1H" : s0 <= 1800 ? "4H" : s0 <= 14400 ? "D" : "W";
+          var hs = { "1H": 3600, "4H": 14400, D: 86400, W: 604800 }[H];
+          if (hs > s0) { var B = bars(H), per = Math.max(1, Math.round(hs / s0)); scan(B, false, I.hkeep, "hb", "hs", H + " ", 1.8, per * 3); } }
+        return { _z: z }; } },
     orb: { n: "Opening Range Breakout (ORB)", sh: "ORB", c: "ict", p: 0, ds: "High and low of the first minutes after the chosen open (New York time), extended for the day.", i: [["st", "Open (NY time)", "570", [["570", "09:30 New York (stocks)"], ["480", "08:00 New York (Gold / forex)"], ["180", "03:00 New York (London open)"]]], ["min", "Range minutes", 15, [1, 240, 1]], ["keep", "Days to show", 5, [1, 30, 1]]],
       o: [["b", "Opening range", "#ff9800", 1, "z"], ["l", "Levels", "#ff9800", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var s0 = +I.st, b = sessZ(D, "America/New_York", s0, s0 + I.min, "b", "ORB", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 6 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "ORB High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 6 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "ORB Low" }); }); return { _z: z }; } },
@@ -3363,7 +3394,7 @@
   var LEGI = [["l_vol", "Volume", "vol"], ["l_pdhl", "Previous Day High / Low (PDH, PDL)", "trend"]];
   var STD = [], STSER = {}, stUid = 0, stSeen = "", stLast = 0;
   try { STD = JSON.parse(store("qlc-std") || "[]") || []; } catch (e) { STD = []; }
-  STD = STD.filter(function (s) { return SDEF[s.t]; }); STD.forEach(function (s) { stUid = Math.max(stUid, s.u || 0); });
+  STD = STD.filter(function (s) { return SDEF[s.t]; }); STD.forEach(function (s) { var d = SDEF[s.t]; s.inp = s.inp || {}; s.pl = s.pl || {}; d.i.forEach(function (r) { if (s.inp[r[0]] === undefined) s.inp[r[0]] = r[2]; }); d.o.forEach(function (o) { if (!s.pl[o[0]]) s.pl[o[0]] = { c: o[2], w: o[3], on: true }; }); }); /* new inputs/plots added later get their defaults */ STD.forEach(function (s) { stUid = Math.max(stUid, s.u || 0); });
   var IFAV = []; try { IFAV = JSON.parse(store("qlc-ifav") || "[]") || []; } catch (e) { IFAV = []; }
   function stSave() { store("qlc-std", JSON.stringify(STD)); }
   function stNew(t) { var d = SDEF[t], s = { u: ++stUid, t: t, inp: {}, pl: {}, lv: {}, hid: false, vis: { min: true, hr: true, day: true, wk: true, mon: true }, scale: true };
