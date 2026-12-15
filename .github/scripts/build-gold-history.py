@@ -153,7 +153,8 @@ def main():
         dp.append((k, f"{MON[m - 1]} {y}", f"Gold rate in {MON[m - 1]} {y} (daily)",
                    f'<div class="tbl"><table><thead><tr><th>Date</th><th>24K tola</th><th>22K tola</th><th>21K tola</th><th>24K 10 g</th><th>Gold $/oz</th><th>USD/PKR</th></tr></thead>'
                    f'<tbody>{body}</tbody></table></div>'))
-    dd = hx.explorer("Choose a month", dp, groups=True)
+    dd = hx.explorer("Choose a month", dp, groups=True, keep=13,
+                     frag_path=os.path.join(ROOT, "data", "hx", "gold-daily-older.html"), frag_url="/data/hx/gold-daily-older.html")
     # ---- chart 1: yearly 24K tola, log scale ----
     W, H, L, B = 760, 320, 64, 30
     lo, hi = math.log10(10), math.log10(max(Y[y]["t24"] for y in yrs) * 1.4)
@@ -272,9 +273,13 @@ def main():
 <p style="font-size:14.5px">World gold price, monthly average in US dollars per ounce: the open <i>gold-prices</i> dataset (datasets/gold-prices on GitHub). Daily gold from March 2024: reference rates from an open currency data service (one isolated bad day smoothed), and from 21 November 2026 the prices on our <a href="gold-rate-pakistan.html">live gold rate page</a>. Dollar rate: World Bank yearly averages, BIS monthly averages from 1957 and daily rates, as on our <a href="usd-to-pkr-history.html">USD to PKR history</a>. Formula: USD/oz × USD/PKR ÷ 31.1035 × 11.6638 = price per tola. Figures before March 2024 are estimates, not historical sarafa (APGJSA) rates. Updated {fd(now.date())}.</p>
 <nav class="pn" aria-label="Rates"><a href="gold-rate-pakistan.html"><small>‹ Live</small><b>Gold rate in Pakistan today</b></a><a class="nx" href="silver-rate-history-pakistan.html"><small>Next ›</small><b>Silver rate history</b></a></nav>
 <p class="ls-disc">For information only; not an offer to buy or sell gold, and not financial advice. Gold prices can fall as well as rise.</p>
-''' + hx.JS + hx.YR_JS + f'''<script type="application/json" id="ghData">{{"d":{dj},"m":{mj}}}</script>
-<script>(function(){{try{{var D=JSON.parse(document.getElementById('ghData').textContent),m={{}};D.d.forEach(function(r){{m[r[0]]=r}});var i=document.getElementById('ghD'),o=document.getElementById('ghR');function f(n){{return 'Rs '+Math.round(n).toLocaleString('en-US')}}function out(r,t){{o.innerHTML='24K: <b>'+f(r[1])+'</b> per tola · 22K: <b>'+f(r[1]*22/24)+'</b> · 21K: <b>'+f(r[1]*21/24)+'</b> · 10 g 24K: <b>'+f(r[1]/11.6638*10)+'</b>'+' ('+t+')'}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{out(m[v],t);return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}if(m[k]){{out(m[k],'nearest earlier rate, '+k);return}}var mk=v.slice(0,7);if(D.m[mk]){{var dd=new Date(v+'T00:00:00');o.innerHTML='24K ≈ <b>'+f(D.m[mk])+'</b> per tola · 22K ≈ <b>'+f(D.m[mk]*22/24)+'</b> (estimated average for '+dd.toLocaleDateString('en-GB',{{month:'long',year:'numeric'}})+')'}}else o.textContent='No data for this date.'}}i.addEventListener('change',show);}}catch(e){{}}}})();</script>'''
+''' + hx.JS + hx.YR_JS + f'''<script>fetch('/data/hx/gold-lookup.json').then(function(r){{return r.json()}}).then(function(D){{try{{var m={{}};D.d.forEach(function(r){{m[r[0]]=r}});var i=document.getElementById('ghD'),o=document.getElementById('ghR');function f(n){{return 'Rs '+Math.round(n).toLocaleString('en-US')}}function out(r,t){{o.innerHTML='24K: <b>'+f(r[1])+'</b> per tola · 22K: <b>'+f(r[1]*22/24)+'</b> · 21K: <b>'+f(r[1]*21/24)+'</b> · 10 g 24K: <b>'+f(r[1]/11.6638*10)+'</b>'+' ('+t+')'}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{out(m[v],t);return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}if(m[k]){{out(m[k],'nearest earlier rate, '+k);return}}var mk=v.slice(0,7);if(D.m[mk]){{var dd=new Date(v+'T00:00:00');o.innerHTML='24K ≈ <b>'+f(D.m[mk])+'</b> per tola · 22K ≈ <b>'+f(D.m[mk]*22/24)+'</b> (estimated average for '+dd.toLocaleDateString('en-GB',{{month:'long',year:'numeric'}})+')'}}else o.textContent='No data for this date.'}}i.addEventListener('change',show);}}catch(e){{}}}});</script>'''
 
+    _lk = f'{{"d":{dj},"m":{mj}}}'
+    _lp = os.path.join(ROOT, "data", "hx", "gold-lookup.json")
+    os.makedirs(os.path.dirname(_lp), exist_ok=True)
+    if not os.path.exists(_lp) or open(_lp, encoding="utf-8").read() != _lk:
+        open(_lp, "w", encoding="utf-8").write(_lk)
     T = open(os.path.join(ROOT, "guide-ict-silver-bullet-time-in-pakistan.html"), encoding="utf-8").read()
     s = T
     a = s.index('<div class="wrap ls-body">'); b = s.index('<aside class="ls-side">')

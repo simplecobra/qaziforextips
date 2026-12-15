@@ -93,7 +93,8 @@ def main():
                        for h in reversed(rows))
         dp.append((k, f"{MON[m - 1]} {y}", f"USD to PKR in {MON[m - 1]} {y} (daily)",
                    f'<div class="tbl"><table><thead><tr><th>Date</th><th>1 USD</th><th>100 USD</th></tr></thead><tbody>{body}</tbody></table></div>'))
-    dd = hx.explorer("Choose a month", dp, groups=True)
+    dd = hx.explorer("Choose a month", dp, groups=True, keep=13,
+                     frag_path=os.path.join(ROOT, "data", "hx", "usd-daily-older.html"), frag_url="/data/hx/usd-daily-older.html")
     # ---- chart (annual, inline SVG) ----
     W, H, L, B = 760, 300, 46, 30
     mx = max(years[y]["pkr"] for y in ys)
@@ -175,9 +176,13 @@ def main():
 <p style="font-size:14.5px">Yearly averages 1960–2025: World Bank, official exchange rate (LCU per US$, period average). 1950–1959: Penn World Table 11.0 via FRED. 1947–1949: the par value of Rs 3.31. Monthly averages 1957 to February 2024: Bank for International Settlements (BIS) US dollar exchange rates. Daily rates from March 2024: mid-market reference rates from an open currency data service, with single-day spikes smoothed, and from 21 November 2026 the interbank rate shown on our <a href="dollar-rate-pakistan.html">live dollar rate page</a>. Open-market (cash) rates are usually a little higher. Updated {fd(now.date())}.</p>
 <nav class="pn" aria-label="Rates"><a href="dollar-rate-pakistan.html"><small>‹ Live</small><b>Dollar rate in Pakistan today</b></a><a class="nx" href="gold-rate-pakistan.html"><small>Next ›</small><b>Gold rate in Pakistan today</b></a></nav>
 <p class="ls-disc">For information only; not an offer to buy or sell currency, and not financial advice.</p>
-''' + hx.JS + hx.YR_JS + f'''<script type="application/json" id="uhData">{{"d":{dj},"y":{aj},"m":{mj}}}</script>
-<script>(function(){{try{{var D=JSON.parse(document.getElementById('uhData').textContent),m={{}};D.d.forEach(function(r){{m[r[0]]=r[1]}});var i=document.getElementById('uhD'),o=document.getElementById('uhR');function f(n){{return 'Rs '+n.toLocaleString('en-US',{{minimumFractionDigits:2,maximumFractionDigits:2}})}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{o.innerHTML='1 USD = <b>'+f(m[v])+'</b> on '+t+' (100 USD = '+f(m[v]*100)+')';return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}if(m[k]){{o.innerHTML='1 USD = <b>'+f(m[k])+'</b> (nearest earlier rate, '+k+')';return}}var mk=v.slice(0,7);if(D.m[mk]){{o.innerHTML='1 USD ≈ <b>'+f(D.m[mk])+'</b> (monthly average, '+new Date(v+'T00:00:00').toLocaleDateString('en-GB',{{month:'long',year:'numeric'}})+')';return}}var y=v.slice(0,4);if(D.y[y]){{o.innerHTML='1 USD ≈ <b>'+f(D.y[y])+'</b> (average for '+y+')'}}else o.textContent='No data for this date.'}}i.addEventListener('change',show);var q=/[?&]d=(\\d{{4}}-\\d{{2}}-\\d{{2}})/.exec(location.search);if(q&&q[1]>=i.min&&q[1]<=i.max){{i.value=q[1];show();}}}}catch(e){{}}}})();</script>'''
+''' + hx.JS + hx.YR_JS + f'''<script>fetch('/data/hx/usd-lookup.json').then(function(r){{return r.json()}}).then(function(D){{try{{var m={{}};D.d.forEach(function(r){{m[r[0]]=r[1]}});var i=document.getElementById('uhD'),o=document.getElementById('uhR');function f(n){{return 'Rs '+n.toLocaleString('en-US',{{minimumFractionDigits:2,maximumFractionDigits:2}})}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{o.innerHTML='1 USD = <b>'+f(m[v])+'</b> on '+t+' (100 USD = '+f(m[v]*100)+')';return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}if(m[k]){{o.innerHTML='1 USD = <b>'+f(m[k])+'</b> (nearest earlier rate, '+k+')';return}}var mk=v.slice(0,7);if(D.m[mk]){{o.innerHTML='1 USD ≈ <b>'+f(D.m[mk])+'</b> (monthly average, '+new Date(v+'T00:00:00').toLocaleDateString('en-GB',{{month:'long',year:'numeric'}})+')';return}}var y=v.slice(0,4);if(D.y[y]){{o.innerHTML='1 USD ≈ <b>'+f(D.y[y])+'</b> (average for '+y+')'}}else o.textContent='No data for this date.'}}i.addEventListener('change',show);var q=/[?&]d=(\\d{{4}}-\\d{{2}}-\\d{{2}})/.exec(location.search);if(q&&q[1]>=i.min&&q[1]<=i.max){{i.value=q[1];show();}}}}catch(e){{}}}});</script>'''
 
+    _lk = f'{{"d":{dj},"y":{aj},"m":{mj}}}'
+    _lp = os.path.join(ROOT, "data", "hx", "usd-lookup.json")
+    os.makedirs(os.path.dirname(_lp), exist_ok=True)
+    if not os.path.exists(_lp) or open(_lp, encoding="utf-8").read() != _lk:
+        open(_lp, "w", encoding="utf-8").write(_lk)
     T = open(os.path.join(ROOT, "guide-ict-silver-bullet-time-in-pakistan.html"), encoding="utf-8").read()
     s = T
     a = s.index('<div class="wrap ls-body">'); b = s.index('<aside class="ls-side">')

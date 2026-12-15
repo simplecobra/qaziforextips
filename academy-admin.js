@@ -33,7 +33,7 @@
   /* ---------- gate ---------- */
   function shell(inner) { root.innerHTML = '<div class="adm">' + inner + "</div>"; }
   function gateCard(title, text, btn) {
-    shell('<div class="ad-gate"><img src="/logo.png" alt="Qazi Forex Tips" width="72" height="72"><p class="ad-kicker">QFT Academy</p><h1>' + title + "</h1><p>" + text + "</p>" + (btn || "") + "</div>");
+    shell('<div class="ad-gate"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="72" height="72"><p class="ad-kicker">QFT Academy</p><h1>' + title + "</h1><p>" + text + "</p>" + (btn || "") + "</div>");
   }
   /* sign in right here, no detour through the student portal */
   function loginGate() {
@@ -102,7 +102,7 @@
         '<div class="ad-open-r"><div class="ad-prog"><span style="width:' + pct + '%"></span></div><p><b>' + done + "</b> of " + all.length + " submitted</p>" + (all.length - done > 0 ? '<button class="ad-btn sm" type="button" id="adRemind">' + ic("wa") + "Remind " + (all.length - done) + "</button>" : "") + "</div></div>";
     }
     shell(
-      '<header class="ad-top"><div class="ad-brand"><img src="/logo.png" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1>' + (ROLE === "staff" ? '<span class="ad-pill gray" title="Pass/fail, retake and certificates are only for Dr. Qazi">Assistant teacher</span>' : "") + '</div></div>' +
+      '<header class="ad-top"><div class="ad-brand"><img src="/logo-128.webp" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1>' + (ROLE === "staff" ? '<span class="ad-pill gray" title="Pass/fail, retake and certificates are only for Dr. Qazi">Assistant teacher</span>' : "") + '</div></div>' +
       '<div class="ad-tools"><label class="ad-sel"><span>Batch</span><select id="adBatch">' + (bs.length ? bs.map(function (b) { return "<option" + (b === BATCH ? " selected" : "") + ">" + b + "</option>"; }).join("") : "<option>—</option>") + "</select></label>" +
       '<span class="ad-code" title="Batch code for the WhatsApp group">' + ic("key") + '<b dir="ltr">' + esc((D.codes || []).join(", ") || "no code") + "</b></span>" +
       '<button class="ad-btn" type="button" id="adNewBatch">' + ic("plus") + "New batch</button>" +

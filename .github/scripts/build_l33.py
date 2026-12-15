@@ -7,7 +7,7 @@ VID = sys.argv[1]; LEN = sys.argv[2]; DATE = sys.argv[3]; DATEH = sys.argv[4]
 m_,s_ = LEN.split(':'); DUR = f'PT{int(m_)}M{int(s_)}S'
 YT_TITLE = 'Margin Call and Stop Out in Forex Explained (Urdu/Hindi) | Lesson 3.3'
 TITLE = 'Margin Call and Stop Out in Forex Explained with a $100 Example | Lesson 3.3'
-DESC = 'What is a margin call and a stop out in forex? Margin level formula, margin call at 100%, stop out at 50%, the stop out formula, a $100 table example and negative balance protection.'
+DESC = 'What is a margin call and stop out in forex? Margin level formula, margin call at 100%, stop out at 50%, a $100 example and negative balance protection.'
 H1 = 'Margin call and stop out in forex: explained with one $100 example (Lesson 3.3)'
 HERO = 'img/forex-basics/margin-call-and-stop-out-forex-3d-lesson-3-3'
 HERO_ALT = '3D margin call and stop out in forex: $100 account with 0.02 lot EURUSD and $22 margin, margin level 300% normal, 100% margin call and 50% stop out on a gauge (Lesson 3.3)'

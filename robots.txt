@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /data/bot/
+Disallow: /data/hx/
 
 Sitemap: https://qaziforextips.com/sitemap.xml

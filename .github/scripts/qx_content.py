@@ -76,7 +76,7 @@ P["lesson-bid-ask-spread-pip-point-pipette-gold"] = dict(
 P["lesson-lot-size-pip-value-calculation"] = dict(
     quick="Lot size is the trade size: 1.00 lot = 100,000 units, 0.10 = 10,000 and 0.01 = 1,000. On pairs with USD second, 1 pip is worth $10 per lot, so 10 pips = $1 on 0.01 lot (the 10 pip rule). Calculate the lot from risk: lot = money at risk ÷ (stop loss in pips × $10).",
     diff='This lesson (2.2) is about calculating lot size from your risk. For a simple first explanation of lots, see <a href="lesson-lot-size.html">what is lot size</a>, or use the <a href="lot-size-calculator.html">full lot size calculator</a>.',
-    newtitle="Lot Size Formula: Calculate Lot from Risk & Pip Value (Urdu)",
+    newtitle="Lot Size Formula: Calculate Lot from Risk & Pip Value",
     tool="lotcalc", th="Try it: lot size from your risk",
     tp="Enter your balance, risk and stop loss. The tool works backwards to the lot, rounds it down safely and shows your real risk.",
     quiz=[("$500 account, 1% risk, 25 pip stop on EURUSD. Which lot?", "0.02 lot: $5 ÷ (25 × $10) = 0.02."),
@@ -89,7 +89,7 @@ P["lesson-lot-size-pip-value-calculation"] = dict(
 P["lesson-risk-to-reward-ratio-profit-loss-calculation"] = dict(
     quick="Profit or loss = pips moved × pip value. The risk to reward ratio compares the stop loss distance with the take profit distance: a 20 pip stop and a 40 pip target is 1:2. The win rate you need to break even is 1 ÷ (1 + R): 50% at 1:1, 33% at 1:2 and 25% at 1:3.",
     diff='This lesson (2.3) shows how to calculate profit and loss of any trade with worked examples. For the theory of break-even win rate, read the <a href="guide-risk-reward-ratio.html">risk reward guide</a>.',
-    newtitle="Forex Profit & Loss Calculation with Risk to Reward (Urdu) | Lesson 2.3",
+    newtitle="Risk to Reward Ratio: Forex Profit & Loss Calculation",
     tool="rrcalc", th="Try it: profit, loss and risk to reward",
     tp="Enter a trade the way you would place it in MT5. The tool shows the risk and reward in pips and dollars, the R:R and the win rate you need.",
     quiz=[("EURUSD buy at 1.1000, closed at 1.1050 with 0.10 lot. Result?", "+$50: 50 pips × $1."),
@@ -102,7 +102,7 @@ P["lesson-risk-to-reward-ratio-profit-loss-calculation"] = dict(
 P["lesson-what-is-leverage-in-forex"] = dict(
     quick="Leverage lets a small balance open a bigger position: at 1:100 each $1 controls $100. It is not free money; the broker only holds part of your balance as margin. With the same lot and stop loss, a 1:100 account and a 1:500 account lose exactly the same amount; the lot size decides the risk.",
     diff='This video lesson (3.1) compares 1:100 and 1:500 on a $100 account. For margin, margin call and stop out in one page, read the <a href="guide-what-is-leverage.html">leverage and margin guide</a>.',
-    newtitle="1:100 vs 1:500 Leverage on a $100 Account (Urdu) | Lesson 3.1",
+    newtitle="What Is Leverage in Forex? 1:100 vs 1:500 on a $100 Account",
     tool="margincalc", th="Try it: margin at 1:30, 1:100, 1:500 and 1:1000",
     tp="Enter a trade and your leverage. See how the margin changes with leverage while the loss at your stop stays exactly the same.",
     quiz=[("$100 account at 1:500: largest position?", "$50,000."),

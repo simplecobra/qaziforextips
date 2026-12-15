@@ -99,7 +99,8 @@ def main():
         dp.append((k, f"{MON[m - 1]} {y}", f"Silver rate in {MON[m - 1]} {y} (daily)",
                    f'<div class="tbl"><table><thead><tr><th>Date</th><th>Tola</th><th>10 gram</th><th>1 kg</th><th>Silver $/oz</th><th>USD/PKR</th></tr></thead>'
                    f'<tbody>{body}</tbody></table></div>'))
-    dd = hx.explorer("Choose a month", dp, groups=True)
+    dd = hx.explorer("Choose a month", dp, groups=True, keep=13,
+                     frag_path=os.path.join(ROOT, "data", "hx", "silver-daily-older.html"), frag_url="/data/hx/silver-daily-older.html")
     # ---- chart ----
     W2, H2, L2 = 760, 260, 70
     vals = [r["t"] for r in days]
@@ -195,9 +196,13 @@ def main():
 <p style="font-size:14.5px">Daily silver price in US dollars per ounce from March 2024: reference rates from an open currency data service (one isolated bad day smoothed), and from 21 November 2026 the prices on our <a href="silver-rate-pakistan.html">live silver rate page</a>. Dollar rate: daily rates as on our <a href="usd-to-pkr-history.html">USD to PKR history</a>. Formula: USD/oz × USD/PKR ÷ 31.1035 × 11.6638 = price per tola of pure (999) silver. These are market reference rates, not sarafa (APGJSA) rates. Updated {fd(now.date())}.</p>
 <nav class="pn" aria-label="Rates"><a href="silver-rate-pakistan.html"><small>‹ Live</small><b>Silver rate in Pakistan today</b></a><a class="nx" href="gold-rate-history-pakistan.html"><small>Next ›</small><b>Gold rate history</b></a></nav>
 <p class="ls-disc">For information only; not an offer to buy or sell silver, and not financial advice. Silver prices can fall as well as rise.</p>
-''' + hx.JS + hx.YR_JS + f'''<script type="application/json" id="shData">{dj}</script>
-<script>(function(){{try{{var D=JSON.parse(document.getElementById('shData').textContent),m={{}};D.forEach(function(r){{m[r[0]]=r[1]}});var i=document.getElementById('shD'),o=document.getElementById('shR');function f(n){{return 'Rs '+Math.round(n).toLocaleString('en-US')}}function out(v,t){{o.innerHTML='Tola: <b>'+f(v)+'</b> · 10 gram: <b>'+f(v/11.6638*10)+'</b> · 1 kg: <b>'+f(v/11.6638*1000)+'</b> ('+t+')'}}function key(d){{return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{out(m[v],t);return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=key(d)}}if(m[k])out(m[k],'nearest earlier rate, '+k);else o.textContent='No data for this date (daily data starts {first['d']}).'}}i.addEventListener('change',show);}}catch(e){{}}}})();</script>'''
+''' + hx.JS + hx.YR_JS + f'''<script>fetch('/data/hx/silver-lookup.json').then(function(r){{return r.json()}}).then(function(D){{try{{var m={{}};D.forEach(function(r){{m[r[0]]=r[1]}});var i=document.getElementById('shD'),o=document.getElementById('shR');function f(n){{return 'Rs '+Math.round(n).toLocaleString('en-US')}}function out(v,t){{o.innerHTML='Tola: <b>'+f(v)+'</b> · 10 gram: <b>'+f(v/11.6638*10)+'</b> · 1 kg: <b>'+f(v/11.6638*1000)+'</b> ('+t+')'}}function key(d){{return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}}function show(){{var v=i.value;if(!v)return;var d=new Date(v+'T00:00:00'),t=d.toLocaleDateString('en-GB',{{day:'numeric',month:'long',year:'numeric'}});if(m[v]){{out(m[v],t);return}}var k=v;for(var j=0;j<6&&!m[k];j++){{d.setDate(d.getDate()-1);k=key(d)}}if(m[k])out(m[k],'nearest earlier rate, '+k);else o.textContent='No data for this date (daily data starts {first['d']}).'}}i.addEventListener('change',show);}}catch(e){{}}}});</script>'''
 
+    _lk = f'{dj}'
+    _lp = os.path.join(ROOT, "data", "hx", "silver-lookup.json")
+    os.makedirs(os.path.dirname(_lp), exist_ok=True)
+    if not os.path.exists(_lp) or open(_lp, encoding="utf-8").read() != _lk:
+        open(_lp, "w", encoding="utf-8").write(_lk)
     T = open(os.path.join(ROOT, "guide-ict-silver-bullet-time-in-pakistan.html"), encoding="utf-8").read()
     s = T
     a = s.index('<div class="wrap ls-body">'); b = s.index('<aside class="ls-side">')

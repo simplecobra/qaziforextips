@@ -46,7 +46,7 @@
   function wireEyes() { root.querySelectorAll(".lq-eye").forEach(function (b) { b.onclick = function () { var i = b.parentNode.querySelector("input"); i.type = i.type === "password" ? "text" : "password"; }; }); }
   function brokerFld(id) { return fld(id, "bank", T("Broker name", "بروکر کا نام (Broker Name)"), { ph: "e.g. FP Markets", max: 40, ltr: true, hint: T("e.g. FP Markets, IC Markets, XM, Exness", "مثال: FP Markets، IC Markets، XM، Exness") }); }
   function side() {
-    return '<aside class="lq-side"><img src="/logo.png" alt="Qazi Forex Tips" width="64" height="64"><p class="lq-kick">Price Action Mastery</p><h2>' + T("Lecture quizzes", "لیکچر کوئز") + "</h2><ul>" +
+    return '<aside class="lq-side"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="64" height="64"><p class="lq-kick">Price Action Mastery</p><h2>' + T("Lecture quizzes", "لیکچر کوئز") + "</h2><ul>" +
       "<li>" + lic("video") + T("A short quiz after every lecture", "ہر لیکچر کے بعد چھوٹا سا کوئز") + "</li>" +
       "<li>" + lic("check") + T("Wrong answer? We show where it is in the video", "غلط جواب؟ ہم بتاتے ہیں ویڈیو میں کہاں ہے") + "</li>" +
       "<li>" + lic("clock") + T("No time limit, open for 48 hours", "کوئی ٹائم لمٹ نہیں، 48 گھنٹے کھلا") + "</li>" +

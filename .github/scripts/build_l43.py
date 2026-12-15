@@ -7,7 +7,7 @@ VID = sys.argv[1]; LEN = sys.argv[2]; DATE = sys.argv[3]; DATEH = sys.argv[4]
 m_,s_ = LEN.split(':'); DUR = f'PT{int(m_)}M{int(s_)}S'
 YT_TITLE = 'Forex Account Types Explained | Which Account Is Best for You? (Urdu/Hindi) Lesson 4.3'
 TITLE = 'Forex Account Types Explained: Standard vs Raw Spread, Demo & KYC | Lesson 4.3'
-DESC = 'Forex account types explained: Standard vs Raw Spread (ECN) cost calculator, Cent, Pro and Swap-free accounts, how to open a demo account in MT5, demo mistakes, and KYC documents brokers ask for.'
+DESC = 'Forex account types explained: Standard vs Raw Spread (ECN) with a cost calculator, Cent, Pro and Swap-free, opening an MT5 demo account and KYC documents.'
 H1 = 'Forex account types explained: Standard vs Raw Spread, Cent, Pro, Swap-free, demo account and KYC (Lesson 4.3)'
 HERO = 'img/forex-basics/forex-account-types-standard-vs-raw-spread-3d-lesson-4-3'
 HERO_ALT = '3D forex account types comparison: Standard account costing 12 dollars versus Raw Spread account costing 8 dollars per lot (Lesson 4.3)'

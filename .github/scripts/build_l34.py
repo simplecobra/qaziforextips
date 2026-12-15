@@ -7,7 +7,7 @@ VID = sys.argv[1]; LEN = sys.argv[2]; DATE = sys.argv[3]; DATEH = sys.argv[4]
 m_,s_ = LEN.split(':'); DUR = f'PT{int(m_)}M{int(s_)}S'
 YT_TITLE = 'Gold Lot Size Explained: 1 Lot vs 0.01 Lot & Margin (Urdu/Hindi) | Lesson 3.4'
 TITLE = 'Gold Lot Size Explained: 1 Lot vs 0.01 Lot, Leverage & Margin | Lesson 3.4'
-DESC = 'Gold (XAUUSD) lot size explained: 0.01 lot = 1 oz, 1 lot = 100 oz, why a $6.50 move cost $650 on a $1,000 account, leverage 1:100 vs 1:500, $700 margin, and the 1% lot size rule.'
+DESC = 'Gold (XAUUSD) lot size: 0.01 lot = 1 oz, 1 lot = 100 oz, why a $6.50 move cost $650 on $1,000, leverage 1:100 vs 1:500, margin and the 1% lot rule.'
 H1 = 'Gold lot size explained: 1 lot vs 0.01 lot, leverage and margin (Lesson 3.4)'
 HERO = 'img/forex-basics/gold-lot-size-1-lot-vs-0-01-lot-3d-lesson-3-4'
 HERO_ALT = '3D gold lot size: 0.01 lot = 1 ounce, 0.10 lot = 10 ounces, 1 lot = 100 ounces of gold (XAUUSD); a $1 gold move is $100 on 1 lot (Lesson 3.4)'

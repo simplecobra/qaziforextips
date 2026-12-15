@@ -12,7 +12,7 @@ SITE = "https://qaziforextips.com"
 URL = SITE + "/verify-certificate.html"
 TITLE = "Verify SMC Certificate | Qazi Forex Tips Certificate Check"
 DESC = ("Check if a Qazi Forex Tips SMC course certificate is genuine. Type the certificate number or paste the "
-        "verification link to see the name, date and score in seconds.")
+        "link to see the name, date and score in seconds.")
 
 LD = [
     {"@context": "https://schema.org", "@type": "WebPage", "@id": URL + "#page", "url": URL, "name": TITLE,

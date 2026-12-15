@@ -7,7 +7,7 @@ VID = sys.argv[1]; LEN = sys.argv[2]; DATE = sys.argv[3]; DATEH = sys.argv[4]
 m_,s_ = LEN.split(':'); DUR = f'PT{int(m_)}M{int(s_)}S'
 YT_TITLE = 'Types of Forex Brokers: ECN vs STP vs Market Maker (Urdu/Hindi) | Lesson 4.1'
 TITLE = 'Types of Forex Brokers: ECN vs STP vs Market Maker, A-Book & B-Book | Lesson 4.1'
-DESC = 'Types of forex brokers explained: market maker (dealing desk), STP and ECN, how each earns (fixed spread, mark-up, raw spread + commission), A-book vs B-book vs hybrid, and a 30-second execution policy test.'
+DESC = 'Types of forex brokers: market maker, STP and ECN, how each earns (spread, mark-up, commission), A-book vs B-book vs hybrid, and a 30-second test.'
 H1 = 'Types of forex brokers: ECN vs STP vs market maker, A-book and B-book (Lesson 4.1)'
 HERO = 'img/forex-basics/types-of-forex-brokers-ecn-stp-market-maker-3d-lesson-4-1'
 HERO_ALT = '3D forex broker types: market maker, STP and ECN broker, with A-book and B-book order flow between trader, broker and liquidity providers (Lesson 4.1)'

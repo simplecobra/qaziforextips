@@ -76,12 +76,12 @@
     "#qftExit svg{width:20px;height:20px}body.qft-imm #qftExit{display:grid}#qftExit.dim{opacity:.25}" +
     "#qftFs{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftFs svg{width:18px;height:18px}" +
     "#qftTh{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftTh svg{width:18px;height:18px}#qftTh .sun{display:none}html[data-theme=dark] #qftTh .sun{display:block}html[data-theme=dark] #qftTh .moon{display:none}" +
-    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:10px;background:#7a1426;color:#fff;border-radius:16px;padding:12px;box-shadow:0 12px 34px rgba(0,0,0,.3);font:13px/1.4 system-ui,sans-serif;animation:qftUp .35s ease-out}" +
+    "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:8px;background:#7a1426;color:#fff;border-radius:14px;padding:7px 8px 7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font:12px/1.3 system-ui,sans-serif;animation:qftUp .35s ease-out}" +
     "@keyframes qftUp{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}" +
-    "body:has(#qftInst) #waFloat,body:has(#qftInst) .wa-float{bottom:calc(150px + env(safe-area-inset-bottom))!important}" +
-    "#qftInst img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a;flex:none}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:14.5px}#qftInst b.k{display:inline;font-size:13px;color:#f3d27a}" +
-    "#qftInst .ur{display:block;font:14px/1.5 'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;opacity:.95;margin-top:1px}" +
-    "#qftInst button{border:0;border-radius:10px;font:800 14px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:10px 14px;flex:none}#qftInst .x{background:transparent;color:#fff;opacity:.8;font-size:22px;padding:2px 6px;align-self:flex-start}";
+    "body:has(#qftInst) #waFloat,body:has(#qftInst) .wa-float{bottom:calc(92px + env(safe-area-inset-bottom))!important}" +
+    "#qftInst img{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px #f3d27a;flex:none}#qftInst p{flex:1;margin:0}#qftInst b{display:block;font-size:13px}#qftInst b.k{display:inline;font-size:12px;color:#f3d27a}" +
+    "#qftInst .ur{display:block;font:12px/1.45 'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;opacity:.95;margin-top:1px}" +
+    "#qftInst button{border:0;border-radius:10px;font:800 13px system-ui,sans-serif;cursor:pointer}#qftInst .go{background:#f3d27a;color:#2a1a02;padding:8px 12px;flex:none}#qftInst .x{background:transparent;color:#fff;opacity:.8;font-size:20px;line-height:1;padding:2px 4px;align-self:flex-start}";
   H.appendChild(css);
 
   /* inside the installed app: behave like a native app, not a web page (Qazi 15 Dec 2026) */
@@ -192,7 +192,7 @@
     if (/chart/.test(path)) title = "Live Chart";
     var bar = d.createElement("div"); bar.id = "qftBar";
     var home = path === "index.html";
-    bar.innerHTML = (home ? '<img src="/logo.png" alt="">' : '<button type="button" data-q="back" aria-label="Back">' + SV + '<path d="M15 5l-7 7 7 7"/></svg></button>') +
+    bar.innerHTML = (home ? '<img src="/logo-128.webp" alt="">' : '<button type="button" data-q="back" aria-label="Back">' + SV + '<path d="M15 5l-7 7 7 7"/></svg></button>') +
       "<b></b>" +
       '<button type="button" data-q="theme" aria-label="Light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>' +
       '<a href="/qft-app.html" aria-label="Home">' + SV + I.home + "</svg></a>";
@@ -214,7 +214,7 @@
     if (!SHOW_BAR || inApp || !phone || isAppScreen || path === "forex-app.html" || d.getElementById("qftInst")) return;
     if (+(ls.get("qft-inst-hide") || 0) > Date.now()) return;
     var b = d.createElement("div"); b.id = "qftInst"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Install the Qazi Forex Tips app");
-    b.innerHTML = '<img src="/img/pwa-192.png" alt="" width="44" height="44"><p><b>Qazi Forex Tips app (free)</b>Live chart, gold rate in PKR and news on your home screen.<span class="ur" dir="rtl" lang="ur">\u0641\u0631\u06cc \u0627\u06cc\u067e: \u0644\u0627\u0626\u06cc\u0648 \u0686\u0627\u0631\u0679 \u0627\u0648\u0631 \u06af\u0648\u0644\u0688 \u0631\u06cc\u0679</span></p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
+    b.innerHTML = '<img src="/img/pwa-192.png" alt="" width="34" height="34"><p><b>Qazi Forex Tips app (free)</b>Live chart, gold rate &amp; news.<span class="ur" dir="rtl" lang="ur">\u0641\u0631\u06cc \u0627\u06cc\u067e: \u0644\u0627\u0626\u06cc\u0648 \u0686\u0627\u0631\u0679 \u0627\u0648\u0631 \u06af\u0648\u0644\u0688 \u0631\u06cc\u0679</span></p><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Close">&times;</button>';
     b.querySelector(".go").onclick = function () { var pr = window.__qftInstall;
       if (pr) { pr.prompt(); pr.userChoice.then(function (c) { if (c && c.outcome === "accepted") ls.set("qft-installed", "1"); b.remove(); window.__qftInstall = null; }); }
       else instHow(b); };

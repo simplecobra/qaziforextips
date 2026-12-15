@@ -7,7 +7,7 @@ VID = sys.argv[1]; LEN = sys.argv[2]; DATE = sys.argv[3]; DATEH = sys.argv[4]
 m_,s_ = LEN.split(':'); DUR = f'PT{int(m_)}M{int(s_)}S'
 YT_TITLE = 'How to Check if a Forex Broker is Legit & Regulated (Urdu/Hindi) | Lesson 4.2'
 TITLE = 'How to Check if a Forex Broker is Regulated or Fake: 10-Point Report Card | Lesson 4.2'
-DESC = 'How to check if a forex broker is regulated: licence on the regulator register, clone firm check, permission for forex, warning lists, SECP and RBI, Trustpilot, Forex Peace Army, WikiFX, withdrawal test and a free 10-point broker report card.'
+DESC = 'How to check if a forex broker is regulated: regulator register, clone firm check, warning lists, SECP, RBI, withdrawal test and a 10-point report card.'
 H1 = 'How to check if a forex broker is regulated or fake: 3-level check and 10-point report card (Lesson 4.2)'
 HERO = 'img/forex-basics/how-to-check-forex-broker-regulated-report-card-3d-lesson-4-2'
 HERO_ALT = '3D forex broker safety check: regulator register, review sites and withdrawal test leading to a green, yellow or red broker report card (Lesson 4.2)'

@@ -26,12 +26,13 @@ CSS = """<style>
 </style>"""
 
 JS = """<script>(function(){document.querySelectorAll('.hx').forEach(function(h){var s=h.querySelector('select'),P=h.querySelectorAll('.hx-p'),n=h.querySelector('.hx-n'),B=h.querySelectorAll('.hx-b');
-function go(i){if(i<0||i>=P.length)return;s.selectedIndex=i;for(var j=0;j<P.length;j++)P[j].hidden=j!==i;if(n)n.textContent=(i+1)+' / '+P.length;B[0].disabled=i>=P.length-1;B[1].disabled=i<=0}
+var F={};function fill(p){var u=p.getAttribute('data-f');if(!u||p.firstChild)return;p.innerHTML='<p class="hx-n">Loading…</p>';(F[u]=F[u]||fetch(u).then(function(r){return r.text()}).then(function(t){var x=document.createElement('div');x.innerHTML=t;return x})).then(function(x){var e=x.querySelector('[data-k="'+p.getAttribute('data-k')+'"]');p.innerHTML=e?e.innerHTML:'<p class="hx-n">No data.</p>'}).catch(function(){p.innerHTML='<p class="hx-n">Could not load. Please refresh.</p>'})}
+function go(i){if(i<0||i>=P.length)return;s.selectedIndex=i;fill(P[i]);for(var j=0;j<P.length;j++)P[j].hidden=j!==i;if(n)n.textContent=(i+1)+' / '+P.length;B[0].disabled=i>=P.length-1;B[1].disabled=i<=0}
 s.addEventListener('change',function(){go(s.selectedIndex)});B[0].addEventListener('click',function(){go(s.selectedIndex+1)});B[1].addEventListener('click',function(){go(s.selectedIndex-1)});
 h.querySelectorAll('.hx-chips button').forEach(function(c){c.addEventListener('click',function(){for(var j=0;j<s.options.length;j++)if(s.options[j].value===c.dataset.k){go(j);break}})});go(0)})})();</script>"""
 
 
-def explorer(label, panels, chips=None, groups=False):
+def explorer(label, panels, chips=None, groups=False, keep=None, frag_path=None, frag_url=None):
     """panels: list of (key, option_text, heading, table_html), newest first.
     groups=True puts options into <optgroup> by the first 4 characters of the key (year)."""
     opts, cur = "", None
@@ -42,8 +43,22 @@ def explorer(label, panels, chips=None, groups=False):
         opts += f'<option value="{k}">{t}</option>'
     if groups and cur:
         opts += "</optgroup>"
-    body = "".join(f'<div class="hx-p" data-k="{k}"{" hidden" if i else ""}><h3>{h}</h3>{tb}</div>'
-                   for i, (k, _, h, tb) in enumerate(panels))
+    # keep: only the newest `keep` panels stay in the page HTML (smaller page, Qazi 15 Dec 2026).
+    # Older panels go to one fragment file (frag_path, served at frag_url) that the JS loads when one is opened.
+    lazy = keep is not None and frag_path and len(panels) > keep
+    body, frag = "", ""
+    for i, (k, _, h, tb) in enumerate(panels):
+        if lazy and i >= keep:
+            body += f'<div class="hx-p" data-k="{k}" data-f="{frag_url}" hidden></div>'
+            frag += f'<div data-k="{k}"><h3>{h}</h3>{tb}</div>'
+        else:
+            body += f'<div class="hx-p" data-k="{k}"{" hidden" if i else ""}><h3>{h}</h3>{tb}</div>'
+    if lazy:
+        import os
+        os.makedirs(os.path.dirname(frag_path), exist_ok=True)
+        old = open(frag_path, encoding="utf-8").read() if os.path.exists(frag_path) else ""
+        if old != frag:
+            open(frag_path, "w", encoding="utf-8").write(frag)
     ch = ""
     if chips:
         ch = '<div class="hx-chips">' + "".join(f'<button type="button" data-k="{k}">{t}</button>' for k, t in chips) + "</div>"
