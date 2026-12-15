@@ -26,5 +26,7 @@ deleted_classes = ["Feed"]
 [version_metadata]
 binding = "VER"
 
+# Logs: only 5% of requests are kept, so the free 200k/day Observability limit is never hit (errors still show up in the sample)
 [observability]
 enabled = true
+head_sampling_rate = 0.05
