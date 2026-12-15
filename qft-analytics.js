@@ -14,7 +14,14 @@
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   window.gtag("js", new Date());
-  window.gtag("config", GA_ID);
+  // Installed app (PWA / home-screen) ya website? Har report mein "qft_mode" se alag dikhe ga.
+  var isApp = false;
+  try { isApp = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true || /[?&]src=pwa/.test(location.search); } catch (e) {}
+  window.gtag("set", "user_properties", { qft_mode: isApp ? "app" : "web" });
+  window.gtag("config", GA_ID, { qft_mode: isApp ? "app" : "web" });
+  if (isApp) { try { if (!sessionStorage.getItem("qftAppOpen")) { sessionStorage.setItem("qftAppOpen", "1"); window.gtag("event", "app_open", { page: location.pathname }); } } catch (e) { window.gtag("event", "app_open", { page: location.pathname }); } }
+  // Doosre scripts ke liye: qftTrack("sign_up", {...})
+  window.qftTrack = function (name, params) { try { window.gtag("event", name, params || {}); } catch (e) {} };
 
   // Microsoft Clarity (heatmaps + recordings)
   window.clarity = window.clarity || function () {
@@ -53,7 +60,8 @@
       // qualify_lead pehle se GA4 mein "key event" hai, is liye WhatsApp leads Conversions mein foran dikhenge
       window.gtag("event", "qualify_lead", { method: "whatsapp", link_url: a.href });
     } else if (/\.(zip|ex5|ex4|mq5|mq4|exe|pdf)(\?|$)/i.test(href)) {
-      window.gtag("event", "file_download_click", { link_url: a.href });
+      var fn = (href.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "");
+      window.gtag("event", "file_download_click", { link_url: a.href, file_name: fn, qft_mode: isApp ? "app" : "web" });
     }
   }, true);
 })();

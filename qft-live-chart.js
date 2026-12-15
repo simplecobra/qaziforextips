@@ -3880,7 +3880,7 @@
       if (k === "in") { var em = v("em"); if (em.indexOf("@") < 0) em = em.replace(/\s/g, "").toLowerCase() + "@pam.qaziforextips.com";
         sb.auth.signInWithPassword({ email: em, password: f.querySelector("[name=pw]").value }).then(function (r) { sbt.disabled = false; if (r.error) { auMsg(/invalid login/i.test(r.error.message || "") ? at("wrong") : (r.error.message || at("fail"))); return; } auClose(); auSigned(r.data.session); }, function () { sbt.disabled = false; auMsg(at("fail")); }); }
       else { nextMark(); sb.auth.signUp({ email: v("em"), password: f.querySelector("[name=pw]").value, options: { data: { display_name: v("nm"), city: v("ct") }, emailRedirectTo: "https://qaziforextips.com/academy-dashboard.html" } }).then(function (r) { sbt.disabled = false;
-          if (r.error) { auMsg(/already registered|already been registered/i.test(r.error.message || "") ? at("exists") : (r.error.message || at("fail"))); return; }
+          if (r.error) { auMsg(/already registered|already been registered/i.test(r.error.message || "") ? at("exists") : (r.error.message || at("fail"))); return; } if (window.qftTrack && !(r.data && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length)) window.qftTrack("sign_up", { method: "email", place: "live_chart" });
           if (r.data && r.data.session) { auClose(); auSigned(r.data.session); return; }
           if (r.data && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) { auMsg(at("exists")); return; }
           auMsg(at("conf"), true); }, function () { sbt.disabled = false; auMsg(at("fail")); }); } }); });

@@ -2,7 +2,7 @@
 (function () {
   if (document.getElementById("qftAnalyticsLoader")) return;
   var a = document.createElement("script");
-  a.id = "qftAnalyticsLoader"; a.src = "qft-analytics.js?v=1"; a.async = true;
+  a.id = "qftAnalyticsLoader"; a.src = "qft-analytics.js?v=2"; a.async = true;
   document.head.appendChild(a);
 })();
 
