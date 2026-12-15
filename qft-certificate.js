@@ -1,5 +1,6 @@
 /* Qazi Forex Tips certificate (Heritage design, chosen 9 Dec 2026). Draws on a 2000 x 1414 canvas (A4 landscape), English only.
-   Needs qrcode.js (MIT, Kazuhiko Arase). Used by the SMC course certificate and the QFT Academy certificate. */
+   Needs qrcode.js (MIT, Kazuhiko Arase). Used by the SMC course certificate and the QFT Academy certificate.
+   Designs: heritage (default: SMC course, PAM) and journey (D.design = "journey": Gold Chart Challenge). */
 window.QCERT = (function () {
   var W = 2000, H = 1414;
   /* ---------- helpers ---------- */
@@ -108,6 +109,41 @@ window.QCERT = (function () {
     txt(x, D.note, W / 2, 1268, "italic 500 24px 'Cormorant Garamond'", "#777");
   }
 
+
+  /* ---------- 2. Journey: market-structure path (HH/HL) with stage labels. Gold Chart Challenge (chosen 15 Dec 2026). ---------- */
+  function grid(x, X, Y, w, h, step, col) { x.save(); x.strokeStyle = col; x.lineWidth = 1; for (var i = X; i <= X + w; i += step) { x.beginPath(); x.moveTo(i, Y); x.lineTo(i, Y + h); x.stroke(); } for (i = Y; i <= Y + h; i += step) { x.beginPath(); x.moveTo(X, i); x.lineTo(X + w, i); x.stroke(); } x.restore(); }
+  function journey(x, D, A) {
+    var J = D.journey || {}, ST = J.stages || ["BASIC", "ADVANCE", "STRATEGIES", "GRADUATE"];
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#fffdf7"); g.addColorStop(1, "#f3ead6"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "#14254a"; x.lineWidth = 8; x.strokeRect(40, 40, W - 80, H - 80); x.strokeStyle = "#b8902f"; x.lineWidth = 2; x.strokeRect(58, 58, W - 116, H - 116);
+    grid(x, 58, 58, W - 116, H - 116, 70, "rgba(20,37,74,.04)");
+    var P = [[130, 600], [330, 470], [470, 540], [720, 380], [860, 460], [1130, 300], [1270, 380], [1560, 200]];
+    x.save(); x.strokeStyle = gold(x, 130, 600, 1560, 200); x.lineWidth = 9; x.lineJoin = "round"; x.beginPath(); P.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.stroke(); x.restore();
+    var stage = { 1: ST[0], 3: ST[1], 5: ST[2], 7: ST[3] };
+    P.forEach(function (p, i) {
+      x.beginPath(); x.arc(p[0], p[1], i % 2 ? 16 : 11, 0, Math.PI * 2); x.fillStyle = i % 2 ? "#7a1426" : "#14254a"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 4; x.stroke();
+      if (i) txt(x, i % 2 ? "HH" : "HL", p[0], i % 2 ? p[1] - 30 : p[1] + 48, "700 22px Montserrat", i % 2 ? "#7a1426" : "#14254a");
+      if (stage[i]) { x.font = "700 22px Montserrat"; var tw = Math.max(190, x.measureText(stage[i]).width + stage[i].length * 3 + 44); x.fillStyle = i === 7 ? "#7a1426" : "#14254a"; x.fillRect(p[0] - tw / 2, p[1] - 108, tw, 44); txt(x, stage[i], p[0], p[1] - 77, "700 22px Montserrat", i === 7 ? "#f3dc8a" : "#fff", "center", 3); }
+    });
+    txt(x, J.start || "START", 130, 650, "700 22px Montserrat", "#14254a");
+    txt(x, "BOS", 1440, 250, "700 24px Montserrat", "#1f8a4c"); x.save(); x.setLineDash([8, 6]); x.strokeStyle = "#1f8a4c"; x.lineWidth = 2; x.beginPath(); x.moveTo(1130, 300); x.lineTo(1650, 300); x.stroke(); x.restore();
+    if (A.logo.naturalWidth) x.drawImage(A.logo, 110, 100, 120, 120);
+    txt(x, J.brand || "QAZI FOREX TIPS", 250, 150, "700 34px Montserrat", "#14254a", "left", 8);
+    txt(x, J.tagline || "Your trading journey: higher highs, higher lows", 252, 195, "italic 500 30px 'Cormorant Garamond'", "#7a1426", "left");
+    seal(x, W - 230, 250, 110, A.logo, J.ring || "★ QAZI FOREX TIPS ★ EST. 2013 ★ CERTIFIED", ["#7a1426", "#14254a"]);
+    txt(x, D.title.toUpperCase(), W / 2, 760, "700 70px Cinzel", "#7a1426", "center", 4);
+    fit(x, D.name, "{s}px 'Great Vibes'", 130, 1300); x.fillStyle = "#14254a"; x.textAlign = "center"; x.fillText(D.name, W / 2, 890);
+    x.fillStyle = "#b8902f"; x.fillRect(W / 2 - 480, 915, 960, 3);
+    var n = wrap(x, D.text + " " + D.program + ".", W / 2, 970, 1400, 42, "500 32px 'Cormorant Garamond'", "#333");
+    if (D.detail && n < 3) txt(x, D.detail, W / 2, 970 + n * 42 + 12, "600 25px 'Cormorant Garamond'", "#7a1426");
+    sigBlock(x, 470, 1190, "center", "#14254a", "#14254a", ["#14254a", "#555"]);
+    txt(x, "DATE OF ISSUE", 1110, 1130, "700 21px Montserrat", "#7a1426", "center", 3);
+    txt(x, fmtDate(D.date), 1110, 1175, "600 38px 'Cormorant Garamond'", "#14254a");
+    x.save(); sp(x, 1); fit(x, "ID: " + D.id, "600 {s}px Montserrat", 23, 420); x.fillStyle = "#333"; x.textAlign = "center"; x.fillText("ID: " + D.id, 1110, 1216); x.restore();
+    qr(x, D.url, 1560, 1090, 140, "#14254a", "#fffdf7"); txt(x, "Scan to verify", 1630, 1255, "600 17px Montserrat", "#555");
+    txt(x, D.note, W / 2, 1310, "italic 500 22px 'Cormorant Garamond'", "#777");
+  }
+
   var FONTS = [["Cinzel", "cinzel-latin-700-normal", "700", "normal"], ["Cormorant Garamond", "cormorant-garamond-latin-500-normal", "500", "normal"],
     ["Cormorant Garamond", "cormorant-garamond-latin-500-italic", "500", "italic"], ["Cormorant Garamond", "cormorant-garamond-latin-600-normal", "600", "normal"],
     ["Cormorant Garamond", "cormorant-garamond-latin-700-normal", "700", "normal"], ["Great Vibes", "great-vibes-latin-400-normal", "400", "normal"],
@@ -124,7 +160,7 @@ window.QCERT = (function () {
   /* D: {title, name, text, program, detail, date (YYYY-MM-DD), id, url, note} */
   function render(canvas, D, sample) {
     return ready().then(function (A) {
-      canvas.width = W; canvas.height = H; canvas.setAttribute("dir", "ltr"); var x = canvas.getContext("2d"); try { x.direction = "ltr"; } catch (e) {} x.clearRect(0, 0, W, H); heritage(x, D, A);
+      canvas.width = W; canvas.height = H; canvas.setAttribute("dir", "ltr"); var x = canvas.getContext("2d"); try { x.direction = "ltr"; } catch (e) {} x.clearRect(0, 0, W, H); (D.design === "journey" ? journey : heritage)(x, D, A);
       if (sample) { x.save(); x.translate(W / 2, H / 2); x.rotate(-0.35); x.fillStyle = "rgba(229,83,95,.25)"; x.font = "700 220px Cinzel, serif"; x.textAlign = "center"; x.fillText("SAMPLE", 0, 60); x.restore(); }
       return canvas;
     });
