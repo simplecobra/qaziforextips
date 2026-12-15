@@ -4182,11 +4182,11 @@
   function radOpen(cxp, cyp) {
     if (!radEl) { radEl = document.createElement("div"); radEl.className = "qlc-rad"; radEl.hidden = true; root.appendChild(radEl);
       var st = document.createElement("style"); st.textContent =
-        ".qlc-rad{position:fixed;inset:0;z-index:2147482500;touch-action:none}.qlc-rad[hidden]{display:none}.qlc-rad .rr{position:absolute;width:280px;height:280px;border-radius:50%;background:conic-gradient(from 0deg,#7a1426,#8f1a30,#7a1426);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:qlcRad .16s ease-out;-webkit-mask:radial-gradient(circle,transparent 77px,#000 78px);mask:radial-gradient(circle,transparent 77px,#000 78px)}" +
+        ".qlc-rad{position:fixed;inset:0;z-index:2147482500;touch-action:none}.qlc-rad[hidden]{display:none}.qlc-rad .rr{position:absolute;width:216px;height:216px;border-radius:50%;background:conic-gradient(from 0deg,#7a1426,#8f1a30,#7a1426);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:qlcRad .16s ease-out;-webkit-mask:radial-gradient(circle,transparent 57px,#000 58px);mask:radial-gradient(circle,transparent 57px,#000 58px)}" +
         "" +
-        ".qlc-rad .hole{position:absolute;inset:62px;border-radius:50%;cursor:pointer}" +
-        ".qlc-rad button{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;border-radius:50%;background:transparent;color:#fff;font:700 15px/1 system-ui,'Segoe UI',sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation}" +
-        ".qlc-rad button.on{background:#f3d27a;color:#2a1a02}.qlc-rad button:active{background:rgba(243,210,122,.35)}.qlc-rad button svg{width:24px;height:24px;stroke:#fff;stroke-width:1.6!important;fill:none}" +
+        ".qlc-rad .rfs{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#fff;color:#7a1426;border:2px solid #7a1426;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9px/1 system-ui,'Segoe UI',sans-serif;animation:qlcRad .16s ease-out}.qlc-rad .rfs svg{width:22px;height:22px;stroke:#7a1426!important;stroke-width:2!important}.qlc-rad .rfs:active{background:#f3d27a}" +
+        ".qlc-rad button{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border:0;border-radius:50%;background:transparent;color:#fff;font:700 12.5px/1 system-ui,'Segoe UI',sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation}" +
+        ".qlc-rad button.on{background:#f3d27a;color:#2a1a02}.qlc-rad button:active{background:rgba(243,210,122,.35)}.qlc-rad button svg{width:19px;height:19px;stroke:#fff;stroke-width:1.6!important;fill:none}" +
         "@keyframes qlcRad{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}";
       document.head.appendChild(st);
       radEl.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
@@ -4196,12 +4196,15 @@
         else if (a === "draw") { var g = root.querySelector('[data-ga="lines"]'); if (g) flyOpen("lines", g.parentNode); }
         else if (a === "ind") { var ib = root.querySelector(".qlc-indb"); if (ib) ib.click(); }
         else if (a === "long") { setTool("long"); }
-        else if (a === "set") { setOpen("symbol"); } }); }
-    var items = RAD_TF.map(function (x) { return ['tf:' + x[0], x[1], tf[0] === x[0]]; }).concat([["long", svg("long")], ["set", svg("set")], ["ind", "<b style=\"font:italic 700 17px Georgia,serif\">ƒx</b>"], ["draw", svg("trend")], ["cross", svg("cross")]]);
-    var D = 280, Rr = 109, W = window.innerWidth, H = window.innerHeight, x = Math.min(Math.max(cxp, D / 2 + 6), W - D / 2 - 6), y = Math.min(Math.max(cyp, D / 2 + 6), H - D / 2 - 76), n = items.length, h = "";
+        else if (a === "set") { setOpen("symbol"); }
+        else if (a === "full") { var fb = document.getElementById("qftFs") || root.querySelector('[data-act="full"]') || root.querySelector('[data-rs="full"]'); if (fb) fb.click(); } }); }
+    var items = RAD_TF.map(function (x) { return ['tf:' + x[0], x[1], tf[0] === x[0]]; }).concat([["long", svg("long")], ["set", svg("set")], ["ind", "<b style=\"font:italic 700 14px Georgia,serif\">ƒx</b>"], ["draw", svg("trend")], ["cross", svg("cross")]]);
+    var D = 216, Rr = 83, W = window.innerWidth, H = window.innerHeight, x = Math.min(Math.max(cxp, D / 2 + 6), W - D / 2 - 6), y = Math.min(Math.max(cyp, D / 2 + 6), H - D / 2 - 76), n = items.length, h = "";
     items.forEach(function (it, i) { var an = (-150 + i * 360 / n) * Math.PI / 180, bx = D / 2 + Rr * Math.cos(an), by = D / 2 + Rr * Math.sin(an);
       h += '<button type="button" data-r="' + it[0] + '"' + (it[2] ? ' class="on"' : "") + ' style="left:' + bx.toFixed(1) + "px;top:" + by.toFixed(1) + 'px">' + it[1] + "</button>"; });
-    radEl.innerHTML = '<div class="rr" style="left:' + (x - D / 2) + "px;top:" + (y - D / 2) + 'px">' + h + '<div class="hole"></div></div>'; radEl.hidden = false; flyClose(); }
+    var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("qft-imm"));
+    var fsIc = isFs ? '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    radEl.innerHTML = '<div class="rr" style="left:' + (x - D / 2) + "px;top:" + (y - D / 2) + 'px">' + h + '</div><button type="button" class="rfs" data-r="full" aria-label="' + (isFs ? "Exit full screen" : "Full screen") + '" style="left:' + x + "px;top:" + y + 'px">' + fsIc + "<span>" + (isFs ? "EXIT" : "FULL") + "</span></button>"; radEl.hidden = false; flyClose(); }
   function SP(t, p) { var x = t2x(t), y = p2y(p); return x === null || y === null ? null : { x: x, y: y }; }
   var PLBL = { abcd: ["A", "B", "C", "D"], xabcd: ["X", "A", "B", "C", "D"], hs: ["", "Left Shoulder", "", "Head", "", "Right Shoulder", ""], elliott: ["(0)", "(1)", "(2)", "(3)", "(4)", "(5)"], eabc: ["(0)", "(A)", "(B)", "(C)"], tripattern: ["A", "B", "C", "D"], threedrives: ["", "1", "A", "2", "B", "3", ""], etriangle: ["(0)", "(A)", "(B)", "(C)", "(D)", "(E)"], edouble: ["(0)", "(W)", "(X)", "(Y)"], etriple: ["(0)", "(W)", "(X)", "(Y)", "(X)", "(Z)"] };
   function smooth(S) { if (S.length < 3) return poly(S); cx.beginPath(); cx.moveTo(S[0].x, S[0].y); /* rounded free-hand line through the midpoints */
