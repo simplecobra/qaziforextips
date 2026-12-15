@@ -84,6 +84,9 @@ async function handle(req, body) {
   if (u.pathname === "/auth/start" && req.method === "GET") { /* tag the OAuth state so the Worker forwards the callback here */
     const r = await worker.fetch(toRequest(req), ENV); const loc = r.headers.get("location");
     if (r.status === 302 && loc) return Response.redirect(loc.replace(/([?&]state=)/, "$1o-"), 302); return r; }
+  if (req.headers.origin === "null" && req.method === "GET" && /^\/(h|sym|wq|q|status|sse)$/.test(u.pathname)) { /* old cached chart pages: the Cloudflare redirect turns Origin into "null" (public price data only) */
+    req.headers.origin = "https://qaziforextips.com"; const r = await worker.fetch(toRequest(req), ENV);
+    const h = new Headers(r.headers); h.set("access-control-allow-origin", "null"); return new Response(r.body, { status: r.status, headers: h }); }
   return worker.fetch(toRequest(req, body), ENV);
 }
 async function send(res, r) {
