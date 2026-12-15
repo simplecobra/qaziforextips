@@ -69,7 +69,8 @@ export default {
     const build = (env.VER && env.VER.id) || "dev", stub = env.FEED.get(env.FEED.idFromName((slot ? "bk-" : "main-") + build));
     let r2; if (isB) { const u2 = new URL(req.url); u2.pathname = pth.slice(2) || "/"; r2 = new Request(u2, req); } else r2 = new Request(req);
     r2.headers.set("x-qft-build", build); if (slot) r2.headers.set("x-qft-slot", slot);
-    return stub.fetch(r2);
+    try { return await stub.fetch(r2); } catch (e) { /* e.g. Cloudflare daily free limit reached: answer clearly instead of a bare 1101 page */
+      return new Response(JSON.stringify({ ok: false, error: String((e && e.message) || e) }), { status: 503, headers: { ...cors(origin), "content-type": "application/json", "cache-control": "no-store" } }); }
   },
 };
 
