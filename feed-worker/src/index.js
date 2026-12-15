@@ -64,6 +64,9 @@ export default {
     if (url.pathname === "/") return html("<h2>QFT Feed</h2><p>Live chart data relay for qaziforextips.com.</p>");
     if (origin && !ORIGINS.some((r) => r.test(origin)) && !url.pathname.startsWith("/auth")) return new Response("forbidden", { status: 403 });
     if (url.pathname === "/auth/callback" && String(url.searchParams.get("state") || "").startsWith("o-")) return Response.redirect(ORACLE + "/auth/callback" + url.search, 302); /* cTrader login for the Oracle server */
+    if (url.pathname === "/__push-oracle") { /* owner-approved (15 Dec 2026): hand the cTrader app keys to our own Oracle server (fixed address; it accepts them only once) */
+      const r = await fetch(ORACLE + "/__setup", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ CT_CLIENT_ID: env.CT_CLIENT_ID, CT_CLIENT_SECRET: env.CT_CLIENT_SECRET, FEED_ADMIN_KEY: env.FEED_ADMIN_KEY }) }).catch(() => null);
+      return new Response(r ? "oracle: " + r.status : "oracle: no answer", { headers: { "content-type": "text/plain", "cache-control": "no-store" } }); }
     if (url.pathname.startsWith("/__")) return new Response("not found", { status: 404 });
     /* every deploy gets a fresh object (Cloudflare can keep an old object running old code); tokens live in the fixed "vault" object */
     /* "/b/..." = the backup broker feed (its own object and its own token); the cTrader callback finds it by its "b-" state */
