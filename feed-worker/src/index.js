@@ -68,7 +68,7 @@ export default {
     /* every deploy gets a fresh object (Cloudflare can keep an old object running old code); tokens live in the fixed "vault" object */
     /* "/b/..." = the backup broker feed (its own object and its own token); the cTrader callback finds it by its "b-" state */
     const pth = url.pathname, isB = pth === "/b" || pth.startsWith("/b/"), slot = isB || (pth === "/auth/callback" && String(url.searchParams.get("state") || "").startsWith("b-")) ? "b" : "";
-    if (!slot && pth !== "/auth/start" && pth !== "/auth/callback") /* main feed now lives on the Oracle server: send old/cached chart pages there (CORS-safe redirect) */
+    if (!env.IS_NODE && !slot && pth !== "/auth/start" && pth !== "/auth/callback") /* main feed now lives on the Oracle server: send old/cached chart pages there (CORS-safe redirect) */
       return new Response(null, { status: 307, headers: { location: ORACLE + pth + url.search, "cache-control": "no-store", ...cors(origin) } });
     const build = (env.VER && env.VER.id) || "dev", stub = env.FEED.get(env.FEED.idFromName((slot ? "bk-" : "main-") + build));
     let r2; if (isB) { const u2 = new URL(req.url); u2.pathname = pth.slice(2) || "/"; r2 = new Request(u2, req); } else r2 = new Request(req);

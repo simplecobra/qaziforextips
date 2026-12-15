@@ -39,7 +39,7 @@ function getObj(name) {
   return o;
 }
 function makeEnv() {
-  return { ...SECRETS, VER: { id: BUILD },
+  return { ...SECRETS, IS_NODE: true, VER: { id: BUILD },
     FEED: { idFromName: (n) => n, get: (id) => ({ fetch: async (input, init) => { const r = input instanceof Request ? input : new Request(input, init); const o = getObj(id); await o.ready; return o.obj.fetch(r); } }) } };
 }
 
