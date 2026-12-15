@@ -1,0 +1,98 @@
+/* QFT Feed on a plain server (Oracle Cloud Always Free): runs the same relay code as the Cloudflare Worker.
+   Caddy in front gives HTTPS; this listens on 127.0.0.1:8787. Durable Object storage/alarms are emulated here. */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { WebSocketServer } from "ws";
+
+const DIR = process.env.QFT_STATE || "/var/lib/qft-feed", ENVF = process.env.QFT_ENV || "/etc/qft-feed/env.json";
+const PUBLIC_CB = "https://qft-feed.qazi-basit1.workers.dev"; /* cTrader only knows this callback; the Worker forwards "o-" callbacks here */
+fs.mkdirSync(DIR, { recursive: true });
+
+/* ---- log ring (admin can read it at /__log?key=...) ---- */
+const LOG = []; const keep = (lvl, a) => { LOG.push(new Date().toISOString() + " " + lvl + " " + a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" ")); if (LOG.length > 400) LOG.shift(); };
+for (const k of ["log", "warn", "error"]) { const o = console[k].bind(console); console[k] = (...a) => { keep(k, a); o(...a); }; }
+process.on("unhandledRejection", (e) => console.error("unhandled", String((e && e.stack) || e)));
+process.on("uncaughtException", (e) => console.error("uncaught", String((e && e.stack) || e)));
+
+let SECRETS = {}; try { SECRETS = JSON.parse(fs.readFileSync(ENVF, "utf8")); } catch (e) {}
+const BUILD = "node-" + (process.env.QFT_BUILD || "dev");
+
+/* ---- Durable Object emulation: one instance per name, JSON-file storage, one alarm each ---- */
+class Storage {
+  constructor(name) { this.f = path.join(DIR, name.replace(/[^a-z0-9_-]/gi, "_") + ".json"); try { this.m = new Map(Object.entries(JSON.parse(fs.readFileSync(this.f, "utf8")))); } catch (e) { this.m = new Map(); } this.alarmAt = null; this.timer = null; this.owner = null; }
+  save() { clearTimeout(this.st); this.st = setTimeout(() => { const t = this.f + ".tmp"; fs.writeFileSync(t, JSON.stringify(Object.fromEntries(this.m))); fs.renameSync(t, this.f); }, 200); }
+  async get(k) { return this.m.has(k) ? structuredClone(this.m.get(k)) : undefined; }
+  async put(k, v) { this.m.set(k, structuredClone(v)); this.save(); }
+  async delete(k) { const had = this.m.delete(k); this.save(); return had; }
+  async getAlarm() { return this.alarmAt; }
+  async setAlarm(t) { t = +t; clearTimeout(this.timer); this.alarmAt = t; this.timer = setTimeout(() => { this.alarmAt = null; const o = this.owner; if (o && o.obj.alarm) o.ready.then(() => o.obj.alarm()).catch((e) => console.error("alarm", String(e && e.message || e))); }, Math.max(0, t - Date.now())); }
+  async deleteAlarm() { clearTimeout(this.timer); this.alarmAt = null; }
+}
+const objs = new Map();
+let Klass = null, ENV = null;
+function getObj(name) {
+  let o = objs.get(name); if (o) return o;
+  const storage = new Storage(name); let init = [];
+  const state = { storage, blockConcurrencyWhile: (fn) => { const p = Promise.resolve().then(fn); init.push(p); return p; }, abort() {} };
+  o = { name }; o.obj = new Klass(state, ENV); o.ready = Promise.all(init).catch(() => {}); storage.owner = o; objs.set(name, o);
+  return o;
+}
+function makeEnv() {
+  return { ...SECRETS, VER: { id: BUILD },
+    FEED: { idFromName: (n) => n, get: (id) => ({ fetch: async (input, init) => { const r = input instanceof Request ? input : new Request(input, init); const o = getObj(id); await o.ready; return o.obj.fetch(r); } }) } };
+}
+
+const relay = await import("./relay.mjs");
+Klass = relay.FeedV2; ENV = makeEnv();
+const worker = relay.default;
+
+function adminOk(u) { return SECRETS.FEED_ADMIN_KEY && u.searchParams.get("key") === SECRETS.FEED_ADMIN_KEY; }
+function toRequest(req, body) {
+  let u = new URL(req.url, "https://" + (req.headers.host || "localhost"));
+  if (u.pathname === "/auth/start" || u.pathname === "/auth/callback") { /* cTrader sees the registered Worker callback */
+    const st = u.searchParams.get("state"); if (st && st.startsWith("o-")) u.searchParams.set("state", st.slice(2));
+    u = new URL(u.pathname + u.search, PUBLIC_CB); }
+  const h = new Headers(); for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) h.set(k, Array.isArray(v) ? v.join(", ") : v);
+  return new Request(u, { method: req.method, headers: h, body: body && body.length ? body : undefined });
+}
+async function handle(req, body) {
+  const u = new URL(req.url, "http://x");
+  if (u.pathname === "/__setup" && req.method === "POST") { /* one time: the Cloudflare Worker hands over the cTrader app keys */
+    if (SECRETS.CT_CLIENT_ID) return new Response("already set", { status: 409 });
+    let v = {}; try { v = JSON.parse(String(body)); } catch (e) {}
+    if (!v.CT_CLIENT_ID || !v.CT_CLIENT_SECRET || !v.FEED_ADMIN_KEY) return new Response("missing", { status: 400 });
+    fs.mkdirSync(path.dirname(ENVF), { recursive: true }); fs.writeFileSync(ENVF, JSON.stringify({ CT_CLIENT_ID: v.CT_CLIENT_ID, CT_CLIENT_SECRET: v.CT_CLIENT_SECRET, FEED_ADMIN_KEY: v.FEED_ADMIN_KEY }), { mode: 0o600 });
+    console.log("setup: keys stored, restarting"); setTimeout(() => process.exit(0), 300); return new Response("ok"); }
+  if (u.pathname === "/__ver") return new Response(JSON.stringify({ build: BUILD, setup: !!SECRETS.CT_CLIENT_ID, up: Math.round(process.uptime()) }), { headers: { "content-type": "application/json" } });
+  if (u.pathname === "/__log") return adminOk(u) ? new Response(LOG.join("\n")) : new Response("no", { status: 403 });
+  if (u.pathname === "/b" || u.pathname.startsWith("/b/")) return new Response(JSON.stringify({ err: "backup lives on Cloudflare" }), { status: 404, headers: { "content-type": "application/json" } });
+  if (u.pathname === "/auth/start" && req.method === "GET") { /* tag the OAuth state so the Worker forwards the callback here */
+    const r = await worker.fetch(toRequest(req), ENV); const loc = r.headers.get("location");
+    if (r.status === 302 && loc) return Response.redirect(loc.replace(/([?&]state=)/, "$1o-"), 302); return r; }
+  return worker.fetch(toRequest(req, body), ENV);
+}
+async function send(res, r) {
+  const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
+  if ((h["content-type"] || "").includes("event-stream")) { h["x-accel-buffering"] = "no"; }
+  res.writeHead(r.status, h);
+  if (!r.body) return res.end();
+  const rd = r.body.getReader(); res.on("close", () => { rd.cancel().catch(() => {}); });
+  try { for (;;) { const { value, done } = await rd.read(); if (done) break; res.write(value); } } catch (e) {}
+  res.end();
+}
+const srv = http.createServer((req, res) => {
+  const chunks = []; req.on("data", (c) => chunks.push(c)); req.on("end", async () => {
+    try { await send(res, await handle(req, Buffer.concat(chunks))); }
+    catch (e) { console.error("req", req.url, String(e && e.stack || e)); try { res.writeHead(500, { "content-type": "application/json" }); res.end(JSON.stringify({ err: String(e.message || e) })); } catch (x) {} } });
+});
+srv.keepAliveTimeout = 65000; srv.requestTimeout = 0;
+const wss = new WebSocketServer({ noServer: true });
+srv.on("upgrade", async (req, socket, head) => {
+  try { const r = await handle(req); if (r && r.__ws) wss.handleUpgrade(req, socket, head, (ws) => r.__ws.bind(ws)); else { socket.write("HTTP/1.1 " + (r ? r.status : 400) + " no\r\n\r\n"); socket.destroy(); } }
+  catch (e) { socket.destroy(); }
+});
+srv.listen(+(process.env.PORT || 8787), process.env.HOST || "127.0.0.1", () => console.log("qft-feed node up", BUILD, "setup:", !!SECRETS.CT_CLIENT_ID));
+/* warm start: like Cloudflare, the main object wakes itself on its alarm loop */
+setTimeout(() => { if (!SECRETS.CT_CLIENT_ID) return; const ac = new AbortController(); /* a short visit starts the keep-alive loop (connect + warm charts) */
+  fetch("http://127.0.0.1:" + (process.env.PORT || 8787) + "/sse?s=XAUUSDSPOT", { headers: { origin: "https://qaziforextips.com" }, signal: ac.signal }).catch(() => {}); setTimeout(() => ac.abort(), 3000); }, 1500);
