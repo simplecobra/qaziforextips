@@ -3,7 +3,7 @@
 # Installs Node.js + Caddy (HTTPS), opens ports 80/443, runs the relay as a service and keeps it updated from GitHub.
 set -euxo pipefail
 exec > >(tee -a /var/log/qft-bootstrap.log) 2>&1
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive HOME=${HOME:-/root}
 apt-get update -y
 apt-get install -y ca-certificates curl git iptables-persistent
 if ! command -v node >/dev/null || ! node -v | grep -q '^v22'; then curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; apt-get install -y nodejs; fi
@@ -15,7 +15,7 @@ mkdir -p /var/lib/qft-feed /etc/qft-feed /var/lib/caddy /etc/caddy; chown qft:qf
 # code: only the two folders we need
 if [ ! -d /opt/qft/.git ]; then
   git clone --filter=blob:none --no-checkout --depth 1 https://github.com/simplecobra/qaziforextips.git /opt/qft
-  git -C /opt/qft sparse-checkout set feed-node feed-worker/src; git -C /opt/qft checkout main
+  git -c safe.directory=/opt/qft -C /opt/qft sparse-checkout set feed-node feed-worker/src; git -c safe.directory=/opt/qft -C /opt/qft checkout main
 fi
 cd /opt/qft/feed-node && npm ci --omit=dev --no-audit --no-fund || npm i --omit=dev --no-audit --no-fund
 sh /opt/qft/feed-node/build.sh; chown -R qft:qft /opt/qft
@@ -70,17 +70,19 @@ LimitNOFILE=1048576
 [Install]
 WantedBy=multi-user.target
 U
-sed -i 's#^ExecStartPre=.*#ExecStartPre=+/bin/sh -c "echo QFT_BUILD=$$(git -C /opt/qft rev-parse --short HEAD) > /run/qft-build.env"#' /etc/systemd/system/qft-feed.service
+sed -i 's#^ExecStartPre=.*#ExecStartPre=+/bin/sh -c "echo QFT_BUILD=$$(git -c safe.directory=/opt/qft -C /opt/qft rev-parse --short HEAD) > /run/qft-build.env"#' /etc/systemd/system/qft-feed.service
 # self-update from GitHub every 2 minutes (only feed-node / feed-worker/src changes restart the relay)
 cat > /usr/local/bin/qft-update <<'S'
 #!/bin/sh
-cd /opt/qft || exit 0
-old=$(git rev-parse HEAD); git fetch -q --depth 1 origin main || exit 0; new=$(git rev-parse FETCH_HEAD)
+export HOME=/root
+G="git -c safe.directory=/opt/qft -C /opt/qft"
+old=$($G rev-parse HEAD) || exit 0; $G fetch -q --depth 1 origin main || exit 0; new=$($G rev-parse FETCH_HEAD)
 [ "$old" = "$new" ] && exit 0
-chg=$(git diff --name-only "$old" "$new" -- feed-node feed-worker/src | wc -l)
-git reset -q --hard FETCH_HEAD
-if [ "$chg" -gt 0 ]; then cd feed-node && (npm ci --omit=dev --no-audit --no-fund || npm i --omit=dev --no-audit --no-fund) && sh build.sh && chown -R qft:qft /opt/qft && systemctl restart qft-feed; fi
-if git diff --name-only "$old" "$new" -- feed-node/bootstrap.sh | grep -q .; then bash /opt/qft/feed-node/bootstrap.sh; fi
+chg=$($G diff --name-only "$old" "$new" -- feed-node feed-worker/src | wc -l)
+boot=$($G diff --name-only "$old" "$new" -- feed-node/bootstrap.sh | wc -l)
+$G reset -q --hard FETCH_HEAD
+if [ "$boot" -gt 0 ]; then bash /opt/qft/feed-node/bootstrap.sh; exit 0; fi
+if [ "$chg" -gt 0 ]; then cd /opt/qft/feed-node && (npm ci --omit=dev --no-audit --no-fund || npm i --omit=dev --no-audit --no-fund) && sh build.sh && chown -R qft:qft /opt/qft && systemctl restart qft-feed; fi
 S
 chmod +x /usr/local/bin/qft-update
 cat > /etc/systemd/system/qft-update.service <<'U'
@@ -99,7 +101,6 @@ OnUnitActiveSec=120
 [Install]
 WantedBy=timers.target
 U
-git config --global --add safe.directory /opt/qft || true
 systemctl daemon-reload
 systemctl enable --now qft-feed caddy qft-update.timer
 systemctl restart qft-feed caddy
