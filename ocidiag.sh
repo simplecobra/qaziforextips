@@ -1,3 +1,4 @@
 #!/bin/bash
 # Cloud Shell: read-only health check of the QFT feed server
-ssh -n -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 ubuntu@129.151.228.240 'systemctl is-active qft-feed caddy qft-update.timer; uptime; free -m | head -2; sudo journalctl -u qft-feed -n 25 --no-pager | cut -c1-200; sudo journalctl -u caddy -n 5 --no-pager | cut -c1-200; sudo tail -5 /var/log/qft-fix.log 2>/dev/null; curl -s -m 5 localhost:8787/__ver'
+echo "== from outside"; curl -s -m 10 -o /dev/null -w "https %{http_code} %{time_total}s\n" https://129-151-228-240.sslip.io/__ver; curl -s -m 10 -o /dev/null -w "http %{http_code}\n" http://129.151.228.240/
+ssh -n -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 ubuntu@129.151.228.240 'echo "== services"; systemctl is-active qft-feed caddy qft-update.timer; echo "== listen"; sudo ss -ltnp | grep -E ":80|:443|:8787" | cut -c1-120; echo "== fw"; sudo iptables -S INPUT | head -12; echo "== caddy"; sudo journalctl -u caddy -n 8 --no-pager -o cat | cut -c1-220; echo "== local"; curl -s -m 5 localhost:8787/__ver'
