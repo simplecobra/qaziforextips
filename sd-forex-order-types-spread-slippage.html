@@ -765,6 +765,7 @@ document.querySelectorAll('.smc-prac').forEach(function(z){var t=JSON.parse(z.da
 .sdc .toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .ls-side .sd-toc ol{margin:0;padding:0 18px 0 0}.ls-side .sd-toc a{display:inline-block;padding:2px 0}
 :root[data-theme] body .sdc .lab{grid-template-columns:1fr}
+.ls-side{max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin}
 .sd-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media (max-width:700px){.sdc{padding:2px 6px 14px;border-radius:12px}.sdc .blk{padding:12px 10px 14px;margin:14px 0}}
 </style>
@@ -867,14 +868,14 @@ document.querySelectorAll('.smc-prac').forEach(function(z){var t=JSON.parse(z.da
 <section class="blk" id="lab"><h2><span class="ico">📊</span>پریکٹس لیب <small id="labScore"></small></h2>
   <p style="font-size:15px;color:var(--muted)">طریقہ: جہاں کہا جائے، چارٹ پر کلک کر کے آرڈر کا لیول لگائیں (پیلی ڈیش لائن)۔ دوبارہ کلک سے لیول بدل جاتا ہے۔ باقی سوالوں میں درست آپشن چنیں۔ ہر چارٹ چیک کرنے سے پہلے اپنا یقین (50/75/100%) چنیں۔ اگلا سبق کھولنے کے لیے 80% چارٹس پاس کرنے ہیں۔</p>
   <div class="dots" id="dots"></div>
-  <div class="lab"><div><canvas class="cv" id="cvLab" height="380"></canvas>
+  <div class="lab"><div><div class="labq"><h4 id="taskTitle"></h4> <span class="tag" id="taskTag"></span><p id="taskText"></p></div><canvas class="cv" id="cvLab" height="380"></canvas>
     <div class="row" style="margin-top:8px" id="drawTools">
       <button class="btn on tool-draw" data-type="demand">🟢 ڈیمانڈ زون (Demand)</button><button class="btn tool-draw" data-type="supply">🔴 سپلائی زون (Supply)</button>
       <select class="btn tool-draw" id="patSel" style="font-family:var(--f-body)"><option value="">پیٹرن چنیں</option><option value="RBR">RBR · ریلی بیس ریلی</option><option value="DBD">DBD · ڈراپ بیس ڈراپ</option><option value="DBR">DBR · ڈراپ بیس ریلی</option><option value="RBD">RBD · ریلی بیس ڈراپ</option></select>
       <button class="btn" id="clearBox">🧹 مٹائیں</button><button class="btn" id="noZone">🚫 کوئی نہیں</button><button class="btn" id="hintBtn">💡 ہنٹ</button></div></div>
-    <div class="panel"><h4 id="taskTitle"></h4><div><span class="tag" id="taskTag"></span></div><p id="taskText"></p><div id="mcqBox"></div>
+    <div class="panel"><div id="mcqBox"></div>
       <div class="conf" id="confBox"><div style="font-size:14px">اپنے جواب پر کتنا یقین ہے؟</div><div class="row"><button class="btn" data-c="50">50%</button><button class="btn" data-c="75">75%</button><button class="btn" data-c="100">100%</button></div></div>
-      <div class="row" style="margin-top:8px"><button class="btn pri" id="checkBtn">✔ چیک کریں</button><button class="btn" id="ansBtn" disabled>👁 جواب دکھائیں</button><button class="btn" id="nextBtn">اگلا ←</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="checkBtn">✔ چیک کریں</button><button class="btn" id="ansBtn" disabled>👁 جواب دکھائیں</button><button class="btn" id="prevBtn">→ پچھلا</button><button class="btn" id="nextBtn">اگلا ←</button></div><div class="fbx mid hide" id="labEnd">یہ آخری (10واں) چارٹ ہے۔ پچھلے چارٹس پر واپس جانے کے لیے «پچھلا» یا اوپر نمبر دبائیں۔ سب ہو گئے ہوں تو نیچے <a href="#speed">سپیڈ راؤنڈ</a> کھیلیں۔</div>
       <div class="fb" id="labFb"></div></div></div></section>
 
 <section class="blk" id="journal"><h2><span class="ico">📒</span>آپ کا غلطی جرنل <small>AUTO</small></h2>

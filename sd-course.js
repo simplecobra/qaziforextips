@@ -72,7 +72,7 @@ class Chart{
     if(!data.T){const t0=Date.UTC(2026,9,5,1)/1000;data.T=this.C.map((c,i)=>t0+i*3600);} this.T=data.T;
     if(!cv._tv){cv._tv=1;cv.addEventListener('pointermove',e=>{const ch=cv._chart;if(!ch)return;const r=cv.getBoundingClientRect();ch.mx=e.clientX-r.left;ch.my=e.clientY-r.top;ch.draw();});cv.addEventListener('pointerleave',()=>{const ch=cv._chart;if(ch){ch.mx=null;ch.draw();}});}
     cv._chart=this;this.resize();}
-  resize(){const r=this.cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;const w=Math.max(260,r.width||this.cv.parentElement.clientWidth||600);const h0=+this.cv.getAttribute('height');const h=this.o.fixedH?h0:Math.round(Math.max(300,Math.min(480,w*0.5)));this.W=w;this.H=h;this.cv.width=w*dpr;this.cv.height=h*dpr;this.cv.style.height=h+'px';this.ctx=this.cv.getContext('2d');this.ctx.setTransform(dpr,0,0,dpr,0,0);this.calc();this.draw();}
+  resize(){const r=this.cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;const w=Math.max(260,r.width||this.cv.parentElement.clientWidth||600);const h0=+this.cv.getAttribute('height');const vh=window.innerHeight||800;const h=this.o.fixedH?h0:Math.round(Math.min(Math.max(260,Math.min(420,w*0.45)),Math.max(240,vh*0.5),this.o.maxH?Math.max(240,Math.min(this.o.maxH,vh*0.42)):1e9));this.W=w;this.H=h;this.cv.width=w*dpr;this.cv.height=h*dpr;this.cv.style.height=h+'px';this.ctx=this.cv.getContext('2d');this.ctx.setTransform(dpr,0,0,dpr,0,0);this.calc();this.draw();}
   calc(){const n=this.C.length;this.pl=4;this.pr=62;this.pt=8;this.pb=24;const pw=this.W-this.pl-this.pr;const sp=(window.innerWidth||1200)<600?9:13;const vis=Math.max(20,Math.floor(pw/sp));let s0=Math.max(0,n-vis);const k=this.k;const keepI=k?(k.keep!=null?k.keep:k.li0):null;if(keepI!=null)s0=Math.min(s0,Math.max(0,keepI-4));const mob=(window.innerWidth||1200)<600;const maxN=Math.floor(pw/(mob?6.5:9));if(n-s0>maxN){s0=n-maxN;if(this.o&&this.o.fit&&keepI!=null&&keepI-2<s0)s0=Math.max(0,keepI-2);}this.s0=s0;let hi=-1e9,lo=1e9;for(let i=s0;i<n;i++){const c=this.C[i];hi=Math.max(hi,c.h);lo=Math.min(lo,c.l);}if(k&&k.prox!=null){hi=Math.max(hi,k.prox,k.dist);lo=Math.min(lo,k.prox,k.dist);}const pd=(hi-lo)*.08;this.hi=hi+pd;this.lo=lo-pd;this.cw=pw/(n-s0+2);}
   x(i){return this.pl+(i-this.s0+.5)*this.cw;} y(p){return this.pt+(this.hi-p)/(this.hi-this.lo)*(this.H-this.pt-this.pb);}
   iAt(x){return Math.max(this.s0,Math.min(this.C.length-1,Math.floor((x-this.pl)/this.cw)+this.s0));} pAt(y){return this.hi-(y-this.pt)/(this.H-this.pt-this.pb)*(this.hi-this.lo);}
@@ -230,7 +230,8 @@ function taskOverlays(T){const k=gTask.key,C=gTask.C;const ov=[];if(T.region)ov.
   if(T.zone)ov.push(zoneOv(k));
   if(T.wrongBox){const w=T.wrongBox;ov.push((g,c)=>c.drawBox(w,'user'));}
   return ov;}
-function load(i){cur=i;checked=false;conf=null;picks=new Set();lvl=null;const T=TASKS[i];gTask=D(T.chart);if(T.keep!=null)gTask.key.keep=T.keep;else if(T.region&&gTask.key&&gTask.key.keep==null&&gTask.key.li0==null)gTask.key.keep=T.region[0];labC=new Chart($('#cvLab'),gTask,{fit:true});labC.box=null;labC.noZone=false;
+function navUpd(){const p=$('#prevBtn'),n=$('#nextBtn');if(p)p.classList.toggle('hide',cur<=0);if(n)n.classList.toggle('hide',cur>=TASKS.length-1);const e=$('#labEnd');if(e)e.classList.toggle('hide',cur<TASKS.length-1);}
+function load(i){cur=i;navUpd();checked=false;conf=null;picks=new Set();lvl=null;const T=TASKS[i];gTask=D(T.chart);if(T.keep!=null)gTask.key.keep=T.keep;else if(T.region&&gTask.key&&gTask.key.keep==null&&gTask.key.li0==null)gTask.key.keep=T.region[0];labC=new Chart($('#cvLab'),gTask,{fit:true,maxH:360});labC.box=null;labC.noZone=false;
   taskOverlays(T).forEach((f,j)=>labC.add(f,j===0&&!!T.region));
   $('#taskTitle').textContent='چارٹ '+(i+1)+' / '+TASKS.length;$('#taskTag').textContent=T.tag;$('#taskText').innerHTML=T.t;$('#labFb').innerHTML='';$('#ansBtn').disabled=true;
   $$('#confBox .btn').forEach(b=>b.classList.remove('on'));$('#patSel').value='';$('#noZone').classList.remove('on');T._hinted=false;
@@ -248,7 +249,8 @@ function labInit(){if(!$('#cvLab'))return;
   $('#clearBox').onclick=()=>{if(checked)return;labC.box=null;labC.noZone=false;picks=new Set();lvl=null;$('#noZone').classList.remove('on');labC.draw();};
   $('#noZone').onclick=()=>{if(checked)return;labC.box=null;picks=new Set();labC.noZone=!labC.noZone;$('#noZone').classList.toggle('on',labC.noZone);labC.draw();};
   $('#hintBtn').onclick=()=>{const T=TASKS[cur];if(T.hintOv)T.hintOv(gTask.key,gTask.C).forEach(f=>labC.add(f,true));else if(gTask.key.b0!=null)labC.add(band(gTask.key.b0,gTask.key.b1,'rgba(231,185,79,.22)'),true);labC.draw();$('#labFb').innerHTML=`<div class="fbx mid">💡 ${T.hint}</div>`;T._hinted=true;};
-  $('#nextBtn').onclick=()=>load((cur+1)%TASKS.length);
+  $('#nextBtn').onclick=()=>{if(cur<TASKS.length-1)load(cur+1);};
+  if($('#prevBtn'))$('#prevBtn').onclick=()=>{if(cur>0)load(cur-1);};
   const cv=$('#cvLab');const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
   cv.addEventListener('pointerdown',e=>{const T=TASKS[cur];if(checked)return;const p=pos(e);
     if(T.kind==='draw'){cv.setPointerCapture(e.pointerId);drag={i:labC.iAt(p.x),p:labC.pAt(p.y)};labC.noZone=false;$('#noZone').classList.remove('on');}
@@ -339,9 +341,14 @@ let sp={on:false};
 function spInit(){if(!L.SPEED||!$('#cvSp'))return;$('#spBtns').innerHTML=L.SPEED.opts.map(o=>`<button class="btn" data-s="${o[0]}">${o[1]}</button>`).join('');
   $$('#spBtns .btn').forEach(b=>b.onclick=()=>spAnswer(b.dataset.s));
   $('#spStart').onclick=()=>{const pool=L.SPEED.items.slice();for(let i=pool.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[pool[i],pool[r]]=[pool[r],pool[i]];}
-    sp={on:true,i:0,s:0,t:20,list:pool.slice(0,6)};$('#spS').textContent=0;$('#spFb').innerHTML='';spShow();clearInterval(sp.timer);sp.timer=setInterval(()=>{sp.t--;$('#spTimer').textContent=sp.t;if(sp.t<=0)spAnswer('__timeout');},1000);};}
+    clearTimeout(sp.auto);sp={on:true,wait:false,i:0,s:0,t:20,list:pool.slice(0,6)};$('#spS').textContent=0;$('#spFb').innerHTML='';spShow();clearInterval(sp.timer);sp.timer=setInterval(()=>{sp.t--;$('#spTimer').textContent=sp.t;if(sp.t<=0)spAnswer('__timeout');},1000);};}
 function spShow(){const it=sp.list[sp.i];const d=D(it.chart);sp.c=new Chart($('#cvSp'),d);(it.ov?it.ov(d.key,d.C):[]).forEach(f=>sp.c.add(f,true));if(it.region)sp.c.add(regionOv(it.region[0],it.region[1]),true);(it.rings||[]).forEach(([i,col])=>sp.c.add(ringOv(i,col||'#e7b94f')));(it.lines||[]).forEach(([p,t,col])=>sp.c.add(hlineOv(p,0,t?{t,up:true}:null,col||'#e7b94f',[6,4])));sp.c.draw();sp.t=20;$('#spTimer').textContent=sp.t;$('#spN').textContent=sp.i+1;}
-function spAnswer(a){if(!sp.on)return;const it=sp.list[sp.i];const ok=a===it.ans;if(ok)sp.s++;$('#spS').textContent=sp.s;const lab=(L.SPEED.opts.find(o=>o[0]===it.ans)||[0,it.ans])[1];$('#spFb').innerHTML=`<div class="fbx ${ok?'ok':'bad'}">${ok?'✅':'❌'} درست جواب: ${lab}۔ ${it.e||''}</div>`;sp.i++;if(sp.i>=sp.list.length)spEnd();else spShow();}
+function spAnswer(a){if(!sp.on||sp.wait)return;const it=sp.list[sp.i];const ok=a===it.ans;if(ok)sp.s++;$('#spS').textContent=sp.s;clearInterval(sp.timer);sp.wait=true;
+  $$('#spBtns .btn').forEach(b=>{b.disabled=true;b.classList.toggle('g',b.dataset.s===it.ans);b.classList.toggle('r',b.dataset.s===a&&!ok);});
+  const lab=(L.SPEED.opts.find(o=>o[0]===it.ans)||[0,it.ans])[1];const last=sp.i+1>=sp.list.length;
+  $('#spFb').innerHTML=`<div class="fbx ${ok?'ok':'bad'}">${ok?'✅':'❌'} ${a==='__timeout'?'وقت ختم۔ ':''}اسی چارٹ کا درست جواب: ${lab}۔ ${it.e||''}</div><button class="btn pri" id="spNext">${last?'نتیجہ دیکھیں':'اگلا چارٹ ▶'}</button>`;
+  const go=()=>{if(!sp.wait)return;sp.wait=false;clearTimeout(sp.auto);$$('#spBtns .btn').forEach(b=>{b.disabled=false;b.classList.remove('g','r');});sp.i++;if(sp.i>=sp.list.length)spEnd();else{$('#spFb').innerHTML='';spShow();sp.timer=setInterval(()=>{sp.t--;$('#spTimer').textContent=sp.t;if(sp.t<=0)spAnswer('__timeout');},1000);}};
+  $('#spNext').onclick=go;sp.auto=setTimeout(go,4000);}
 function spEnd(){sp.on=false;clearInterval(sp.timer);const pct=Math.round(sp.s/6*100);$('#spFb').insertAdjacentHTML('beforeend',`<div class="fbx mid">⚡ نتیجہ: ${sp.s}/6 (${pct}%)۔</div>`);
   if(sp.s>S.speedBest){const gain=(sp.s-S.speedBest)*5;S.speedBest=sp.s;save();addXP(gain,'سپیڈ راؤنڈ کا نیا ریکارڈ');}else $('#spFb').insertAdjacentHTML('beforeend','<div class="fbx mid">XP صرف نیا ریکارڈ بنانے پر ملتا ہے۔ آپ کا بہترین: '+S.speedBest+'/6</div>');}
 
