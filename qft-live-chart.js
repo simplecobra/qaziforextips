@@ -1345,6 +1345,20 @@
         if (x2 - x1 > 90) { cx.save(); cx.font = "600 11px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.fillStyle = WKD; var cxm = Math.min(Math.max((x1 + x2) / 2, x1 + 50), x2 - 50), tw = cx.measureText(T).width, tt = tw > x2 - x1 - 8 ? "Weekend · Binance 24/7" : T; cx.fillText(tt, cxm, ph - 8); cx.restore(); } }
       i = j + 1; } }
   function navVis() { var nb = document.querySelector("#qlc .qlc-navb, .qlc-navb"); if (nb) { nb.setAttribute("data-m", SET.navB || "hover"); if (SET.navB === "always") try { nvPos(); } catch (e) {} } }
+  /* every settings panel can be dragged by its title bar (mouse or finger); double-click the title bar to put it back in the middle */
+  (function () { var st = document.createElement("style");
+    st.textContent = ".qlc-dlg .qlc-dbox{translate:var(--dx,0px) var(--dy,0px)}.qlc-dlg .qlc-dhd{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}.qlc-dlg .qlc-dhd :is(button,input,select,textarea,a){cursor:pointer}.qlc-dlg .qlc-dhd input{cursor:text;user-select:text}.qlc-dlg.qlc-drag .qlc-dbox{transition:none}";
+    document.head.appendChild(st); var D = null;
+    document.addEventListener("pointerdown", function (e) { var hd = e.target.closest && e.target.closest(".qlc-dlg .qlc-dhd"); if (!hd || e.button > 0 || e.target.closest("button,input,select,textarea,a")) return;
+      var ov = hd.closest(".qlc-dlg"), bx = hd.closest(".qlc-dbox"); if (!ov || !bx) return; var r = bx.getBoundingClientRect();
+      D = { ov: ov, x: e.clientX, y: e.clientY, dx: parseFloat(ov.style.getPropertyValue("--dx")) || 0, dy: parseFloat(ov.style.getPropertyValue("--dy")) || 0, l: r.left, t: r.top, w: r.width, id: e.pointerId };
+      ov.classList.add("qlc-drag"); try { hd.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); }, true);
+    document.addEventListener("pointermove", function (e) { if (!D || e.pointerId !== D.id) return; var mx = e.clientX - D.x, my = e.clientY - D.y, W = window.innerWidth, H = window.innerHeight;
+      mx = Math.max(60 - D.l - D.w, Math.min(W - 60 - D.l, mx)); my = Math.max(-D.t, Math.min(H - 44 - D.t, my)); /* keep the title bar reachable */
+      D.ov.style.setProperty("--dx", (D.dx + mx) + "px"); D.ov.style.setProperty("--dy", (D.dy + my) + "px"); }, true);
+    var end = function (e) { if (!D || (e && e.pointerId !== D.id)) return; D.ov.classList.remove("qlc-drag"); D = null; };
+    document.addEventListener("pointerup", end, true); document.addEventListener("pointercancel", end, true);
+    document.addEventListener("dblclick", function (e) { var hd = e.target.closest && e.target.closest(".qlc-dlg .qlc-dhd"); if (!hd || e.target.closest("button,input,select,textarea,a")) return; var ov = hd.closest(".qlc-dlg"); ov.style.removeProperty("--dx"); ov.style.removeProperty("--dy"); }, true); })();
   function sesBreaks(ph) { if (!SET.sesB || !raw.length || tf[1] >= 86400) return; var r = chart.timeScale().getVisibleLogicalRange(); if (!r) return; var a = Math.max(1, Math.floor(r.from)), b = Math.min(raw.length - 1, Math.ceil(r.to)), dk = function (t) { return sym.ct ? fxDay(t) : Math.floor(t / 86400); }, st = +(SET.sesBSt || 2), bs = chart.timeScale().options().barSpacing || 6;
     cx.save(); cx.strokeStyle = SET.sesBC || (dark() ? "#4a5570" : "#9598a1"); cx.lineWidth = 1; cx.setLineDash(st === 2 ? [6, 4] : st === 1 ? [2, 3] : []); cx.beginPath();
     for (var i = a; i <= b; i++) if (dk(raw[i].time) !== dk(raw[i - 1].time)) { var x = t2x(raw[i].time); if (x === null) continue; x = Math.round(x - bs / 2) + 0.5; cx.moveTo(x, 0); cx.lineTo(x, ph); }
