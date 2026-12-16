@@ -2820,11 +2820,18 @@
         return { _z: z }; } },
 
     /* ---------- ICT ---------- */
-    ict_kz: { n: "ICT Killzones (New York time)", sh: "Killzones", c: "ict", p: 0, ds: "Asia 20:00–00:00, London 02:00–05:00, New York 07:00–10:00, London close 10:00–12:00 (New York time, auto summer/winter). Intraday charts only.",
-      i: [["keep", "Days to show", 10, [1, 60, 1]]],
+    ict_kz: { n: "ICT Killzones (New York time)", sh: "Killzones", nmOnly: 1, c: "ict", p: 0, ds: "Asia 20:00–00:00, London 02:00–05:00, New York 07:00–10:00, London close 10:00–12:00 (New York time, auto summer / winter). Each killzone can be switched on or off and its start / end time changed; or pick Pakistan time / UTC and type the times in that zone. Intraday charts only.",
+      i: [["tz", "Times are in", "America/New_York", [["America/New_York", "New York time (auto DST)"], ["Asia/Karachi", "Pakistan time (PKT)"], ["Asia/Kolkata", "India time (IST)"], ["UTC", "UTC / GMT"], ["Europe/London", "London time"]]],
+        ["as", "Asia killzone", "yes", YN], ["as0", "Asia start", "20:00", "time"], ["as1", "Asia end", "00:00", "time"],
+        ["lo", "London killzone", "yes", YN], ["lo0", "London start", "02:00", "time"], ["lo1", "London end", "05:00", "time"],
+        ["ny", "New York killzone", "yes", YN], ["ny0", "New York start", "07:00", "time"], ["ny1", "New York end", "10:00", "time"],
+        ["lc", "London close", "yes", YN], ["lc0", "London close start", "10:00", "time"], ["lc1", "London close end", "12:00", "time"],
+        ["box", "Fill box", "yes", YN], ["op", "Box opacity %", 10, [0, 80, 1]], ["lbl", "Names", "yes", YN], ["hl", "High / Low lines", "no", YN], ["mid", "50% (mid) line", "no", YN], ["keep", "Days to show", 10, [1, 60, 1]]],
       o: [["as", "Asia", "#7e57c2", 1, "z"], ["lo", "London", "#2962ff", 1, "z"], ["ny", "New York", "#089981", 1, "z"], ["lc", "London close", "#ff9800", 1, "z"]],
-      f: function (I, D) { if (!smallTf()) return {}; var N = "America/New_York";
-        return { _z: sessZ(D, N, 1200, 0, "as", "Asia KZ", I.keep).concat(sessZ(D, N, 120, 300, "lo", "London KZ", I.keep), sessZ(D, N, 420, 600, "ny", "NY KZ", I.keep), sessZ(D, N, 600, 720, "lc", "London Close", I.keep)) }; } },
+      f: function (I, D) { if (!smallTf()) return {}; var mn = function (v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(String(v || d)); return m ? (+m[1] % 24) * 60 + Math.min(59, +m[2]) : 0; }, op = { box: I.box !== "no", a: Math.max(0, Math.min(80, +I.op || 0)) / 100, lbl: I.lbl !== "no", hl: I.hl === "yes", mid: I.mid === "yes" }, z = [], N = I.tz || "America/New_York";
+        [["as", "Asia KZ", "20:00", "00:00"], ["lo", "London KZ", "02:00", "05:00"], ["ny", "NY KZ", "07:00", "10:00"], ["lc", "London Close", "10:00", "12:00"]].forEach(function (K) {
+          if (I[K[0]] === "no") return; var s0 = mn(I[K[0] + "0"], K[2]), s1 = mn(I[K[0] + "1"], K[3]); if (s0 === s1) return; z = z.concat(sessZ(D, N, s0, s1, K[0], K[1], I.keep, op)); });
+        return { _z: z }; } },
     ict_sess: { n: "Trading Sessions (Sydney / Tokyo / London / New York)", sh: "Sessions", nmOnly: 1, c: "ict", p: 0, ds: "Session boxes with each session's high and low. Every session can be switched on or off and its start / end time changed. Times are in each market's own local time (summer / winter changes automatic), or pick Pakistan time / UTC / New York time and type the times in that zone.",
       i: [["tz", "Times are in", "exch", [["exch", "Each market's own time (auto DST)"], ["Asia/Karachi", "Pakistan time (PKT)"], ["Asia/Kolkata", "India time (IST)"], ["UTC", "UTC / GMT"], ["America/New_York", "New York time"]]],
         ["sy", "Sydney", "no", YN], ["sy0", "Sydney start", "07:00", "time"], ["sy1", "Sydney end", "16:00", "time"],
@@ -3360,7 +3367,7 @@
     /* ---------- extra ICT / levels ---------- */
     ict_ar: { n: "ICT Asian Range + breakout levels", sh: "Asian Range", c: "ict", p: 0, ds: "High and low of the Asian session (20:00–00:00 New York) extended into London: London often sweeps one side first.", i: [["keep", "Days to show", 5, [1, 30, 1]]], o: [["b", "Asian range", "#7e57c2", 1, "z"], ["l", "Range levels", "#7e57c2", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var b = sessZ(D, "America/New_York", 1200, 0, "b", "Asian Range", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "Asia High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "Asia Low" }); }); return { _z: z }; } },
-    crt: { n: "CRT – Candle Range Theory (+ MTF)", sh: "CRT", c: "ict", p: 0, ds: "Candle 1 makes the range (CRH / CRL). Candle 2 sweeps one side with a wick and CLOSES back inside the range: CRT Buy after a low sweep (target CRH), CRT Sell after a high sweep (target CRL). Default: higher timeframe CRT (Auto = 1H / 4H / Daily / Weekly) drawn on your lower chart (MTF); choose Every CRT on this chart or Both in settings. A results table shows how the last 100 setups did (target CRH/CRL and 50%, SL = sweep wick). Education only, not a signal service.",
+    crt: { n: "CRT – Candle Range Theory (+ MTF)", sh: "CRT", nmOnly: 1, c: "ict", p: 0, ds: "Candle 1 makes the range (CRH / CRL). Candle 2 sweeps one side with a wick and CLOSES back inside the range: CRT Buy after a low sweep (target CRH), CRT Sell after a high sweep (target CRL). Default: higher timeframe CRT (Auto = 1H / 4H / Daily / Weekly) drawn on your lower chart (MTF); choose Every CRT on this chart or Both in settings. A results table shows how the last 100 setups did (target CRH/CRL and 50%, SL = sweep wick); for the higher timeframe it loads extra history so it can count 100 setups. Education only, not a signal service.",
       i: [["mode", "Show", "htf", [["htf", "Higher timeframe CRT (MTF)"], ["ctf", "Every CRT on this chart"], ["both", "Both"]]], ["htf", "Higher timeframe", "auto", [["auto", "Auto"], ["1H", "1 hour"], ["4H", "4 hours"], ["D", "Daily"], ["W", "Weekly"]]], ["keep", "CRTs to show (this chart)", 100, [1, 1000, 1]], ["hkeep", "CRTs to show (higher TF)", 20, [1, 300, 1]], ["mid", "Show 50% level", "yes", YN], ["ext", "Max line length (candles)", 20, [1, 300, 1]], ["res", "Results table", "yes", YN], ["rn", "Results: last N setups", 100, [10, 1000, 1]]],
       o: [["bu", "CRT Buy (low sweep)", "#089981", 1, "z"], ["be", "CRT Sell (high sweep)", "#f23645", 1, "z"], ["md", "50% level", "#787b86", 1, "z"], ["hb", "HTF CRT Buy", "#2962ff", 1.5, "z"], ["hs", "HTF CRT Sell", "#ff6d00", 1.5, "z"]],
       f: function (I, D) { var n = D.C.length, z = []; if (n < 3) return {};
@@ -3381,9 +3388,9 @@
             if (I.mid === "yes") z.push({ k: "line", t1: t1, t2: t2, p: (x.R.h + x.R.l) / 2, c: "md", dash: [2, 3], txt: lb ? tag + "50%" : "" });
             var si = x.lo ? x.S.a + D.L.slice(x.S.a, x.S.b + 1).indexOf(x.S.l) : x.S.a + D.H.slice(x.S.a, x.S.b + 1).indexOf(x.S.h);
             z.push({ k: "mark", t: D.T[si], p: x.lo ? D.L[si] : D.H[si], up: x.lo, txt: tag + "CRT" + (lb ? (x.lo ? " Buy" : " Sell") : ""), c: c }); }); return out; };
-        var tbls = 0, stats = function (out, title) { if (I.res !== "yes") return; var L = lastN(out, I.rn), w = 0, l = 0, op = 0, w5 = 0, l5 = 0, bw = 0, bl = 0, sw = 0, sl2 = 0, net = 0, rrS = 0;
+        var tbls = 0, stats = function (out, title, src) { if (I.res !== "yes") return; src = src || { H: D.H, L: D.L, n: n }; var SH = src.H, SL = src.L, sn = src.n, L = lastN(out, I.rn), w = 0, l = 0, op = 0, w5 = 0, l5 = 0, bw = 0, bl = 0, sw = 0, sl2 = 0, net = 0, rrS = 0;
           L.forEach(function (x) { var en = x.S.c, sl = x.lo ? x.S.l : x.S.h, tp = x.lo ? x.R.h : x.R.l, md = (x.R.h + x.R.l) / 2, rk = Math.abs(en - sl), rr = rk ? Math.abs(tp - en) / rk : 0, r = 0, r5 = 0, ok5 = x.lo ? en < md : en > md;
-            for (var j = x.S.b + 1; j < n && (!r || (ok5 && !r5)); j++) { var hs = x.lo ? D.L[j] <= sl : D.H[j] >= sl, ht = x.lo ? D.H[j] >= tp : D.L[j] <= tp, hm = x.lo ? D.H[j] >= md : D.L[j] <= md;
+            for (var j = x.S.b + 1; j < sn && (!r || (ok5 && !r5)); j++) { var hs = x.lo ? SL[j] <= sl : SH[j] >= sl, ht = x.lo ? SH[j] >= tp : SL[j] <= tp, hm = x.lo ? SH[j] >= md : SL[j] <= md;
               if (!r) r = hs ? -1 : ht ? 1 : 0; if (ok5 && !r5) r5 = hs ? -1 : hm ? 1 : 0; }
             if (r > 0) { w++; net += rr; rrS += rr; if (x.lo) bw++; else sw++; } else if (r < 0) { l++; net -= 1; rrS += rr; if (x.lo) bl++; else sl2++; } else op++;
             if (r5 > 0) w5++; else if (r5 < 0) l5++; });
@@ -3395,7 +3402,12 @@
           if (H === "auto") H = s0 <= 300 ? "1H" : s0 <= 1800 ? "4H" : s0 <= 14400 ? "D" : "W";
           var hs = { "1H": 3600, "4H": 14400, D: 86400, W: 604800 }[H];
           if (hs > s0) { var B = bars(H), per = Math.max(1, Math.round(hs / s0)); hO = scan(B, false, I.hkeep, "hb", "hs", H + " ", 1.8, per * 3); hT = H; } else z.push({ k: "note", txt: "CRT: pick a higher timeframe than this chart (or Every CRT on this chart) in settings." }); }
-        if (hO) stats(hO, "CRT " + hT); if (cO) stats(cO, "CRT this chart");
+        if (hO) { var hb = I.res === "yes" ? crtHist(hT) : null, used = false;
+          if (hb && hb.length > 30) { var HB = hb.map(function (b, i) { return { a: i, b: i, h: b[2], l: b[3], c: b[4] }; }), hO2 = [];
+            for (var k2 = 1; k2 < HB.length - 1; k2++) { var R2 = HB[k2 - 1], S2 = HB[k2], lo2 = S2.l < R2.l && S2.c > R2.l && S2.c < R2.h && S2.h <= R2.h, hi2 = S2.h > R2.h && S2.c < R2.h && S2.c > R2.l && S2.l >= R2.l; if (lo2 || hi2) hO2.push({ R: R2, S: S2, lo: lo2 }); }
+            if (hO2.length > hO.length) { stats(hO2, "CRT " + hT + " (history)", { H: HB.map(function (b) { return b.h; }), L: HB.map(function (b) { return b.l; }), n: HB.length }); used = true; } }
+          if (!used) stats(hO, "CRT " + hT); }
+        if (cO) stats(cO, "CRT this chart");
         return { _z: z }; } },
     orb: { n: "Opening Range Breakout (ORB)", sh: "ORB", c: "ict", p: 0, ds: "High and low of the first minutes after the chosen open (New York time), extended for the day.", i: [["st", "Open (NY time)", "570", [["570", "09:30 New York (stocks)"], ["480", "08:00 New York (Gold / forex)"], ["180", "03:00 New York (London open)"]]], ["min", "Range minutes", 15, [1, 240, 1]], ["keep", "Days to show", 5, [1, 30, 1]]],
       o: [["b", "Opening range", "#ff9800", 1, "z"], ["l", "Levels", "#ff9800", 1, "z"]],
@@ -3453,7 +3465,12 @@
     if (d.hc === "ao") return pv === null || v >= pv ? "#089981" : "#f23645";
     if (d.hc === "vol") return D_last && D_last.C[i] >= D_last.O[i] ? hexA("#26a69a", 0.6) : hexA("#ef5350", 0.6);
     var op0 = s.pl[key].op === undefined ? 100 : +s.pl[key].op; return hexA(c, 0.85 * op0 / 100); }
-  var D_last = null, stRes = {};
+  var D_last = null, stRes = {}, CRTH = {};
+  function crtHist(H) { if (!sym || !sym.ct || sym.tv) return null; var code = { "1H": 9, "4H": 10, D: 12, W: 13 }[H]; if (!code) return null; var key = sym.id + "|" + H, c = CRTH[key], now = Date.now();
+    if (c && (c.bars || c.busy) && now - c.t < 600000) return c.bars || null;
+    var keep = c && c.bars; CRTH[key] = { t: now, busy: 1, bars: keep || null }; var my = sym.id;
+    getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + code + "&n=1500").then(function (j) { var e = CRTH[key]; if (!e) return; e.busy = 0; if (j && j.bars && j.bars.length) { e.bars = j.bars; e.t = Date.now(); if (sym.id === my) try { stData(); } catch (x) {} } }, function () { var e = CRTH[key]; if (e) e.busy = 0; });
+    return keep || null; }
   /* plot style (like TradingView's Style tab): type, opacity, line style, price line, last value label, crosshair dot */
   function plType(st, kind) { return st.pt || (kind === "h" ? "hist" : kind === "d" ? "circles" : "line"); }
   function plCol(st) { var op = st.op === undefined ? 100 : +st.op; return op >= 100 ? st.c : hexA(st.c, op / 100); }
