@@ -1368,7 +1368,7 @@
     var dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
     if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); ov.style.width = W + "px"; ov.style.height = H + "px"; }
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    var pw = paneW(), ph = paneH();
+    AXL = []; var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
     if (SET.navB === "always" && typeof navb !== "undefined" && navb) nvPos();
     wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && visOK(d)) { paint(d, i === sel);
@@ -1376,8 +1376,18 @@
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
-    cx.restore();
+    cx.restore(); axSync();
   }
+  /* Horizontal line / ray price labels drawn on the price scale like TradingView. They step above or below the live price + countdown box so the live price always stays visible on top */
+  var AXL = [], CDB = null;
+  function axSync() { if (!AXL.length) return; var xo = XO(), pw = paneW(), ph = paneH(), fs = +SET.fs || 12, rh = Math.round(fs + 5), x = xo ? 0 : pw, w = Math.max(40, xo || box.clientWidth - pw);
+    var bt = CDB && !cd.hidden ? CDB[0] : null, bb = bt === null ? null : CDB[1]; cx.save(); cx.setLineDash([]); cx.font = "600 " + fs + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "center";
+    AXL.forEach(function (a) { var y = p2y(a[0]); if (y === null || y < -rh || y > ph + rh) return;
+      if (bt !== null && y + rh / 2 > bt && y - rh / 2 < bb) y = y < (bt + bb) / 2 ? bt - rh / 2 - 1 : bb + rh / 2 + 1;
+      if (XY !== null && Math.abs(XY - y) < rh) return;
+      var ps; try { ps = cs.priceFormatter().format(a[0]); } catch (e) { ps = fmt(a[0]); }
+      cx.fillStyle = a[1]; rrect(x + 1, Math.round(y - rh / 2), w - 2, rh, 2); cx.fill(); cx.fillStyle = lum(a[1]) > 0.55 ? "#131722" : "#fff"; cx.fillText(ps, x + w / 2, Math.round(y) + 0.5); });
+    cx.restore(); }
   function lbl(text, x, y, bg, fg) { cx.font = "600 11px 'IBM Plex Mono',monospace"; var w = cx.measureText(text).width + 10; x = Math.max(2, Math.min(x, paneW() - w - 2)); cx.fillStyle = bg; cx.fillRect(x, y - 9, w, 18); cx.fillStyle = fg; cx.fillText(text, x + 5, y + 4); }
   function handle(x, y) { cx.fillStyle = P.bg; cx.strokeStyle = P.sel; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(x, y, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
   var CURF = null, CURFO, TCOL = null, TFSZ = null;
@@ -1406,10 +1416,11 @@
     if (d.type === "rect") { var L = Math.min(x1, x2), Rr = Math.max(x1, x2), T = Math.min(y1, y2), B = Math.max(y1, y2), px = th === "l" ? L + 6 : th === "r" ? Rr - 6 : (L + Rr) / 2, tot = (n - 1) * lh, py = tv === "t" ? T + 6 + fs / 2 : tv === "b" ? B - 6 - fs / 2 - tot : (T + B) / 2 - tot / 2;
       TBX.set(d, { x: px, y: 0, a: 0, ax: px, x0: th === "l" ? 0 : th === "r" ? -mw : -mw / 2, y0: py - lh / 2, w: mw, h: n * lh, lh: lh, font: font, col: d.tc || col, al: al });
       if (!ed) { cx.textBaseline = "middle"; lines.forEach(function (t, i) { cx.fillText(t, px, py + i * lh); }); } cx.restore(); return; }
-    var lf = x1 <= x2 ? [x1, y1] : [x2, y2], rt = x1 <= x2 ? [x2, y2] : [x1, y1], u = th === "l" ? 0 : th === "r" ? 1 : 0.5, a = Math.atan2(rt[1] - lf[1], rt[0] - lf[0]), ax = lf[0] + (rt[0] - lf[0]) * u, ay = lf[1] + (rt[1] - lf[1]) * u, ox = th === "l" ? 6 : th === "r" ? -6 : 0;
+    var lf = x1 <= x2 ? [x1, y1] : [x2, y2], rt = x1 <= x2 ? [x2, y2] : [x1, y1], u = th === "l" ? 0 : th === "r" ? 1 : 0.5, a = Math.atan2(rt[1] - lf[1], rt[0] - lf[0]), ax = lf[0] + (rt[0] - lf[0]) * u, ay = lf[1] + (rt[1] - lf[1]) * u, ox = th === "l" ? 6 : th === "r" ? -14 : 0;
     TBX.set(d, { x: ax, y: ay, a: a, x0: ox + (th === "l" ? 0 : th === "r" ? -mw : -mw / 2), y0: tv === "t" ? -6 - n * lh + (lh - fs) / 2 : tv === "b" ? 6 - (lh - fs) / 2 : -n * lh / 2, w: mw, h: n * lh, lh: lh, font: font, col: d.tc || col, al: al });
     if (ed) { cx.restore(); return; }
     cx.translate(ax, ay); cx.rotate(a); cx.textBaseline = tv === "t" ? "bottom" : tv === "b" ? "top" : "middle";
+    if (tv === "m") { cx.save(); cx.globalCompositeOperation = "destination-out"; cx.fillStyle = "#000"; cx.fillRect(ox + (th === "l" ? 0 : th === "r" ? -mw : -mw / 2) - 5, -n * lh / 2 - 1, mw + 10, n * lh + 2); cx.restore(); }
     lines.forEach(function (t, i) { cx.fillText(t, ox, tv === "t" ? -6 - (n - 1 - i) * lh : tv === "b" ? 6 + i * lh : (i - (n - 1) / 2) * lh); }); cx.restore();
   }
   /* Long / Short position, drawn like TradingView: two zones, darker fill for the part price has already covered, stats labels and square handles */
@@ -1450,11 +1461,11 @@
     cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.type === "hline") {
       cx.beginPath(); cx.moveTo(0, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, 0, y1, pw - 90, y1, col); if (d.plbl !== false) lbl(fmt(d.p1), pw - 84, y1, col, lum(col) > 0.55 ? "#131722" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, 0, y1, pw, y1, col); if (d.plbl !== false) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
     }
     if (d.type === "hray") {
       cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, x1, y1, pw - 90, y1, col); if (d.plbl !== false) lbl(fmt(d.p1), pw - 84, y1, col, lum(col) > 0.55 ? "#131722" : "#fff"); if (on) handle(x1, y1); return;
+      dLabel(d, x1, y1, pw, y1, col); if (d.plbl !== false) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
     }
     if (d.type === "vline") {
       cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, paneH()); cx.stroke(); if (on) handle(x1, y1); return;
@@ -1773,6 +1784,7 @@
     } else {
       cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt; cd.style.top = (y + 11) + "px";
     }
+    var cb = join ? [y - rh / 2, y - rh / 2 + 2 * rh - 2] : [y - rh / 2, y + 11 + 18]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; dirty = true; }
     lastLbl(!join);
     cd.hidden = false; cdVis();
   }
