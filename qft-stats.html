@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+<title>QFT Stats | Qazi Forex Tips</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/logo-128.webp">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1a1214;--muted:#6b6467;--line:#e6e1d8;--brand:#7a1426;--gold:#c99a2e;--up:#089981;--dn:#f23645}
+:root[data-theme="dark"]{--bg:#0d1220;--card:#151b2c;--ink:#e8e6e3;--muted:#98a0b3;--line:#263049;--brand:#e7b94f;--gold:#e7b94f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}header img{width:40px;height:40px}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:13px}.sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.v{font-size:28px;font-weight:700;margin-top:4px}.s{font-size:12px;color:var(--muted);margin-top:2px}
+.live .v{color:var(--up)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;animation:p 1.6s infinite}@keyframes p{50%{opacity:.25}}
+h2{font-size:16px;margin:18px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding-top:8px}.bars div{flex:1;background:var(--brand);border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:11px;padding:2px 6px;border-radius:4px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}.err{color:var(--dn)}
+.gate{max-width:420px;margin:60px auto;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="sub">Loading…</p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="academy-core.js?v=6"></script>
+<script>
+(function () {
+  var sb = QA.sb, app = document.getElementById("app"), FEEDS = ["https://feed.qaziforextips.com/status"];
+  var GA = "https://analytics.google.com/analytics/web/#/a417168740p565436044/";
+  function e(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function n(x) { return (Number(x) || 0).toLocaleString("en-US"); }
+  function card(k, v, s, cls) { return '<div class="card' + (cls ? " " + cls : "") + '"><div class="k">' + k + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + "</div>" : "") + "</div>"; }
+  function bars(rows, idx, lbl) { if (!rows || !rows.length) return '<p class="note">No data yet.</p>'; var mx = Math.max.apply(null, rows.map(function (r) { return r[idx]; }).concat([1]));
+    return '<div class="bars">' + rows.map(function (r) { return '<div style="height:' + Math.max(2, Math.round(r[idx] / mx * 100)) + '%" data-t="' + e(r[0]) + ": " + r[idx] + " " + lbl + '"></div>'; }).join("") + '</div><div class="axis"><span>' + e(rows[0][0]) + "</span><span>" + e(rows[rows.length - 1][0]) + "</span></div>"; }
+  function gate(msg) { app.innerHTML = '<div class="gate card"><img src="/logo-128.webp" width="64" height="64" alt=""><h1>QFT Stats</h1><p class="sub">' + msg + '</p><p><a class="btn" href="/academy-admin.html">Sign in (Teacher Panel)</a></p><p class="note">Sign in with the owner account, then open this page again.</p></div>'; }
+  var live = { c: null, err: false };
+  function feed() { var tot = 0, ok = 0; Promise.all(FEEDS.map(function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { ok++; tot += j.clients || 0; }, function () {}); })).then(function () { live.c = ok ? tot : null; live.err = !ok; var el = document.getElementById("liveC"); if (el) el.textContent = live.c === null ? "—" : n(live.c); }); }
+  function render(d) {
+    var S = d.signups || {}, DL = d.downloads || {}, AO = d.app_opens || {}, upd = new Date(d.now || Date.now()).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    app.innerHTML = '<header><img src="/logo-128.webp" alt=""><div><h1>QFT Stats</h1><div class="sub">Updated ' + upd + ' · refreshes every 30 s</div></div><span class="sp"></span>' +
+      '<a class="btn" target="_blank" rel="noopener" href="' + GA + 'realtime/overview">GA4 Realtime ↗</a><a class="btn" target="_blank" rel="noopener" href="' + GA + 'reports/intelligenthome">GA4 Home ↗</a><a class="btn" href="/academy-admin.html">Teacher Panel</a></header>' +
+      '<h2>Right now</h2><div class="grid">' + card('<span class="dot"></span>Live chart open now', '<span id="liveC">' + (live.c === null ? "—" : n(live.c)) + "</span>", "Open live-chart connections (chart, app, embeds)", "live") +
+        card("Logged in today", n(S.active1), "Users who signed in in the last 24 h") + "</div>" +
+      '<h2>Signups (accounts)</h2><div class="grid">' + card("Total", n(S.total), "Google " + n(S.google) + " · Email " + n(S.email)) + card("Last 24 h", n(S.d1)) + card("Last 7 days", n(S.d7)) + card("Last 30 days", n(S.d30)) + card("Active (7 days)", n(S.active7), S.total ? Math.round(S.active7 / S.total * 100) + "% of all accounts" : "") + card("Email not confirmed", n(S.unconfirmed)) + "</div>" +
+      '<div class="card">' + '<div class="k">New signups per day (last 30 days, Pakistan time)</div>' + bars(d.signup_days, 1, "signups") + "</div>" +
+      '<h2>Free software downloads</h2><div class="grid">' + card("Total", n(DL.total)) + card("Last 24 h", n(DL.d1)) + card("Last 7 days", n(DL.d7)) + card("Last 30 days", n(DL.d30)) + "</div>" +
+      '<div class="card"><table><thead><tr><th>Software</th><th class="n">Last 7 days</th><th class="n">Total</th></tr></thead><tbody>' + ((d.download_items || []).map(function (r) { return "<tr><td>" + e(r[0]) + '</td><td class="n">' + n(r[2]) + '</td><td class="n">' + n(r[1]) + "</td></tr>"; }).join("") || '<tr><td colspan="3" class="note">No downloads counted yet.</td></tr>') + "</tbody></table></div>" +
+      '<h2>Installed app (opens)</h2><div class="grid">' + card("Total", n(AO.total)) + card("Last 24 h", n(AO.d1)) + card("Last 7 days", n(AO.d7)) + card("Last 30 days", n(AO.d30)) + "</div>" +
+      '<div class="card"><div class="k">Downloads (gold) and app opens per day</div>' + bars(d.event_days, 1, "downloads") + bars(d.event_days, 2, "app opens") + "</div>" +
+      '<p class="note">Downloads and app opens are counted on this site from ' + (d.since ? new Date(d.since).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "today") + ' (earlier downloads are in GA4: Reports → Engagement → Events → file_download). Website visitors online now: GA4 Realtime.</p>';
+  }
+  function load() { sb.rpc("qft_admin_stats").then(function (r) { if (r.error) { gate(/owner/i.test(r.error.message || "") ? "This page is only for the owner account." : "Could not load: " + e(r.error.message)); return; } render(r.data || {}); feed(); }); }
+  sb.auth.getSession().then(function (r) { if (!r.data || !r.data.session) { gate("Please sign in first."); return; } load(); setInterval(function () { load(); }, 30000); });
+})();
+</script>
+</body>
+</html>

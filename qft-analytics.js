@@ -19,7 +19,11 @@
   try { isApp = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true || /[?&]src=pwa/.test(location.search); } catch (e) {}
   window.gtag("set", "user_properties", { qft_mode: isApp ? "app" : "web" });
   window.gtag("config", GA_ID, { qft_mode: isApp ? "app" : "web" });
-  if (isApp) { try { if (!sessionStorage.getItem("qftAppOpen")) { sessionStorage.setItem("qftAppOpen", "1"); window.gtag("event", "app_open", { page: location.pathname }); } } catch (e) { window.gtag("event", "app_open", { page: location.pathname }); } }
+  var appOpenNow = false; if (isApp) { try { if (!sessionStorage.getItem("qftAppOpen")) { sessionStorage.setItem("qftAppOpen", "1"); appOpenNow = true; } } catch (e) { appOpenNow = true; } if (appOpenNow) window.gtag("event", "app_open", { page: location.pathname }); }
+  // Apna counter (Supabase): downloads aur app opens "QFT Stats" page par dikhte hain (ad-blocker bhi isay nahi rokta)
+  function qftLog(name, item, mode) { try { fetch("https://ndnusskcokveqemgtlml.supabase.co/rest/v1/rpc/qft_log", { method: "POST", keepalive: true, headers: { "content-type": "application/json", apikey: "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", authorization: "Bearer sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F" }, body: JSON.stringify({ p_name: name, p_item: item || null, p_mode: mode || null }) }).catch(function () {}); } catch (e) {} }
+  window.qftLog = qftLog;
+  if (appOpenNow) qftLog("app_open", location.pathname.replace(/^\//, ""), "app");
   // Doosre scripts ke liye: qftTrack("sign_up", {...})
   window.qftTrack = function (name, params) { try { window.gtag("event", name, params || {}); } catch (e) {} };
 
@@ -61,7 +65,7 @@
       window.gtag("event", "qualify_lead", { method: "whatsapp", link_url: a.href });
     } else if (/\.(zip|ex5|ex4|mq5|mq4|exe|pdf)(\?|$)/i.test(href)) {
       var fn = (href.split("?")[0].split("/").pop() || "").replace(/\.[a-z0-9]+$/i, "");
-      window.gtag("event", "file_download_click", { link_url: a.href, file_name: fn, qft_mode: isApp ? "app" : "web" });
+      window.gtag("event", "file_download_click", { link_url: a.href, file_name: fn, qft_mode: isApp ? "app" : "web" }); qftLog("download", fn, isApp ? "app" : "web");
     }
   }, true);
 })();
