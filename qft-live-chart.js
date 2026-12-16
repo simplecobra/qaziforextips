@@ -389,7 +389,7 @@
         [["renko", "Renko"], ["range", "Range bars"], ["lbreak", "Line break"], ["kagi", "Kagi"], ["pnf", "Point & Figure"]].map(function (c) { return '<button type="button" data-brk="' + c[0] + '">' + svg("brk_" + c[0]) + "<span>" + c[1] + "</span></button>"; }).join("") + "</div></div>" +
       '<div class="qlc-lang"><button type="button" class="qlc-langb" aria-haspopup="menu" aria-expanded="false" title="Language" aria-label="Language"><span>EN</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>' +
         '<div class="qlc-langm" role="menu" hidden><button type="button" role="menuitem" data-lang="en">English</button><button type="button" role="menuitem" data-lang="ur">اردو</button><button type="button" role="menuitem" data-lang="hi">हिंदी</button></div></div>' +
-      '<div class="qlc-act"><button type="button" data-act="undo" data-t="undo">' + svg("undo") + '</button><button type="button" data-act="redo" data-t="redo">' + svg("redo") + '</button><button type="button" data-act="set" data-t="set">' + svg("set") + '</button><button type="button" data-act="alerts" data-t="alerts">' + svg("alarm") + '</button><button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full" class="qlc-fsb"><span class="qlc-fst"></span></button></div>' +
+      '<div class="qlc-act"><button type="button" data-act="undo" data-t="undo">' + svg("undo") + '</button><button type="button" data-act="redo" data-t="redo">' + svg("redo") + '</button><button type="button" data-act="set" data-t="set">' + svg("set") + '</button><button type="button" data-act="alerts" data-t="alerts">' + svg("alarm") + '</button>' + (window.self === window.top ? '<button type="button" data-act="theme" class="qlc-thb" title="Dark / light theme" aria-label="Dark / light theme"></button>' : "") + '<button type="button" data-act="shot" data-t="shot">' + svg("shot") + '</button><button type="button" data-act="full" data-t="full" class="qlc-fsb"><span class="qlc-fst"></span></button></div>' +
     "</div>" +
     '<div class="qlc-quote"><b class="qlc-name"></b><span class="qlc-px">—</span><span class="qlc-ch"></span><span class="qlc-st"><i></i><em></em></span></div>' +
     '<div class="qlc-body">' +
@@ -516,7 +516,7 @@
       ".qlc-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:8px 0 12px}.qlc-fl{display:flex;align-items:center;gap:8px;min-width:0}.qlc-fl input[type=number]{flex:1;min-width:0;width:auto!important;max-width:none!important;font:400 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:6px 8px}.qlc-fl input[type=color]{flex:none}.qlc-fl.off input[type=number],.qlc-fl.off input[type=color]{opacity:.45}" +
       ".qlc-tg{width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer;font-size:14px}.qlc-tg.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}" +
       ".qlc-dtt{display:flex;align-items:center;gap:6px;min-width:0}.qlc-dtt input{font:500 16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;width:260px}#qlc .qlc-dhd .qlc-ren{width:26px;height:26px;padding:3px;border-radius:6px;opacity:.75}#qlc .qlc-dhd .qlc-ren:hover{opacity:1;background:rgba(120,123,134,.14)}.qlc-ren svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.2}" +
-      ".qlc-tplw{position:relative;display:inline-flex}.qlc-tplw>button{display:inline-flex;align-items:center;gap:4px}.qlc-tplw>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}.qlc-tplm{position:absolute;left:0;bottom:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px 0;z-index:3}.qlc-tplm[hidden]{display:none}#qlc .qlc-tplm button{border:0;border-radius:0;text-align:left;padding:8px 14px;font-size:13px;background:none}#qlc .qlc-tplm button:hover{background:rgba(120,123,134,.12)}" +
+      ".qlc-tplw{position:relative;display:inline-flex}.qlc-tplw>button{display:inline-flex;align-items:center;gap:4px}.qlc-tplw>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.3}.qlc-tplm{position:absolute;left:0;bottom:calc(100% + 6px);min-width:190px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px 0;z-index:3}.qlc-tplm[hidden]{display:none}#qlc .qlc-tplm button{border:0;border-radius:0;text-align:left;padding:8px 14px;font-size:13px;background:none}#qlc .qlc-tplm button:hover{background:rgba(120,123,134,.12)}.qlc-tplm{min-width:240px!important;max-height:min(60vh,420px);overflow:auto}.qlc-tsv{display:flex;gap:6px;padding:6px 10px 8px}.qlc-tsv input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:13px}#qlc .qlc-tsv button{border:1px solid var(--line)!important;border-radius:6px!important;padding:6px 10px!important;font-weight:600}.qlc-tlh{padding:6px 14px 4px;font:600 10.5px/1.2 var(--f-mono);letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}.qlc-tli{display:flex;align-items:center}.qlc-tli button:first-child{flex:1}#qlc .qlc-tli button:last-child{padding:6px 12px!important;color:var(--muted);font-size:16px!important}.qlc-tsep{height:1px;background:var(--line);margin:4px 0}" +
       ".qlc-vrow{display:grid;grid-template-columns:104px 62px 1fr 62px;align-items:center;gap:12px;padding:7px 0;font-size:13px}.qlc-vrow label{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}.qlc-vrow input[type=number]{width:100%;font:400 13px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;height:34px;box-sizing:border-box}.qlc-vrow.off input[type=number],.qlc-vrow.off .qlc-dual{opacity:.4}" +
       ".qlc-dual{position:relative;height:20px;--a:0%;--b:100%}.qlc-dual:before{content:'';position:absolute;left:0;right:0;top:9px;height:2px;border-radius:1px;background:var(--line)}.qlc-dual:after{content:'';position:absolute;left:var(--a);right:calc(100% - var(--b));top:8px;height:4px;border-radius:2px;background:var(--ink)}" +
       ".qlc-dual input{position:absolute;left:0;top:0;width:100%;height:20px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;z-index:1}.qlc-dual input::-webkit-slider-runnable-track{background:none;height:20px}.qlc-dual input::-moz-range-track{background:none}" +
@@ -580,6 +580,9 @@
 
   /* ---------- theme ---------- */
   function dark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+  var TH_SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>', TH_MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  function themeIcon() { var b = document.querySelector("#qlc .qlc-thb"); if (b) { b.innerHTML = dark() ? TH_SUN : TH_MOON; b.title = dark() ? "Light theme" : "Dark theme"; b.setAttribute("aria-label", b.title); } }
+  function themeToggle() { var nt = dark() ? "light" : "dark"; document.documentElement.setAttribute("data-theme", nt); try { localStorage.setItem("qft-theme", nt); } catch (e) {} themeIcon(); if (window.qftTrack) window.qftTrack("chart_theme", { theme: nt }); }
   function pal() {
     return dark()
       ? { bg: "#0d1220", text: "#9aa4ba", grid: "rgba(154,164,186,.08)", border: "#26304a", up: "#26a69a", down: "#ef5350", gold: "#e7b94f", ink: "#eef1f7", sel: "#e7b94f" }
@@ -724,7 +727,7 @@
       timeScale: { rightOffset: +SET.rOff } });
     mkMain(); applyInd(true); setWatermark();
   }
-  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(function () { applyTheme(); themeIcon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); themeIcon();
   function setWatermark() {
     if (wm) wm.applyOptions({ lines: !SET.wmark ? [] : [{ text: symLbl(sym.id) + " · " + tf[2], color: dark() ? "rgba(231,185,79,.07)" : "rgba(122,20,38,.06)", fontSize: 54, fontStyle: "bold" }, { text: "qaziforextips.com", color: dark() ? "rgba(238,241,247,.06)" : "rgba(26,18,20,.05)", fontSize: 18 }] });
   }
@@ -1677,7 +1680,7 @@
       var a = b.getAttribute("data-act"); if (a === "rmd") ev.stopPropagation();
       if (a === "del") { if (sel >= 0) { snap(); drawings.splice(sel, 1); sel = -1; saveDrawings(); dirty = true; } }
       else if (a === "clear") { if (drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); dirty = true; } }
-      else if (a === "undo") undo(); else if (a === "redo") redo(); else if (a === "set") setOpen("symbol");
+      else if (a === "undo") undo(); else if (a === "redo") redo(); else if (a === "set") setOpen("symbol"); else if (a === "theme") themeToggle();
       else if (a === "magnet") { magnet = magnet ? 0 : magLast; store("qlc-mag", magnet); toggles(); }
       else if (a === "stay") { stay = !stay; store("qlc-stay", stay ? "1" : "0"); toggles(); }
       else if (a === "favtog") { if (!FAV.length) { toastMsg("Open any tool menu (the small › arrows) and tap ☆ next to a tool to add it to your favourites."); FAVSHOW = true; } else FAVSHOW = !FAVSHOW; store("qlc-favshow", FAVSHOW ? "1" : "0"); favRender(); }
@@ -1957,8 +1960,13 @@
         return '<div class="qlc-row qlc-crow"><span>' + lab + '</span><span class="c2">' + (r[2] !== null ? '<input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '" aria-label="Price">' : "") + (r[3] ? '<input type="number" step="1" data-db="' + r[3] + '" value="' + bi + '" aria-label="Bar">' : "") + "</span></div>"; }).join("");
     else h = visHTML(d, "d");
     ddlg.innerHTML = '<div class="qlc-dbox qlc-ebox"><div class="qlc-dhd"><span class="qlc-dtt">' + (dsRen ? '<input type="text" data-dname value="' + QE(d.nm || TNAME[d.type] || "Drawing") + '" aria-label="Drawing name">' : QE(d.nm || TNAME[d.type] || "Drawing") + '<button type="button" class="qlc-ren" data-dx="ren" aria-label="Rename" title="Rename"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>') + '</span><button type="button" data-dx="close" aria-label="Close">×</button></div><div class="qlc-htabs">' + tabs.map(function (t2) { return '<button type="button" data-dtab="' + t2[0] + '"' + (t2[0] === dsTab ? ' class="on"' : "") + ">" + t2[1] + "</button>"; }).join("") +
-      '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><span class="qlc-tplw"><button type="button" data-dx="tplm" aria-haspopup="true">Template <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><span class="qlc-tplm" hidden><button type="button" data-dx="tpl">Save as default</button><button type="button" data-dx="tpla">Apply default</button><button type="button" data-dx="tplr">Reset settings</button></span></span><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>';
+      '</div><div class="qlc-dpane">' + h + '</div><div class="qlc-dft"><span class="qlc-tplw"><button type="button" data-dx="tplm" aria-haspopup="true">Template <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><span class="qlc-tplm" hidden>' + dTplMenu(d) + '<button type="button" data-dx="tpl">Save as default</button><button type="button" data-dx="tpla">Apply default</button><button type="button" data-dx="tplr">Reset settings</button></span></span><span style="display:flex;gap:8px"><button type="button" data-dx="cancel">Cancel</button><button type="button" class="ok" data-dx="ok">Ok</button></span></div></div>';
     if (dsRen) { var ni = ddlg.querySelector("[data-dname]"); if (ni) { ni.focus(); ni.select(); } } }
+  function tplList(ty) { var T = DSTY._tpl && DSTY._tpl[ty]; return T && typeof T === "object" ? T : {}; }
+  function dTplMenu(d) { var L = tplList(d.type), ks = Object.keys(L).sort();
+    return '<span class="qlc-tsv"><input type="text" data-tname maxlength="40" placeholder="New template name" aria-label="Template name"><button type="button" data-dx="tsv">Save</button></span>' +
+      (ks.length ? '<span class="qlc-tlh">My templates</span>' + ks.map(function (k) { return '<span class="qlc-tli"><button type="button" data-dx="tap" data-tn="' + QE(k) + '">' + QE(k) + '</button><button type="button" data-dx="tdl" data-tn="' + QE(k) + '" title="Delete template" aria-label="Delete template">×</button></span>'; }).join("") : '<span class="qlc-tlh">No saved templates for this tool yet</span>') + '<span class="qlc-tsep"></span>'; }
+  function tplSave(d, nm) { nm = String(nm || "").trim().slice(0, 40); if (!nm) { toastMsg("Type a name for the template first."); return false; } var st = {}; SK.forEach(function (q) { if (d[q] !== undefined) st[q] = cp(d[q]); }); DSTY._tpl = DSTY._tpl || {}; DSTY._tpl[d.type] = tplList(d.type); DSTY._tpl[d.type][nm] = st; store("qlc-dsty", JSON.stringify(DSTY)); toastMsg("Template saved: " + nm); return true; }
   function dsClose(keep) { if (!keep && dsBak !== null && drawings[dsI]) { drawings[dsI] = JSON.parse(dsBak); saveDrawings(); var b0 = drawings[dsI]; if (b0 && DSTY[b0.type]) { DSTY[b0.type] = {}; rememberStyle(b0); } } else if (keep && dsBak !== null && dsBak !== JSON.stringify(drawings[dsI])) { undoS.push(JSON.stringify(drawings.map(function (x, j) { return j === dsI ? JSON.parse(dsBak) : x; }))); redoS = []; } ddlg.hidden = true; dsBak = null; ftbFor = -2; dirty = true; }
   ddlg.addEventListener("click", function (e) { if (e.target === ddlg) return dsClose(false); var b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-dtab")) { dsTab = b.getAttribute("data-dtab"); dsRen = false; dsRender(); return; }
@@ -1969,6 +1977,9 @@
     else if (a === "tplm") { if (mn) mn.hidden = !mn.hidden; }
     else if (a === "tpl") { var s = {}; SK.forEach(function (q) { if (d[q] !== undefined) s[q] = cp(d[q]); }); DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); toastMsg("Saved as the default style for " + (TNAME[d.type] || "this tool") + "."); }
     else if (a === "tpla") { var s2 = DSTY[d.type] || {}; SK.forEach(function (q) { delete d[q]; }); Object.keys(s2).forEach(function (q) { d[q] = cp(s2[q]); }); saveDrawings(); dirty = true; dsRender(); }
+    else if (a === "tsv") { var ti = ddlg.querySelector("[data-tname]"); if (tplSave(d, ti && ti.value)) dsRender(); else if (mn) mn.hidden = false; }
+    else if (a === "tap") { var s3 = tplList(d.type)[b.getAttribute("data-tn")]; if (s3) { SK.forEach(function (q) { delete d[q]; }); Object.keys(s3).forEach(function (q) { d[q] = cp(s3[q]); }); rememberStyle(d); saveDrawings(); dirty = true; dsRender(); } }
+    else if (a === "tdl") { var L3 = tplList(d.type), tn = b.getAttribute("data-tn"); if (L3[tn]) { delete L3[tn]; DSTY._tpl[d.type] = L3; store("qlc-dsty", JSON.stringify(DSTY)); dsRender(); var m3 = ddlg.querySelector(".qlc-tplm"); if (m3) m3.hidden = false; } }
     else if (a === "tplr") { SK.forEach(function (q) { delete d[q]; }); DSTY[d.type] = {}; store("qlc-dsty", JSON.stringify(DSTY)); saveDrawings(); dirty = true; dsRender(); } });
   function dsChange(e) { var el = e.target, d = drawings[dsI]; if (!d) return;
     if (el.hasAttribute("data-dk")) { d[el.getAttribute("data-dk")] = el.value; if (el.getAttribute("data-dk") === "fill" && d.fo === undefined) d.fo = 0.2; }
@@ -1987,7 +1998,7 @@
     else if (visSet(d, el, "d")) { saveDrawings(); dirty = true; return; }
     else return; rememberStyle(d); saveDrawings(); dirty = true; }
   ddlg.addEventListener("input", dsChange); ddlg.addEventListener("change", dsChange);
-  ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (dsRen) { dsRen = false; dsRender(); } else dsClose(false); return; } if (e.key === "Enter" && e.target.hasAttribute("data-dname")) { dsRen = false; dsRender(); return; } if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
+  ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (dsRen) { dsRen = false; dsRender(); } else dsClose(false); return; } if (e.key === "Enter" && e.target.hasAttribute("data-dname")) { dsRen = false; dsRender(); return; } if (e.key === "Enter" && e.target.hasAttribute("data-tname")) { e.preventDefault(); var dd = drawings[dsI]; if (dd && tplSave(dd, e.target.value)) dsRender(); return; } if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
   /* right-click menus like TradingView: chart, drawing, price scale and time scale */
   var cm = $(".qlc-cm"), cmPrice = null, cmHit = null, cmT = null, clip = null, vlock = null;
   function cmClose() { if (!cm.hidden) cm.hidden = true; }
@@ -2047,7 +2058,7 @@
       if (nI) it.push(["rmi", "Remove " + nI + " indicator" + (nI === 1 ? "" : "s")]);
       if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
       if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
-      it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
+      it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["theme", dark() ? "Light theme" : "Dark theme"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
       it.push("-", ["set", "Settings…"]);
     }
     cmShow(it, q);
@@ -2082,7 +2093,7 @@
     else if (a === "lock") { lockAll = !lockAll; toggles(); }
     else if (a === "rmd") rmDrawings(); else if (a === "rmi") rmIndicators(); else if (a === "rma") { rmDrawings(); rmIndicators(); }
     else if (a === "inv") setSet("inv", !SET.inv);
-    else if (a === "set") setOpen("symbol");
+    else if (a === "theme") themeToggle(); else if (a === "set") setOpen("symbol");
     dirty = true;
   });
   /* object tree: every drawing and indicator, with show / hide, lock and remove */
@@ -2416,7 +2427,7 @@
   }
   function boxZ(D, i0, i1, top, bot, col, txt, extra) { var z = { k: "box", t1: D.T[i0], t2: i1 === null ? null : tEnd(D, i1), p1: top, p2: bot, c: col, txt: txt }; for (var x in extra || {}) z[x] = extra[x]; return z; }
   /* sessions in a time zone: [startMin, endMin) local; returns boxes with high/low */
-  function sessZ(D, zone, s0, s1, col, txt, keep) {
+  function sessZ(D, zone, s0, s1, col, txt, keep, op) {
     var n = D.C.length, cur = null, out = [];
     for (var i = 0; i < n; i++) {
       var lt = D.T[i] + tzOff(zone, D.T[i]), m = ((lt % 86400) + 86400) % 86400 / 60, inS = s0 < s1 ? m >= s0 && m < s1 : m >= s0 || m < s1;
@@ -2424,7 +2435,12 @@
       if (inS) { if (!cur || cur.key !== key) { cur = { key: key, a: i, b: i, hi: D.H[i], lo: D.L[i] }; out.push(cur); } else { cur.b = i; cur.hi = Math.max(cur.hi, D.H[i]); cur.lo = Math.min(cur.lo, D.L[i]); } }
       else cur = null;
     }
-    return lastN(out, keep).map(function (s) { return { k: "box", t1: D.T[s.a], t2: tEnd(D, s.b), p1: s.hi, p2: s.lo, c: col, txt: txt, a: 0.1 }; });
+    if (!op) return lastN(out, keep).map(function (s) { return { k: "box", t1: D.T[s.a], t2: tEnd(D, s.b), p1: s.hi, p2: s.lo, c: col, txt: txt, a: 0.1 }; });
+    var z = []; lastN(out, keep).forEach(function (s) { var t1 = D.T[s.a], t2 = tEnd(D, s.b), lb = op.lbl ? txt : "";
+      if (op.box) z.push({ k: "box", t1: t1, t2: t2, p1: s.hi, p2: s.lo, c: col, txt: lb, a: op.a }); else if (lb) z.push({ k: "line", t1: t1, t2: t2, p: s.hi, c: col, w: 0.01, txt: lb });
+      if (op.hl) { z.push({ k: "line", t1: t1, t2: t2, p: s.hi, c: col, w: 1, dash: [4, 3] }); z.push({ k: "line", t1: t1, t2: t2, p: s.lo, c: col, w: 1, dash: [4, 3] }); }
+      if (op.mid) z.push({ k: "line", t1: t1, t2: t2, p: (s.hi + s.lo) / 2, c: col, w: 1, dash: [2, 3] }); });
+    return z;
   }
   function niceStep(r) { var e = Math.pow(10, Math.floor(Math.log10(r))), f = r / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; }
   function periodOf(t, per) { return per === "W" ? fxWeek(t) : per === "M" ? fxMonth(t) : fxDay(t); }
@@ -2809,10 +2825,18 @@
       o: [["as", "Asia", "#7e57c2", 1, "z"], ["lo", "London", "#2962ff", 1, "z"], ["ny", "New York", "#089981", 1, "z"], ["lc", "London close", "#ff9800", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var N = "America/New_York";
         return { _z: sessZ(D, N, 1200, 0, "as", "Asia KZ", I.keep).concat(sessZ(D, N, 120, 300, "lo", "London KZ", I.keep), sessZ(D, N, 420, 600, "ny", "NY KZ", I.keep), sessZ(D, N, 600, 720, "lc", "London Close", I.keep)) }; } },
-    ict_sess: { n: "Trading Sessions (Tokyo / London / New York)", sh: "Sessions", c: "ict", p: 0, ds: "Tokyo 09:00–18:00 Tokyo time, London 08:00–16:30 London time, New York 08:00–17:00 New York time, with each session's high and low.",
-      i: [["keep", "Days to show", 10, [1, 60, 1]]],
-      o: [["tk", "Tokyo", "#e91e63", 1, "z"], ["ld", "London", "#2962ff", 1, "z"], ["ny", "New York", "#ff9800", 1, "z"]],
-      f: function (I, D) { if (!smallTf()) return {}; return { _z: sessZ(D, "Asia/Tokyo", 540, 1080, "tk", "Tokyo", I.keep).concat(sessZ(D, "Europe/London", 480, 990, "ld", "London", I.keep), sessZ(D, "America/New_York", 480, 1020, "ny", "New York", I.keep)) }; } },
+    ict_sess: { n: "Trading Sessions (Sydney / Tokyo / London / New York)", sh: "Sessions", nmOnly: 1, c: "ict", p: 0, ds: "Session boxes with each session's high and low. Every session can be switched on or off and its start / end time changed. Times are in each market's own local time (summer / winter changes automatic), or pick Pakistan time / UTC / New York time and type the times in that zone.",
+      i: [["tz", "Times are in", "exch", [["exch", "Each market's own time (auto DST)"], ["Asia/Karachi", "Pakistan time (PKT)"], ["Asia/Kolkata", "India time (IST)"], ["UTC", "UTC / GMT"], ["America/New_York", "New York time"]]],
+        ["sy", "Sydney", "no", YN], ["sy0", "Sydney start", "07:00", "time"], ["sy1", "Sydney end", "16:00", "time"],
+        ["tk", "Tokyo", "yes", YN], ["tk0", "Tokyo start", "09:00", "time"], ["tk1", "Tokyo end", "18:00", "time"],
+        ["ld", "London", "yes", YN], ["ld0", "London start", "08:00", "time"], ["ld1", "London end", "16:30", "time"],
+        ["ny", "New York", "yes", YN], ["ny0", "New York start", "08:00", "time"], ["ny1", "New York end", "17:00", "time"],
+        ["box", "Fill box", "yes", YN], ["op", "Box opacity %", 10, [0, 80, 1]], ["lbl", "Session names", "yes", YN], ["hl", "High / Low lines", "no", YN], ["mid", "50% (mid) line", "no", YN], ["keep", "Days to show", 10, [1, 60, 1]]],
+      o: [["sy", "Sydney", "#00bcd4", 1, "z"], ["tk", "Tokyo", "#e91e63", 1, "z"], ["ld", "London", "#2962ff", 1, "z"], ["ny", "New York", "#ff9800", 1, "z"]],
+      f: function (I, D) { if (!smallTf()) return {}; var mn = function (v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(String(v || d)); return m ? (+m[1] % 24) * 60 + Math.min(59, +m[2]) : 0; }, op = { box: I.box !== "no", a: Math.max(0, Math.min(80, +I.op || 0)) / 100, lbl: I.lbl !== "no", hl: I.hl === "yes", mid: I.mid === "yes" }, z = [];
+        [["sy", "Australia/Sydney", "Sydney", "07:00", "16:00"], ["tk", "Asia/Tokyo", "Tokyo", "09:00", "18:00"], ["ld", "Europe/London", "London", "08:00", "16:30"], ["ny", "America/New_York", "New York", "08:00", "17:00"]].forEach(function (S) {
+          if (I[S[0]] !== "yes") return; var s0 = mn(I[S[0] + "0"], S[3]), s1 = mn(I[S[0] + "1"], S[4]); if (s0 === s1) return; z = z.concat(sessZ(D, I.tz === "exch" ? S[1] : I.tz, s0, s1, S[0], S[2], I.keep, op)); });
+        return { _z: z }; } },
     ict_sb: { n: "ICT Silver Bullet windows", sh: "Silver Bullet", c: "ict", p: 0, ds: "One-hour windows 03:00–04:00, 10:00–11:00 and 14:00–15:00 New York time where ICT looks for an FVG entry.",
       i: [["keep", "Days to show", 5, [1, 60, 1]]], o: [["sb", "Window", "#ffb300", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var N = "America/New_York"; return { _z: sessZ(D, N, 180, 240, "sb", "SB London", I.keep).concat(sessZ(D, N, 600, 660, "sb", "SB AM", I.keep), sessZ(D, N, 840, 900, "sb", "SB PM", I.keep)) }; } },
@@ -3730,6 +3754,7 @@
   function sdOpen(s) { cmClose(); eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
   function edRender() { var s = eCur, d = SDEF[s.t], h = "";
     if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && typeof r[3][0] === "string") r = [r[0], r[1], r[2], r[3].map(function (x) { return [x, x]; })]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
+      if (r[3] === "time") return '<div class="qlc-row"><span>' + r[1] + '</span><input type="time" data-ei="' + r[0] + '" value="' + QE(String(v || r[2])) + '"></div>';
       return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-ei="' + r[0] + '" min="' + r[3][0] + '" max="' + r[3][1] + '" step="' + r[3][2] + '" value="' + v + '"></div>'; }).join("") || '<p class="qlc-snone">This indicator has no inputs.</p>';
     else if (eTab === "style") { var sel2 = function (attr, k, list, v, lbl) { return '<select ' + attr + '="' + k + '" aria-label="' + lbl + '">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (String(v) === String(x[0]) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>"; };
       h = d.o.map(function (o) { var p = s.pl[o[0]], kind = o[4] || "l";
@@ -3757,7 +3782,7 @@
     else if (a === "mkall" || a === "mkon") { Object.keys(eCur.pl).forEach(function (k) { eCur.pl[k].mk = a === "mkon"; }); stRebuild(); edRender(); }
     else if (a === "def") { var n = stNew(eCur.t); n.u = eCur.u; Object.keys(n).forEach(function (k) { eCur[k] = n[k]; }); stRebuild(); edRender(); } });
   function edChange(e) { var el = e.target, s = eCur; if (!s) return;
-    if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
+    if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else if (r[3] === "time") { if (!/^\d{1,2}:\d{2}/.test(el.value)) return; s.inp[r[0]] = el.value.slice(0, 5); } else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
     else if (el.hasAttribute("data-eon")) s.pl[el.getAttribute("data-eon")].on = el.checked;
     else if (el.hasAttribute("data-ec")) s.pl[el.getAttribute("data-ec")].c = el.value;
     else if (el.hasAttribute("data-ew")) s.pl[el.getAttribute("data-ew")].w = +el.value;
@@ -4254,7 +4279,7 @@
       var st = document.createElement("style"); st.textContent =
         ".qlc-rad{position:fixed;inset:0;z-index:2147482500;touch-action:none}.qlc-rad[hidden]{display:none}.qlc-rad .rr{position:absolute;width:216px;height:216px;border-radius:50%;background:conic-gradient(from 0deg,#7a1426,#8f1a30,#7a1426);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:qlcRad .16s ease-out;-webkit-mask:radial-gradient(circle,transparent 57px,#000 58px);mask:radial-gradient(circle,transparent 57px,#000 58px)}" +
         "" +
-        ".qlc-rad .rfs{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#fff;color:#7a1426;border:2px solid #7a1426;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9px/1 system-ui,'Segoe UI',sans-serif;animation:qlcRad .16s ease-out}.qlc-rad .rfs svg{width:22px;height:22px;stroke:#7a1426!important;stroke-width:2!important}.qlc-rad .rfs:active{background:#f3d27a}" +
+        ".qlc-rad .rfs{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#7a1426;border:2px solid #7a1426;box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 7.5px/1 system-ui,'Segoe UI',sans-serif;animation:qlcRad .16s ease-out}.qlc-rad .rfs svg{width:15px;height:15px;stroke:#7a1426!important;stroke-width:2!important}.qlc-rad .rfs:active{background:#f3d27a}" +
         ".qlc-rad button{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border:0;border-radius:50%;background:transparent;color:#fff;font:700 12.5px/1 system-ui,'Segoe UI',sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;touch-action:manipulation}" +
         ".qlc-rad button.on{background:#f3d27a;color:#2a1a02}.qlc-rad button:active{background:rgba(243,210,122,.35)}.qlc-rad button svg{width:19px;height:19px;stroke:#fff;stroke-width:1.6!important;fill:none}" +
         "@keyframes qlcRad{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}";
