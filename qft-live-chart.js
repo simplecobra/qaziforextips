@@ -454,7 +454,7 @@
       ".qlc-grid{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.12);display:flex;flex-direction:column}.qlc-grid:fullscreen{border-radius:0;height:100vh}" +
       ".qlc-gbar{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;font:400 13px var(--f-body);color:var(--ink)}.qlc-gbar b{font-weight:700}.qlc-gsel{display:flex;gap:4px}.qlc-gsel button,.qlc-gbar [data-gfs]{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;height:32px;min-width:38px;display:grid;place-items:center;cursor:pointer;font:500 12.5px var(--f-body);padding:0 8px}.qlc-gsel button.on{border-color:#2962ff;color:#2962ff}.qlc-gsel svg{width:20px;height:20px}.qlc-gtip{color:var(--muted);font-size:12px;flex:1}" +
       ".qlc-gcells{display:grid;gap:2px;background:var(--line);height:min(88vh,920px)}.qlc-grid:fullscreen .qlc-gcells{flex:1;height:auto}.qlc-grid.g2 .qlc-gcells{grid-template-columns:1fr 1fr}.qlc-grid.g2v .qlc-gcells{grid-template-rows:1fr 1fr}.qlc-grid.g3 .qlc-gcells{grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr}.qlc-grid.g3 .qlc-gcell:first-child{grid-row:span 2}.qlc-grid.g4 .qlc-gcells{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}" +
-      ".qlc-gcell{background:var(--surface);min-height:0;min-width:0}.qlc-gcell iframe{width:100%;height:100%;border:0;display:block}" +
+      ".qlc-gcell{background:var(--surface);min-height:0;min-width:0;position:relative}.qlc-gcell.on::after{content:\"\";position:absolute;inset:0;border:2px solid var(--gold);pointer-events:none;z-index:2}.qlc-gcell iframe{width:100%;height:100%;border:0;display:block}" +
       "@media(max-width:820px){.qlc-gcells{height:calc(100dvh - 120px);grid-template-columns:1fr!important;grid-template-rows:repeat(var(--gn,2),minmax(0,1fr))!important}.qlc-grid.g4 .qlc-gcells{grid-template-columns:1fr 1fr!important;grid-template-rows:1fr 1fr!important}.qlc-gcell{height:auto;grid-row:auto!important}.qlc-gtip{display:none}.qlc-gbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 6px;gap:6px}.qlc-gbar::-webkit-scrollbar{display:none}.qlc-gbar>*{flex:none}}" +
       /* Qazi 16 Dec 2026: in the app the chart screen does not scroll, so on phones every chart of the grid fits on the screen (MT5 / TradingView app style) */
       "body.qft-chart .qlc-grid{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:0;box-shadow:none}body.qft-chart .qlc-grid .qlc-gcells{flex:1;height:auto;min-height:0}" +
@@ -4075,19 +4075,37 @@
     var act = $(".qlc-act"); if (!act) return; var lb = document.createElement("button"); lb.type = "button"; lb.setAttribute("data-act", "lay"); lb.title = "Layouts and multi-chart"; lb.setAttribute("aria-label", "Layouts and multi-chart"); lb.innerHTML = gridIcon(store("qlc-grid") || "1");
     act.insertBefore(lb, act.firstChild); lb.addEventListener("click", function (e) { e.stopPropagation(); layMenu(lb); }); })();
   /* multi-chart grid: each cell is a full chart (own symbol, timeframe, drawings, indicators) */
-  var gridEl = null; if (SLOT) root.classList.add("qlc-slot");
+  var gridEl = null, gridAct = 1; if (SLOT) root.classList.add("qlc-slot");
   function gridSet(g) { if (SLOT) return; store("qlc-grid", g); var lb = root.querySelector("[data-act=lay]"); if (lb) lb.innerHTML = gridIcon(g); if (gridEl) { gridEl.remove(); gridEl = null; } root.hidden = false;
     if (g === "1") { try { chart.timeScale().scrollToRealTime(); } catch (e) {} if (!ws && !sym.tv) load(); return; }
     var n = g === "2v" ? 2 : +g, TFD = { "2": ["1h", "15m"], "2v": ["1h", "15m"], "3": ["4h", "1h", "15m"], "4": ["4h", "1h", "15m", "5m"] }[g], th = document.documentElement.getAttribute("data-theme") || "dark";
-    gridEl = document.createElement("div"); gridEl.className = "qlc-grid g" + g; gridEl.style.setProperty("--gn", n);
+    gridEl = document.createElement("div"); gridEl.className = "qlc-grid g" + g; gridEl.style.setProperty("--gn", n); gridAct = Math.min(gridAct, n);
     gridEl.innerHTML = '<div class="qlc-gbar"><b>Multi-chart</b><span class="qlc-gsel">' + GRIDS.map(function (x) { return '<button type="button" data-gg="' + x[0] + '" title="' + x[1] + '"' + (x[0] === g ? ' class="on"' : "") + ">" + gridIcon(x[0]) + "</button>"; }).join("") +
       '</span><span class="qlc-gtip">Each chart has its own symbol, timeframe, drawings and indicators.</span><button type="button" data-gfs>Full screen</button></div><div class="qlc-gcells">' +
       Array.apply(null, Array(n)).map(function (_, i) { var slot = i + 1, has = false; try { has = !!localStorage.getItem("qlc-sym-s" + slot); } catch (e) {}
         var src = "/live-chart-embed.html?slot=" + slot + "&theme=" + th + "&lang=" + lang + (has ? "" : "&symbol=" + encodeURIComponent(sym.id) + "&tf=" + TFD[i]);
         return '<div class="qlc-gcell"><iframe src="' + src + '" title="Chart ' + slot + '" loading="lazy" allow="fullscreen"></iframe></div>'; }).join("") + "</div>";
     root.parentNode.insertBefore(gridEl, root); root.hidden = true; closeWs();
+    Array.prototype.forEach.call(gridEl.querySelectorAll("iframe"), function (f) { f.addEventListener("load", gridTell); }); gridTell();
     gridEl.addEventListener("click", function (e) { var b = e.target.closest("[data-gg]"); if (b) { gridSet(b.getAttribute("data-gg")); return; } if (e.target.closest("[data-gfs]")) { if (document.fullscreenElement) document.exitFullscreen(); else if (gridEl.requestFullscreen) gridEl.requestFullscreen(); } }); }
   if (!SLOT && store("qlc-grid") && store("qlc-grid") !== "1") setTimeout(function () { gridSet(store("qlc-grid")); }, 50);
+  /* phones (Qazi 16 Dec 2026): in a multi-chart grid only the chart you tapped shows its toolbars; the others show just the chart */
+  function gridPhone() { return window.matchMedia("(max-width:820px)").matches; }
+  function gridTell() { if (!gridEl) return; var ph = gridPhone();
+    Array.prototype.forEach.call(gridEl.querySelectorAll(".qlc-gcell"), function (c, i) { var on = i + 1 === gridAct; c.classList.toggle("on", ph && on);
+      var f = c.querySelector("iframe"); try { if (f && f.contentWindow) f.contentWindow.postMessage({ qlcActive: ph ? gridAct : 0 }, location.origin); } catch (e) {} }); }
+  if (!SLOT) { window.addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || !gridEl) return;
+      if (e.data.qlcTap && e.data.qlcTap !== gridAct) { gridAct = +e.data.qlcTap; gridTell(); } else if (e.data.qlcHello) gridTell(); });
+    window.addEventListener("resize", function () { if (gridEl) gridTell(); }); }
+  if (SLOT && window.parent !== window) { var cst = document.createElement("style");
+    cst.textContent = "html.qlc-off .qlc-top,html.qlc-off .qlc-tools,html.qlc-off .qlc-rstrip,html.qlc-off .qlc-bbar,html.qlc-off .qlc-sync,html.qlc-off .qlc-quote,html.qlc-off .qlc-navb,html.qlc-off .qlc-wl,html.qlc-off .qlc-tip,html.qlc-off .qlc-favb,html.qlc-off .qlc-ftb{display:none!important}";
+    document.head.appendChild(cst);
+    document.addEventListener("pointerdown", function (e) { if (document.documentElement.classList.contains("qlc-off")) { e.stopPropagation(); /* first tap on a quiet chart only picks it (no round menu, no drawing) */ document.documentElement.classList.remove("qlc-off"); setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30); }
+      try { window.parent.postMessage({ qlcTap: +SLOT }, location.origin); } catch (e) {} }, true);
+    window.addEventListener("message", function (e) { if (e.origin !== location.origin || !e.data || e.data.qlcActive === undefined) return;
+      var off = !!e.data.qlcActive && e.data.qlcActive !== +SLOT, h = document.documentElement; if (off === h.classList.contains("qlc-off")) return;
+      h.classList.toggle("qlc-off", off); setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30); });
+    try { window.parent.postMessage({ qlcHello: +SLOT }, location.origin); } catch (e) {} }
   /* ---------- Compare symbol (TradingView "Compare"): other symbols as lines, price scale in % ---------- */
   var CMPC = ["#ff9800", "#2962ff", "#e91e63", "#00bcd4", "#8bc34a", "#9c27b0"];
   var CMP = []; try { CMP = JSON.parse(store("qlc-cmp") || "[]") || []; } catch (e) { CMP = []; }
