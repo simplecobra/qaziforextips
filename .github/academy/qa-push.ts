@@ -171,7 +171,7 @@ Deno.serve(async (req) => {
     if (key && !per[key]) per[key] = { nid: j.nid, test: String(j.test) === "true", sent: 0, gone: 0, failed: 0 };
     try {
       await webpush.sendNotification({ endpoint: j.endpoint, keys: { p256dh: j.p256dh, auth: j.auth } },
-        JSON.stringify({ title: j.title, body: j.body, url: j.url, tag: j.tag, image: j.image || undefined }), { TTL: j.nid ? 24 * 3600 : 6 * 3600 });
+        JSON.stringify({ title: j.title, body: j.body, url: j.url, tag: j.tag, image: j.image || undefined }), { TTL: j.nid ? 24 * 3600 : 6 * 3600, urgency: "high" }); // high: Android delivers at once, even when the phone is idle (Doze)
       sent++; if (key) per[key].sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
