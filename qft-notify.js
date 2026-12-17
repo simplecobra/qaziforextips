@@ -76,7 +76,7 @@
   css.textContent =
     ".qftn-bell{position:relative}.qftn-bell svg{width:20px;height:20px}.qftn-bell i{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#d4252f;color:#fff;font:800 10px/17px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg,#fff);pointer-events:none}" +
     ".qftn-bell i:empty{display:none}.qftn-bell.ring svg{animation:qftnRing 1s ease 2}@keyframes qftnRing{0%,100%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-14deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}" +
-    "#qftnBellC{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}" +
+    "#qftnBellC{flex:none;width:30px;height:30px;border-radius:7px;display:grid;place-items:center;border:0;background:transparent;color:inherit;cursor:pointer;padding:0}" +
     "#qftnSheet{position:fixed;inset:0;z-index:2147483300;display:flex;justify-content:flex-end;background:rgba(10,12,16,.45);animation:qftnFade .18s ease}" +
     "@keyframes qftnFade{from{opacity:0}}@keyframes qftnIn{from{transform:translateX(30px);opacity:0}}@keyframes qftnUp{from{transform:translateY(40px);opacity:0}}" +
     "#qftnSheet .p{width:min(420px,100%);height:100%;overflow-y:auto;background:#fbfaf7;color:#1a1a1f;box-shadow:-10px 0 40px rgba(0,0,0,.25);animation:qftnIn .22s ease;font:15px/1.45 'Source S','Source Sans 3',system-ui,sans-serif;padding-bottom:calc(20px + env(safe-area-inset-bottom))}" +
@@ -114,8 +114,8 @@
     if (ab && !d.getElementById("qftnBellA")) ab.parentNode.insertBefore(mkBell("ib", "qftnBellA"), ab);
     var bar = d.querySelector('#qftBar [data-q="theme"]');
     if (bar && !d.getElementById("qftnBellB")) bar.parentNode.insertBefore(mkBell("", "qftnBellB"), bar);
-    var ch = d.querySelector("#qlc .qlc-top");
-    if (ch && !d.getElementById("qftnBellC")) { var b = mkBell("", "qftnBellC"); var th = d.getElementById("qftTh"); th ? ch.insertBefore(b, th) : ch.appendChild(b); }
+    var ch = d.querySelector("#qlc .qlc-act") || d.querySelector("#qlc .qlc-top");
+    if (ch && !d.getElementById("qftnBellC")) { var b = mkBell("", "qftnBellC"); var th = ch.querySelector(".qlc-thb") || d.getElementById("qftTh"); th && th.parentNode === ch ? ch.insertBefore(b, th) : ch.appendChild(b); }
     paint();
   }
   function paint() {
