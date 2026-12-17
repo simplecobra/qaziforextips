@@ -14,6 +14,7 @@
     ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>', check: '<path d="M20 6 9 17l-5-5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', redo: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
     wa: '<path d="M21 12a9 9 0 0 1-13.4 7.9L3 21l1.2-4.4A9 9 0 1 1 21 12z"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+    bar: '<path d="M12 20V10M18 20V4M6 20v-4"/>',
     star: '<path d="m12 2 3 7h7l-5.5 4.5 2 7.5-6.5-4.5L5.5 21l2-7.5L2 9h7z"/>'
   };
   function ic(n, c) { return '<svg class="ad-i' + (c ? " " + c : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + "</svg>"; }
@@ -61,7 +62,7 @@
     var K = { all: U.length, bat: bat.length, nor: nor.length, today: U.filter(function (u) { return new Date(u.created) > day; }).length, act: U.filter(function (u) { return u.last && new Date(u.last) > Date.now() - 7 * 864e5; }).length, blk: U.filter(function (u) { return u.banned; }).length };
     var kc = function (i, l, v, s, c) { return '<div class="ad-kpi ' + (c || "") + '"><span class="ad-kic">' + ic(i) + '</span><div><p class="ad-kl">' + l + '</p><p class="ad-kv">' + v + '</p><p class="ad-ks">' + s + "</p></div></div>"; };
     shell('<header class="ad-top"><div class="ad-brand"><img src="/logo-128.webp" alt="" width="40" height="40"><div><p class="ad-kicker">Qazi Forex Tips</p><h1>Admin Panel</h1></div></div>' +
-      '<div class="ad-tools"><a class="ad-btn" href="academy-admin.html">' + ic("grad") + 'Teacher Panel</a><button class="ad-btn" type="button" id="qaAdd">' + ic("plus") + 'Add user</button>' +
+      '<div class="ad-tools"><a class="ad-btn" href="qft-stats.html">' + ic("bar") + 'QFT Stats</a><a class="ad-btn" href="academy-admin.html">' + ic("grad") + 'Teacher Panel</a><button class="ad-btn" type="button" id="qaAdd">' + ic("plus") + 'Add user</button>' +
       '<button class="ad-btn" type="button" id="qaRe" title="Refresh">' + ic("redo") + '</button><button class="ad-btn ghost" type="button" id="qaOut" title="' + esc(EMAIL) + '">' + ic("out") + "</button></div></header>" +
       '<div class="ad-kpis">' + kc("users", "All accounts", K.all, K.act + " active in 7 days") + kc("grad", "Batch students", K.bat, "PAM batches") + kc("user", "Website users", K.nor, "chart, portal, app") +
       kc("star", "New in 24 h", K.today, "sign-ups", "gold") + kc("ban", "Blocked", K.blk, "cannot log in", K.blk ? "warn" : "ok") + "</div>" +
