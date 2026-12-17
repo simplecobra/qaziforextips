@@ -1,5 +1,5 @@
 /* Qazi Forex Tips service worker (whole site, scope "/").
-   - push: QFT Academy results/streaks and live-chart price / indicator alerts
+   - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are always loaded fresh from the network; nothing else is cached, so site updates show at once. */
 var CACHE = "qft-shell-v2";
@@ -17,14 +17,19 @@ self.addEventListener("fetch", function (e) {
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Qazi Forex Tips", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "QFT Academy", {
-    body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true, requireInteraction: true, vibrate: [200, 100, 200],
-    data: { url: d.url || "/academy-dashboard.html" }
+  var notice = /^qft-n/.test(d.tag || "");
+  var opt = { body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true, requireInteraction: !notice, vibrate: [200, 100, 200],
+    data: { url: d.url || (notice ? "/" : "/academy-dashboard.html") } };
+  if (d.image && /^https:\/\//.test(d.image)) opt.image = d.image;
+  e.waitUntil(self.registration.showNotification(d.title || "Qazi Forex Tips", opt).then(function () {
+    if (!notice) return; /* bell count: tell open pages to refresh their notice list */
+    return self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (l) { l.forEach(function (c) { c.postMessage({ qftn: 1 }); }); });
   }));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   var url = (e.notification.data && e.notification.data.url) || "/academy-dashboard.html";
+  if (/^https?:\/\//.test(url) && url.indexOf(self.location.origin) !== 0) return e.waitUntil(self.clients.openWindow(url)); /* e.g. a YouTube video */
   var page = url.split("?")[0];
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) { if (list[i].url.indexOf(page) > -1 && "focus" in list[i]) { list[i].navigate(url); return list[i].focus(); } }

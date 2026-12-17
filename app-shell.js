@@ -5,7 +5,8 @@
        * bottom tab bar on every page: Home, Chart, News, Learn, Portal (app screens qft-app*.html)
        * on normal website pages: the website header/footer are hidden and an app top bar is shown
          (back button, page title, light/dark button), so every screen looks like the app
-   Install bar on other pages: SHOW_BAR (on since the app launch, Qazi 14 Dec 2026). */
+   Install bar on other pages: SHOW_BAR (on since the app launch, Qazi 14 Dec 2026).
+   Also loads /qft-notify.js (notification bell, inbox, banner) on every page. */
 (function () {
   if (window.__qftShell >= 2 || window.top !== window.self) return;
   window.__qftShell = 2;
@@ -239,6 +240,8 @@
     if (inApp || isAppScreen) tabBar();
     if (inApp) topBar();
     maybeInstall();
+    /* QFT Notifications: bell, inbox, banner and opt-in on every page (17 Dec 2026) */
+    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=1"; nj.defer = true; d.body.appendChild(nj); }
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();
 })();
