@@ -3563,7 +3563,7 @@
   /* ---------- Volume Footprint (crypto: real buy/sell from Binance trades) ----------
      Each candle is split into price rows; every row shows sell volume x buy volume (taker side from the trade itself).
      History: recent Binance aggTrades fetched backwards by id; live: the chart's own aggTrade stream (fpAdd). */
-  var FP = { key: "", step: 0, bars: {}, hi: 0, lo: 0, busy: false, done: false, err: "", from: 0, n: 0 };
+  var FP = { key: "", step: 0, bars: {}, est: {}, hi: 0, lo: 0, busy: false, done: false, err: "", from: 0, n: 0 };
   function fpOk() { return !!(sym && sym.bin && !ctAct() && !sym.der && !sym.calc && !sym.tv); }
   function fpOn() { return STD.some(function (s) { return s.t === "vol_fp" && stShow(s); }); }
   function fpNice(x) { if (!(x > 0)) return 0; var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
@@ -3571,16 +3571,29 @@
     return fpNice(Math.max(c ? s / c / 40 : 0, p * 1e-6)); }
   function fpPut(T, p, q, sell) { var t = bucket(T / 1000), b = FP.bars[t]; if (!b) b = FP.bars[t] = {}; var r = Math.floor((p + 1e-9) / FP.step), c = b[r]; if (!c) c = b[r] = [0, 0]; c[sell ? 0 : 1] += q; FP.n++; }
   function fpAdd(a, T, p, q, m) { if (!FP.key || !FP.step || !(a > FP.hi)) return; FP.hi = a; fpPut(T, p, q, m); }
-  function fpReset(rs) { FP.key = sym.bin + "|" + tf[0] + "|" + gen + "|" + rs; FP.step = rs > 0 ? +rs : fpAutoStep(); FP.bars = {}; FP.hi = 0; FP.lo = 0; FP.n = 0; FP.done = false; FP.err = ""; FP.from = 0; FP.busy = false; }
-  function fpLoad(key, pages) { /* newest 1000 trades, then step back by id until the older candles are covered or the page budget is used */
+  function fpReset(rs) { FP.key = sym.bin + "|" + tf[0] + "|" + gen + "|" + rs; FP.step = rs > 0 ? +rs : fpAutoStep(); FP.bars = {}; FP.hi = 0; FP.lo = 0; FP.n = 0; FP.est = {}; FP.done = false; FP.err = ""; FP.from = 0; FP.busy = false; }
+  function fpLoad(key, pages) { /* newest 1000 trades, then older pages by trade id (5 at a time) until the older candles are covered or the page budget is used;
+       candles older than the trades are filled from 1-minute klines (their taker-buy volume), spread over each minute's range (marked as estimated) */
     var path = "/api/v3/aggTrades?symbol=" + sym.bin + "&limit=1000", need = raw.length ? raw[Math.max(0, raw.length - 150)].time * 1000 : 0, left = pages;
     FP.busy = true;
-    var take = function (arr) { if (key !== FP.key) return null; if (!arr || !arr.length) return null; arr.forEach(function (d) { fpPut(+d.T, +d.p, +d.q, !!d.m); });
-      var first = arr[0]; FP.lo = +first.a; FP.from = +first.T; if (!FP.hi) FP.hi = +arr[arr.length - 1].a; dirty = true; return first; };
-    var step = function (first) { left--; if (!first || left <= 0 || first.T <= need || first.a <= 0) { FP.busy = false; FP.done = true; dirty = true; return; }
-      setTimeout(function () { if (key !== FP.key) return; rest(path + "&fromId=" + Math.max(0, first.a - 1000)).then(function (arr) { arr = (arr || []).filter(function (d) { return d.a < first.a; }); step(take(arr)); }).catch(function () { FP.busy = false; FP.done = true; dirty = true; }); }, 120); };
-    rest(path).then(function (arr) { step(take(arr)); }).catch(function () { if (key !== FP.key) return; FP.busy = false; FP.err = "Could not load trades from Binance"; dirty = true; });
+    var take = function (arr) { if (key !== FP.key || !arr || !arr.length) return; arr.forEach(function (d) { fpPut(+d.T, +d.p, +d.q, !!d.m); });
+      if (!FP.lo || +arr[0].a < FP.lo) { FP.lo = +arr[0].a; FP.from = +arr[0].T; } if (!FP.hi) FP.hi = +arr[arr.length - 1].a; dirty = true; };
+    var fin = function () { if (key !== FP.key) return; if (FP.from > need) fpKl(key, need, FP.from); else { FP.busy = false; FP.done = true; dirty = true; } };
+    var batch = function () { if (key !== FP.key) return; if (left <= 0 || !FP.lo || FP.from <= need || FP.lo <= 1) return fin();
+      var ids = [], top = FP.lo; for (var k = 1; k <= 5 && left > 0; k++, left--) ids.push(Math.max(0, top - 1000 * k));
+      Promise.all(ids.map(function (f, n) { var hiId = top - 1000 * n; return rest(path + "&fromId=" + f).then(function (arr) { return (arr || []).filter(function (d) { return d.a < hiId; }); }).catch(function () { return null; }); }))
+        .then(function (res) { if (key !== FP.key) return; var bad = false; res.forEach(function (arr) { if (!arr) bad = true; else take(arr); }); if (bad) return fin(); setTimeout(batch, 60); });
+    };
+    rest(path).then(function (arr) { take(arr); batch(); }).catch(function () { if (key !== FP.key) return; FP.busy = false; FP.err = "Could not load trades from Binance"; dirty = true; });
   }
+  function fpKl(key, need, until) { var end = until - 1, left = tf[1] <= 300 ? 4 : 12, cut = Math.floor(until / 60000) * 60000;
+    var one = function () { if (key !== FP.key) return; if (left-- <= 0 || end <= need) { FP.busy = false; FP.done = true; dirty = true; return; }
+      rest("/api/v3/klines?symbol=" + sym.bin + "&interval=1m&limit=1000&endTime=" + end).then(function (k) { if (key !== FP.key) return; if (!k || !k.length) { left = 0; return one(); }
+        k.forEach(function (r) { var t0 = +r[0]; if (t0 >= cut) return; var lo = +r[3], hi = +r[2], v = +r[5], bv = +r[9], sv = Math.max(0, v - bv); if (!(v > 0)) return;
+          var a = Math.floor((lo + 1e-9) / FP.step), z2 = Math.floor((hi + 1e-9) / FP.step), n = z2 - a + 1, bt = bucket(t0 / 1000), b = FP.bars[bt] || (FP.bars[bt] = {}); FP.est[bt] = 1;
+          for (var r2 = a; r2 <= z2; r2++) { var c = b[r2] || (b[r2] = [0, 0]); c[0] += sv / n; c[1] += bv / n; } });
+        end = +k[0][0] - 1; dirty = true; setTimeout(one, 80); }).catch(function () { FP.busy = false; FP.done = true; dirty = true; }); };
+    one(); }
   function fpVol(v) { v = Math.abs(v); return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(0) + "K" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v > 0 ? v.toPrecision(2) : "0"; }
   function fpNote(t, W, ts) { if (W < 560 && ts) t = ts; cx.font = "600 11px 'Source Sans 3',Arial,sans-serif"; var w = Math.min(W - 12, cx.measureText(t).width + 16), x = Math.max(6, (W - w) / 2), y = paneH() - 28 - (W < 460 ? 52 : 6), dk = dark();
     cx.fillStyle = dk ? "rgba(19,23,34,.85)" : "rgba(255,255,255,.9)"; rrect(x, y, w, 20, 4); cx.fill(); cx.strokeStyle = dk ? "#363a45" : "#d1d4dc"; cx.lineWidth = 1; cx.stroke();
@@ -3589,7 +3602,7 @@
     if (!fpOk()) { fpNote("Volume Footprint: crypto only for now (real buy/sell trades). Gold & forex coming soon.", W, "Footprint: crypto only for now"); return; }
     if (!raw.length) return;
     var key = sym.bin + "|" + tf[0] + "|" + gen + "|" + (+z.rs || 0);
-    if (FP.key !== key) { fpReset(+z.rs || 0); var pg = tf[1] <= 60 ? 40 : tf[1] <= 300 ? 60 : 80; fpLoad(FP.key, pg); }
+    if (FP.key !== key) { fpReset(+z.rs || 0); fpLoad(FP.key, tf[1] <= 60 ? 160 : 120); }
     if (tf[1] > 14400) { fpNote("Volume Footprint works up to the 4H chart. Use 1m–4H.", W, "Footprint: use 1m–4H"); return; }
     var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return;
     var bs = chart.timeScale().options().barSpacing, cw = Math.max(2, bs * 0.86), i0 = Math.max(0, Math.floor(vr.from)), i1 = Math.min(raw.length - 1, Math.ceil(vr.to)), dk = dark();
@@ -3623,7 +3636,7 @@
       if (gap) { var up = b.close >= b.open, cc = up ? upc() : dnc(), yo = p2y(b.open + off), yc = p2y(b.close + off), yh = p2y(b.high + off), yl = p2y(b.low + off), xc = x - cw / 2 + 0.5;
         if (yh !== null && yl !== null) { cx.fillStyle = cc; cx.fillRect(xc, yh, 1, Math.max(1, yl - yh)); } if (yo !== null && yc !== null) cx.fillRect(xc - 1, Math.min(yo, yc), 3, Math.max(1, Math.abs(yc - yo))); }
       if (sumOn && cw >= 30) { var dl2 = tb - tsl, ys = Math.max(yB, yT) + 4; if (ys < ph - 26) { cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "top";
-        cx.fillStyle = dl2 >= 0 ? cB : cS; cx.fillText((dl2 >= 0 ? "+" : "-") + fpVol(dl2), x, ys); cx.fillStyle = dk ? "#9598a1" : "#787b86"; cx.fillText(fpVol(tb + tsl), x, ys + 12); } }
+        cx.fillStyle = dl2 >= 0 ? cB : cS; cx.fillText((FP.est[b.time] ? "~" : "") + (dl2 >= 0 ? "+" : "-") + fpVol(dl2), x, ys); cx.fillStyle = dk ? "#9598a1" : "#787b86"; cx.fillText(fpVol(tb + tsl), x, ys + 12); } }
     }
     cx.textBaseline = "alphabetic"; cx.textAlign = "left";
     if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live trades still build new candles.", W);
