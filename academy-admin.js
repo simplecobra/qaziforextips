@@ -286,7 +286,7 @@
         (skipped.length ? '<p class="ad-warn">Missed: ' + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") + "</p>" : "") +
         (s.verified ? "" : '<p class="ad-warn">' + ic("clock") + " Not verified yet: this student can log in but cannot open any quiz.</p>") +
         '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify student") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit details</button>' +
-        (s.via === "account" ? '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" : "") +
+        '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" +
         (ROLE === "owner" ? '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" : "") +
         '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
         "<h3>Quiz control</h3><p class=\"ad-mut\">" + (ROLE === "owner" ? "Mark any quiz pass or fail by hand, give extra time, or let the student take it again." : "Give a student extra time on a quiz. Pass/fail by hand, retake and certificates are only for Dr. Qazi.") + "</p><div class=\"ad-ctl\">" +
@@ -333,7 +333,7 @@
         var pw = prompt("New password for " + s.broker_name + " (6+ characters). Send it to the student on WhatsApp:"); if (!pw) return;
         sb.auth.getSession().then(function (ss) {
           fetch(FN, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + ss.data.session.access_token }, body: JSON.stringify({ action: "reset", user_id: uid, password: pw }) })
-            .then(function (r) { return r.json(); }).then(function (d) { if (d.error) return toast(d.error); toast("Password changed. Login: account " + s.account + " + the new password.", true); });
+            .then(function (r) { return r.json(); }).then(function (d) { if (d.error) return toast(d.error); toast("Password changed. Login: " + (s.via === "account" ? "account " + s.account : s.email || "email") + " + the new password.", true); });
         });
       };
       $("adDrawerBody").querySelectorAll("[data-reset]").forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (!confirm("Delete this attempt so the student can take this quiz again (only while it is open)?")) return; sb.rpc("lq_admin_reset_attempt", { p_user: uid, p_code: b.dataset.reset }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Done. They can start again.", true); load(); }); }; });
