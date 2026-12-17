@@ -59,7 +59,7 @@
   function draw() {
     var day = Date.now() - 864e5, bat = U.filter(function (u) { return u.pam; }), nor = U.filter(function (u) { return !u.pam; });
     var K = { all: U.length, bat: bat.length, nor: nor.length, today: U.filter(function (u) { return new Date(u.created) > day; }).length, act: U.filter(function (u) { return u.last && new Date(u.last) > Date.now() - 7 * 864e5; }).length, blk: U.filter(function (u) { return u.banned; }).length };
-    var kc = function (i, l, v, s, c) { return '<div class="ad-kpi ' + (c || "") + '"><span class="ad-kic">' + ic(i) + '</span><div><p>' + l + "</p><b>" + v + "</b><small>" + s + "</small></div></div>"; };
+    var kc = function (i, l, v, s, c) { return '<div class="ad-kpi ' + (c || "") + '"><span class="ad-kic">' + ic(i) + '</span><div><p class="ad-kl">' + l + '</p><p class="ad-kv">' + v + '</p><p class="ad-ks">' + s + "</p></div></div>"; };
     shell('<header class="ad-top"><div class="ad-brand"><img src="/logo-128.webp" alt="" width="40" height="40"><div><p class="ad-kicker">Qazi Forex Tips</p><h1>Admin Panel</h1></div></div>' +
       '<div class="ad-tools"><a class="ad-btn" href="academy-admin.html">' + ic("grad") + 'Teacher Panel</a><button class="ad-btn" type="button" id="qaAdd">' + ic("plus") + 'Add user</button>' +
       '<button class="ad-btn" type="button" id="qaRe" title="Refresh">' + ic("redo") + '</button><button class="ad-btn ghost" type="button" id="qaOut" title="' + esc(EMAIL) + '">' + ic("out") + "</button></div></header>" +
