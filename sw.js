@@ -18,7 +18,7 @@ self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: "Qazi Forex Tips", body: e.data ? e.data.text() : "" }; }
   var notice = /^qft-n/.test(d.tag || "");
-  var opt = { body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: d.tag || "qa", renotify: true, requireInteraction: !notice, vibrate: [200, 100, 200],
+  var opt = { body: d.body || "", icon: "/img/pwa-192.png", badge: "/img/qft-badge-96.png", tag: d.tag || "qa", renotify: true, requireInteraction: !notice, vibrate: [200, 100, 200],
     data: { url: d.url || (notice ? "/" : "/academy-dashboard.html") } };
   if (d.image && /^https:\/\//.test(d.image)) opt.image = d.image;
   e.waitUntil(self.registration.showNotification(d.title || "Qazi Forex Tips", opt).then(function () {
