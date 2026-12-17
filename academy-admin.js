@@ -286,7 +286,7 @@
         (skipped.length ? '<p class="ad-warn">Missed: ' + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") + "</p>" : "") +
         (s.verified ? "" : '<p class="ad-warn">' + ic("clock") + " Not verified yet: this student can log in but cannot open any quiz.</p>") +
         '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify student") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit details</button>' +
-        '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" + '<button class="ad-btn" type="button" id="aE">' + ic("mail") + "Change login</button>" +
+        '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" + '<button class="ad-btn" type="button" id="aL">' + ic("mail") + "Change login</button>" +
         (ROLE === "owner" ? '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" : "") +
         '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
         "<h3>Quiz control</h3><p class=\"ad-mut\">" + (ROLE === "owner" ? "Mark any quiz pass or fail by hand, give extra time, or let the student take it again." : "Give a student extra time on a quiz. Pass/fail by hand, retake and certificates are only for Dr. Qazi.") + "</p><div class=\"ad-ctl\">" +
@@ -329,7 +329,7 @@
       };
       $("adDrawerBody").querySelectorAll("[data-ovr]").forEach(function (b) { b.onclick = function () { var v = b.dataset.ovr || null; call("lq_admin_override", { p_code: b.dataset.l, p_result: v }, function () { return v ? "Marked " + v + "." : "Your mark removed."; }); }; });
       $("adDrawerBody").querySelectorAll("[data-ext]").forEach(function (b) { b.onclick = function () { var h = prompt("Extra time for this student, in hours from now (0 = remove extra time):", "24"); if (h == null) return; call("lq_admin_extend", { p_code: b.dataset.ext, p_hours: +h || 0 }, function (d) { return d.until ? "Open for this student till " + when(d.until) + "." : "Extra time removed."; }); }; });
-      if ($("aE")) $("aE").onclick = function () {
+      if ($("aL")) $("aL").onclick = function () {
         var cur = s.via === "account" ? s.account : (s.email || "");
         var v = prompt("New login for " + s.broker_name + ".\nNow: " + (s.via === "account" ? "account number " + s.account : cur) + "\n\nType a new email, OR the broker account number (then the student logs in with account number + password):", cur); if (v == null || !v.trim() || v.trim() === cur) return;
         sb.auth.getSession().then(function (ss) {
