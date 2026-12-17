@@ -749,6 +749,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
           <div class="g2">
             <div><label for="upName"><span class="L-en">Name on the board</span><span class="L-ur" lang="ur">بورڈ پر نام</span></label><input id="upName" type="text" maxlength="30" required data-i18n-placeholder="e.g. Ali Raza‖مثلاً علی رضا"></div>
             <div><label for="upCity"><span class="L-en">City</span><span class="L-ur" lang="ur">شہر</span></label><input id="upCity" type="text" maxlength="30" data-i18n-placeholder="e.g. Multan‖مثلاً ملتان"></div>
+            <div><label for="upPhone"><span class="L-en">Mobile / WhatsApp (optional)</span><span class="L-ur" lang="ur">موبائل / واٹس ایپ (اختیاری)</span></label><input id="upPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" data-i18n-placeholder="03xx xxxxxxx‖03xx xxxxxxx"></div>
           </div>
           <label for="upEmail"><span class="L-en">Email</span><span class="L-ur" lang="ur">ای میل</span></label><input id="upEmail" type="email" autocomplete="email" required>
           <label for="upPass"><span class="L-en">Password (8+ characters)</span><span class="L-ur" lang="ur">پاس ورڈ (کم از کم 8 حروف)</span></label><input id="upPass" type="password" minlength="8" autocomplete="new-password" required>
@@ -834,7 +835,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   $("fUp").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
     sb.auth.signUp({ email: $("upEmail").value.trim(), password: $("upPass").value,
-      options: { data: { display_name: $("upName").value.trim(), city: $("upCity").value.trim() }, emailRedirectTo: "https://qaziforextips.com/" + DASH } })
+      options: { data: { display_name: $("upName").value.trim(), city: $("upCity").value.trim(), phone: ($("upPhone") ? $("upPhone").value.trim() : "") }, emailRedirectTo: "https://qaziforextips.com/" + DASH } })
     .then(function(r){ busy(f, false);
       if (r.error) return msg(QA.err(r.error));
       if (window.qftTrack) qftTrack("sign_up", { method: "email", place: "academy" });

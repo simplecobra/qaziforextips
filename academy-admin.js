@@ -105,7 +105,7 @@
       '<header class="ad-top"><div class="ad-brand"><img src="/logo-128.webp" alt="" width="40" height="40"><div><p class="ad-kicker">QFT Academy</p><h1>Teacher Panel</h1>' + (ROLE === "staff" ? '<span class="ad-pill gray" title="Pass/fail, retake and certificates are only for Dr. Qazi">Assistant teacher</span>' : "") + '</div></div>' +
       '<div class="ad-tools"><label class="ad-sel"><span>Batch</span><select id="adBatch">' + (bs.length ? bs.map(function (b) { return "<option" + (b === BATCH ? " selected" : "") + ">" + b + "</option>"; }).join("") : "<option>—</option>") + "</select></label>" +
       '<span class="ad-code" title="Batch code for the WhatsApp group">' + ic("key") + '<b dir="ltr">' + esc((D.codes || []).join(", ") || "no code") + "</b></span>" +
-      '<button class="ad-btn" type="button" id="adNewBatch">' + ic("plus") + "New batch</button>" +
+      (ROLE === "owner" ? '<a class="ad-btn" href="qft-admin.html">' + ic("shield") + "Admin Panel</a>" : "") + '<button class="ad-btn" type="button" id="adNewBatch">' + ic("plus") + "New batch</button>" +
       '<button class="ad-btn ghost" type="button" id="adOut" title="' + esc(EMAIL) + '">' + ic("out") + "</button></div></header>" +
       '<div class="ad-kpis">' +
         kcard("users", "Students", K.students, K.verified + " verified") +
