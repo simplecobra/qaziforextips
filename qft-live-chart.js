@@ -4062,7 +4062,7 @@
           if (r.data && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) { auMsg(at("exists")); return; }
           auMsg(at("conf"), true); }, function () { sbt.disabled = false; auMsg(at("fail")); }); } }); });
   acb.addEventListener("click", function (e) { e.stopPropagation(); if (AU.u) acMenu(acm.hidden); else auOpen("in"); });
-  acm.addEventListener("click", function (e) { if (e.target.closest("[data-acout]")) { sbLoad(function (sb) { sb.auth.signOut().then(function () { AU.u = null; SYNC.on = false; acMenu(false); acRender(); syBadge("out"); toastMsg(at("bye")); }); }); } });
+  acm.addEventListener("click", function (e) { if (e.target.closest("[data-acout]")) { sbLoad(function (sb) { sb.auth.signOut({ scope: "local" }).then(function () { AU.u = null; SYNC.on = false; acMenu(false); acRender(); syBadge("out"); toastMsg(at("bye")); }); }); } });
   document.addEventListener("click", function (e) { if (!acm.hidden && !e.target.closest(".qlc-acm,.qlc-acb")) acMenu(false); var a = e.target.closest && e.target.closest("[data-auth]"); if (a && root.contains(a)) { e.preventDefault(); auOpen("up"); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { if (!adl.hidden) auClose(); acMenu(false); } });
   (function () { var tok = null; try { tok = localStorage.getItem(SB_TOK); } catch (e) {} acRender(); if (!tok) return; /* already logged in (here or in the Student Portal): show the account */

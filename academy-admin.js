@@ -62,7 +62,7 @@
       EMAIL = (s.data.session.user && s.data.session.user.email) || "";
       sb.rpc("lq_my_role").then(function (r) {
         ROLE = r.data || null;
-        if (ROLE !== "owner" && ROLE !== "staff") return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This is not a teacher account. If you are a student, please sign in or sign up on the Student Portal.<br><span lang=\"ur\" dir=\"rtl\" class=\"ad-ur\">یہ ٹیچر اکاؤنٹ نہیں ہے۔ اگر آپ سٹوڈنٹ ہیں تو سٹوڈنٹ پورٹل پر سائن اِن یا سائن اَپ کریں۔</span>", '<a class="ad-btn pri lg ad-wide" href="academy.html">Go to Student Portal · سٹوڈنٹ پورٹل</a><button class="ad-btn ad-wide" type="button" id="adOut0">' + ic("out") + "Sign out and use a teacher account</button>"), ($("adOut0").onclick = function () { sb.auth.signOut().then(gate); });
+        if (ROLE !== "owner" && ROLE !== "staff") return gateCard("Not a teacher account", "You are signed in as <b>" + esc(EMAIL) + "</b>. This is not a teacher account. If you are a student, please sign in or sign up on the Student Portal.<br><span lang=\"ur\" dir=\"rtl\" class=\"ad-ur\">یہ ٹیچر اکاؤنٹ نہیں ہے۔ اگر آپ سٹوڈنٹ ہیں تو سٹوڈنٹ پورٹل پر سائن اِن یا سائن اَپ کریں۔</span>", '<a class="ad-btn pri lg ad-wide" href="academy.html">Go to Student Portal · سٹوڈنٹ پورٹل</a><button class="ad-btn ad-wide" type="button" id="adOut0">' + ic("out") + "Sign out and use a teacher account</button>"), ($("adOut0").onclick = function () { sb.auth.signOut({ scope: "local" }).then(gate); });
         load();
       });
     });
@@ -123,7 +123,7 @@
       var b = prompt("New batch number (e.g. 67):"); if (!b || !/^\d+$/.test(b)) return;
       sb.rpc("lq_admin_new_batch", { p_batch: +b }).then(function (r) { if (r.error) return toast(QA.err(r.error)); toast("Batch " + b + " code: " + r.data.code, true); BATCH = +b; try { localStorage.setItem("lq-admin-batch", BATCH); } catch (e) {} load(); });
     };
-    $("adOut").onclick = function () { if (confirm("Sign out of the teacher panel?")) sb.auth.signOut().then(gate); };
+    $("adOut").onclick = function () { if (confirm("Sign out of the teacher panel?")) sb.auth.signOut({ scope: "local" }).then(gate); };
     root.querySelectorAll(".ad-tabs button").forEach(function (b) { b.onclick = function () { TAB = b.dataset.tab; try { localStorage.setItem("lq-admin-tab", TAB); } catch (e) {} root.querySelectorAll(".ad-tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b); }); body(); }; });
     root.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
     if ($("adRemind")) $("adRemind").onclick = function () { remind(openL[0]); };

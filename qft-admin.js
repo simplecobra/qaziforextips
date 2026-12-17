@@ -53,7 +53,10 @@
   }
   function load() {
     if (!U.length) gateCard("Admin Panel", "Loading every account…");
-    call({ action: "list" }).then(function (d) { U = d.users || []; draw(); }).catch(function (e) { gateCard("Could not load", esc(e.message), '<button class="ad-btn pri lg" type="button" onclick="location.reload()">Try again</button>'); });
+    call({ action: "list" }).then(function (d) { U = d.users || []; draw(); }).catch(function (e) {
+      /* the login on this device has ended (e.g. signed out elsewhere): clear it here and ask for a fresh sign-in */
+      if (/login required|sign in again/i.test(e.message)) return sb.auth.signOut({ scope: "local" }).catch(function () {}).then(function () { gateCard("Please sign in again", "Your login on this device has ended. Sign in on the Teacher Panel, then open Admin Panel again.", '<a class="ad-btn pri lg" href="academy-admin.html">Sign in</a>'); });
+      gateCard("Could not load", esc(e.message), '<button class="ad-btn pri lg" type="button" onclick="location.reload()">Try again</button>'); });
   }
 
   /* ---------- main ---------- */
@@ -72,7 +75,7 @@
     root.querySelectorAll("[data-tab]").forEach(function (b) { b.onclick = function () { TAB = b.dataset.tab; CHIP = "all"; try { localStorage.setItem("qa-admin-tab", TAB); } catch (e) {} draw(); }; });
     root.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
     $("qaRe").onclick = function () { LOG = null; load(); };
-    $("qaOut").onclick = function () { sb.auth.signOut().then(function () { location.href = "academy-admin.html"; }); };
+    $("qaOut").onclick = function () { sb.auth.signOut({ scope: "local" }).then(function () { location.href = "academy-admin.html"; }); };
     $("qaAdd").onclick = addUser;
     if (TAB === "log") logTab(); else listTab();
   }

@@ -459,7 +459,7 @@
       if (r.error) return setMsg($("pmsg"), QA.err(r.error)); setMsg($("pmsg"), T("Saved.", "محفوظ ہو گیا۔"), true); loadStats(); loadBoard(); }); });
   $("fReset").addEventListener("submit", function(e){ e.preventDefault();
     sb.auth.updateUser({ password: $("np").value }).then(function(r){ if (r.error) return setMsg($("rmsg"), QA.err(r.error)); setMsg($("rmsg"), T("Password changed.", "پاس ورڈ بدل گیا۔"), true); }); });
-  $("logout").addEventListener("click", function(){ sb.auth.signOut().then(function(){ location.href = "academy.html"; }); });
+  $("logout").addEventListener("click", function(){ sb.auth.signOut({ scope: "local" }).then(function(){ location.href = "academy.html"; }); });
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
 
   /* ---------- XP, level, certificate ---------- */

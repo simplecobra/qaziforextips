@@ -108,7 +108,7 @@
       '<div class="lq-2">' + fld("jPhone", "phone", T("WhatsApp number", "واٹس ایپ نمبر"), { ph: "03xx xxxxxxx", max: 20, mode: "tel", ltr: true }) + fld("jCode", "key", T("Batch code", "بیچ کوڈ"), { ph: "PAM66-XXXX", max: 20, ltr: true, req: true }) + "</div>" +
       '<button class="lq-go" type="submit">' + T("Join batch", "بیچ جوائن کریں") + '</button></form><div id="lqMsg" class="ac-msg" hidden></div>' +
       '<p class="lq-small lq-alt"><button class="link" type="button" id="lqOut">' + T("Log out", "لاگ آؤٹ") + "</button></p></div></div>";
-    $("lqOut").onclick = function () { sb.auth.signOut().then(load); };
+    $("lqOut").onclick = function () { sb.auth.signOut({ scope: "local" }).then(load); };
     $("lqJoin").onsubmit = function (e) {
       e.preventDefault();
       sb.rpc("pam_link", { p_code: ncode($("jCode").value), p_account: $("jAcc").value, p_name: $("jName").value, p_broker: $("jBroker").value, p_phone: $("jPhone").value })
@@ -235,7 +235,7 @@
     }
     root.innerHTML = '<div class="lq-dash">' + hero + gate + body + "</div>";
     if ($("lqRe")) $("lqRe").onclick = load;
-    $("lqOut").onclick = function () { if (confirm(T("Log out?", "لاگ آؤٹ کریں؟"))) sb.auth.signOut().then(load); };
+    $("lqOut").onclick = function () { if (confirm(T("Log out?", "لاگ آؤٹ کریں؟"))) sb.auth.signOut({ scope: "local" }).then(load); };
     root.querySelectorAll("[data-code]").forEach(function (b) { b.onclick = function () { openQuiz(b.dataset.code); }; });
     clearInterval(TICK); TICK = setInterval(function () { var els = root.querySelectorAll(".lq-cd[data-close]"); if (!els.length) return clearInterval(TICK); els.forEach(function (e) { var t = e.querySelector("svg"); e.innerHTML = (t ? t.outerHTML : "") + left(e.dataset.close); }); }, 30000);
   }
