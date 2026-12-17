@@ -12,7 +12,7 @@
     cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', bar: '<path d="M12 20V10M18 20V4M6 20v-4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
     down: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>',
     play: '<path d="m6 4 14 8-14 8z"/>', wa: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>', out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/>', edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>', redo: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'
   };
   function ic(n, c) { return '<svg class="ad-i' + (c ? " " + c : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + "</svg>"; }
@@ -286,7 +286,7 @@
         (skipped.length ? '<p class="ad-warn">Missed: ' + skipped.map(function (l) { return esc(lecName(l) + " " + l.title_en); }).join(", ") + "</p>" : "") +
         (s.verified ? "" : '<p class="ad-warn">' + ic("clock") + " Not verified yet: this student can log in but cannot open any quiz.</p>") +
         '<div class="ad-acts wrap"><button class="ad-btn ' + (s.verified ? "" : "pri") + '" type="button" id="aV">' + ic("check") + (s.verified ? "Unverify" : "Verify student") + '</button><button class="ad-btn" type="button" id="aE">' + ic("edit") + 'Edit details</button>' +
-        '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" +
+        '<button class="ad-btn" type="button" id="aP">' + ic("key") + "New password</button>" + '<button class="ad-btn" type="button" id="aE">' + ic("mail") + "Change login</button>" +
         (ROLE === "owner" ? '<button class="ad-btn" type="button" id="aC">' + ic("award") + (row.cert ? "Take back certificate" : "Issue certificate") + "</button>" : "") +
         '<button class="ad-btn ' + (s.blocked ? "" : "danger") + '" type="button" id="aB">' + ic("ban") + (s.blocked ? "Unblock" : "Block") + '</button><button class="ad-btn danger" type="button" id="aR">' + ic("x") + "Remove student</button></div>" +
         "<h3>Quiz control</h3><p class=\"ad-mut\">" + (ROLE === "owner" ? "Mark any quiz pass or fail by hand, give extra time, or let the student take it again." : "Give a student extra time on a quiz. Pass/fail by hand, retake and certificates are only for Dr. Qazi.") + "</p><div class=\"ad-ctl\">" +
@@ -329,6 +329,14 @@
       };
       $("adDrawerBody").querySelectorAll("[data-ovr]").forEach(function (b) { b.onclick = function () { var v = b.dataset.ovr || null; call("lq_admin_override", { p_code: b.dataset.l, p_result: v }, function () { return v ? "Marked " + v + "." : "Your mark removed."; }); }; });
       $("adDrawerBody").querySelectorAll("[data-ext]").forEach(function (b) { b.onclick = function () { var h = prompt("Extra time for this student, in hours from now (0 = remove extra time):", "24"); if (h == null) return; call("lq_admin_extend", { p_code: b.dataset.ext, p_hours: +h || 0 }, function (d) { return d.until ? "Open for this student till " + when(d.until) + "." : "Extra time removed."; }); }; });
+      if ($("aE")) $("aE").onclick = function () {
+        var cur = s.via === "account" ? s.account : (s.email || "");
+        var v = prompt("New login for " + s.broker_name + ".\nNow: " + (s.via === "account" ? "account number " + s.account : cur) + "\n\nType a new email, OR the broker account number (then the student logs in with account number + password):", cur); if (v == null || !v.trim() || v.trim() === cur) return;
+        sb.auth.getSession().then(function (ss) {
+          fetch(FN, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + ss.data.session.access_token }, body: JSON.stringify({ action: "email", user_id: uid, email: v.trim() }) })
+            .then(function (r) { return r.json(); }).then(function (d) { if (d.error) return toast(d.error); toast("Login changed to " + (d.via === "account" ? "account number " + v.trim() : d.email) + ". The password stays the same; use New password if needed.", true); closeDrawer(); load(); }).catch(function (x) { toast(String(x)); });
+        });
+      };
       if ($("aP")) $("aP").onclick = function () {
         var pw = prompt("New password for " + s.broker_name + " (6+ characters). Send it to the student on WhatsApp:"); if (!pw) return;
         sb.auth.getSession().then(function (ss) {

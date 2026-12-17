@@ -2,6 +2,7 @@
 // action=signup : a PAM student makes a login with broker account number + own password (no email needed).
 //                 The login is <account>@pam.qaziforextips.com, confirmed at once, then linked to the batch.
 // action=reset  : an admin sets a new password for a student who forgot it.
+// action=email  : an admin changes a student's login email (an account number becomes <account>@pam.qaziforextips.com).
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!, SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -35,12 +36,26 @@ Deno.serve(async (req) => {
     if (ins.error) { await admin.auth.admin.deleteUser(uid); return out({ error: ins.error.message }); }
     return out({ ok: true, email, batch: bt });
   }
-  if (action === "reset") {
+  if (action === "reset" || action === "email") {
     const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const who = await admin.auth.getUser(jwt);
     if (who.error || !who.data.user) return out({ error: "login required" }, 401);
     const isA = await admin.from("lq_admins").select("user_id").eq("user_id", who.data.user.id).maybeSingle();
     if (!isA.data) return out({ error: "admin only" }, 403);
+  }
+  if (action === "email") {
+    const uid = String(b.user_id || ""), v = String(b.email || "").trim().toLowerCase().replace(/\s/g, "");
+    const isAcc = v.indexOf("@") < 0;
+    if (isAcc && !accOk(v)) return out({ error: "Type a valid email or broker account number" });
+    if (!isAcc && !/^[^@]+@[^@]+\.[a-z]{2,}$/.test(v)) return out({ error: "Type a valid email" });
+    const email = isAcc ? v + "@pam.qaziforextips.com" : v;
+    const up = await admin.auth.admin.updateUserById(uid, { email, email_confirm: true });
+    if (up.error) return out({ error: /already|exists|registered/i.test(up.error.message) ? "This email is already used by another login." : up.error.message });
+    if (isAcc) await admin.from("pam_students").update({ via: "account" }).eq("user_id", uid);
+    else await admin.from("pam_students").update({ via: "link" }).eq("user_id", uid).eq("via", "account");
+    return out({ ok: true, email, via: isAcc ? "account" : "link" });
+  }
+  if (action === "reset") {
     const pw = String(b.password || "");
     if (pw.length < 6) return out({ error: "Password should be at least 6 characters" });
     const up = await admin.auth.admin.updateUserById(String(b.user_id || ""), { password: pw });
