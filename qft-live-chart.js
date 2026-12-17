@@ -1233,6 +1233,7 @@
     ws.onmessage = function (e) {
       if (my !== gen) return;
       var d = JSON.parse(e.data), p = +d.p, q = +d.q, ts = bucket(d.T / 1000), last = raw[raw.length - 1];
+      if (FP.key && d.a) fpAdd(+d.a, +d.T, p, q, !!d.m);
       lastMsg = Date.now(); if (!last) return;
       if (ts === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += q; }
       else if (ts > last.time) { /* keep one bar per interval (drawings use bar spacing) */
@@ -2773,6 +2774,10 @@
       i: [["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of chart)", 25, [5, 60, 1]], ["side", "Placement", "Right", ["Right", "Left"]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "yes", YN], ["xp", "Extend POC across chart", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
       f: function (I, D) { return { _z: [{ k: "vpvr", rows: I.rows, va: I.va, w: I.w, side: I.side, vm: I.vm, lbl: I.lbl !== "no", xp: I.xp === "yes" }] }; } },
+    vol_fp: { n: "Volume Footprint (buy x sell per price)", sh: "Footprint", c: "vp", p: 0, ds: "Order-flow footprint: every candle split into price rows showing sell x buy volume from real exchange trades (crypto, Binance), with the POC row, delta and 300% buy/sell imbalances. Zoom in to read the numbers. Gold and forex coming next.",
+      i: [["ty", "Display", "Buy x Sell", ["Buy x Sell", "Delta", "Total"]], ["rs", "Row size (price, 0 = auto)", 0, [0, 1000000, 0.00000001]], ["imb", "Imbalance %", 300, [110, 1000, 10]], ["sum", "Delta & volume under candles", "yes", YN]],
+      o: [["buy", "Buy volume", "#26a69a", 1, "z"], ["sell", "Sell volume", "#ef5350", 1, "z"], ["poc", "POC (most traded row)", "#ff9800", 1, "z"], ["imb", "Imbalance highlight", "#ffd600", 1, "z"]],
+      f: function (I) { return { _z: [{ k: "fp", ty: I.ty, rs: +I.rs || 0, imb: +I.imb || 300, sum: I.sum }] }; } },
     vp_ses: { n: "Volume Profile Session (every day)", sh: "Session VP", c: "vp", p: 0, ds: "One volume profile for every trading day (17:00 New York rollover) with POC and value area. Use it to see where each day traded most.",
       i: [["rows", "Rows per day", 24, [6, 80, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["keep", "Days shown", 5, [1, 30, 1]], ["w", "Width (% of the day)", 70, [10, 100, 1]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
@@ -3555,7 +3560,78 @@
     if (yp !== null && col("poc")) { cx.strokeStyle = col("poc"); cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(xL, yp); cx.lineTo(xR, yp); cx.stroke(); }
     if (lbl) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "right"; if (yp !== null && col("poc")) { cx.fillStyle = col("poc"); cx.fillText("POC " + fmt(P.lo + P.step * (P.poc + 0.5)), xR - 4, yp - 3); }
       cx.fillStyle = col("va") || "transparent"; if (yh !== null && col("va")) cx.fillText("VAH", xR - 4, yh - 3); if (yl !== null && col("va")) cx.fillText("VAL", xR - 4, yl + 11); cx.textAlign = "left"; } }
+  /* ---------- Volume Footprint (crypto: real buy/sell from Binance trades) ----------
+     Each candle is split into price rows; every row shows sell volume x buy volume (taker side from the trade itself).
+     History: recent Binance aggTrades fetched backwards by id; live: the chart's own aggTrade stream (fpAdd). */
+  var FP = { key: "", step: 0, bars: {}, hi: 0, lo: 0, busy: false, done: false, err: "", from: 0, n: 0 };
+  function fpOk() { return !!(sym && sym.bin && !ctAct() && !sym.der && !sym.calc && !sym.tv); }
+  function fpOn() { return STD.some(function (s) { return s.t === "vol_fp" && stShow(s); }); }
+  function fpNice(x) { if (!(x > 0)) return 0; var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
+  function fpAutoStep() { var n = Math.min(100, raw.length), s = 0, c = 0; for (var i = raw.length - n; i < raw.length; i++) { if (i < 0) continue; s += raw[i].high - raw[i].low; c++; } var p = raw.length ? raw[raw.length - 1].close : 1;
+    return fpNice(Math.max(c ? s / c / 40 : 0, p * 1e-6)); }
+  function fpPut(T, p, q, sell) { var t = bucket(T / 1000), b = FP.bars[t]; if (!b) b = FP.bars[t] = {}; var r = Math.floor((p + 1e-9) / FP.step), c = b[r]; if (!c) c = b[r] = [0, 0]; c[sell ? 0 : 1] += q; FP.n++; }
+  function fpAdd(a, T, p, q, m) { if (!FP.key || !FP.step || !(a > FP.hi)) return; FP.hi = a; fpPut(T, p, q, m); }
+  function fpReset(rs) { FP.key = sym.bin + "|" + tf[0] + "|" + gen + "|" + rs; FP.step = rs > 0 ? +rs : fpAutoStep(); FP.bars = {}; FP.hi = 0; FP.lo = 0; FP.n = 0; FP.done = false; FP.err = ""; FP.from = 0; FP.busy = false; }
+  function fpLoad(key, pages) { /* newest 1000 trades, then step back by id until the older candles are covered or the page budget is used */
+    var path = "/api/v3/aggTrades?symbol=" + sym.bin + "&limit=1000", need = raw.length ? raw[Math.max(0, raw.length - 150)].time * 1000 : 0, left = pages;
+    FP.busy = true;
+    var take = function (arr) { if (key !== FP.key) return null; if (!arr || !arr.length) return null; arr.forEach(function (d) { fpPut(+d.T, +d.p, +d.q, !!d.m); });
+      var first = arr[0]; FP.lo = +first.a; FP.from = +first.T; if (!FP.hi) FP.hi = +arr[arr.length - 1].a; dirty = true; return first; };
+    var step = function (first) { left--; if (!first || left <= 0 || first.T <= need || first.a <= 0) { FP.busy = false; FP.done = true; dirty = true; return; }
+      setTimeout(function () { if (key !== FP.key) return; rest(path + "&fromId=" + Math.max(0, first.a - 1000)).then(function (arr) { arr = (arr || []).filter(function (d) { return d.a < first.a; }); step(take(arr)); }).catch(function () { FP.busy = false; FP.done = true; dirty = true; }); }, 120); };
+    rest(path).then(function (arr) { step(take(arr)); }).catch(function () { if (key !== FP.key) return; FP.busy = false; FP.err = "Could not load trades from Binance"; dirty = true; });
+  }
+  function fpVol(v) { v = Math.abs(v); return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(0) + "K" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v > 0 ? v.toPrecision(2) : "0"; }
+  function fpNote(t, W, ts) { if (W < 560 && ts) t = ts; cx.font = "600 11px 'Source Sans 3',Arial,sans-serif"; var w = Math.min(W - 12, cx.measureText(t).width + 16), x = Math.max(6, (W - w) / 2), y = paneH() - 28 - (W < 460 ? 52 : 6), dk = dark();
+    cx.fillStyle = dk ? "rgba(19,23,34,.85)" : "rgba(255,255,255,.9)"; rrect(x, y, w, 20, 4); cx.fill(); cx.strokeStyle = dk ? "#363a45" : "#d1d4dc"; cx.lineWidth = 1; cx.stroke();
+    cx.fillStyle = dk ? "#d1d4dc" : "#131722"; cx.textBaseline = "middle"; cx.textAlign = "left"; cx.fillText(t, x + 8, y + 10.5, w - 16); }
+  function fpPaint(z, col, W) {
+    if (!fpOk()) { fpNote("Volume Footprint: crypto only for now (real buy/sell trades). Gold & forex coming soon.", W, "Footprint: crypto only for now"); return; }
+    if (!raw.length) return;
+    var key = sym.bin + "|" + tf[0] + "|" + gen + "|" + (+z.rs || 0);
+    if (FP.key !== key) { fpReset(+z.rs || 0); var pg = tf[1] <= 60 ? 40 : tf[1] <= 300 ? 60 : 80; fpLoad(FP.key, pg); }
+    if (tf[1] > 14400) { fpNote("Volume Footprint works up to the 4H chart. Use 1m–4H.", W, "Footprint: use 1m–4H"); return; }
+    var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return;
+    var bs = chart.timeScale().options().barSpacing, cw = Math.max(2, bs * 0.86), i0 = Math.max(0, Math.floor(vr.from)), i1 = Math.min(raw.length - 1, Math.ceil(vr.to)), dk = dark();
+    var bg = SET.bg || P.bg || (dk ? "#131722" : "#ffffff"), cB = col("buy") || "#26a69a", cS = col("sell") || "#ef5350", cP = col("poc"), cI = col("imb"), ratio = (+z.imb || 300) / 100;
+    /* rows are stored on a fine price step; on screen they are merged so each row is tall enough to read (auto), unless a fixed row size is set */
+    var rb = Math.abs(p2y(FP.step + off) - p2y(off)), kG = (+z.rs > 0) ? 1 : Math.max(1, Math.ceil(15 / (rb > 0 ? rb : 1)));
+    var txt = cw >= 40, sumOn = z.sum !== "no", st = FP.step * kG, ph = paneH(), ty = z.ty;
+    for (var i = i0; i <= i1; i++) {
+      var b = raw[i], d0 = FP.bars[b.time]; if (!d0) continue; var d = d0;
+      if (kG > 1) { d = {}; for (var rk in d0) { var gk = Math.floor(rk / kG), g = d[gk] || (d[gk] = [0, 0]); g[0] += d0[rk][0]; g[1] += d0[rk][1]; } } var x = t2x(b.time); if (x === null || x < -cw || x > W + cw) continue;
+      var keys = Object.keys(d).map(Number).sort(function (u, v) { return u - v; }); if (!keys.length) continue;
+      var mx = 0, pocR = keys[0], tb = 0, tsl = 0; keys.forEach(function (r) { var c = d[r], t = c[0] + c[1]; tb += c[1]; tsl += c[0]; if (t > mx) { mx = t; pocR = r; } });
+      var yT = p2y((keys[keys.length - 1] + 1) * st + off), yB = p2y(keys[0] * st + off); if (yT === null || yB === null) continue;
+      var rh = Math.abs(p2y(st + off) - p2y(off)); if (!(rh > 0)) rh = Math.abs(yB - yT) / keys.length;
+      var gap = cw >= 8 ? 3 : 0, xl = x - cw / 2 + gap, wd = cw - gap;
+      cx.fillStyle = hexA(bg.charAt(0) === "#" ? bg : (dk ? "#131722" : "#ffffff"), 0.92); cx.fillRect(xl, Math.min(yT, yB), wd, Math.abs(yB - yT));
+      var fs = Math.min(11, Math.floor(rh - 2), Math.floor(wd / 6)), showT = txt && fs >= 7; if (showT) cx.font = "600 " + fs + "px 'Source Sans 3',Arial,sans-serif";
+      keys.forEach(function (r) {
+        var c = d[r], s0 = c[0], b0 = c[1], t = s0 + b0, dl = b0 - s0, y1 = p2y((r + 1) * st + off), y2 = p2y(r * st + off); if (y1 === null || y2 === null) return;
+        var h = Math.max(1, y2 - y1 - (rh > 4 ? 1 : 0)), a = 0.12 + 0.6 * (mx ? t / mx : 0);
+        cx.fillStyle = hexA(dl >= 0 ? cB : cS, ty === "Total" ? 0.12 + 0.5 * (mx ? t / mx : 0) : a); cx.fillRect(xl, y1, wd, h);
+        if (cP && r === pocR) { cx.strokeStyle = cP; cx.lineWidth = 1.5; cx.strokeRect(xl + 0.75, y1 + 0.75, wd - 1.5, h - 1.5); }
+        if (!showT) return;
+        var bel = d[r - 1], abv = d[r + 1], ib = cI && bel && b0 > 0 && b0 >= bel[0] * ratio && bel[0] >= 0, is = cI && abv && s0 > 0 && s0 >= abv[1] * ratio, ym = y1 + h / 2 + 0.5;
+        cx.textBaseline = "middle";
+        if (ty === "Delta" || ty === "Total") { cx.textAlign = "center"; cx.fillStyle = dk ? "#e0e3eb" : "#131722"; cx.fillText((ty === "Delta" && dl < 0 ? "-" : "") + fpVol(ty === "Delta" ? dl : t), xl + wd / 2, ym); return; }
+        cx.textAlign = "right"; cx.fillStyle = is ? cS : (dk ? "#d1d4dc" : "#2a2e39"); cx.font = (is ? "800 " : "500 ") + fs + "px 'Source Sans 3',Arial,sans-serif"; cx.fillText(fpVol(s0), xl + wd / 2 - 3, ym);
+        cx.textAlign = "left"; cx.fillStyle = ib ? cB : (dk ? "#d1d4dc" : "#2a2e39"); cx.font = (ib ? "800 " : "500 ") + fs + "px 'Source Sans 3',Arial,sans-serif"; cx.fillText(fpVol(b0), xl + wd / 2 + 3, ym);
+        cx.fillStyle = dk ? "rgba(209,212,220,.35)" : "rgba(42,46,57,.3)"; cx.fillRect(xl + wd / 2 - 0.5, y1 + 2, 1, Math.max(1, h - 4));
+      });
+      if (gap) { var up = b.close >= b.open, cc = up ? upc() : dnc(), yo = p2y(b.open + off), yc = p2y(b.close + off), yh = p2y(b.high + off), yl = p2y(b.low + off), xc = x - cw / 2 + 0.5;
+        if (yh !== null && yl !== null) { cx.fillStyle = cc; cx.fillRect(xc, yh, 1, Math.max(1, yl - yh)); } if (yo !== null && yc !== null) cx.fillRect(xc - 1, Math.min(yo, yc), 3, Math.max(1, Math.abs(yc - yo))); }
+      if (sumOn && cw >= 30) { var dl2 = tb - tsl, ys = Math.max(yB, yT) + 4; if (ys < ph - 26) { cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center"; cx.textBaseline = "top";
+        cx.fillStyle = dl2 >= 0 ? cB : cS; cx.fillText((dl2 >= 0 ? "+" : "-") + fpVol(dl2), x, ys); cx.fillStyle = dk ? "#9598a1" : "#787b86"; cx.fillText(fpVol(tb + tsl), x, ys + 12); } }
+    }
+    cx.textBaseline = "alphabetic"; cx.textAlign = "left";
+    if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live trades still build new candles.", W);
+    else if (FP.busy) fpNote("Volume Footprint: loading recent trades…", W, "Footprint: loading…");
+    else if (cw < 40 && cw >= 2) fpNote("Zoom in to read buy × sell numbers (colours show where volume and delta were).", W, "Zoom in to read the numbers");
+  }
   function pfDraw(z, s, col, W, tmin, tmax) { var D = D_last; if (!D) return; cx.save();
+    if (z.k === "fp") { try { fpPaint(z, col, W); } catch (e) {} cx.restore(); return; }
     if (z.k === "tbl" && z.mini && (z.rm === "mini" || (z.rm !== "full" && W < 560))) { var dk = dark(), m = z.mini, fz = 11, parts = [[m[0], dk ? "#d1d4dc" : "#131722", 700], [m[1], m[2], 700], [m[3], m[4], 700], [m[5], m[6], 700]], tw = 0, gap = 10;
       cx.font = "700 " + fz + "px 'Source Sans 3',Arial,sans-serif"; parts.forEach(function (q) { q[3] = cx.measureText(q[0]).width; tw += q[3]; }); tw += gap * (parts.length - 1) + 16;
       var h = 20, x0 = W - tw - 8, y0 = paneH() - h - (W < 460 ? 54 : 8) - (z.slot || 0) * (h + 4); cx.fillStyle = dk ? "rgba(19,23,34,.82)" : "rgba(255,255,255,.88)"; rrect(x0, y0, tw, h, 4); cx.fill(); cx.strokeStyle = dk ? "#363a45" : "#d1d4dc"; cx.lineWidth = 1; cx.stroke();
@@ -3601,7 +3677,7 @@
   function stShapes0() { TMH = []; TMLB = []; var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr || !raw.length) return; var tmin = l2t(vr.from - 2), tmax = l2t(vr.to + 2), W = paneW();
     STD.forEach(function (s) { var r = stRes[s.u]; if (!r || !r._z || !stShow(s)) return;
       var col = function (k) { return s.pl[k] ? s.pl[k].c : k; }, on = function (k) { return !s.pl[k] || s.pl[k].on !== false; }, isTM = s.t === "smc_tm", foc = isTM && TMSEL && TMFOCUS && TMSEL.u === s.u ? TMSEL.id : null, sid = isTM && TMSEL && TMFOCUS && TMSEL.u === s.u ? TMSEL.id : null;
-      r._z.forEach(function (z) { if (z.k === "vpvr" || z.k === "prof" || z.k === "tpo" || z.k === "note" || z.k === "tbl") { pfDraw(z, s, function (k) { return on(k) ? col(k) : null; }, W, tmin, tmax); return; } if (!on(z.c)) return; if (foc && (!z.tm || z.tm.id !== foc)) return; var c = col(z.c), tmz = isTM && z.tm, act = tmz && z.tm.id === sid;
+      r._z.forEach(function (z) { if (z.k === "fp" || z.k === "vpvr" || z.k === "prof" || z.k === "tpo" || z.k === "note" || z.k === "tbl") { pfDraw(z, s, function (k) { return on(k) ? col(k) : null; }, W, tmin, tmax); return; } if (!on(z.c)) return; if (foc && (!z.tm || z.tm.id !== foc)) return; var c = col(z.c), tmz = isTM && z.tm, act = tmz && z.tm.id === sid;
         if (z.k === "mark") { if (z.t < tmin || z.t > tmax) return; var x = t2x(z.t), y = p2y(z.p); if (x === null || y === null) return; cx.font = "700 10px 'Source Sans 3',Arial,sans-serif"; cx.textAlign = "center";
           var yy = z.up ? y + 9 : y - 9; if (!z.plain) { cx.fillStyle = c; cx.beginPath(); if (z.up) { cx.moveTo(x, y + 3); cx.lineTo(x - 4, y + 9); cx.lineTo(x + 4, y + 9); } else { cx.moveTo(x, y - 3); cx.lineTo(x - 4, y - 9); cx.lineTo(x + 4, y - 9); } cx.fill(); yy = z.up ? y + 19 : y - 12; }
           if (act) cx.font = "800 11px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var mw = cx.measureText(z.txt).width; if (tmz) yy = tmPlace(x - mw / 2, yy, mw, z.up ? 1 : -1)[1]; cx.fillText(z.txt, x, yy); cx.textAlign = "left"; if (tmz) TMH.push({ u: s.u, z: z, x0: x - Math.max(16, mw / 2 + 3), x1: x + Math.max(16, mw / 2 + 3), y0: Math.min(y, yy - 10) - 3, y1: Math.max(y, yy) + 5 }); return; }
