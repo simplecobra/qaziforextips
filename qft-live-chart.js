@@ -175,8 +175,25 @@
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
   var SET = Object.assign({}, DEF);
-  try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; } catch (e) {}
-  function saveSet() { store("qlc-set", JSON.stringify(SET)); }
+  try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; if (ss) ["bg2", "bgT", "scLC", "sesBC"].forEach(function (k3) { if (k3 in ss) SET[k3] = ss[k3]; }); } catch (e) {}
+  function saveSet() { store("qlc-set", JSON.stringify(SET)); try { if (thCur) { TSL[thCur] = thPick(); store("qlc-setT", JSON.stringify(TSL)); store("qlc-setTh", thCur); } } catch (e) {} }
+  /* Qazi 18 Dec 2026: chart colours are kept per theme. A light template (white background) never shows in dark mode, and the light colours come back when you switch back to light. */
+  var THK = ["upC", "dnC", "bUp", "bDn", "wUp", "wDn", "bg", "bg2", "bgT", "txtC", "gridC", "gridA", "xhC", "scLC", "sesBC"];
+  var THD = { upC: "", dnC: "", bUp: "", bDn: "", wUp: "", wDn: "", bg: "", bg2: "", bgT: "solid", txtC: "", gridC: "", gridA: 7, xhC: "", scLC: "", sesBC: "" };
+  var TSL = {}, thCur = "";
+  try { TSL = JSON.parse(store("qlc-setT") || "{}") || {}; thCur = store("qlc-setTh") || ""; } catch (e) { TSL = {}; }
+  function thNow() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  function bgLight(c) { var m = /^#([0-9a-f]{6})$/i.exec(String(c || "")); if (!m) return null; var n = parseInt(m[1], 16); return (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255 > 0.5; }
+  function thPick() { var o = {}; THK.forEach(function (k) { if (k in SET) o[k] = SET[k]; }); return o; }
+  function thSwitch(to) {
+    if (thCur === to) return;
+    if (thCur) TSL[thCur] = thPick();
+    var sl = TSL[to];
+    if (sl) THK.forEach(function (k) { SET[k] = k in sl ? sl[k] : THD[k]; });
+    else if (SET.bg && bgLight(SET.bg) === (to === "dark")) { if (!thCur) TSL[to === "dark" ? "light" : "dark"] = thPick(); THK.forEach(function (k) { SET[k] = THD[k]; }); }
+    thCur = to; saveSet();
+  }
+  thSwitch(thNow());
   var magnet = +(store("qlc-mag") || 0) || 0, magLast = magnet || 1, stay = store("qlc-stay") !== null ? store("qlc-stay") === "1" : !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), /* stay in drawing mode: on by default with a mouse (right-click on the chart ends it), off on touch screens */ cmode = store("qlc-cm") || "cross", GSEL = {}, lockAll = false, hideAll = false, undoS = [], redoS = [];
 
   /* ---------- DOM ---------- */
@@ -568,6 +585,15 @@
       "#qlc .qlc-quote .qlc-legend{position:static!important;background:none!important;padding:0!important;max-width:none!important;border-radius:0;font-size:12px!important;white-space:nowrap;pointer-events:auto}#qlc .qlc-quote .qlc-legend b{margin-right:8px;color:var(--muted);font-weight:600}#qlc .qlc-quote .qlc-st{margin-left:auto;padding-left:10px}" +
       "@media (max-width:760px){#qlc .qlc-quote>.qlc-name{flex:0 1 auto;min-width:70px;max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}";
     document.head.appendChild(st); })();
+  (function () { /* Qazi 18 Dec 2026: colour pass for both themes. The selected timeframe was invisible in dark mode (dark text on the dark bar). Active = gold tint + gold text, like TradingView's blue tint but in our brand gold. */
+    var st = document.createElement("style"); st.textContent =
+      "#qlc .qlc-top button.on,#qlc .qlc-top button[aria-pressed=true],#qlc .qlc-top .qlc-tfs button.on{background:color-mix(in srgb,var(--gold) 18%,transparent)!important;border-color:color-mix(in srgb,var(--gold) 60%,transparent)!important;color:var(--gold-t,var(--gold))!important;font-weight:700!important}" +
+      "#qlc .qlc-top button.on:hover{background:color-mix(in srgb,var(--gold) 28%,transparent)!important}" +
+      "#qlc .qlc-tfm div button.on{background:color-mix(in srgb,var(--gold) 18%,transparent)!important;color:var(--gold-t,var(--gold))!important;border-color:var(--gold)!important;font-weight:700!important}" +
+      "[data-theme=dark] #qlc .qlc-tools button.on,[data-theme=dark] #qlc .qlc-bbar button.on{color:#7aa2ff!important;background:color-mix(in srgb,#2962ff 22%,transparent)!important}" +
+      "#qlc .qlc-ileg .r{background:color-mix(in srgb,var(--qlc-cbg,var(--surface)) 82%,transparent)!important;color:var(--qlc-cmu,var(--muted))!important}" +
+      "#qlc .qlc-logo span{color:var(--qlc-cfg,var(--ink))!important;text-shadow:0 0 3px var(--qlc-cbg,var(--surface)),0 0 6px var(--qlc-cbg,var(--surface)),0 0 10px var(--qlc-cbg,var(--surface))!important}";
+    document.head.appendChild(st); })();
   (function () { /* our logo in the bottom-left corner (TradingView's logo is off; its credit line is under the chart) */
     var a = document.createElement("a"); a.className = "qlc-logo"; a.href = "https://qaziforextips.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Qazi Forex Tips";
     a.innerHTML = '<img src="/logo-128.webp" alt="" width="34" height="34"><span>Qazi Forex Tips</span>'; a.setAttribute("aria-label", "Qazi Forex Tips");
@@ -704,7 +730,7 @@
   var wm = LC.createTextWatermark ? LC.createTextWatermark(chart.panes()[0], { horzAlign: "center", vertAlign: "center", lines: [] }) : null;
 
   function applyTheme() {
-    P = pal();
+    thSwitch(thNow()); P = pal();
     chart.applyOptions({ layout: { background: { type: "solid", color: P.bg }, textColor: P.text, panes: { separatorColor: P.border } }, grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } }, rightPriceScale: { borderColor: P.border }, timeScale: { borderColor: P.border } });
     applySettings(); setWatermark(); fullData(); if (sym.tv) tvEmbed();
   }
@@ -726,6 +752,7 @@
       crosshair: { mode: +SET.xhMode, vertLine: { color: xc, style: +SET.xhSt }, horzLine: { color: xc, style: +SET.xhSt } },
       rightPriceScale: Object.assign({ visible: SID() === "right" }, scO()), leftPriceScale: Object.assign({ visible: SID() === "left" }, scO()),
       timeScale: { rightOffset: +SET.rOff, borderColor: SET.scLC || P.border } }); navVis();
+    var cbg = SET.bg || P.bg, clt = bgLight(cbg); root.style.setProperty("--qlc-cbg", clt === null ? "" : cbg); root.style.setProperty("--qlc-cfg", clt === null ? "" : clt ? "#1a1214" : "#eef1f7"); root.style.setProperty("--qlc-cmu", clt === null ? "" : clt ? "#5e5457" : "#a7b0c4");
     mkMain(); applyInd(true); setWatermark();
   }
   new MutationObserver(function () { applyTheme(); themeIcon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); themeIcon();
