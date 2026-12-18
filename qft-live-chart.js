@@ -4432,23 +4432,23 @@
       var py = se.priceToCoordinate(dp.value); if (py === null) return; var pe = se.getPane ? se.getPane().getHTMLElement() : null, top = pe ? pe.getBoundingClientRect().top - br.top : 0;
       var dd = Math.abs(top + py - y); if (dd <= bd) { bd = dd; best = c[1]; } } catch (e) {} });
     return best; }
-  (function () { /* phones (Qazi 16 Dec 2026, like MT5 mobile): ONE tap on the chart opens the round menu; double tap on a drawing or an indicator line opens its settings */
-    var t0 = 0, x0 = 0, y0 = 0, dn = null, pend = 0, fingers = 0, multi = false;
+  (function () { /* phones (Qazi 18 Dec 2026): DOUBLE tap on the chart opens the round menu (single tap does nothing, so it never disturbs); double tap on a drawing opens its settings */
+    var t0 = 0, x0 = 0, y0 = 0, dn = null, fingers = 0, multi = false;
     function anyMenu() { var lm = root.querySelector(".qlc-langm"); return !!((fly && !fly.hidden) || (tfm && !tfm.hidden) || (lm && !lm.hidden) || (radEl && !radEl.hidden) || (typeof cm !== "undefined" && cm && !cm.hidden) || (typeof ftp !== "undefined" && ftp && !ftp.hidden)); }
-    box.addEventListener("pointerdown", function (e) { if (e.pointerType !== "touch") return; fingers++; if (fingers > 1) { multi = true; clearTimeout(pend); }
+    box.addEventListener("pointerdown", function (e) { if (e.pointerType !== "touch") return; fingers++; if (fingers > 1) { multi = true; t0 = 0; }
       dn = { x: e.clientX, y: e.clientY, t: Date.now(), mo: anyMenu(), cv: !!(e.target && e.target.tagName === "CANVAS") }; }, true);
     function up(e) { if (e.pointerType !== "touch") return; fingers = Math.max(0, fingers - 1); }
-    box.addEventListener("pointercancel", function (e) { up(e); dn = null; clearTimeout(pend); if (!fingers) multi = false; }, true);
+    box.addEventListener("pointercancel", function (e) { up(e); dn = null; t0 = 0; if (!fingers) multi = false; }, true);
     box.addEventListener("pointerup", function (e) { if (e.pointerType !== "touch") return; up(e); var d0 = dn; dn = null; var wasMulti = multi; if (!fingers) multi = false;
-      if (temp || drag || wasMulti) { clearTimeout(pend); return; } var q = pos(e), now = Date.now();
-      if (now - t0 < 320 && Math.hypot(q.x - x0, q.y - y0) < 24) { t0 = 0; clearTimeout(pend); var h = hit(q.x, q.y); if (h) { radClose(); dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; } var so = serHit(q.x, q.y); if (so) { radClose(); dblT = now; so(); } return; }
-      t0 = now; x0 = q.x; y0 = q.y;
-      /* a clean single tap: short, finger did not move (not a scroll / zoom / crosshair hold), on the chart itself, no menu was open */
-      if (!d0 || d0.mo || !d0.cv || tool !== "cursor" || now - d0.t > 450 || Math.hypot(e.clientX - d0.x, e.clientY - d0.y) > 10) return;
-      if (hit(q.x, q.y)) return; /* tap on a drawing only selects it */
-      var cxp = e.clientX, cyp = e.clientY; clearTimeout(pend);
-      pend = setTimeout(function () { if (!temp && !drag && tool === "cursor" && !anyMenu()) radOpen(cxp, cyp); }, 300); }, true); })();
-  /* MT5-style round menu: one tap on the chart (phones) */
+      var q = pos(e), now = Date.now();
+      /* only clean taps count: short, finger did not move (not a scroll / zoom / crosshair hold), on the chart, no menu open, cursor tool */
+      var clean = d0 && !d0.mo && d0.cv && !temp && !drag && !wasMulti && tool === "cursor" && now - d0.t < 350 && Math.hypot(e.clientX - d0.x, e.clientY - d0.y) < 12;
+      if (!clean) { t0 = 0; return; }
+      if (t0 && now - t0 < 420 && Math.hypot(q.x - x0, q.y - y0) < 32) { t0 = 0; var h = hit(q.x, q.y);
+        if (h) { radClose(); dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; }
+        dblT = now; try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {} radOpen(e.clientX, e.clientY); return; }
+      t0 = now; x0 = q.x; y0 = q.y; }, true); })();
+  /* MT5-style round menu: double tap on the chart (phones) */
   var radEl = null, RAD_TF = [["1m", "M1"], ["5m", "M5"], ["15m", "M15"], ["30m", "M30"], ["1h", "H1"], ["4h", "H4"], ["1d", "D1"], ["1w", "W1"], ["1M", "MN"]];
   function radClose() { if (radEl) radEl.hidden = true; }
   function radOpen(cxp, cyp) {
