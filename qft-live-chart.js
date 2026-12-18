@@ -5045,7 +5045,10 @@
       "#qlc .qlc-anc p{margin:4px 0}#qlc .qlc-anc a{color:var(--gold)}#qlc .qlc-anf{font-size:11.5px;opacity:.7;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}#qlc .qlc-ant{display:flex;align-items:center;gap:6px;font-size:12.5px;margin:8px 0 2px;cursor:pointer}" +
       "#qlc .qlc-mtt th{font-size:11px;opacity:.6;text-align:start;font-weight:600;padding:2px}#qlc .qlc-mtt td:nth-child(2){text-align:start}#qlc .qlc-area{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}#qlc .qlc-area.b{border-color:color-mix(in srgb,#089981 55%,transparent)}#qlc .qlc-area.s{border-color:color-mix(in srgb,#f23645 55%,transparent)}#qlc .qlc-area strong{display:block}#qlc .qlc-area.b strong{color:#089981}#qlc .qlc-area.s strong{color:#f23645}#qlc .qlc-area li{padding:1px 0;font-size:12.5px}#qlc .qlc-stars{color:var(--gold);letter-spacing:1px}" +
       "#qlc .qlc-anb{display:inline-flex;align-items:center;gap:5px}#qlc .qlc-anb svg{width:17px;height:17px}#qlc .qlc-anb.on2{color:var(--gold)}#qlc.qlc-slot .qlc-anb,#qlc.qlc-slot .qlc-an{display:none!important}" +
-      "@media (max-width:760px){#qlc .qlc-an{width:auto;border-left:0;border-top:1px solid var(--line);max-height:none}#qlc .qlc-anb span{display:none}}";
+      "@media (max-width:760px){#qlc .qlc-anb span{display:none}#qlc .qlc-body{position:relative}" +
+      /* Qazi 18 Dec 2026: on phones the panel is a bottom sheet (chart with its zones stays visible above) and scrolls inside */
+      "#qlc .qlc-an{position:absolute;left:0;right:0;bottom:0;top:42%;z-index:40;width:auto;max-height:none;border-left:0;border-top:2px solid var(--gold);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}" +
+      "#qlc .qlc-anc{min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}#qlc .qlc-anh{touch-action:none}#qlc.qlc-ano .qlc-favb{display:none!important}}";
     document.head.appendChild(st);
 
     var TX = {
@@ -5102,7 +5105,7 @@
 
     function show(on) {
       if (on && root.classList.contains("qlc-slot")) return;
-      AO = on; ap.hidden = !on; tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
+      AO = on; ap.hidden = !on; root.classList.toggle("qlc-ano", on); tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
       if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); aKey = ""; tick(); } else clearLines();
       dirty = true;
     }
