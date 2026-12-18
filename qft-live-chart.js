@@ -1643,8 +1643,9 @@
     if (!sym.tv && (e.ctrlKey || e.metaKey) && !e.altKey) { if (e.code === "KeyZ") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; } if (e.code === "KeyY") { e.preventDefault(); redo(); return; }
       if (e.code === "KeyC" && sel >= 0 && drawings[sel]) { clip = JSON.stringify(drawings[sel]); return; } if (e.code === "KeyV" && clip) { e.preventDefault(); paste(); return; } }
     if (e.code === "KeyS" && !sym.tv) { if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey) { e.preventDefault(); snapAct("dl"); return; } if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) { e.preventDefault(); snapAct("cp"); return; } if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); snapAct("link"); return; } }
+    if (!sym.tv && hotkey(e)) return;
     if (!sym.tv && e.altKey && !e.ctrlKey && !e.metaKey) {
-      var AK = { KeyT: "trend", KeyH: "hline", KeyJ: "hray", KeyV: "vline", KeyF: "fib", KeyC: "crossline" };
+      var AK = { KeyT: "trend", KeyH: "hline", KeyJ: "hray", KeyV: "vline", KeyF: "fib", KeyC: "crossline", KeyN: "note" };
       if (AK[e.code]) { e.preventDefault(); setTool(AK[e.code]); return; }
       if (e.code === "KeyR") { e.preventDefault(); resetView(); return; }
       if (e.code === "KeyA") { e.preventDefault(); addAlertAt(mq ? y2p(mq.y) : (raw.length ? raw[raw.length - 1].close + off : null)); return; }
@@ -1655,6 +1656,101 @@
     if (e.key === "Escape") { if (temp && temp.pts && temp.pts.length > 2 && NPTS[temp.type]) { temp.pts.pop(); finT(); return; } temp = null; sel = -1; flyClose(); setTool("cursor"); lockChart(false); dirty = true; }
   });
 
+
+  /* ---------- keyboard shortcuts: everything TradingView has on the chart, plus QFT extras ----------
+     Ctrl+K command search, Ctrl+/ or ? shortcut list, type a letter = symbol search, type a number = timeframe, arrows move the chart or the selected drawing. */
+  var HK = [
+    ["General", [["Ctrl+K", "Search anything: tools, timeframes, symbols, actions", 0], ["Ctrl+/  or  ?", "Show all keyboard shortcuts", 0], ["/", "Indicators", 0], ["A–Z (start typing)", "Change symbol", 0], ["0–9  or  ,", "Change timeframe (15 = 15m, 4h, 1D, 1W …)", 0], [".", "Load / save chart layout", 0], ["Ctrl+S", "Save chart layout", 0], ["Ctrl+Z / Ctrl+Y", "Undo / redo", 0], ["Alt+A", "Add alert", 0], ["Alt+W", "Add symbol to watchlist", 0], ["Space / Shift+Space", "Next / previous watchlist symbol", 0], ["Esc", "Cancel tool, close menus", 0]]],
+    ["Chart view", [["← / →", "Move chart one bar", 0], ["Ctrl+← / Ctrl+→", "Move chart further", 0], ["Alt+Shift+← / →", "Jump to first / last bar", 0], ["Ctrl+↑ / Ctrl+↓", "Zoom in / out", 0], ["Alt+R", "Reset chart view", 0], ["Alt+G", "Go to date", 0], ["Alt+I", "Invert price scale", 0], ["Alt+L", "Log scale on / off", 0], ["Alt+P", "Percent scale on / off", 0], ["Alt+Enter  or  Shift+F", "Full screen", 0], ["Alt+Shift+K", "Dark / light theme", 1]]],
+    ["Drawing", [["Alt+T", "Trend line", 0], ["Alt+H", "Horizontal line", 0], ["Alt+J", "Horizontal ray", 0], ["Alt+V", "Vertical line", 0], ["Alt+C", "Cross line", 0], ["Alt+F", "Fib retracement", 0], ["Alt+Shift+R", "Rectangle", 0], ["Alt+N", "Note", 0], ["Alt+Shift+T", "Text", 1], ["Alt+Shift+B", "Long position", 1], ["Alt+Shift+S", "Short position", 1], ["Alt+M", "Magnet on / off", 1], ["Ctrl+C / Ctrl+V", "Copy / paste drawing", 0], ["Ctrl+D", "Clone selected drawing", 1], ["Arrows (drawing selected)", "Nudge drawing (Shift = bigger step)", 0], ["Delete / Backspace", "Remove selected drawing", 0], ["Ctrl+Alt+H", "Hide / show all drawings", 0], ["Alt+Shift+L", "Lock / unlock all drawings", 1]]],
+    ["Snapshot", [["Ctrl+Alt+S", "Download chart image", 0], ["Ctrl+Shift+S", "Copy chart image", 0], ["Alt+S", "Copy chart link", 0]]]];
+  var hkSt = document.createElement("style"); hkSt.textContent =
+    "#qlc .qlc-kd{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;background:rgba(0,0,0,.35)}#qlc .qlc-kd[hidden]{display:none}" +
+    "#qlc .qlc-kb{width:min(620px,94%);max-height:76vh;display:flex;flex-direction:column;background:var(--qlc-bg,#fff);color:var(--qlc-fg,#131722);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:hidden;font:14px 'Source Sans 3',Arial,sans-serif}" +
+    "#qlc .qlc-kb.dk{--qlc-bg:#1e222d;--qlc-fg:#d1d4dc;--qlc-ln:#2a2e39;--qlc-hv:#2a2e39;--qlc-mu:#868993}#qlc .qlc-kb{--qlc-ln:#e0e3eb;--qlc-hv:#f0f3fa;--qlc-mu:#6a6d78}" +
+    "#qlc .qlc-kb header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--qlc-ln)}#qlc .qlc-kb header b{font-size:16px;flex:1}#qlc .qlc-kb header button{background:none;border:0;color:inherit;font-size:20px;cursor:pointer;line-height:1}" +
+    "#qlc .qlc-kb input{margin:10px 14px;padding:9px 11px;border:1px solid var(--qlc-ln);border-radius:6px;background:transparent;color:inherit;font:inherit;outline:none}#qlc .qlc-kb input:focus{border-color:#2962ff}" +
+    "#qlc .qlc-kl{overflow:auto;padding:0 6px 10px}#qlc .qlc-kl p{margin:10px 8px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--qlc-mu)}" +
+    "#qlc .qlc-kl .r{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:default}#qlc .qlc-kl button.r{cursor:pointer}#qlc .qlc-kl .r.on,#qlc .qlc-kl button.r:hover{background:var(--qlc-hv)}" +
+    "#qlc .qlc-kl .r span{flex:1}#qlc .qlc-kl kbd{font:12px ui-monospace,Consolas,monospace;padding:2px 6px;border:1px solid var(--qlc-ln);border-radius:4px;white-space:nowrap;color:var(--qlc-mu)}#qlc .qlc-kl i{font-style:normal;font-size:10px;font-weight:700;color:#b8860b;border:1px solid #b8860b;border-radius:3px;padding:0 4px}" +
+    "#qlc .qlc-tfin{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:61;padding:14px 20px;border-radius:10px;background:var(--qlc-bg,#fff);color:var(--qlc-fg,#131722);box-shadow:0 10px 30px rgba(0,0,0,.3);font:700 26px 'Source Sans 3',Arial;text-align:center;min-width:150px}#qlc .qlc-tfin small{display:block;font:500 12px 'Source Sans 3',Arial;opacity:.7;margin-top:4px}#qlc .qlc-tfin.dk{--qlc-bg:#1e222d;--qlc-fg:#d1d4dc}";
+  document.head.appendChild(hkSt);
+  var kd = document.createElement("div"); kd.className = "qlc-kd"; kd.hidden = true; root.appendChild(kd);
+  var kdItems = [], kdSel = 0, kdMode = "";
+  function kdClose() { kd.hidden = true; kdMode = ""; }
+  function kdList(qv) { var L = kd.querySelector(".qlc-kl"), w = String(qv || "").toLowerCase().trim(), h = [], n = 0;
+    if (kdMode === "help") { HK.forEach(function (g) { var rows = g[1].filter(function (r) { return !w || (r[0] + " " + r[1]).toLowerCase().indexOf(w) >= 0; }); if (!rows.length) return; h.push("<p>" + g[0] + "</p>"); rows.forEach(function (r) { h.push('<div class="r"><span>' + r[1] + (r[2] ? " <i>QFT</i>" : "") + "</span><kbd>" + r[0] + "</kbd></div>"); }); }); L.innerHTML = h.join("") || '<p>No match</p>'; return; }
+    kdItems = cmdAll().filter(function (c) { return !w || w.split(/\s+/).every(function (x) { return c[1].toLowerCase().indexOf(x) >= 0 || c[0].toLowerCase().indexOf(x) >= 0; }); }).slice(0, 60); kdSel = 0; var last = "";
+    kdItems.forEach(function (c, i) { if (c[0] !== last) { h.push("<p>" + c[0] + "</p>"); last = c[0]; } h.push('<button type="button" class="r' + (i === 0 ? " on" : "") + '" data-ki="' + i + '"><span>' + c[1] + "</span>" + (c[2] ? "<kbd>" + c[2] + "</kbd>" : "") + "</button>"); n++; });
+    L.innerHTML = h.join("") || "<p>No match</p>"; }
+  function kdOpen(mode) { kdMode = mode; kd.innerHTML = '<div class="qlc-kb' + (dark() ? " dk" : "") + '" role="dialog" aria-label="' + (mode === "help" ? "Keyboard shortcuts" : "Search") + '"><header><b>' + (mode === "help" ? "Keyboard shortcuts" : "Search tools, timeframes, symbols, actions") + '</b><button type="button" data-kx aria-label="Close">×</button></header><input type="search" placeholder="' + (mode === "help" ? "Search shortcuts…" : "Type: fib, 4h, gold, snapshot, log…") + '"><div class="qlc-kl"></div></div>';
+    kd.hidden = false; kdList(""); var i = kd.querySelector("input"); setTimeout(function () { i.focus(); }, 0); }
+  kd.addEventListener("click", function (e) { if (e.target === kd || e.target.closest("[data-kx]")) { kdClose(); return; } var b = e.target.closest("[data-ki]"); if (b) { var c = kdItems[+b.getAttribute("data-ki")]; kdClose(); if (c) c[3](); } });
+  kd.addEventListener("input", function (e) { if (e.target.tagName === "INPUT") kdList(e.target.value); });
+  kd.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { kdClose(); return; } if (kdMode !== "cmd") return; var bs = kd.querySelectorAll("[data-ki]");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!bs.length) return; kdSel = (kdSel + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length; bs.forEach(function (b, i) { b.classList.toggle("on", i === kdSel); }); bs[kdSel].scrollIntoView({ block: "nearest" }); }
+    if (e.key === "Enter") { e.preventDefault(); var c = kdItems[kdSel]; kdClose(); if (c) c[3](); } });
+  function actBtn(a) { var b = root.querySelector('[data-act="' + a + '"]'); if (b) b.click(); }
+  function setMode(m) { SET.mode = String(+SET.mode === m ? 0 : m); saveSet(); applySettings(); fullData(); toastMsg({ 1: "Log scale", 2: "Percent scale" }[m] + (+SET.mode === m ? " on" : " off")); }
+  function goTf(t2) { if (!t2) return false; if (t2[0] !== tf[0]) { tf = t2; store("qlc-tf", tf[0]); load(); } return true; }
+  function wlAddCur() { if (WL.indexOf(sym.id) >= 0) toastMsg(symLbl(sym.id) + " is already in your watchlist."); else { WL.push(sym.id); wlSave(); toastMsg(symLbl(sym.id) + " added to your watchlist."); } if (!wlOpen) wlToggle(true); }
+  function wlStep(d) { if (!WL.length) return; var i = WL.indexOf(sym.id), n = WL[(i + d + WL.length) % WL.length]; if (i < 0) n = WL[0]; if (n && n !== sym.id && findSym(n)) choose(n); }
+  function layBtn() { return root.querySelector('[data-act="lay"]'); }
+  function cmdAll() { var A = [];
+    var act = function (n, k, f) { A.push(["Actions", n, k, f]); };
+    act("Take snapshot (download image)", "Ctrl+Alt+S", function () { snapAct("dl"); }); act("Copy chart image", "Ctrl+Shift+S", function () { snapAct("cp"); }); act("Copy chart link", "Alt+S", function () { snapAct("link"); });
+    act("Share chart on WhatsApp", "", function () { snapAct("wa"); }); act("Share chart on Facebook", "", function () { snapAct("fb"); });
+    act("Add indicator", "/", function () { sdOpenList(); }); act("Add alert", "Alt+A", function () { addAlertAt(raw.length ? raw[raw.length - 1].close + off : null); }); act("Add symbol to watchlist", "Alt+W", wlAddCur);
+    act("Reset chart view", "Alt+R", resetView); act("Go to date", "Alt+G", function () { var b = root.querySelector('[data-bb="goto"]'); if (b) gotoOpen(b); });
+    act("Invert price scale", "Alt+I", function () { SET.inv = !SET.inv; saveSet(); applySettings(); fullData(); }); act("Log scale on / off", "Alt+L", function () { setMode(1); }); act("Percent scale on / off", "Alt+P", function () { setMode(2); });
+    act("Full screen", "Shift+F", function () { actBtn("full"); }); act(dark() ? "Light theme" : "Dark theme", "Alt+Shift+K", themeToggle); act("Chart layouts (load / save)", ".", function () { var b = layBtn(); if (b) b.click(); });
+    act("Hide / show all drawings", "Ctrl+Alt+H", function () { actBtn("hideall"); }); act("Lock / unlock all drawings", "Alt+Shift+L", function () { actBtn("lockall"); }); act("Magnet on / off", "Alt+M", function () { actBtn("magnet"); });
+    act("Settings", "", function () { setOpen("symbol"); }); act("Keyboard shortcuts", "Ctrl+/", function () { kdOpen("help"); });
+    TFS.forEach(function (x) { A.push(["Timeframe", x[5] + " (" + x[2] + ")", "", function () { goTf(x); }]); });
+    Object.keys(TNAME).forEach(function (k) { A.push(["Drawing tools", TNAME[k], TSC[k] || "", function () { setTool(k); }]); });
+    SYMS.concat(TVSYMS).forEach(function (x) { A.push(["Symbols", symLbl(x.id) + (x.name ? " — " + x.name : ""), "", function () { choose(x.id); }]); });
+    return A; }
+  /* type a number = timeframe (TradingView style): 15 → 15m, 4h, 1d, 1w, 30s … Enter applies (or wait a moment) */
+  var tfin = null, tfBuf = "", tfT = 0;
+  function tfParse(v) { var m = /^(\d+)\s*([smhdwMy]?)$/i.exec(v.trim()); if (!m) return null; var n = +m[1], u = m[2]; if (!n) return null;
+    var sec = u === "" ? n * 60 : u === "s" || u === "S" ? n : u === "m" ? n * 60 : u === "h" || u === "H" ? n * 3600 : u === "d" || u === "D" ? n * 86400 : u === "w" || u === "W" ? n * 604800 : u === "M" ? n * 2629800 : n * 31557600;
+    if (u === "M" || u === "y" || u === "Y") return TFS.filter(function (x) { return x[0] === n + (u === "M" ? "M" : "Y"); })[0] || null;
+    return TFS.filter(function (x) { return x[1] === sec && !x[4]; })[0] || null; }
+  function tfShow() { if (!tfin) { tfin = document.createElement("div"); tfin.className = "qlc-tfin"; root.appendChild(tfin); } var t2 = tfParse(tfBuf); tfin.className = "qlc-tfin" + (dark() ? " dk" : ""); tfin.hidden = false;
+    tfin.innerHTML = tfBuf + "<small>" + (t2 ? t2[5] + " · Enter" : "Timeframe: 15, 4h, 1d, 1w") + "</small>"; clearTimeout(tfT); tfT = setTimeout(tfDone, 2200); }
+  function tfDone(cancel) { clearTimeout(tfT); var t2 = cancel ? null : tfParse(tfBuf); if (tfin) tfin.hidden = true; var had = tfBuf; tfBuf = ""; if (!cancel && had && !t2) toastMsg('Timeframe "' + had + '" is not available. Try 1, 5, 15, 1h, 4h, 1d, 1w.'); goTf(t2); }
+  function nudge(dx, dy) { var d = drawings[sel]; if (!d || d.lock) return; snap(); var dp = dy ? Math.abs(y2p(0) - y2p(1)) * dy : 0, dt = dx * tf[1];
+    ["1", "2", "3"].forEach(function (k) { if (d["t" + k] !== undefined) d["t" + k] += dt; if (d["p" + k] !== undefined) d["p" + k] -= dp; }); if (d.pts) d.pts.forEach(function (v) { v.t += dt; v.p -= dp; }); saveDrawings(); dirty = true; }
+  function hotkey(e) {
+    var C = e.ctrlKey || e.metaKey, A = e.altKey, S = e.shiftKey, k = e.code, ts = chart.timeScale();
+    if (tfBuf) { if (e.key === "Enter") { e.preventDefault(); tfDone(); return true; } if (e.key === "Escape") { tfDone(true); return true; } if (e.key === "Backspace") { e.preventDefault(); tfBuf = tfBuf.slice(0, -1); if (tfBuf) tfShow(); else tfDone(true); return true; }
+      if (!C && !A && /^[0-9smhdwMyHDWS]$/.test(e.key)) { e.preventDefault(); tfBuf += e.key; tfShow(); return true; } }
+    if (C && !A && (k === "KeyK")) { e.preventDefault(); kdOpen("cmd"); return true; }
+    if ((C && !A && (k === "Slash" || e.key === "/")) || (!C && !A && e.key === "?")) { e.preventDefault(); kdOpen("help"); return true; }
+    if (C && !A && !S && k === "KeyS") { e.preventDefault(); var lb = layBtn(); if (lb) { lb.click(); setTimeout(function () { var i = lpop.querySelector('.qlc-lrow input'); if (i) i.focus(); }, 30); } saveDrawings(); return true; }
+    if (C && !A && !S && k === "KeyD" && sel >= 0) { e.preventDefault(); cloneD(sel); return true; }
+    if (C && A && !S && k === "KeyH") { e.preventDefault(); actBtn("hideall"); return true; }
+    if (A && S && !C) {
+      var AS = { KeyR: "rect", KeyT: "text", KeyB: "long", KeyS: "short" }; if (AS[k]) { e.preventDefault(); setTool(AS[k]); return true; }
+      if (k === "KeyL") { e.preventDefault(); actBtn("lockall"); return true; } if (k === "KeyK") { e.preventDefault(); themeToggle(); return true; }
+      if (k === "ArrowLeft") { e.preventDefault(); if (raw.length) ts.scrollToPosition(-(raw.length - 1) + 5, false); return true; } if (k === "ArrowRight") { e.preventDefault(); ts.scrollToRealTime(); return true; } }
+    if (A && !C && !S) {
+      if (k === "KeyG") { e.preventDefault(); var gb = root.querySelector('[data-bb="goto"]'); if (gb) { if (gotoPop.hidden) gotoOpen(gb); else gotoPop.hidden = true; } return true; }
+      if (k === "KeyP") { e.preventDefault(); setMode(2); return true; } if (k === "KeyW") { e.preventDefault(); wlAddCur(); return true; } if (k === "KeyM") { e.preventDefault(); actBtn("magnet"); return true; }
+      if (e.key === "Enter") { e.preventDefault(); actBtn("full"); return true; } }
+    if (C || A) { if (C && !A && (k === "ArrowLeft" || k === "ArrowRight")) { e.preventDefault(); var vr = ts.getVisibleLogicalRange(), stp = vr ? Math.max(5, Math.round((vr.to - vr.from) / 4)) : 20; ts.scrollToPosition(ts.scrollPosition() + (k === "ArrowLeft" ? -stp : stp), true); return true; }
+      if (C && !A && (k === "ArrowUp" || k === "ArrowDown")) { e.preventDefault(); var bsp = ts.options().barSpacing || 6; ts.applyOptions({ barSpacing: Math.max(0.5, Math.min(60, k === "ArrowUp" ? bsp * 1.25 : bsp / 1.25)) }); return true; }
+      return false; }
+    /* plain keys */
+    if (/^Arrow/.test(k)) { if (sel >= 0 && drawings[sel]) { e.preventDefault(); var big = S ? 10 : 1; nudge(k === "ArrowLeft" ? -big : k === "ArrowRight" ? big : 0, k === "ArrowUp" ? 2 * big : k === "ArrowDown" ? -2 * big : 0); return true; }
+      if (k === "ArrowLeft" || k === "ArrowRight") { e.preventDefault(); ts.scrollToPosition(ts.scrollPosition() + (k === "ArrowLeft" ? -1 : 1), false); return true; } return false; }
+    if (S && k === "KeyF") { e.preventDefault(); actBtn("full"); return true; }
+    if (k === "Space" && wlOpen && WL.length) { e.preventDefault(); wlStep(S ? -1 : 1); return true; }
+    if (e.key === "/") { e.preventDefault(); sdOpenList(); return true; }
+    if (e.key === ".") { e.preventDefault(); var b2 = layBtn(); if (b2) b2.click(); return true; }
+    if (/^[0-9,]$/.test(e.key)) { e.preventDefault(); if (e.key !== ",") { tfBuf = e.key; tfShow(); } else kdOpen("cmd"); return true; }
+    if (/^[a-zA-Z]$/.test(e.key) && !S) { e.preventDefault(); openPick(true); q.value = e.key.toUpperCase(); renderList(); return true; }
+    return false; }
   /* ---------- toolbar ---------- */
   function setTool(n) {
     if (n !== "cursor" && TGRP[n] === "cursor") { cmode = n; store("qlc-cm", n); n = "cursor"; applyCursor(); }
@@ -2172,13 +2268,14 @@
       if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
       if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
       it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["theme", dark() ? "Light theme" : "Dark theme"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
-      it.push("-", ["set", "Settings…"]);
+      it.push("-", ["keys", "Keyboard shortcuts", "Ctrl+/"], ["set", "Settings…"]);
     }
     cmShow(it, q);
   });
   cm.addEventListener("click", function (e) {
     var b = e.target.closest("[data-cm]"); if (!b) return; var a = b.getAttribute("data-cm"); cmClose();
     if (a.indexOf("sn_") === 0) { snapAct(a.slice(3)); return; }
+    if (a === "keys") { kdOpen("help"); return; }
     if (a === "shot") { snapAct("dl"); return; }
     if (a === "ind" || a === "multi" || a === "full") { var tb = a === "ind" ? root.querySelector(".qlc-indb") : root.querySelector('[data-act="' + (a === "multi" ? "lay" : a) + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); return; }
     if (a === "alert_px") { addAlertAt(cmPrice); return; }
