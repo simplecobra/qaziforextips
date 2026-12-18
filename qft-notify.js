@@ -20,7 +20,7 @@
     blocked: "\u0628\u0631\u0627\u0624\u0632\u0631 \u0645\u06cc\u06ba \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0628\u0644\u0627\u06a9 \u06c1\u06cc\u06ba\u06d4 \u0633\u0627\u0626\u0679 \u06a9\u06cc \u0633\u06cc\u0679\u0646\u06af (\ud83d\udd12) \u0645\u06cc\u06ba Notifications \u06a9\u0648 Allow \u06a9\u0631\u06cc\u06ba\u06d4",
     ios: "\u0622\u0626\u06cc \u0641\u0648\u0646 \u067e\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u06a9\u06d2 \u0644\u06cc\u06d2 \u067e\u06c1\u0644\u06d2 \u0627\u06cc\u067e \u0627\u0646\u0633\u0679\u0627\u0644 \u06a9\u0631\u06cc\u06ba: Share \u2191 \u067e\u06be\u0631 Add to Home Screen\u060c \u067e\u06be\u0631 \u0627\u06cc\u067e \u0633\u06d2 \u06cc\u06c1 \u0628\u0679\u0646 \u062f\u0628\u0627\u0626\u06cc\u06ba\u06d4",
     nosup: "\u06cc\u06c1 \u0628\u0631\u0627\u0624\u0632\u0631 \u0627\u0637\u0644\u0627\u0639\u0627\u062a \u0646\u06c1\u06cc\u06ba \u0644\u06cc\u062a\u0627\u06d4 Chrome \u06cc\u0627 \u06c1\u0645\u0627\u0631\u06cc \u0627\u06cc\u067e \u0627\u0633\u062a\u0639\u0645\u0627\u0644 \u06a9\u0631\u06cc\u06ba\u06d4",
-    err: "\u0622\u0646 \u0646\u06c1\u06cc\u06ba \u06c1\u0648 \u0633\u06a9\u0627\u060c \u062f\u0648\u0628\u0627\u0631\u06c1 \u06a9\u0648\u0634\u0634 \u06a9\u0631\u06cc\u06ba\u06d4", open: "\u062f\u06cc\u06a9\u06be\u06cc\u06ba", close: "\u0628\u0646\u062f"
+    err: "\u0622\u0646 \u0646\u06c1\u06cc\u06ba \u06c1\u0648 \u0633\u06a9\u0627\u060c \u062f\u0648\u0628\u0627\u0631\u06c1 \u06a9\u0648\u0634\u0634 \u06a9\u0631\u06cc\u06ba\u06d4", open: "\u062f\u06cc\u06a9\u06be\u06cc\u06ba", close: "\u0628\u0646\u062f", ok: "\u0679\u06be\u06cc\u06a9 \u06c1\u06d2", saved: "\u0645\u062d\u0641\u0648\u0638 \u06c1\u0648 \u06af\u06cc\u0627 \u2713", again: "\u062f\u0648\u0628\u0627\u0631\u06c1 \u06a9\u0648\u0634\u0634 \u06a9\u0631\u06cc\u06ba"
   } : {
     title: "Notifications", empty: "No notices yet.",
     on: "Turn on notifications", onNow: "Notifications are on for this device",
@@ -30,7 +30,7 @@
     blocked: "Notifications are blocked in this browser. Open the site settings (\ud83d\udd12 next to the address) and allow Notifications.",
     ios: "On iPhone, first install the app: tap Share \u2191, then Add to Home Screen. Then open the app and tap this button.",
     nosup: "This browser does not take notifications. Please use Chrome or our app.",
-    err: "Could not turn on. Please try again.", open: "Open", close: "Close"
+    err: "Could not turn on. Please try again.", open: "Open", close: "Close", ok: "OK", saved: "Saved \u2713", again: "Try again"
   };
   var CATS = [
     ["video", "\ud83c\udfac", "New video", "\u0646\u0626\u06cc \u0648\u06cc\u0688\u06cc\u0648", 1], ["tool", "\ud83d\udee0\ufe0f", "New tool / feature", "\u0646\u06cc\u0627 \u0679\u0648\u0644 / \u0641\u06cc\u0686\u0631", 1],
@@ -178,9 +178,12 @@
       if (!canPush()) { box.innerHTML = "<p>" + esc(ios() && !standalone() ? T.ios : T.nosup) + "</p>"; return; }
       if (Notification.permission === "denied") { box.innerHTML = "<p>" + esc(T.blocked) + "</p>"; return; }
       if (sub && Notification.permission === "granted") {
-        box.innerHTML = '<p class="ok">\u2713 ' + esc(T.onNow) + "</p><p>" + esc(T.cats) + "</p>" + cats() + '<p style="margin:10px 0 0"><button class="qftn-btn l" type="button" data-a="off">' + esc(T.off) + "</button></p>";
+        box.innerHTML = '<p class="ok">\u2713 ' + esc(T.onNow) + "</p><p>" + esc(T.cats) + "</p>" + cats() + '<p style="margin:10px 0 0;display:flex;gap:10px;align-items:center"><button class="qftn-btn l" type="button" data-a="off">' + esc(T.off) + '</button><button class="qftn-btn" type="button" data-a="ok" style="min-width:84px">' + esc(T.ok) + "</button></p>";
         box.querySelectorAll("input").forEach(function (i) { i.onchange = function () { var t = [].map.call(box.querySelectorAll("input:checked"), function (x) { return x.value; }); saveTopics(t).catch(function () {}); }; });
         box.querySelector('[data-a="off"]').onclick = function () { unsubscribe().then(function () { draw(null); }); };
+        box.querySelector('[data-a="ok"]').onclick = function () { var b = this; b.disabled = true;
+          var t = [].map.call(box.querySelectorAll("input:checked"), function (x) { return x.value; });
+          saveTopics(t).then(function () { b.textContent = T.saved; setTimeout(closeSheet, 700); }).catch(function () { b.disabled = false; b.textContent = T.again; }); };
       } else {
         box.innerHTML = "<p>" + esc(T.pitch) + '</p><button class="qftn-btn" type="button" data-a="on">\ud83d\udd14 ' + esc(T.on) + "</button>";
         box.querySelector('[data-a="on"]').onclick = function () { var b = this; b.disabled = true;
