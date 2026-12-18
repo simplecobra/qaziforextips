@@ -1642,6 +1642,7 @@
     if (e.key === "Escape") cmClose();
     if (!sym.tv && (e.ctrlKey || e.metaKey) && !e.altKey) { if (e.code === "KeyZ") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; } if (e.code === "KeyY") { e.preventDefault(); redo(); return; }
       if (e.code === "KeyC" && sel >= 0 && drawings[sel]) { clip = JSON.stringify(drawings[sel]); return; } if (e.code === "KeyV" && clip) { e.preventDefault(); paste(); return; } }
+    if (e.code === "KeyS" && !sym.tv) { if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey) { e.preventDefault(); snapAct("dl"); return; } if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey) { e.preventDefault(); snapAct("cp"); return; } if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); snapAct("link"); return; } }
     if (!sym.tv && e.altKey && !e.ctrlKey && !e.metaKey) {
       var AK = { KeyT: "trend", KeyH: "hline", KeyJ: "hray", KeyV: "vline", KeyF: "fib", KeyC: "crossline" };
       if (AK[e.code]) { e.preventDefault(); setTool(AK[e.code]); return; }
@@ -1748,27 +1749,73 @@
       else if (a === "rmd") { flyOpen("rm", b.parentNode); }
       else if (a === "lockall") { lockAll = !lockAll; toggles(); } else if (a === "hideall") { hideAll = !hideAll; if (hideAll) sel = -1; toggles(); dirty = true; }
       else if (a === "full") { var el = root; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen(); }
-      else if (a === "shot") { shot(); } else if (a === "alerts") { alOpen(); }
+      else if (a === "shot") { snapMenu(b); } else if (a === "alerts") { alOpen(); }
     });
   });
   var LOGO = new Image(); LOGO.src = "/logo-128.webp";
-  function shot() { /* chart + drawings; pair/time top-left, logo + website bottom-left (no extra band) */
-    sel = -1; render();
-    var c = chart.takeScreenshot(true, false), s = c.width / box.clientWidth, g = c.getContext("2d");
-    g.drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
-    var ink = dark() ? "#ffffff" : "#1a1214", sub = dark() ? "#e7c66b" : "#7a1426", halo = dark() ? "rgba(0,0,0,.65)" : "rgba(255,255,255,.85)";
-    function tx(t, x, y, font, col) { g.font = font; g.lineJoin = "round"; g.lineWidth = Math.max(2, 3 * s); g.strokeStyle = halo; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
-    g.textBaseline = "alphabetic"; g.textAlign = "left";
-    var x0 = Math.round(12 * s);
-    tx(symLbl(sym.id) + " · " + tf[2], x0, Math.round(26 * s), "800 " + Math.round(17 * s) + "px 'Source Sans 3',Arial", ink);
-    tx(new Date().toLocaleString("en-GB", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (tz === "Asia/Karachi" ? " PKT" : ""), x0, Math.round(45 * s), "600 " + Math.round(12.5 * s) + "px 'Source Sans 3',Arial", sub);
-    var ls = Math.round(30 * s), yb = c.height - Math.round(34 * s), ly = yb - ls;
-    if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(x0 + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, x0, ly, ls, ls); g.restore(); }
-    var bx = x0 + ls + Math.round(8 * s);
-    tx("Qazi Forex Tips", bx, ly + ls * 0.48, "800 " + Math.round(14 * s) + "px 'Source Sans 3',Arial", ink);
-    tx("qaziforextips.com", bx, ly + ls * 0.95, "600 " + Math.round(12 * s) + "px 'Source Sans 3',Arial", sub);
-    var a = document.createElement("a"); a.download = "qaziforextips-" + sym.id + "-" + tf[0] + "-" + Date.now() + ".png"; a.href = c.toDataURL("image/png"); a.click();
-  }
+  /* ---------- chart snapshot (TradingView-style menu) ----------
+     The picture is drawn at full-screen 16:9 size (portrait screens keep their own shape) with tight price margins,
+     so it fills a phone/PC screen with no empty band above or below the candles. */
+  function shotName() { var p = {}; try { new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); } catch (e) {}
+    var d = new Date(); if (!p.year) p = { year: d.getFullYear(), month: two(d.getMonth() + 1), day: two(d.getDate()), hour: two(d.getHours()), minute: two(d.getMinutes()), second: two(d.getSeconds()) };
+    return String(sym.id).replace(/SPOT$/, "").replace(/[^A-Z0-9]/gi, "") + "_" + p.year + "-" + p.month + "-" + p.day + "_" + String(p.hour).replace(/^24$/, "00") + "-" + p.minute + "-" + p.second + "_QFT.png"; }
+  function shotLink() { var id = String(sym.id); return "https://qaziforextips.com/chart.html?symbol=" + encodeURIComponent(id) + "&tf=" + encodeURIComponent(tf[0]); }
+  function shotCanvas() {
+    sel = -1;
+    var W0 = box.clientWidth, H0 = box.clientHeight, TW = W0, TH = H0, bs = box.style, keep = { w: bs.width, h: bs.height, f: bs.flex, mx: bs.maxHeight, mn: bs.minHeight, mw: bs.maxWidth }, ps = null, psOld = null, c;
+    if (W0 < 700) { TW = W0; TH = Math.round(W0 * 5 / 4); } /* phones: 4:5 portrait, the best size for WhatsApp / Facebook */ else { TW = Math.max(960, Math.min(1920, W0)); TH = Math.round(TW * 9 / 16); } /* PC: full-screen 16:9 */
+    try {
+      if (TW !== W0 || TH !== H0) { bs.flex = "none"; bs.maxWidth = "none"; bs.maxHeight = "none"; bs.minHeight = "0"; bs.width = TW + "px"; bs.height = TH + "px"; chart.applyOptions({ autoSize: false }); chart.resize(TW, TH, true); }
+      try { ps = chart.priceScale(SID()); var po = ps.options(); if (po.autoScale) { psOld = po.scaleMargins; ps.applyOptions({ scaleMargins: { top: 0.09, bottom: 0.08 } }); } } catch (e) { ps = null; }
+      render(); c = chart.takeScreenshot(true, false);
+      var s = c.width / box.clientWidth, g = c.getContext("2d");
+      g.drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
+      var ink = dark() ? "#ffffff" : "#1a1214", sub = dark() ? "#e7c66b" : "#7a1426", halo = dark() ? "rgba(0,0,0,.65)" : "rgba(255,255,255,.85)";
+      var tx = function (t, x, y, font, col) { g.font = font; g.lineJoin = "round"; g.lineWidth = Math.max(2, 3 * s); g.strokeStyle = halo; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+      g.textBaseline = "alphabetic"; g.textAlign = "left";
+      var x0 = Math.round(12 * s);
+      tx(symLbl(sym.id) + " · " + tf[2], x0, Math.round(26 * s), "800 " + Math.round(17 * s) + "px 'Source Sans 3',Arial", ink);
+      tx(new Date().toLocaleString("en-GB", { timeZone: tz, day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (tz === "Asia/Karachi" ? " PKT" : ""), x0, Math.round(45 * s), "600 " + Math.round(12.5 * s) + "px 'Source Sans 3',Arial", sub);
+      var ls = Math.round(30 * s), yb = c.height - Math.round(34 * s), ly = yb - ls;
+      if (LOGO.complete && LOGO.naturalWidth) { g.save(); g.beginPath(); g.arc(x0 + ls / 2, ly + ls / 2, ls / 2, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); g.clip(); g.drawImage(LOGO, x0, ly, ls, ls); g.restore(); }
+      var bx = x0 + ls + Math.round(8 * s);
+      tx("Qazi Forex Tips", bx, ly + ls * 0.48, "800 " + Math.round(14 * s) + "px 'Source Sans 3',Arial", ink);
+      tx("qaziforextips.com", bx, ly + ls * 0.95, "600 " + Math.round(12 * s) + "px 'Source Sans 3',Arial", sub);
+    } finally {
+      try { if (ps && psOld) ps.applyOptions({ scaleMargins: psOld }); } catch (e) {}
+      if (TW !== W0 || TH !== H0) { bs.width = keep.w; bs.height = keep.h; bs.flex = keep.f; bs.maxHeight = keep.mx; bs.minHeight = keep.mn; bs.maxWidth = keep.mw; try { chart.resize(box.clientWidth, box.clientHeight, true); } catch (e) {} chart.applyOptions({ autoSize: true }); }
+      render(); dirty = true;
+    }
+    return c; }
+  function shot() { snapAct("dl"); }
+  function snapBlob(cb) { var c = shotCanvas(); if (c.toBlob) c.toBlob(function (b) { cb(b, c); }, "image/png"); else { var u = c.toDataURL("image/png"), bin = atob(u.split(",")[1]), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); cb(new Blob([a], { type: "image/png" }), c); } }
+  function snapSave(b, nm) { var u = URL.createObjectURL(b), a = document.createElement("a"); a.download = nm; a.href = u; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+  function snapCopy(b, ok, bad) { try { if (!navigator.clipboard || !window.ClipboardItem) throw 0; navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(ok, bad); } catch (e) { bad(); } }
+  function snapTouch() { try { return matchMedia("(pointer:coarse)").matches; } catch (e) { return false; } }
+  function snapText() { return symLbl(sym.id) + " " + tf[2] + " chart — Qazi Forex Tips free live chart: " + shotLink(); }
+  function snapAct(k) {
+    var nm = shotName(), w = null;
+    if (k === "link") { var L = shotLink(); try { navigator.clipboard.writeText(L).then(function () { toastMsg("Chart link copied: " + L); }, function () { prompt("Copy this link:", L); }); } catch (e) { prompt("Copy this link:", L); } return; }
+    var native = (k === "wa" || k === "fb") && snapTouch() && navigator.canShare && (function () { try { return navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch (e) { return false; } })();
+    /* open the new window now, while the click still counts as the user's (pop-up blockers) */
+    if (k === "tab") w = window.open("", "_blank");
+    else if ((k === "wa" || k === "fb") && !native) w = window.open("", "_blank");
+    snapBlob(function (b) {
+      if (!b) { if (w) w.close(); toastMsg("Snapshot failed. Please try again."); return; }
+      if (k === "dl") { snapSave(b, nm); toastMsg("Saved: " + nm); return; }
+      if (k === "cp") { snapCopy(b, function () { toastMsg("Chart image copied. Paste it anywhere (Ctrl+V)."); }, function () { snapSave(b, nm); toastMsg("This browser cannot copy images, so it was downloaded: " + nm); }); return; }
+      if (k === "tab") { var u = URL.createObjectURL(b); if (!w) { window.open(u, "_blank"); return; }
+        try { w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + nm + '</title><style>html,body{margin:0;height:100%;background:#0b0f19;display:flex;align-items:center;justify-content:center}img{max-width:100%;max-height:100%}</style></head><body><img src="' + u + '" alt="' + nm.replace(/"/g, "") + '"></body></html>'); w.document.close(); } catch (e) { w.location.href = u; } return; }
+      if (native) { var f = new File([b], nm, { type: "image/png" }); navigator.share({ files: [f], title: "Qazi Forex Tips chart", text: snapText() }).catch(function (e) { if (e && e.name === "AbortError") return; snapSave(b, nm); }); return; }
+      var go = function (copied) {
+        var url = k === "wa" ? "https://web.whatsapp.com/send?text=" + encodeURIComponent(snapText()) : "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shotLink());
+        if (w) w.location.href = url; else window.open(url, "_blank");
+        toastMsg(copied ? "Chart image copied — paste it (Ctrl+V) in " + (k === "wa" ? "WhatsApp" : "your Facebook post") + "." : "Chart image downloaded (" + nm + ") — attach it in " + (k === "wa" ? "WhatsApp" : "Facebook") + "."); };
+      snapCopy(b, function () { go(true); }, function () { snapSave(b, nm); go(false); });
+    }); }
+  function snapMenu(btn) {
+    var r = btn.getBoundingClientRect(), br = box.getBoundingClientRect();
+    cmShow(["Chart snapshot", ["sn_dl", "Download image", "Ctrl+Alt+S"], ["sn_cp", "Copy image", "Ctrl+Shift+S"], ["sn_link", "Copy link", "Alt+S"], ["sn_tab", "Open in new tab"], "-", ["sn_wa", "Share on WhatsApp"], ["sn_fb", "Share on Facebook"]], { x: r.left - br.left - XO(), y: Math.max(0, r.bottom - br.top + 4) }); }
   /* ---------- candle countdown ---------- */
   var cd = $(".qlc-cd");
   function two(n) { return (n < 10 ? "0" : "") + n; }
@@ -2073,7 +2120,8 @@
   function paste() { if (!clip) return; snap(); var c2 = JSON.parse(clip), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); drawings.push(c2); sel = drawings.length - 1; clip = JSON.stringify(c2); saveDrawings(); dirty = true; }
   function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); countdown(); }
   /* context menu like TradingView: thin icon column, label, grey shortcut, clean separators */
-  var CMI = { reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2"/>',
+  var CMI = { sn_dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/>', sn_cp: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', sn_link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', sn_tab: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    sn_wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/>', sn_fb: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M15 8.5h-1.5a1.5 1.5 0 0 0-1.5 1.5V20"/><path d="M10 13h5"/>', reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2"/>',
     alert_px: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4l-2 2M19 4l2 2"/>', hl: '<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>', vlock: '<path d="M12 3v18"/><rect x="8" y="10" width="8" height="6" rx="1"/>', tree: '<path d="M5 5h6M5 12h14M5 19h10"/><circle cx="3" cy="5" r=".5"/>',
     rmd: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rmi: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rma: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', ddel: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     hide: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', d_hide: '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.6M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1"/>',
@@ -2130,7 +2178,9 @@
   });
   cm.addEventListener("click", function (e) {
     var b = e.target.closest("[data-cm]"); if (!b) return; var a = b.getAttribute("data-cm"); cmClose();
-    if (a === "ind" || a === "multi" || a === "shot" || a === "full") { var tb = a === "ind" ? root.querySelector(".qlc-indb") : root.querySelector('[data-act="' + (a === "multi" ? "lay" : a) + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); return; }
+    if (a.indexOf("sn_") === 0) { snapAct(a.slice(3)); return; }
+    if (a === "shot") { snapAct("dl"); return; }
+    if (a === "ind" || a === "multi" || a === "full") { var tb = a === "ind" ? root.querySelector(".qlc-indb") : root.querySelector('[data-act="' + (a === "multi" ? "lay" : a) + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); return; }
     if (a === "alert_px") { addAlertAt(cmPrice); return; }
     if (a === "d_set" && cmHit) { dsOpen(cmHit.i); return; } if (a === "tree") { treeOpen(); return; }
     if (a.indexOf("st_") === 0 && stMenuFor) { stAct(a.slice(3), stMenuFor); stMenuFor = null; return; }
