@@ -1404,6 +1404,7 @@
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
+    if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore(); axSync();
   }
@@ -1574,7 +1575,7 @@
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     var tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
     if (tool !== "cursor") {
-      e.preventDefault(); e.stopPropagation(); if (magnet) p = snapP(q.x, q.y, p);
+      e.preventDefault(); e.stopPropagation(); magKey = !!(e.ctrlKey || e.metaKey); if (MAGT()) { var sq0 = snapQ(q.x, q.y, tm, p); if (sq0) { tm = sq0.t; p = sq0.p; } }
       if (NPTS[tool]) {
         if (temp && temp.pts) { temp.pts[temp.pts.length - 1] = { t: tm, p: p }; if (temp.pts.length >= NPTS[tool]) finT(); else temp.pts.push({ t: tm, p: p }); }
         else { temp = applyDef({ type: tool, pts: [{ t: tm, p: p }, { t: tm, p: p }] }); lockChart(true); if (NPTS[tool] === 2) { temp._x = q.x; temp._y = q.y; try { box.setPointerCapture(e.pointerId); } catch (x) {} } }
@@ -1599,7 +1600,8 @@
   box.addEventListener("pointermove", function (e) {
     var q = pos(e), tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
     mq = q; if (cmode === "demo" && tool === "cursor") dirty = true;
-    if (magnet && ((temp && temp.type !== "brush" && temp.type !== "highlighter" && temp.type !== "zoom") || (drag && drag.part !== "body"))) p = snapP(q.x, q.y, p);
+    magKey = !!(e.ctrlKey || e.metaKey) && !(drag && drag.part === "body"); magPt = null;
+    if (((temp && MAGT(temp.type)) || (drag && drag.part !== "body") || (!temp && !drag && tool !== "cursor" && MAGT(tool)))) { var sq = snapQ(q.x, q.y, tm, p); if (sq) { if (temp || drag) { tm = sq.t; p = sq.p; } magPt = sq; } if (!temp && !drag) dirty = true; }
     if (magOn) lastQ = q;
     if (temp) {
       if (temp.type === "brush" || temp.type === "highlighter") { var lp = temp.pts[temp.pts.length - 1], lx = t2x(lp.t), ly = p2y(lp.p); if (lx === null || ly === null || Math.hypot(q.x - lx, q.y - ly) > 2) temp.pts.push({ t: x2tf(q.x), p: y2p(q.y) }); }
@@ -1663,7 +1665,7 @@
   var HK = [
     ["General", [["Ctrl+K", "Search anything: tools, timeframes, symbols, actions", 0], ["Ctrl+/  or  ?", "Show all keyboard shortcuts", 0], ["/", "Indicators", 0], ["A–Z (start typing)", "Change symbol", 0], ["0–9  or  ,", "Change timeframe (15 = 15m, 4h, 1D, 1W …)", 0], [".", "Load / save chart layout", 0], ["Ctrl+S", "Save chart layout", 0], ["Ctrl+Z / Ctrl+Y", "Undo / redo", 0], ["Alt+A", "Add alert", 0], ["Alt+W", "Add symbol to watchlist", 0], ["Space / Shift+Space", "Next / previous watchlist symbol", 0], ["Esc", "Cancel tool, close menus", 0]]],
     ["Chart view", [["← / →", "Move chart one bar", 0], ["Ctrl+← / Ctrl+→", "Move chart further", 0], ["Alt+Shift+← / →", "Jump to first / last bar", 0], ["Ctrl+↑ / Ctrl+↓", "Zoom in / out", 0], ["Alt+R", "Reset chart view", 0], ["Alt+G", "Go to date", 0], ["Alt+I", "Invert price scale", 0], ["Alt+L", "Log scale on / off", 0], ["Alt+P", "Percent scale on / off", 0], ["Alt+Enter  or  Shift+F", "Full screen", 0], ["Alt+Shift+K", "Dark / light theme", 1]]],
-    ["Drawing", [["Alt+T", "Trend line", 0], ["Alt+H", "Horizontal line", 0], ["Alt+J", "Horizontal ray", 0], ["Alt+V", "Vertical line", 0], ["Alt+C", "Cross line", 0], ["Alt+F", "Fib retracement", 0], ["Alt+Shift+R", "Rectangle", 0], ["Alt+N", "Note", 0], ["Alt+Shift+T", "Text", 1], ["Alt+Shift+B", "Long position", 1], ["Alt+Shift+S", "Short position", 1], ["Alt+M", "Magnet on / off", 1], ["Ctrl+C / Ctrl+V", "Copy / paste drawing", 0], ["Ctrl+D", "Clone selected drawing", 1], ["Arrows (drawing selected)", "Nudge drawing (Shift = bigger step)", 0], ["Delete / Backspace", "Remove selected drawing", 0], ["Ctrl+Alt+H", "Hide / show all drawings", 0], ["Alt+Shift+L", "Lock / unlock all drawings", 1]]],
+    ["Drawing", [["Alt+T", "Trend line", 0], ["Alt+H", "Horizontal line", 0], ["Alt+J", "Horizontal ray", 0], ["Alt+V", "Vertical line", 0], ["Alt+C", "Cross line", 0], ["Alt+F", "Fib retracement", 0], ["Alt+Shift+R", "Rectangle", 0], ["Alt+N", "Note", 0], ["Alt+Shift+T", "Text", 1], ["Alt+Shift+B", "Long position", 1], ["Alt+Shift+S", "Short position", 1], ["Alt+M", "Magnet on / off", 1], ["Hold Ctrl", "Magnet on / off while you place a point", 0], ["Ctrl+C / Ctrl+V", "Copy / paste drawing", 0], ["Ctrl+D", "Clone selected drawing", 1], ["Arrows (drawing selected)", "Nudge drawing (Shift = bigger step)", 0], ["Delete / Backspace", "Remove selected drawing", 0], ["Ctrl+Alt+H", "Hide / show all drawings", 0], ["Alt+Shift+L", "Lock / unlock all drawings", 1]]],
     ["Snapshot", [["Ctrl+Alt+S", "Download chart image", 0], ["Ctrl+Shift+S", "Copy chart image", 0], ["Alt+S", "Copy chart link", 0]]]];
   var hkSt = document.createElement("style"); hkSt.textContent =
     "#qlc .qlc-kd{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;background:rgba(0,0,0,.35)}#qlc .qlc-kd[hidden]{display:none}" +
@@ -1986,11 +1988,22 @@
   function snap() { undoS.push(JSON.stringify(drawings)); if (undoS.length > 80) undoS.shift(); redoS = []; }
   function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(drawings)); drawings = JSON.parse(undoS.pop()); sel = -1; temp = null; saveDrawings(); dirty = true; }
   function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(drawings)); drawings = JSON.parse(redoS.pop()); sel = -1; temp = null; saveDrawings(); dirty = true; }
-  function snapP(x, y, p) {
-    var lg = chart.timeScale().coordinateToLogical(x); if (lg === null) return p; var b = raw[Math.round(lg)]; if (!b) return p;
-    var best = p, bd = magnet === 2 ? Infinity : 16; [b.open, b.high, b.low, b.close].forEach(function (v) { var yy = p2y(v + off); if (yy !== null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = v + off; } });
-    return best;
-  }
+  /* Magnet like TradingView: the point jumps to the candle under the mouse (its time) and to its nearest Open / High / Low / Close.
+     Weak magnet = only when the mouse is close to one of those prices; strong magnet = always. Hold Ctrl to switch it on/off for a moment.
+     It reads the candles exactly as drawn (Heikin Ashi, Renko, line charts …), so the point sits on what you see. */
+  var magPt = null, magKey = false, NOMAG = { brush: 1, highlighter: 1, zoom: 1, cursor: 1, eraser: 1, emoji: 1 };
+  function MAGT(tp) { return !NOMAG[tp || tool]; }
+  function magNow() { return magKey ? (magnet ? 0 : magLast || 1) : magnet; }
+  function snapQ(x, y, t, p) { var m = magNow(); if (!m || !cs) return null;
+    var lg = chart.timeScale().coordinateToLogical(x); if (lg === null) return null; var i = Math.round(lg), d = null;
+    try { d = cs.dataByIndex(i, 0); } catch (e) { d = null; }
+    if (!d || d.time === undefined) { var n = cs.data().length; if (i >= n) { try { d = cs.dataByIndex(n - 1, 0); } catch (e) { d = null; } } } /* right of the last candle: use the last candle */
+    if (!d) return null; var tt = typeof d.time === "number" ? d.time : t;
+    var vals = d.open !== undefined ? [d.open, d.high, d.low, d.close] : d.value !== undefined ? [d.value] : [];
+    var best = null, bd = m === 2 ? Infinity : 20; vals.forEach(function (v) { var yy = p2y(v); if (yy !== null && Math.abs(yy - y) < bd) { bd = Math.abs(yy - y); best = v; } });
+    if (best === null) return m === 2 ? null : null;
+    return { t: tt, p: best }; }
+  function snapP(x, y, p) { var r = snapQ(x, y, null, p); return r ? r.p : p; }
   function toggles() { var mb = root.querySelector('[data-act="magnet"]'); if (mb) { mb.innerHTML = svg(magnet === 2 ? "magnet2" : "magnet"); mb.title = magnet === 2 ? "Strong magnet (on)" : magnet ? "Weak magnet (on)" : "Magnet (off)"; }
     [["magnet", magnet], ["stay", stay], ["lockall", lockAll], ["hideall", hideAll]].forEach(function (x) { var b = root.querySelector('[data-act="' + x[0] + '"]'); if (b) b.classList.toggle("on2", x[1]); }); }
   function resetView() { resetScales(); chart.timeScale().applyOptions({ barSpacing: 12, rightOffset: +SET.rOff }); store("qlc-bs", "12"); chart.timeScale().scrollToRealTime(); }
@@ -2305,6 +2318,7 @@
       if (nI) it.push(["rmi", "Remove " + nI + " indicator" + (nI === 1 ? "" : "s")]);
       if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
       if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
+      it.push("-", "Magnet", ["mag0", "Magnet off", "", !magnet], ["mag1", "Weak magnet", "", magnet === 1], ["mag2", "Strong magnet", "", magnet === 2]);
       it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["theme", dark() ? "Light theme" : "Dark theme"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
       it.push("-", ["keys", "Keyboard shortcuts", "Ctrl+/"], ["set", "Settings…"]);
     }
@@ -2316,6 +2330,7 @@
     if (a.indexOf("vi_") === 0 && cmHit && drawings[cmHit.i]) { drVis(drawings[cmHit.i], a.slice(3)); return; }
     if (a.indexOf("sn_") === 0) { snapAct(a.slice(3)); return; }
     if (a === "keys") { kdOpen("help"); return; }
+    if (/^mag[012]$/.test(a)) { magnet = +a.slice(3); if (magnet) magLast = magnet; store("qlc-mag", magnet); toggles(); toastMsg(["Magnet off", "Weak magnet on: points stick to Open / High / Low / Close when the mouse is close", "Strong magnet on: points always stick to the nearest Open / High / Low / Close"][magnet]); return; }
     if (a === "shot") { snapAct("dl"); return; }
     if (a === "ind" || a === "multi" || a === "full") { var tb = a === "ind" ? root.querySelector(".qlc-indb") : root.querySelector('[data-act="' + (a === "multi" ? "lay" : a) + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); return; }
     if (a === "alert_px") { addAlertAt(cmPrice); return; }
@@ -5009,7 +5024,7 @@
     fb.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
     try { localStorage.removeItem("qlc-favpos"); localStorage.removeItem("qlc-ftbpos"); } catch (e) {}
     floatBar(fb, root, "qlc-favpos2", ".qlc-grip", 0.5, 0.12);
-    box.addEventListener("pointerleave", function () { if (mq) { mq = null; dirty = true; } if (HOV !== -1) { HOV = -1; dirty = true; } });
+    box.addEventListener("pointerleave", function () { if (magPt) { magPt = null; dirty = true; } if (mq) { mq = null; dirty = true; } if (HOV !== -1) { HOV = -1; dirty = true; } });
   })();
   root.querySelectorAll("[data-gb]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var g = b.getAttribute("data-gb"), tl = grpTool(g); if (g === "cursor") { setTool(tl); } else setTool(tool === tl ? "cursor" : tl); }); });
   root.querySelectorAll("[data-tool1]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var tl = b.getAttribute("data-tool1"); setTool(tool === tl ? "cursor" : tl); }); });
