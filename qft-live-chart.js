@@ -2359,7 +2359,7 @@
   cm.addEventListener("mouseover", function (e) { var b = e.target.closest && e.target.closest("[data-cm]"); if (!b) return; if (b.closest(".qlc-cm2")) { clearTimeout(cm._st); return; } var a = b.getAttribute("data-cm"), o = cmP().querySelector(".qlc-cm2");
     if (a.indexOf("sub_") === 0) { if (!o || o._for !== a) { clearTimeout(cm._st); cm._st = setTimeout(function () { if (!cm.hidden && b.isConnected) cmSub(b); }, 120); } }
     else if (o) { clearTimeout(cm._st); cm._st = setTimeout(function () { var o2 = cmP().querySelector(".qlc-cm2"); if (o2) { o2.remove(); cm.querySelectorAll(".open").forEach(function (x) { x.classList.remove("open"); }); } }, 250); } });
-  (function () { var st = document.createElement("style"); st.textContent = "#qlc .qlc-cm2{position:absolute;min-width:250px;z-index:10}#qlc .qlc-cm kbd.sub{font-size:16px!important;padding-left:12px}#qlc .qlc-cm button.open{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}#qlc .qlc-cm button[disabled]{opacity:.4;cursor:default}"; document.head.appendChild(st); })();
+  (function () { var st = document.createElement("style"); st.textContent = "#qlc .qlc-cm:not(.qlc-cm2){max-height:min(80vh,640px);overflow-y:auto}#qlc .qlc-cm2{position:absolute;min-width:250px;z-index:10}#qlc .qlc-cm kbd.sub{font-size:16px!important;padding-left:12px}#qlc .qlc-cm button.open{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}#qlc .qlc-cm button[disabled]{opacity:.4;cursor:default}"; document.head.appendChild(st); })();
   box.addEventListener("contextmenu", function (e) {
     if (sym.tv) return; e.preventDefault(); flyClose();
     if (tool !== "cursor") { /* right-click ends the drawing tool (stay-in-drawing mode), like TradingView */
@@ -2372,7 +2372,7 @@
         ["side", SID() === "right" ? "Move scale to left" : "Move scale to right"], "Labels", ["l_last", "Symbol last price label", "", !!SET.lastLbl], ["l_cd", "Countdown to bar close", "", !!SET.cd], ["l_hl", "High and low price lines", "", !!SET.hilo], ["l_pdc", "Previous day close price line", "", !!SET.pdc],
         "Lines", ["l_line", "Symbol last price line", "", !!SET.pLine], "-", ["set_sc", "Settings…"]];
     } else if (q.y > ph) { /* time scale */
-      it = ["Time scale", ["ts_reset", "Reset time scale"], "Time zone"].concat(TZS.map(function (z) { return ["tz:" + z[0], z[1], "", SET.tz === z[0]]; }))
+      it = ["Time scale", ["ts_reset", "Reset time scale"]].concat(tzMenu())
         .concat(["-", ["h24", "24-hours", "", SET.h12 !== "1"], ["h12", "12-hours", "", SET.h12 === "1"], "-", ["set_sy", "Settings…"]]);
     } else {
       cmHit = hit(q.x, q.y); if (cmHit) { sel = cmHit.i; dirty = true; }
@@ -2457,7 +2457,19 @@
   document.addEventListener("pointerdown", function (e) { if (!cm.hidden && !cm.contains(e.target) && !(e.target.closest && e.target.closest(".qlc-cm2"))) cmClose(); }, true);
   /* settings dialog (Symbol / Status line / Scales / Canvas), changes show live; Cancel restores */
   var dlg = $(".qlc-dlg"), setBak = null, setTab = "symbol";
-  var TZS = [["local", "Your device time"], ["UTC", "UTC"], ["Asia/Karachi", "(UTC+5) Karachi"], ["Asia/Kolkata", "(UTC+5:30) Kolkata"], ["Asia/Dubai", "(UTC+4) Dubai"], ["Asia/Riyadh", "(UTC+3) Riyadh"], ["Europe/London", "London"], ["America/New_York", "New York"], ["Asia/Tokyo", "(UTC+9) Tokyo"], ["Australia/Sydney", "Sydney"]];
+  /* chart time zone: device, UTC, countries (label shows today's offset, summer / winter handled by the zone) and fixed GMT offsets −12 … +14 */
+  var TZC0 = [["Asia/Karachi", "Pakistan (Karachi)"], ["Asia/Kolkata", "India (Kolkata)"], ["Asia/Dhaka", "Bangladesh (Dhaka)"], ["Asia/Kathmandu", "Nepal (Kathmandu)"], ["Asia/Colombo", "Sri Lanka (Colombo)"], ["Asia/Kabul", "Afghanistan (Kabul)"], ["Asia/Tehran", "Iran (Tehran)"],
+    ["Asia/Dubai", "UAE (Dubai)"], ["Asia/Muscat", "Oman (Muscat)"], ["Asia/Riyadh", "Saudi Arabia (Riyadh)"], ["Asia/Qatar", "Qatar (Doha)"], ["Asia/Kuwait", "Kuwait"], ["Asia/Bahrain", "Bahrain"], ["Asia/Baghdad", "Iraq (Baghdad)"], ["Europe/Istanbul", "Turkey (Istanbul)"],
+    ["Africa/Cairo", "Egypt (Cairo)"], ["Africa/Lagos", "Nigeria (Lagos)"], ["Africa/Nairobi", "Kenya (Nairobi)"], ["Africa/Johannesburg", "South Africa (Johannesburg)"], ["Africa/Casablanca", "Morocco (Casablanca)"],
+    ["Europe/London", "UK (London)"], ["Europe/Berlin", "Germany (Frankfurt / Berlin)"], ["Europe/Paris", "France (Paris)"], ["Europe/Zurich", "Switzerland (Zurich)"], ["Europe/Moscow", "Russia (Moscow)"],
+    ["Asia/Shanghai", "China (Shanghai)"], ["Asia/Hong_Kong", "Hong Kong"], ["Asia/Singapore", "Singapore"], ["Asia/Kuala_Lumpur", "Malaysia (Kuala Lumpur)"], ["Asia/Jakarta", "Indonesia (Jakarta)"], ["Asia/Manila", "Philippines (Manila)"], ["Asia/Bangkok", "Thailand (Bangkok)"], ["Asia/Ho_Chi_Minh", "Vietnam (Ho Chi Minh)"],
+    ["Asia/Tokyo", "Japan (Tokyo)"], ["Asia/Seoul", "South Korea (Seoul)"], ["Australia/Sydney", "Australia (Sydney)"], ["Pacific/Auckland", "New Zealand (Auckland)"],
+    ["America/Toronto", "Canada (Toronto)"], ["America/New_York", "USA (New York)"], ["America/Chicago", "USA (Chicago)"], ["America/Los_Angeles", "USA (Los Angeles)"], ["America/Mexico_City", "Mexico (Mexico City)"], ["America/Sao_Paulo", "Brazil (São Paulo)"]];
+  function tzLbl(z) { var o = 0; try { o = tzOff(z, Math.floor(Date.now() / 1000)) / 60; } catch (e) {} var h = Math.floor(Math.abs(o) / 60), m = Math.abs(o) % 60; return "(UTC" + (o < 0 ? "−" : "+") + h + (m ? ":" + two(m) : "") + ")"; }
+  var TZOFF = []; for (var tzq = -12; tzq <= 14; tzq++) TZOFF.push([tzq === 0 ? "Etc/GMT" : "Etc/GMT" + (tzq > 0 ? "-" : "+") + Math.abs(tzq), "GMT" + (tzq === 0 ? " 0" : (tzq > 0 ? "+" : "−") + tzq) + " (fixed, no summer time)"]);
+  function tzList() { return [["local", "Your device time"], ["UTC", "UTC"]].concat(TZC0.map(function (z) { return [z[0], tzLbl(z[0]) + " " + z[1]]; }), TZOFF); }
+  var TZS = tzList();
+  function tzMenu() { var L = tzList(), out = ["Time zone"]; L.forEach(function (z, i) { if (i === 2) out.push("Countries (summer / winter time automatic)"); if (z[0].indexOf("Etc/GMT") === 0 && (i === 0 || L[i - 1][0].indexOf("Etc/GMT") !== 0)) out.push("Fixed GMT offset"); out.push(["tz:" + z[0], z[1], "", SET.tz === z[0]]); }); return out; }
   var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"]];
   var SPEC = {
     symbol: [["h", "Colour templates"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
@@ -4435,7 +4447,7 @@
     if (a === "goto") { if (gotoPop.hidden) gotoOpen(b); else gotoPop.hidden = true; }
     else if (a === "pct" || a === "log") { var m = a === "pct" ? 2 : 1; SET.mode = String(+SET.mode === m ? 0 : m); saveSet(); applySettings(); fullData(); }
     else if (a === "auto") { var ps = chart.priceScale(SID()); ps.applyOptions({ autoScale: !ps.options().autoScale }); }
-    else if (a === "tz") { var r2 = b.getBoundingClientRect(), br = box.getBoundingClientRect(); cmShow(["Time zone"].concat(TZS.map(function (z) { return ["tz:" + z[0], z[1], "", SET.tz === z[0]]; })), { x: Math.min(r2.left - br.left - XO(), box.clientWidth - 260), y: Math.max(10, box.clientHeight - 330) }); }
+    else if (a === "tz") { var r2 = b.getBoundingClientRect(), br = box.getBoundingClientRect(); cmShow(tzMenu(), { x: Math.min(r2.left - br.left - XO(), box.clientWidth - 260), y: Math.max(10, box.clientHeight - 330) }); }
     bbSync(); clockTick(); });
   ["wheel", "pointerdown"].forEach(function (ev) { box.addEventListener(ev, function () { if (!pendRange) bbar.querySelectorAll("[data-rng].on").forEach(function (x) { x.classList.remove("on"); }); }, { passive: true }); });
   setInterval(function () { if (!document.hidden) bbSync(); }, 1500);
