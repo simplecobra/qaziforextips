@@ -81,7 +81,6 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 .sheet.show{display:flex}
 .sheet>div{background:var(--card);width:100%;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
 .sheet b{font:700 19px "Saira C",sans-serif}.sheet p{margin:8px 0 14px;color:var(--mu)}
-.gc .gcr{display:grid;grid-template-columns:1fr 1.2fr .9fr;gap:8px}.gc label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu);font-weight:700}.gc input,.gc select{width:100%;font:600 15px/1.2 inherit;color:var(--ink);background:var(--card2);border:1px solid var(--ln);border-radius:10px;padding:9px 8px;min-width:0}.gc .gcv{margin-top:12px;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.gc .gcv b{font:700 26px "Saira C",sans-serif;color:var(--m)}html[data-theme=dark] .gc .gcv b{color:#f3d27a}.gc .gcv small{color:var(--mu);font-size:12px}
 </style>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
 </head>
@@ -122,14 +121,6 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
     <a href="/chart.html?symbol=BTCUSD"><span class="ic" style="background:var(--m-soft);color:var(--m)">₿</span><span class="n grow"><b>Bitcoin</b><small>BTC / USD</small></span><span class="v"><b class="num" id="btc"></b><span id="btcc"></span></span></a>
   </section>
 
-  <div class="sec"><h2 data-t="gcalc">Gold calculator</h2><a href="/gold-rate-pakistan.html#calculator" data-t="gcm">More ›</a></div>
-  <section class="card gc">
-    <div class="gcr"><label><span data-t="gw">Weight</span><input id="gcW" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
-      <label><span data-t="gu">Unit</span><select id="gcU"><option value="11.6638038" data-t="u_tola">Tola</option><option value="1" data-t="u_g">Gram</option><option value="10" data-t="u_10g">10 gram</option><option value="0.9719837" data-t="u_masha">Masha</option><option value="0.1214980" data-t="u_ratti">Ratti</option><option value="31.1034768" data-t="u_oz">Ounce</option></select></label>
-      <label><span data-t="gk">Karat</span><select id="gcK"><option value="24">24K</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option></select></label></div>
-    <div class="gcv"><b class="num" id="gcR">–</b><small id="gcS"></small></div>
-    <button type="button" class="qnb" id="grb"></button>
-  </section>
   <div class="sec"><h2 data-t="sess">Sessions · Pakistan time</h2><a href="/guide-forex-trading-sessions.html" data-t="guide">Guide ›</a></div>
   <section class="card">
     <div class="tl" id="tl"></div>
@@ -177,7 +168,7 @@ sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی
 new:"چارٹ پر نیا",f_t:"ٹریڈنگ ویو کے پیڈ ٹولز یہاں فری",f_p:"والیوم پروفائل، مارکیٹ پروفائل (TPO) اور ایس ایم سی ٹیچر موڈ، ہمارے لائیو گولڈ اور فاریکس چارٹ پر۔",f_b:"آزمائیں",
 note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",and_t:"اینڈرائیڈ پر انسٹال کریں",and_p:"کروم میں اوپر دائیں طرف مینیو (⋮) دبائیں، پھر \"Install app\" یا \"Add to Home screen\"۔ اگر ایپ پہلے سے انسٹال ہے تو ہوم سکرین سے کھولیں۔",ok:"ٹھیک ہے",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
 </script>
-<script src="/qft-app.js?v=6"></script>
+<script src="/qft-app.js?v=5"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);};
@@ -197,9 +188,9 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   }
   fetch("/data/rates.json?"+Date.now()).then(function(r){return r.json();}).then(function(d){
     if(d.gold){if(!last){prev=d.gold.usd_prev;$("xau").textContent="$"+f2(d.gold.usd_oz);chg($("xauc"),d.gold.chg_pct,Math.abs(d.gold.chg_pct).toFixed(2)+"% "+A.t("today_c","today"),1);}
-      var k=d.gold.karats&&d.gold.karats["24K"];if(k&&k.g1)G24=k.tola/11.6638038;if(k){$("tola").textContent="Rs "+f0(k.tola);if(d.gold.tola24_change!=null)chg($("tolac"),d.gold.tola24_change,"Rs "+f0(Math.abs(d.gold.tola24_change)));}}
+      var k=d.gold.karats&&d.gold.karats["24K"];if(k){$("tola").textContent="Rs "+f0(k.tola);if(d.gold.tola24_change!=null)chg($("tolac"),d.gold.tola24_change,"Rs "+f0(Math.abs(d.gold.tola24_change)));}}
     if(d.usdpkr){$("pkr").textContent=d.usdpkr.toFixed(2);if(d.usdpkr_prev)chg($("pkrc"),d.usdpkr-d.usdpkr_prev,Math.abs(d.usdpkr-d.usdpkr_prev).toFixed(2));}
-    if(d.usdpkr)PKR=d.usdpkr;gcalc();
+    if(d.usdpkr)PKR=d.usdpkr;
     if(d.silver&&!slvLive)$("slv").textContent="Rs "+f0(d.silver.tola);silverLive();
     if(d.btc&&!btcLive){$("btc").textContent="$"+f0(d.btc.usd);chg($("btcc"),d.btc.chg24,Math.abs(d.btc.chg24).toFixed(2)+"%");}
     if(d.candles&&!live){closes=d.candles.slice(-96).map(function(c){return c[4];});if(last)closes[closes.length-1]=last;spark(closes);}
@@ -239,19 +230,6 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   setInterval(function(){if(live&&!document.hidden)brokerSpark();},900000);
   document.addEventListener("visibilitychange",function(){if(document.hidden)stopStream();else if(live){brokerQuote().catch(function(){});stream();}else startGold();});
   A.ur.today_c="آج";A.ur.live_l="لائیو";A.ur.last_l="آخری قیمت";
-  /* Gold calculator (19 Dec 2026): live 24K price per gram = live XAUUSD x USD/PKR / 31.1035; rates.json until the live price arrives */
-  var G24=0;
-  function gcalc(){var g=G24;if(last&&PKR)g=last*PKR/31.1034768;if(!g){$("gcR").textContent="–";return;}
-    var w=+$("gcW").value||0,u=+$("gcU").value,k=+$("gcK").value,v=w*u*g*k/24;
-    $("gcR").textContent="Rs "+f0(v);
-    $("gcS").textContent=A.t("gcs1","Market value of the gold only, before making charges")+" · "+k+"K "+A.t("gcs2","per tola")+" Rs "+f0(11.6638038*g*k/24)+(last&&PKR?" · "+A.t("live_l","Live"):"");}
-  ["gcW","gcU","gcK"].forEach(function(id){$(id).addEventListener("input",gcalc);$(id).addEventListener("change",gcalc);});
-  setInterval(function(){if(!document.hidden)gcalc();},3000);
-  A.ur.gcalc="گولڈ کیلکولیٹر";A.ur.gcm="مزید ›";A.ur.gw="وزن";A.ur.gu="یونٹ";A.ur.gk="قیراط";A.ur.u_tola="تولہ";A.ur.u_g="گرام";A.ur.u_10g="10 گرام";A.ur.u_masha="ماشہ";A.ur.u_ratti="رتی";A.ur.u_oz="اونس";
-  A.ur.gcs1="صرف سونے کی مارکیٹ قیمت، مزدوری کے بغیر";A.ur.gcs2="فی تولہ";
-  A.onLang.push(gcalc);
-  A.topicBell($("grb"),"goldrate",function(){return A.lang==="ur"?"🔔 روز کا گولڈ ریٹ آن (پیر تا جمعہ صبح)":"🔔 Daily gold rate on (Mon–Fri morning)";},function(){return A.lang==="ur"?"🔕 روز کا گولڈ ریٹ فون پر منگوائیں":"🔕 Get the gold rate on my phone daily";});
-
   /* Bitcoin row live (19 Dec 2026): Binance 24h ticker, then the mini-ticker stream (same source as the chart and Markets tab) */
   var btcWs=null,btcT=0;
   function btcShow(p,c){if(!(p>0))return;btcLive=true;$("btc").textContent="$"+f0(p);if(c!=null&&isFinite(c))chg($("btcc"),c,Math.abs(c).toFixed(2)+"%");}

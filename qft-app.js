@@ -103,17 +103,6 @@
     return on ? (ur ? "🔔 الرٹ آن: 30 اور 5 منٹ پہلے" : "🔔 Alerts on: 30 & 5 min before") : (ur ? "🔕 الرٹ لگائیں: 30 اور 5 منٹ پہلے" : "🔕 Alert me 30 & 5 min before");
   }
   function paint(b) { var on = !!(window.QFTN && window.QFTN.hasTopic && window.QFTN.hasTopic("news")); b.classList.toggle("on", on); b.textContent = txt(on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-  /* generic: any notification topic on/off button (19 Dec 2026: daily gold rate under the gold calculator) */
-  A.topicBell = function (b, topic, onTxt, offTxt) {
-    if (!b) return; function pt() { var on = !!(window.QFTN && window.QFTN.hasTopic && window.QFTN.hasTopic(topic)); b.classList.toggle("on", on); b.textContent = (on ? onTxt : offTxt)(); b.setAttribute("aria-pressed", on ? "true" : "false"); }
-    if (b.dataset.qnb) { pt(); return; } b.dataset.qnb = "1"; pt();
-    b.addEventListener("click", function (e) {
-      e.preventDefault(); e.stopPropagation(); var N = window.QFTN; if (!N || !N.topic) { setTimeout(pt, 1500); return; }
-      var on = !N.hasTopic(topic); b.disabled = true; b.textContent = "…";
-      N.topic(topic, on).then(function () { b.disabled = false; pt(); }).catch(function (err) { b.disabled = false; pt(); alert((err && err.message) || "Could not turn on"); });
-    });
-    setInterval(pt, 5000);
-  };
   A.newsBell = function (b) {
     if (!b || b.dataset.qnb) { if (b) paint(b); return; } b.dataset.qnb = "1"; paint(b);
     b.addEventListener("click", function (e) {
