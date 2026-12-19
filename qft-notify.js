@@ -88,7 +88,18 @@
     "html[data-theme=dark] #qftnSheet .st{background:rgba(243,210,122,.07);border-color:rgba(243,210,122,.2)}" +
     "#qftnSheet .st p{margin:0 0 9px;font-size:14px}#qftnSheet .st .ok{color:#1f7a3f;font-weight:700}html[data-theme=dark] #qftnSheet .st .ok{color:#6fd08f}" +
     ".qftn-btn{border:0;border-radius:11px;padding:10px 14px;font:800 14px system-ui,sans-serif;cursor:pointer;background:#7a1426;color:#fff}.qftn-btn.g{background:#f3d27a;color:#2a1a02}.qftn-btn.l{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.35)}" +
-    "#qftnSheet .cats{display:grid;gap:6px;margin-top:10px}#qftnSheet .cats label{display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer}#qftnSheet .cats input{width:18px;height:18px;accent-color:#7a1426}" +
+    "#qftnSheet .st,#qftnSheet .st *,#qftnSheet .ls,#qftnSheet .lh{box-sizing:border-box}#qftnSheet .st{display:block;width:auto;height:auto;place-items:initial;font-size:inherit;color:inherit}" +
+    "#qftnSheet .st .ok{display:flex;align-items:center;gap:8px;font-size:14.5px}#qftnSheet .st .ok i{width:9px;height:9px;border-radius:50%;background:#1f9d55;box-shadow:0 0 0 4px rgba(31,157,85,.15);flex:none}" +
+    "#qftnSheet .st .cq{margin:12px 0 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.6}" +
+    "#qftnSheet .cats{display:block;margin:6px -12px 0;background:#fff;border-top:1px solid rgba(127,127,127,.14);border-bottom:1px solid rgba(127,127,127,.14)}html[data-theme=dark] #qftnSheet .cats{background:#181c25}" +
+    "#qftnSheet .cats label{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;font-size:15px;font-weight:600;cursor:pointer;border-top:1px solid rgba(127,127,127,.12);margin:0}#qftnSheet .cats label:first-child{border-top:0}" +
+    "#qftnSheet .cats .ci{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:rgba(122,20,38,.08)}html[data-theme=dark] #qftnSheet .cats .ci{background:rgba(243,210,122,.1)}" +
+    "#qftnSheet .cats .ct{flex:1;min-width:0;line-height:1.3}" +
+    "#qftnSheet .cats input.sw{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px;height:28px;margin:0;border-radius:999px;background:rgba(127,127,127,.35);transition:background .2s;cursor:pointer;outline:0}" +
+    "#qftnSheet .cats input.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}" +
+    "#qftnSheet .cats input.sw:checked{background:#1f9d55}#qftnSheet .cats input.sw:checked::after{transform:translateX(18px)}#qftnSheet[dir=rtl] .cats input.sw:checked::after,#qftnSheet .p[dir=rtl] .cats input.sw:checked::after{transform:translateX(18px)}" +
+    "#qftnSheet .bt{display:flex;gap:10px;margin-top:14px}#qftnSheet .bt .qftn-btn{flex:1;padding:13px 14px;border-radius:12px;font-size:15px}" +
+    "#qftnSheet .lh{margin:18px 16px 2px;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6}" +
     "#qftnSheet .ls{list-style:none;margin:0;padding:4px 8px}#qftnSheet .ls a{display:flex;gap:11px;padding:11px 8px;border-radius:12px;color:inherit;text-decoration:none;border-bottom:1px solid rgba(127,127,127,.12)}" +
     "#qftnSheet .ls a:hover{background:rgba(127,127,127,.08)}#qftnSheet .ls .e{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:rgba(127,127,127,.1)}" +
     "#qftnSheet .ls .n{flex:1;min-width:0}#qftnSheet .ls b{display:block;font-size:15px;line-height:1.3}#qftnSheet .ls span{display:block;font-size:13.5px;opacity:.8;margin-top:2px}#qftnSheet .ls small{display:block;font-size:12px;opacity:.6;margin-top:3px}" +
@@ -155,7 +166,7 @@
   function openSheet() {
     closeSheet(); var w = d.createElement("div"); w.id = "qftnSheet"; w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T.title);
     var s = seen();
-    w.innerHTML = '<div class="p"' + (UR ? ' dir="rtl"' : "") + '><div class="h"><b>' + esc(T.title) + '</b><button class="x" type="button" aria-label="' + esc(T.close) + '">&times;</button></div><div class="st"></div><ul class="ls"></ul></div>';
+    w.innerHTML = '<div class="p"' + (UR ? ' dir="rtl"' : "") + '><div class="h"><b>' + esc(T.title) + '</b><button class="x" type="button" aria-label="' + esc(T.close) + '">&times;</button></div><div class="st"></div><h3 class="lh">' + esc(UR ? "\u062d\u0627\u0644\u06cc\u06c1 \u0627\u0637\u0644\u0627\u0639\u0627\u062a" : "Recent notices") + '</h3><ul class="ls"></ul></div>';
     w.onclick = function (e) { if (e.target === w || e.target.closest(".x")) closeSheet(); };
     d.body.appendChild(w); d.addEventListener("keydown", escClose);
     var ul = w.querySelector(".ls");
@@ -172,13 +183,13 @@
   function status(box) {
     function cats() {
       var mine = myTopics();
-      return '<div class="cats">' + CATS.map(function (c) { return '<label><input type="checkbox" value="' + c[0] + '"' + (mine.indexOf(c[0]) > -1 ? " checked" : "") + "> " + c[1] + " " + esc(UR ? c[3] : c[2]) + "</label>"; }).join("") + "</div>";
+      return '<div class="cats">' + CATS.map(function (c) { return '<label><span class="ci">' + c[1] + '</span><span class="ct">' + esc(UR ? c[3] : c[2]) + '</span><input type="checkbox" class="sw" value="' + c[0] + '"' + (mine.indexOf(c[0]) > -1 ? " checked" : "") + "></label>"; }).join("") + "</div>";
     }
     function draw(sub) {
       if (!canPush()) { box.innerHTML = "<p>" + esc(ios() && !standalone() ? T.ios : T.nosup) + "</p>"; return; }
       if (Notification.permission === "denied") { box.innerHTML = "<p>" + esc(T.blocked) + "</p>"; return; }
       if (sub && Notification.permission === "granted") {
-        box.innerHTML = '<p class="ok">\u2713 ' + esc(T.onNow) + "</p><p>" + esc(T.cats) + "</p>" + cats() + '<p style="margin:10px 0 0;display:flex;gap:10px;align-items:center"><button class="qftn-btn l" type="button" data-a="off">' + esc(T.off) + '</button><button class="qftn-btn" type="button" data-a="ok" style="min-width:84px">' + esc(T.ok) + "</button></p>";
+        box.innerHTML = '<p class="ok"><i></i>' + esc(T.onNow) + '</p><p class="cq">' + esc(T.cats) + "</p>" + cats() + '<div class="bt"><button class="qftn-btn l" type="button" data-a="off">' + esc(T.off) + '</button><button class="qftn-btn" type="button" data-a="ok">' + esc(T.ok) + "</button></div>";
         box.querySelectorAll("input").forEach(function (i) { i.onchange = function () { var t = [].map.call(box.querySelectorAll("input:checked"), function (x) { return x.value; }); saveTopics(t).catch(function () {}); }; });
         box.querySelector('[data-a="off"]').onclick = function () { unsubscribe().then(function () { draw(null); }); };
         box.querySelector('[data-a="ok"]').onclick = function () { var b = this; b.disabled = true;

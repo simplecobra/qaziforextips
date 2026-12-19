@@ -31,8 +31,8 @@
 .mr .v span{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:2px;min-width:58px;text-align:center}
 .mr .v span.up{background:var(--up-soft)}.mr .v span.dn{background:var(--dn-soft)}
 .mr .v b.fu{background:rgba(32,170,110,.22)}.mr .v b.fd{background:rgba(214,49,47,.2)}
-.st{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--mu);font-size:19px;line-height:1;border-radius:8px;-webkit-tap-highlight-color:transparent}
-.st.on{color:#d4a017}
+.mkst{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--mu);font-size:19px;line-height:1;border-radius:8px;-webkit-tap-highlight-color:transparent}
+.mkst.on{color:#d4a017}
 .lv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 1.6s ease-in-out infinite}
 @keyframes lvp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.lv{animation:none}}
 .mst{font-size:12.5px;color:var(--mu);margin:2px 4px 10px;display:flex;justify-content:space-between;gap:8px}
@@ -96,7 +96,7 @@ live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ
     if(G==="fav"&&!ids.length){$("list").innerHTML='<div class="empty">'+A.t("empty","Your list is empty. Tap ☆ in any section to add a market.")+'</div>';return;}
     $("list").innerHTML=ids.map(function(id){var m=BY[id],on=FAV.indexOf(id)>=0;
       return '<div class="mr" data-id="'+id+'"><a href="/chart.html?symbol='+id+'"><span class="ic '+m[5]+'">'+A.esc(m[4])+'</span><span class="n"><b>'+A.esc(m[1])+'</b><small>'+A.esc(m[2])+'</small></span>'+
-        '<span class="v"><b class="num" data-p>—</b><span data-c></span></span></a><button type="button" class="st'+(on?' on':'')+'" data-st="'+id+'" aria-label="'+(on?"Remove from My list":"Add to My list")+'">'+(on?"★":"☆")+'</button></div>';}).join("");
+        '<span class="v"><b class="num" data-p>—</b><span data-c></span></span></a><button type="button" class="mkst'+(on?' on':'')+'" data-st="'+id+'" aria-label="'+(on?"Remove from My list":"Add to My list")+'">'+(on?"★":"☆")+'</button></div>';}).join("");
     ids.forEach(paint);
   }
   function paint(id,fl){var r=$("list").querySelector('.mr[data-id="'+id+'"]');if(!r)return;var q=Q[id];if(!q||!q.p)return;

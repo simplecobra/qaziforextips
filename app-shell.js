@@ -242,7 +242,7 @@
     if (inApp) topBar();
     maybeInstall();
     /* QFT Notifications: bell, inbox, banner and opt-in on every page (17 Dec 2026) */
-    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=4"; nj.defer = true; d.body.appendChild(nj); }
+    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=5"; nj.defer = true; d.body.appendChild(nj); }
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();
 })();
