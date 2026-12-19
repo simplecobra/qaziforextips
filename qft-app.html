@@ -192,7 +192,7 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
     if(d.usdpkr){$("pkr").textContent=d.usdpkr.toFixed(2);if(d.usdpkr_prev)chg($("pkrc"),d.usdpkr-d.usdpkr_prev,Math.abs(d.usdpkr-d.usdpkr_prev).toFixed(2));}
     if(d.usdpkr)PKR=d.usdpkr;
     if(d.silver&&!slvLive)$("slv").textContent="Rs "+f0(d.silver.tola);silverLive();
-    if(d.btc){$("btc").textContent="$"+f0(d.btc.usd);chg($("btcc"),d.btc.chg24,Math.abs(d.btc.chg24).toFixed(2)+"%");}
+    if(d.btc&&!btcLive){$("btc").textContent="$"+f0(d.btc.usd);chg($("btcc"),d.btc.chg24,Math.abs(d.btc.chg24).toFixed(2)+"%");}
     if(d.candles&&!live){closes=d.candles.slice(-96).map(function(c){return c[4];});if(last)closes[closes.length-1]=last;spark(closes);}
     if(!last)$("upd").textContent="Updated "+(d.updated_pkt||"");
   }).catch(function(){});
@@ -222,7 +222,7 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   function startGold(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(function(){live=false;fallback();if(!fbT)fbT=setInterval(function(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(fallback);},60000);});}
   startGold();
   /* Silver per tola, live from the same broker feed (XAGUSD): tola = USD/oz × USD/PKR × 11.6638 g ÷ 31.1035 g, change vs yesterday's close */
-  var PKR=0,slvLive=false;
+  var PKR=0,slvLive=false,btcLive=false;
   function silverLive(){if(!PKR)return;gj(FEED+"/wq?s=XAGUSD").then(function(j){var q=j&&j.q&&j.q.XAGUSD;if(!q||!q.p)return;var k=PKR*11.6638/31.1035,t=+q.p*k;slvLive=true;$("slv").textContent="Rs "+f0(t);
     if(q.ref){var ch=(+q.p-q.ref)*k;chg($("slvc"),ch,"Rs "+f0(Math.abs(ch)));}}).catch(function(){});}
   setInterval(function(){if(!document.hidden)silverLive();},60000);
@@ -230,6 +230,17 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   setInterval(function(){if(live&&!document.hidden)brokerSpark();},900000);
   document.addEventListener("visibilitychange",function(){if(document.hidden)stopStream();else if(live){brokerQuote().catch(function(){});stream();}else startGold();});
   A.ur.today_c="آج";A.ur.live_l="لائیو";A.ur.last_l="آخری قیمت";
+  /* Bitcoin row live (19 Dec 2026): Binance 24h ticker, then the mini-ticker stream (same source as the chart and Markets tab) */
+  var btcWs=null,btcT=0;
+  function btcShow(p,c){if(!(p>0))return;btcLive=true;$("btc").textContent="$"+f0(p);if(c!=null&&isFinite(c))chg($("btcc"),c,Math.abs(c).toFixed(2)+"%");}
+  function btcStart(){if(document.hidden)return;
+    gj("https://data-api.binance.vision/api/v3/ticker/24hr?symbol=BTCUSDT").then(function(t){btcShow(+t.lastPrice,+t.priceChangePercent);}).catch(function(){});
+    if(btcWs||!window.WebSocket)return;try{btcWs=new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@miniTicker");}catch(e){btcWs=null;return;}
+    btcWs.onmessage=function(e){var d;try{d=JSON.parse(e.data);}catch(x){return;}var now=Date.now();if(now-btcT<1000)return;btcT=now;var o=+d.o,c=+d.c;btcShow(c,o?(c/o-1)*100:null);};
+    btcWs.onclose=function(){btcWs=null;if(!document.hidden)setTimeout(btcStart,5000);};}
+  function btcStop(){if(btcWs){try{btcWs.onclose=null;btcWs.close();}catch(x){}btcWs=null;}}
+  document.addEventListener("visibilitychange",function(){if(document.hidden)btcStop();else btcStart();});
+  btcStart();
 
   /* sessions: each opens 8:00–17:00 in its own city clock (Sydney 7–16), so summer time is automatic */
   var S=[["Sydney","Australia/Sydney",7,16,"سڈنی","#6aa9ff"],["Tokyo","Asia/Tokyo",8,17,"ٹوکیو","#b18cff"],["London","Europe/London",8,17,"لندن","#2fc486"],["New York","America/New_York",8,17,"نیویارک","#e7b94f"]];

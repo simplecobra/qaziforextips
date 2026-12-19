@@ -811,12 +811,38 @@ footer.qf a{color:#f3e6e8;text-decoration:none}footer.qf a:hover{color:#e7b94f}
         show(k, "Live · " + pktTime(Date.now()));
       });
     }
-    function refresh(){
-      if (goldClosed()) return fromFile().catch(function(){ if (!real && tag) tag.textContent = "Illustration"; });
-      return fromLive().catch(function(){ return fromFile(); }).catch(function(){ if (!real && tag) tag.textContent = "Illustration"; });
+    /* 19 Dec 2026: first choice is the QFT broker feed (FP Markets XAUUSD, the same feed as the live chart and the app):
+       last 46 M15 candles from /h, then every tick over SSE moves the last candle. Started after the page has loaded,
+       so it never slows the first paint. The Binance/Kitco way and data/rates.json stay as fallbacks. */
+    var FEED = "https://feed.qaziforextips.com", es = null, liveT = 0, bk = false, rT = 0;
+    function fromBroker(){
+      return getJ(FEED + "/h?s=XAUUSDSPOT&p=7&n=46").then(function(j){
+        var b = j && j.bars; if (!b || b.length < 10) throw 0; b = b.slice(-46);
+        var k = b.map(function(x){ return { o:+x[1], h:+x[2], l:+x[3], c:+x[4] }; }); liveT = +b[b.length - 1][0]; bk = true;
+        show(k, goldClosed() ? "Closed · last " + pktTime(liveT * 1000 + 900000) : "Live · " + pktTime(Date.now()));
+        if (!goldClosed()) stream();
+      });
     }
-    refresh();
-    setInterval(function(){ if (!document.hidden) refresh(); }, 60000);
+    function stream(){
+      if (es || document.hidden || !window.EventSource) return;
+      try { es = new EventSource(FEED + "/sse?s=XAUUSDSPOT"); } catch (e) { es = null; return; }
+      es.onmessage = function(e){
+        var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d || d.s !== "XAUUSDSPOT" || !d.b || !live) return;
+        if (liveT && Date.now() / 1000 >= liveT + 900) { liveT = 0; fromBroker().catch(function(){}); return; } /* new 15-minute candle */
+        var p = +d.b; live.c = p; if (p > live.h) live.h = p; if (p < live.l) live.l = p;
+        if (!rT) rT = setTimeout(function(){ rT = 0; draw(); if (tag) tag.textContent = "Live · " + pktTime(Date.now()); }, 400);
+      };
+      es.onerror = function(){ if (es && es.readyState === 2) { es = null; setTimeout(stream, 5000); } };
+    }
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) { if (es) { try { es.close(); } catch (x) {} es = null; } } else if (bk && !goldClosed()) stream(); });
+    function refresh(){
+      return fromBroker().catch(function(){
+        if (goldClosed()) return fromFile();
+        return fromLive().catch(function(){ return fromFile(); });
+      }).catch(function(){ if (!real && tag) tag.textContent = "Illustration"; });
+    }
+    function startLive(){ refresh(); setInterval(function(){ if (!document.hidden && !(bk && es)) refresh(); }, 60000); }
+    if (document.readyState === "complete") setTimeout(startLive, 1200); else window.addEventListener("load", function(){ setTimeout(startLive, 1200); });
     return { redraw: draw };
   })();
 
