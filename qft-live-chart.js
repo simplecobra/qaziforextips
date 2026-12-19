@@ -1440,6 +1440,7 @@
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
+    if (TC && tool !== "cursor" && !tcSkip()) { var tq = magPt && magNow() ? { x: t2x(magPt.t), y: p2y(magPt.p) } : TC; if (tq.x === null || tq.y === null) tq = TC; cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = "#2962ff"; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill(); cx.restore(); }
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore(); axSync();
   }
@@ -1601,7 +1602,34 @@
     return { type: type, t1: tm, p1: p, t2: tm, p2: p };
   }
   function lockChart(on) { chart.applyOptions({ handleScroll: !on, handleScale: !on }); }
+  /* Touch drawing like TradingView mobile (Qazi 19 Dec 2026): with a drawing tool picked, the finger does not draw under itself.
+     A crosshair sits ABOVE the finger and follows the finger's movement (like a trackpad), so the thumb never hides the point.
+     Lift the finger = set the point there. A rectangle: drag to point 1, lift; drag to point 2, lift. A first plain tap only shows the crosshair. */
+  var TC = null, tcS = null, tcTool = "", tcFresh = false;
+  function tcSkip() { return tool === "cursor" || tool === "brush" || tool === "highlighter" || SET.tcur === false; }
+  function tcEv(e) { var r = box.getBoundingClientRect(); return { button: 0, target: box, pointerType: "touchc", pointerId: e.pointerId, ctrlKey: false, metaKey: false, shiftKey: false, clientX: TC.x + r.left + XO(), clientY: TC.y + r.top, preventDefault: function () {}, stopPropagation: function () {} }; }
+  function tcCross() { try { var ct = chart.timeScale().coordinateToTime(TC.x), cp = y2p(TC.y); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && cp != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} dirty = true; }
   box.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "touch" || tcSkip() || tcS) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag")) return;
+    var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); cmClose();
+    if (tcTool !== tool || !TC) { tcTool = tool; tcFresh = true; TC = { x: q.x, y: Math.max(10, q.y - 80) }; } else tcFresh = false;
+    tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} tcCross();
+  }, true);
+  box.addEventListener("pointermove", function (e) {
+    if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation();
+    var q = pos(e), dx = q.x - tcS.fx, dy = q.y - tcS.fy; if (Math.hypot(dx, dy) > 6) tcS.mv = true;
+    TC = { x: Math.max(0, Math.min(paneW() - 1, tcS.cx + dx)), y: Math.max(0, Math.min(paneH() - 1, tcS.cy + dy)) }; pmH(tcEv(e)); tcCross();
+  }, true);
+  function tcUp(e) { if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation(); var mv = tcS.mv; tcS = null;
+    if (e.type === "pointercancel") { lockChart(!!temp); return; }
+    if (!mv && tcFresh && !temp) { tcCross(); lockChart(false); return; } /* first plain tap: only show where the crosshair is */
+    tcFresh = false; pdH(tcEv(e)); if (temp) { delete temp._x; delete temp._y; lockChart(true); } else lockChart(false);
+    if (tool === "cursor") { TC = null; try { chart.clearCrosshairPosition(); } catch (x) {} } else tcCross(); }
+  box.addEventListener("pointerup", tcUp, true); box.addEventListener("pointercancel", tcUp, true);
+  var pdH, pmH;
+  box.addEventListener("pointerdown", pdH = function (e) {
     if (e.button !== 0) return;
     if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg")) return;
     cmClose();
@@ -1632,7 +1660,7 @@
     else sel = -1;
     dirty = true;
   }, true);
-  box.addEventListener("pointermove", function (e) {
+  box.addEventListener("pointermove", pmH = function (e) {
     var q = pos(e), tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
     mq = q; if (cmode === "demo" && tool === "cursor") dirty = true;
     magKey = !!(e.ctrlKey || e.metaKey) && !(drag && drag.part === "body"); magPt = null;
