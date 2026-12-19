@@ -2148,10 +2148,11 @@
   var bsT = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; clearTimeout(bsT); bsT = setTimeout(function () { try { var b = chart.timeScale().options().barSpacing; if (b >= 2 && b <= 60) store("qlc-bs", String(Math.round(b * 10) / 10)); } catch (e) {} }, 600); });
   /* chart type menu */
   var ctb = $(".qlc-ctb"), ctm = $(".qlc-ctm");
-  function ctPaint() { ctb.innerHTML = svg(SET.ctype); root.querySelectorAll("[data-ct]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ct") === SET.ctype); }); }
+  function ctPaint() { /* while Renko / Range / Line break / Kagi / P&F is open, the menu and the toolbar icon show that type, not the candle type under it */
+    ctb.innerHTML = svg(BRKON ? "brk_" + BRKON : SET.ctype); root.querySelectorAll("[data-ct]").forEach(function (b) { b.classList.toggle("on", !BRKON && b.getAttribute("data-ct") === SET.ctype); }); root.querySelectorAll("[data-brk]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-brk") === BRKON); }); }
   ctb.addEventListener("click", function (e) { e.stopPropagation(); ctm.hidden = !ctm.hidden; ctb.setAttribute("aria-expanded", !ctm.hidden); });
   document.addEventListener("click", function (e) { if (!ctm.hidden && !ctm.contains(e.target)) { ctm.hidden = true; ctb.setAttribute("aria-expanded", "false"); } });
-  root.querySelectorAll("[data-ct]").forEach(function (b) { b.addEventListener("click", function () { SET.ctype = b.getAttribute("data-ct"); saveSet(); applySettings(); fullData(); ctPaint(); ctm.hidden = true; }); });
+  root.querySelectorAll("[data-ct]").forEach(function (b) { b.addEventListener("click", function () { if (BRKON) brkClose(); SET.ctype = b.getAttribute("data-ct"); saveSet(); applySettings(); fullData(); ctPaint(); ctm.hidden = true; }); });
   /* floating bar for the selected drawing: colour, width, style, lock, clone, delete */
   var ftb = $(".qlc-ftb"), ftbFor = -2, ftbSnap = false;
   var FCOL = ["#2962ff", "#f23645", "#089981", "#ff9800", "#9c27b0", "#e7b94f", "#787b86", "#1a1214", "#ffffff"];
@@ -5464,11 +5465,11 @@
         cx2.beginPath(); if (col.up) { cx2.moveTo(x - m, yc - m); cx2.lineTo(x + m, yc + m); cx2.moveTo(x + m, yc - m); cx2.lineTo(x - m, yc + m); } else cx2.arc(x, yc, m, 0, Math.PI * 2); cx2.stroke(); } });
     cx2.restore(); }
   function brkFit() { try { var ts2 = brk2.timeScale(); if (brkData.length < 160) ts2.fitContent(); else { ts2.applyOptions({ barSpacing: 8 }); ts2.scrollToRealTime(); } } catch (e) {} }
-  function brkOpen(t) { BRKON = t; brkEl.hidden = false; brkKey = ""; brkBuild(); brkFit(); }
-  function brkClose() { BRKON = null; brkEl.hidden = true; }
+  function brkOpen(t) { BRKON = t; brkEl.hidden = false; brkKey = ""; brkBuild(); brkFit(); ctPaint(); }
+  function brkClose() { BRKON = null; brkEl.hidden = true; ctPaint(); }
   function brkTick() { if (!BRKON || !raw.length) return; var lb = raw[raw.length - 1], k = sym.id + tf[0] + raw.length + ":" + lb.time + ":" + lb.close; if (BRKON === "pnf") brkPnf(); if (k === brkKey || Date.now() - brkT < 500) return; brkKey = k; brkT = Date.now(); brkBuild(); }
   brkHd.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var t = b.getAttribute("data-bt"); if (t === "close") brkClose(); else if (t === "line") { brkAdd = !brkAdd; brkHead(); if (brkAdd) toastMsg("Click on the chart where you want the line."); } else if (t === "clr") { BRKS.hl[sym.id] = []; brkSave(); brkKey = ""; brkBuild(); }
-    else if (b.hasAttribute("data-bi")) { var bi = b.getAttribute("data-bi"); BRKS.ind[bi] = BRKS.ind[bi] ? 0 : 1; brkSave(); brkKey = ""; brkBuild(); } else if (t) { BRKON = t; brkKey = ""; brkBuild(); brkFit(); } });
+    else if (b.hasAttribute("data-bi")) { var bi = b.getAttribute("data-bi"); BRKS.ind[bi] = BRKS.ind[bi] ? 0 : 1; brkSave(); brkKey = ""; brkBuild(); } else if (t) { BRKON = t; brkKey = ""; brkBuild(); brkFit(); ctPaint(); } });
   brkHd.addEventListener("change", function (e) { var k = e.target.getAttribute("data-bk"); if (!k) return; var v = parseFloat(e.target.value); if (k === "box") BRKS.box[BRKON] = v > 0 ? v : 0; else BRKS[k] = v > 0 ? Math.round(v) : 3; try { localStorage.setItem("qlc-brk", JSON.stringify(BRKS)); } catch (x) {} brkKey = ""; brkBuild(); brkFit(); });
   root.querySelectorAll("[data-brk]").forEach(function (b) { b.addEventListener("click", function () { var m = root.querySelector(".qlc-ctm"); if (m) m.hidden = true; brkOpen(b.getAttribute("data-brk")); }); });
   /* navigation buttons like TradingView: zoom out / in, scroll left / right, reset; shown when the mouse is near the bottom of the chart, hidden again by themselves */
