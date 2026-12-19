@@ -5381,12 +5381,12 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !aldlg.hidden) aldlg.hidden = true; });
 
   /* ---------- Renko, Range bars, Line break, Kagi, Point & Figure: price-only charts in their own view ---------- */
-  var BRK = [["renko", "Renko"], ["range", "Range bars"], ["lbreak", "Line break"], ["kagi", "Kagi"], ["pnf", "Point & Figure"]], BRKON = null, BRKS = { box: {}, rev: 3, lines: 3, ind: { e20: 1 }, hl: {} }, brkIS = [], brkPL = [], brkAdd = false, brk2 = null, brkC = null, brkL = null, brkKey = "", brkT = 0, brkData = [], brkBox = 0;
+  var BRK = [["renko", "Renko"], ["range", "Range bars"], ["lbreak", "Line break"], ["kagi", "Kagi"], ["pnf", "Point & Figure"]], BRKON = null, BRKS = { box: {}, rev: 3, lines: 3, ind: { e20: 1 }, hl: {} }, brkIS = [], brkPL = [], brkAdd = false, brk2 = null, brkC = null, brkL = null, brkKey = "", brkT = 0, brkData = [], brkBox = 0, brkSK = "", brkPrev = [];
   try { var bsv = JSON.parse(localStorage.getItem("qlc-brk") || "null"); if (bsv) BRKS = Object.assign(BRKS, bsv); } catch (e) {}
   var brkEl = document.createElement("div"); brkEl.className = "qlc-brk"; brkEl.hidden = true; box.appendChild(brkEl);
   ["pointerdown", "wheel", "dblclick", "contextmenu", "click"].forEach(function (ev) { brkEl.addEventListener(ev, function (e) { e.stopPropagation(); }); });
   brkEl.innerHTML = '<div class="bh"></div><div class="bc"><canvas></canvas></div>'; var brkHd = brkEl.querySelector(".bh"), brkCv = brkEl.querySelector("canvas");
-  function brkAtr() { var n = raw.length, s2 = 0, k = 0; for (var i = Math.max(1, n - 15); i < n; i++) { var b = raw[i], p = raw[i - 1]; s2 += Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close)); k++; } var a = k ? s2 / k : 0; return a > 0 ? +a.toPrecision(2) : 0; }
+  function brkAtr() { var n = raw.length, s2 = 0, k = 0; for (var i = Math.max(1, n - 16); i < n - 1; i++) { var b = raw[i], p = raw[i - 1]; /* closed candles only, so the auto box does not change on every tick */ s2 += Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close)); k++; } var a = k ? s2 / k : 0; return a > 0 ? +a.toPrecision(2) : 0; }
   function brkCalc(type, bx) { var out = [], n = raw.length, lt = -Infinity; if (!n || !(bx > 0) && type !== "lbreak") return out;
     var T = function (t) { lt = Math.max(t, lt + 1); return lt; }, cl = function (i) { return raw[i].close + off; };
     if (type === "renko") { var last = Math.floor(cl(0) / bx) * bx, dir = 0;
@@ -5428,12 +5428,14 @@
       '<span class="sp"></span><span class="mu">' + symLbl(sym.id) + " · " + tf[2] + ' data · price only, no time</span><button type="button" class="x" data-bt="close">✕ Back to candles</button>'; }
   var BRKI = [["e20", "EMA 20", 20, "#2962ff"], ["e50", "EMA 50", 50, "#ff9800"], ["s200", "SMA 200", 200, "#9c27b0"], ["bb", "Bollinger 20", 20, "#26a69a"]];
   function brkSave() { try { localStorage.setItem("qlc-brk", JSON.stringify(BRKS)); } catch (x) {} }
-  function brkInd() { brkIS.forEach(function (x) { try { brk2.removeSeries(x); } catch (e) {} }); brkIS = []; var cl = brkData.map(function (x) { return x.close !== undefined ? x.close : x.value; }), T = brkData.map(function (x) { return x.time; });
+  var brkIK = "";
+  function brkInd() { var ik = brkSK + "|" + BRKI.filter(function (x) { return BRKS.ind[x[0]]; }).map(function (x) { return x[0]; }).join(","), keep = ik === brkIK && brkIS.length, li = 0; brkIK = ik;
+    if (!keep) { brkIS.forEach(function (x) { try { brk2.removeSeries(x); } catch (e) {} }); brkIS = []; } var cl = brkData.map(function (x) { return x.close !== undefined ? x.close : x.value; }), T = brkData.map(function (x) { return x.time; });
     var ema = function (L) { var o = [], k = 2 / (L + 1), e = null; cl.forEach(function (v, i) { e = e === null ? v : v * k + e * (1 - k); o.push(i >= L - 1 ? e : null); }); return o; }, sma = function (L) { var o = [], sm = 0; cl.forEach(function (v, i) { sm += v; if (i >= L) sm -= cl[i - L]; o.push(i >= L - 1 ? sm / L : null); }); return o; };
-    var line = function (vals, c, w) { var se = brk2.addSeries(LC.LineSeries, { color: c, lineWidth: w || 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pfmt() }); se.setData(vals.map(function (v, i) { return v === null ? { time: T[i] } : { time: T[i], value: v }; })); brkIS.push(se); };
+    var line = function (vals, c, w) { if (keep) { var sk = brkIS[li++]; if (sk) sk.setData(vals.map(function (v, i) { return v === null ? { time: T[i] } : { time: T[i], value: v }; })); return; } var se = brk2.addSeries(LC.LineSeries, { color: c, lineWidth: w || 1.5, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: pfmt() }); se.setData(vals.map(function (v, i) { return v === null ? { time: T[i] } : { time: T[i], value: v }; })); brkIS.push(se); };
     BRKI.forEach(function (x) { if (!BRKS.ind[x[0]]) return; if (x[0] === "bb") { var m = sma(20), up = [], dn = []; cl.forEach(function (v, i) { if (m[i] === null) { up.push(null); dn.push(null); return; } var sd = 0; for (var j = i - 19; j <= i; j++) sd += Math.pow(cl[j] - m[i], 2); sd = Math.sqrt(sd / 20); up.push(m[i] + 2 * sd); dn.push(m[i] - 2 * sd); }); line(m, x[3], 1); line(up, x[3], 1); line(dn, x[3], 1); }
       else line(x[0].charAt(0) === "e" ? ema(x[2]) : sma(x[2]), x[3]); });
-    var se0 = brkC || brkL; brkPL = []; (BRKS.hl[sym.id] || []).forEach(function (p) { if (se0) brkPL.push(se0.createPriceLine({ price: p, color: "#f23645", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: "" })); }); }
+    var se0 = brkC || brkL; brkPL.forEach(function (pl) { try { se0.removePriceLine(pl); } catch (e) {} }); brkPL = []; (BRKS.hl[sym.id] || []).forEach(function (p) { if (se0) brkPL.push(se0.createPriceLine({ price: p, color: "#f23645", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: "" })); }); }
   function brkBuild() { if (!BRKON || !raw.length) return; var t = BRKON; brkBox = BRKS.box[t] > 0 ? +BRKS.box[t] : brkAtr(); brkData = brkCalc(t, brkBox);
     if (!brk2) { var o = chart.options(); brk2 = LC.createChart(brkEl.querySelector(".bc"), { autoSize: true, layout: { background: o.layout.background, textColor: o.layout.textColor, fontFamily: o.layout.fontFamily, attributionLogo: true }, grid: o.grid, rightPriceScale: { borderColor: o.rightPriceScale.borderColor }, timeScale: { borderColor: o.timeScale.borderColor, timeVisible: true, secondsVisible: false, rightOffset: 6, tickMarkFormatter: o.timeScale.tickMarkFormatter }, localization: o.localization, crosshair: { mode: LC.CrosshairMode.Normal } });
       brk2.timeScale().subscribeVisibleLogicalRangeChange(function () { brkPnf(); });
@@ -5441,11 +5443,19 @@
       bcEl.addEventListener("pointerup", function (e) { if (!brkAdd || !bdn || Math.hypot(e.clientX - bdn[0], e.clientY - bdn[1]) > 6) return; var r = bcEl.getBoundingClientRect(); brkPlace({ point: { x: e.clientX - r.left, y: e.clientY - r.top } }); }, true);
       function brkPlace(pm) { if (!brkAdd || !pm || !pm.point) return; var se0 = brkC || brkL, p = se0 && se0.coordinateToPrice(pm.point.y); if (p === null || p === undefined || isNaN(p)) return; (BRKS.hl[sym.id] = BRKS.hl[sym.id] || []).push(+(+p).toFixed(DP())); brkAdd = false; brkSave(); brkKey = ""; brkBuild(); toastMsg("Line added at " + fmt(p) + ". Lines stay on this symbol's price-only charts."); } }
     else { var o2 = chart.options(); brk2.applyOptions({ layout: { background: o2.layout.background, textColor: o2.layout.textColor }, grid: o2.grid }); }
-    if (brkC) { brk2.removeSeries(brkC); brkC = null; } if (brkL) { brk2.removeSeries(brkL); brkL = null; }
-    if (t === "kagi") { brkL = brk2.addSeries(LC.LineSeries, { color: upc(), lineWidth: 2, lineType: 1, priceFormat: pfmt(), lastValueVisible: true, priceLineVisible: false }); brkL.setData(brkData); }
-    else { var hid = t === "pnf", up = upc(), dn = dnc(); brkC = brk2.addSeries(LC.CandlestickSeries, { upColor: hid ? "rgba(0,0,0,0)" : up, downColor: hid ? "rgba(0,0,0,0)" : dn, borderUpColor: hid ? "rgba(0,0,0,0)" : up, borderDownColor: hid ? "rgba(0,0,0,0)" : dn, wickVisible: t === "range", wickUpColor: up, wickDownColor: dn, priceFormat: pfmt(), priceLineVisible: false });
-      brkC.setData(brkData.map(function (x) { return { time: x.time, open: x.open, high: x.high, low: x.low, close: x.close }; })); }
-    brkInd(); brkHead(); setTimeout(brkPnf, 30); }
+    /* keep the same series while ticks arrive and only update / set its data: removing and re-adding the only series reset the view every half second,
+       so the Renko / Kagi / P&F chart could not be dragged or scrolled back (Qazi 19 Dec 2026). The series is rebuilt only when the type, colours or symbol change. */
+    var up = upc(), dn = dnc(), sk = t + "|" + up + "|" + dn + "|" + DP() + "|" + sym.id + "|" + tf[0] + "|" + brkBox, fresh = sk !== brkSK, pts = t === "kagi" ? brkData : brkData.map(function (x) { return { time: x.time, open: x.open, high: x.high, low: x.low, close: x.close }; });
+    var keepV = fresh && brkSK && brkSK.split("|")[0] === t && brkSK.split("|")[4] === sym.id, vr0 = null; if (keepV) try { vr0 = brk2.timeScale().getVisibleLogicalRange(); } catch (e) {}
+    if (fresh) { brkPL.forEach(function (pl) { try { (brkC || brkL).removePriceLine(pl); } catch (e) {} }); brkPL = [];
+      var oldS = brkC || brkL; brkC = null; brkL = null;
+      if (t === "kagi") brkL = brk2.addSeries(LC.LineSeries, { color: up, lineWidth: 2, lineType: 1, priceFormat: pfmt(), lastValueVisible: true, priceLineVisible: false });
+      else { var hid = t === "pnf"; brkC = brk2.addSeries(LC.CandlestickSeries, { upColor: hid ? "rgba(0,0,0,0)" : up, downColor: hid ? "rgba(0,0,0,0)" : dn, borderUpColor: hid ? "rgba(0,0,0,0)" : up, borderDownColor: hid ? "rgba(0,0,0,0)" : dn, wickVisible: t === "range", wickUpColor: up, wickDownColor: dn, priceFormat: pfmt(), priceLineVisible: false }); }
+      (brkC || brkL).setData(pts); if (oldS) try { brk2.removeSeries(oldS); } catch (e) {} brkSK = sk; brkPrev = pts; if (vr0) try { brk2.timeScale().setVisibleLogicalRange(vr0); } catch (e) {} }
+    else { var se1 = brkC || brkL, pv = brkPrev, m0 = pv.length;
+      if (m0 && pts.length >= m0 && pts[m0 - 1].time === pv[m0 - 1].time && (m0 < 2 || pts[m0 - 2].time === pv[m0 - 2].time)) { for (var u = m0 - 1; u < pts.length; u++) se1.update(pts[u]); }
+      else se1.setData(pts); brkPrev = pts; }
+    brkInd(); brkHead(); setTimeout(brkPnf, 30); return fresh; }
   function brkPnf() { var c = brkCv, cx2 = c.getContext("2d"), r = c.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
     cx2.setTransform(dpr, 0, 0, dpr, 0, 0); cx2.clearRect(0, 0, r.width, r.height); if (BRKON !== "pnf" || !brk2 || !brkC) return; var ts = brk2.timeScale(), bs = ts.options().barSpacing || 8, w = Math.max(4, bs * 0.8), pw = r.width - (brk2.priceScale("right").width() || 0);
     cx2.save(); cx2.beginPath(); cx2.rect(0, 0, pw, r.height); cx2.clip(); cx2.lineWidth = 1.4;
