@@ -1691,7 +1691,9 @@
     if (drag) {
       if (!drag.sn) { drag.sn = 1; undoS.push(JSON.stringify(drag.all)); redoS = []; }
       var d = drawings[sel], o = drag.o, dt = tm - drag.t, dp = p - drag.p;
-      if (drag.part === "body") { ["t1", "t2"].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] + dt; }); ["p1", "p2", "tp", "sl"].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] + dp; }); if (o.pts) d.pts = o.pts.map(function (v) { return { t: v.t + dt, p: v.p + dp }; }); }
+      /* move the whole drawing by BARS, not seconds (TradingView): seconds broke across weekend gaps and past the last candle, so the shape jumped / changed width (Qazi 19 Dec 2026) */
+      if (drag.part === "body") { var l0 = t2l(drag.t), l1 = t2l(tm), dl = l0 === null || l1 === null ? null : l1 - l0, mvT = function (t0) { if (dl === null) return t0 + dt; var lg = t2l(t0); if (lg === null) return t0 + dt; var r = l2t(Math.round((lg + dl) * 1000) / 1000); return r === null ? t0 + dt : r; };
+        ["t1", "t2"].forEach(function (k) { if (o[k] !== undefined) d[k] = mvT(o[k]); }); ["p1", "p2", "tp", "sl"].forEach(function (k) { if (o[k] !== undefined) d[k] = o[k] + dp; }); if (o.pts) d.pts = o.pts.map(function (v) { return { t: mvT(v.t), p: v.p + dp }; }); }
       else if (drag.part.charAt(0) === "v") { d.pts[+drag.part.slice(1)] = { t: tm, p: p }; }
       else if (drag.part === "p1") { d.t1 = tm; d.p1 = p; } else if (drag.part === "p2") { d.t2 = tm; d.p2 = p; }
       else if (drag.part === "c12") { d.t1 = tm; d.p2 = p; } else if (drag.part === "c21") { d.t2 = tm; d.p1 = p; }
