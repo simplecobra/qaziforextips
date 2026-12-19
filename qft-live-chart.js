@@ -520,6 +520,9 @@
       ".qlc-xp{position:absolute;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:600;border-radius:2px}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
       ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:var(--cdsub,rgba(255,255,255,.74))}" +
+      ".qlc-tcg{position:absolute;z-index:12;left:50%;top:44px;transform:translateX(-50%);width:min(300px,86%);background:var(--surface,#fff);color:var(--ink,#131722);border:1px solid var(--line,#e0e3eb);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px 12px;font:13px/1.5 var(--f-body,system-ui)}.qlc-tcg b{display:block;font-size:14.5px;margin:6px 0 2px}.qlc-tcg ol{margin:4px 0 10px;padding-inline-start:20px}.qlc-tcg li{margin:2px 0}.qlc-tcg button{width:100%;padding:8px;border:0;border-radius:8px;background:#2962ff;color:#fff;font:600 13.5px var(--f-body,system-ui);cursor:pointer}" +
+      ".qlc-tcg .dm{position:relative;height:84px;border-radius:8px;background:color-mix(in srgb,var(--ink,#131722) 5%,transparent);overflow:hidden}.qlc-tcg .dm i{position:absolute;display:block}.qlc-tcg .fg{width:26px;height:26px;border-radius:50%;background:rgba(242,54,69,.25);border:2px solid rgba(242,54,69,.7);left:30px;top:50px;animation:qtcF 3.2s ease-in-out infinite}.qlc-tcg .rg{width:16px;height:16px;border-radius:50%;border:2px solid #2962ff;background:rgba(41,98,255,.15);left:35px;top:14px;animation:qtcR 3.2s ease-in-out infinite}.qlc-tcg .rc{left:43px;top:22px;width:0;height:0;border:1.5px solid #2962ff;background:rgba(41,98,255,.12);animation:qtcB 3.2s ease-in-out infinite}" +
+      "@keyframes qtcF{0%,15%{transform:translate(0,0)}55%,80%{transform:translate(150px,22px)}100%{transform:translate(0,0)}}@keyframes qtcR{0%,15%{transform:translate(0,0)}55%,80%{transform:translate(150px,22px)}100%{transform:translate(0,0)}}@keyframes qtcB{0%,15%{width:0;height:0;opacity:0}20%{opacity:1}55%,80%{width:150px;height:22px;opacity:1}100%{width:0;height:0;opacity:0}}@media (prefers-reduced-motion:reduce){.qlc-tcg .dm i{animation:none}}" +
       ".qlc-mag{position:absolute;z-index:6;width:150px;height:150px;border-radius:50%;border:3px solid var(--gold,#c4911f);box-shadow:0 6px 22px rgba(0,0,0,.35);pointer-events:none;background:#fff}" +
       ".qlc-tools{overflow-y:auto}" +
       ".qlc-ctw{position:relative}.qlc-ctb svg,.qlc-act svg{width:18px;height:18px;display:block}.qlc-ctb{padding:6px 8px!important}" +
@@ -1440,7 +1443,8 @@
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp) paint(temp, true);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
-    if (TC && tool !== "cursor" && !tcSkip()) { var tq = magPt && magNow() ? { x: t2x(magPt.t), y: p2y(magPt.p) } : TC; if (tq.x === null || tq.y === null) tq = TC; cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = "#2962ff"; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill(); cx.restore(); }
+    if (TC && tool !== "cursor" && !tcSkip()) { var tq = TP || TC, tcc = tcSn ? "#089981" : "#2962ff"; cx.save(); cx.setLineDash([]); cx.lineWidth = tcSn ? 2 : 1.5; cx.strokeStyle = tcc; cx.fillStyle = tcSn ? "rgba(8,153,129,.16)" : "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, tcSn ? 13 : 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = tcc; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill();
+      if (tcSn) { cx.strokeStyle = "rgba(8,153,129,.5)"; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(TC.x, TC.y); cx.lineTo(tq.x, tq.y); cx.stroke(); } cx.restore(); }
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore(); axSync();
   }
@@ -1607,31 +1611,43 @@
      Lift the finger = set the point there. A rectangle: drag to point 1, lift; drag to point 2, lift. A first plain tap only shows the crosshair. */
   var TC = null, tcS = null, tcTool = "", tcFresh = false;
   function tcSkip() { return tool === "cursor" || tool === "brush" || tool === "highlighter" || SET.tcur === false; }
-  function tcEv(e) { var r = box.getBoundingClientRect(); return { button: 0, target: box, pointerType: "touchc", pointerId: e.pointerId, ctrlKey: false, metaKey: false, shiftKey: false, clientX: TC.x + r.left + XO(), clientY: TC.y + r.top, preventDefault: function () {}, stopPropagation: function () {} }; }
-  function tcCross() { try { var ct = chart.timeScale().coordinateToTime(TC.x), cp = y2p(TC.y); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && cp != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} dirty = true; }
+  /* the point actually used: TC, or the nearest Open/High/Low/Close of the candle under it when within ~16px (touch drawing always snaps, like MT5 mobile) */
+  var TP = null, tcSn = false;
+  function tcSnap() { TP = TC; tcSn = false; if (!TC || !MAGT(tool)) return; var sv = magnet, sk = magKey; if (!magnet) magnet = 1; magKey = false; var r = null; try { r = snapQ(TC.x, TC.y, x2t(TC.x), y2p(TC.y)); } catch (x) {} magnet = sv; magKey = sk;
+    if (r) { var sx = t2x(r.t), sy = p2y(r.p); if (sx !== null && sy !== null && Math.abs(sy - TC.y) <= 16 && Math.abs(sx - TC.x) <= 18) { TP = { x: sx, y: sy }; tcSn = true; } } }
+  function tcEv(e) { var r = box.getBoundingClientRect(), P0 = TP || TC; return { button: 0, target: box, pointerType: "touchc", pointerId: e.pointerId, ctrlKey: false, metaKey: false, shiftKey: false, clientX: P0.x + r.left + XO(), clientY: P0.y + r.top, preventDefault: function () {}, stopPropagation: function () {} }; }
+  /* first-time guide for touch drawing (shown once per device) */
+  var TCG = { en: ["Drawing on a phone", "Put your finger anywhere and slide it.", "The blue circle above your finger moves with it.", "Lift your finger to set the point there.", "Got it"],
+    ur: ["موبائل پر ڈرائنگ", "انگلی چارٹ پر کہیں بھی رکھ کر چلائیں۔", "انگلی سے اوپر والا نیلا دائرہ ساتھ چلے گا۔", "انگلی اٹھائیں، پوائنٹ وہیں لگ جائے گا۔", "سمجھ گیا"],
+    hi: ["मोबाइल पर ड्रॉइंग", "उंगली चार्ट पर कहीं भी रखकर चलाएँ।", "उंगली के ऊपर वाला नीला गोला साथ चलेगा।", "उंगली उठाएँ, पॉइंट वहीं लग जाएगा।", "समझ गया"] };
+  function tcGuide() { try { if (localStorage.getItem("qlc-tcg")) return; } catch (x) { return; } if (root.querySelector(".qlc-tcg")) return; var g = TCG[lang] || TCG.en, el = document.createElement("div"); el.className = "qlc-tcg"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", g[0]); if (lang === "ur") el.dir = "rtl";
+    el.innerHTML = '<div class="dm" aria-hidden="true"><i class="rc"></i><i class="rg"></i><i class="fg"></i></div><b>' + g[0] + "</b><ol><li>" + g[1] + "</li><li>" + g[2] + "</li><li>" + g[3] + '</li></ol><button type="button">' + g[4] + "</button>";
+    el.querySelector("button").addEventListener("click", function (ev) { ev.stopPropagation(); try { localStorage.setItem("qlc-tcg", "1"); } catch (x) {} el.remove(); });
+    ["pointerdown", "pointerup", "pointermove"].forEach(function (k) { el.addEventListener(k, function (ev) { ev.stopPropagation(); }); }); box.appendChild(el); }
+  function tcCross() { tcSnap(); try { var ct = chart.timeScale().coordinateToTime((TP || TC).x), cp = y2p((TP || TC).y); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && cp != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} dirty = true; }
   box.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "touch" || tcSkip() || tcS) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag,.qlc-tcg")) return;
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     e.preventDefault(); e.stopImmediatePropagation(); cmClose();
     if (tcTool !== tool || !TC) { tcTool = tool; tcFresh = true; TC = { x: q.x, y: Math.max(10, q.y - 80) }; } else tcFresh = false;
-    tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} tcCross();
+    tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (tcFresh) tcGuide(); magStart(); tcCross();
   }, true);
   box.addEventListener("pointermove", function (e) {
     if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation();
     var q = pos(e), dx = q.x - tcS.fx, dy = q.y - tcS.fy; if (Math.hypot(dx, dy) > 6) tcS.mv = true;
     TC = { x: Math.max(0, Math.min(paneW() - 1, tcS.cx + dx)), y: Math.max(0, Math.min(paneH() - 1, tcS.cy + dy)) }; pmH(tcEv(e)); tcCross();
   }, true);
-  function tcUp(e) { if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation(); var mv = tcS.mv; tcS = null;
+  function tcUp(e) { if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation(); var mv = tcS.mv; tcS = null; magEnd(); lastQ = null; tcSnap();
     if (e.type === "pointercancel") { lockChart(!!temp); return; }
     if (!mv && tcFresh && !temp) { tcCross(); lockChart(false); return; } /* first plain tap: only show where the crosshair is */
     tcFresh = false; pdH(tcEv(e)); if (temp) { delete temp._x; delete temp._y; lockChart(true); } else lockChart(false);
-    if (tool === "cursor") { TC = null; try { chart.clearCrosshairPosition(); } catch (x) {} } else tcCross(); }
+    if (tool === "cursor") { TC = null; TP = null; try { chart.clearCrosshairPosition(); } catch (x) {} } else tcCross(); }
   box.addEventListener("pointerup", tcUp, true); box.addEventListener("pointercancel", tcUp, true);
   var pdH, pmH;
   box.addEventListener("pointerdown", pdH = function (e) {
     if (e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-tcg")) return;
     cmClose();
     if ((fly && !fly.hidden) || (tfm && !tfm.hidden) || ((function () { var m = root.querySelector(".qlc-langm"); return !!(m && !m.hidden); })()) || (radEl && !radEl.hidden)) { /* a menu is open: this tap on the chart only closes it */
       e.preventDefault(); e.stopPropagation(); flyClose(); tfMenu(false); langClose(); radClose(); return; }
@@ -2125,9 +2141,9 @@
   /* ---------- magnifier for touch drawing (zoomed view of the area under the finger) ---------- */
   var mag = $(".qlc-mag"), mg = mag.getContext("2d"), magBase = null, magOn = false;
   function magStart() { try { magBase = chart.takeScreenshot(); } catch (e) { magBase = null; } magOn = !!magBase; }
-  function magDraw(q) {
+  function magDraw(q, near) {
     if (!magOn) return;
-    var dpr = window.devicePixelRatio || 1, S = 150, Z = 2.4, r = S / 2 / Z, s = magBase.width / box.clientWidth, so = ov.width / box.clientWidth;
+    var dpr = window.devicePixelRatio || 1, S = near ? 112 : 150, Z = near ? 2.6 : 2.4, r = S / 2 / Z, s = magBase.width / box.clientWidth, so = ov.width / box.clientWidth;
     if (mag.width !== S * dpr) { mag.width = S * dpr; mag.height = S * dpr; }
     mg.setTransform(dpr, 0, 0, dpr, 0, 0); mg.clearRect(0, 0, S, S);
     mg.save(); mg.beginPath(); mg.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); mg.clip();
@@ -2137,7 +2153,12 @@
     mg.strokeStyle = P.sel; mg.lineWidth = 1; mg.beginPath(); mg.moveTo(S / 2, 0); mg.lineTo(S / 2, S); mg.moveTo(0, S / 2); mg.lineTo(S, S / 2); mg.stroke();
     mg.restore();
     var W = paneW(), H = paneH(); /* keep the loupe away from the finger: opposite side, opposite half */
-    mag.style.left = (XO() + (q.x < W / 2 ? Math.max(8, W - S - 8) : 8)) + "px"; mag.style.top = (q.y < H / 2 ? Math.max(8, H - S - 8) : 34) + "px"; mag.hidden = false;
+    mag.style.width = mag.style.height = S + "px";
+    if (near) { /* touch drawing: a small bubble just above the crosshair (the finger is below it), or beside it near the top edge */
+      var bt = q.y - S - 22, bl = q.x - S / 2; if (bt < 4) { bt = Math.max(4, q.y - S / 2); bl = q.x + 26 + S > W ? q.x - 26 - S : q.x + 26; }
+      mag.style.left = (XO() + Math.max(4, Math.min(W - S - 4, bl))) + "px"; mag.style.top = bt + "px"; }
+    else { mag.style.left = (XO() + (q.x < W / 2 ? Math.max(8, W - S - 8) : 8)) + "px"; mag.style.top = (q.y < H / 2 ? Math.max(8, H - S - 8) : 34) + "px"; }
+    mag.hidden = false;
   }
   function magEnd() { magOn = false; magBase = null; mag.hidden = true; }
 
@@ -5531,7 +5552,7 @@
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
     var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
     if (!dirty && (drawings.length || temp || shapesOn())) { var vk = viewKey(); if (vk !== lastVk) dirty = true; }
-    if (dirty || temp) { dirty = false; lastVk = viewKey(); render(); if (lastQ && magOn) magDraw(lastQ); }
+    if (dirty || temp) { dirty = false; lastVk = viewKey(); render(); if (magOn) { if (tcS && TP) magDraw(TP, true); else if (lastQ) magDraw(lastQ); } }
     ftbSync(); if (raw.length && !sym.tv) setHiLo(); if (BRKON) brkTick();
     var lwl = (XO() + 10) + "px"; if (lw.style.left !== lwl) lw.style.left = lwl;
     if (pending === false && raw.length) { var nowS = Date.now(); if (nowS - cdT > 250) { cdT = nowS; countdown(); } }
