@@ -5456,7 +5456,7 @@
     else { var se1 = brkC || brkL, pv = brkPrev, m0 = pv.length;
       if (m0 && pts.length >= m0 && pts[m0 - 1].time === pv[m0 - 1].time && (m0 < 2 || pts[m0 - 2].time === pv[m0 - 2].time)) { for (var u = m0 - 1; u < pts.length; u++) se1.update(pts[u]); }
       else se1.setData(pts); brkPrev = pts; }
-    brkInd(); brkHead(); setTimeout(brkPnf, 30); return fresh; }
+    brkInd(); brkHead(); setTimeout(brkPnf, 30); if (brkNeedFit && brkData.length) { brkNeedFit = false; brkFit(); } return fresh; }
   function brkPnf() { var c = brkCv, cx2 = c.getContext("2d"), r = c.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
     cx2.setTransform(dpr, 0, 0, dpr, 0, 0); cx2.clearRect(0, 0, r.width, r.height); if (BRKON !== "pnf" || !brk2 || !brkC) return; var ts = brk2.timeScale(), bs = ts.options().barSpacing || 8, w = Math.max(4, bs * 0.8), pw = r.width - (brk2.priceScale("right").width() || 0);
     cx2.save(); cx2.beginPath(); cx2.rect(0, 0, pw, r.height); cx2.clip(); cx2.lineWidth = 1.4;
@@ -5465,12 +5465,16 @@
         cx2.beginPath(); if (col.up) { cx2.moveTo(x - m, yc - m); cx2.lineTo(x + m, yc + m); cx2.moveTo(x + m, yc - m); cx2.lineTo(x - m, yc + m); } else cx2.arc(x, yc, m, 0, Math.PI * 2); cx2.stroke(); } });
     cx2.restore(); }
   function brkFit() { try { var ts2 = brk2.timeScale(); if (brkData.length < 160) ts2.fitContent(); else { ts2.applyOptions({ barSpacing: 8 }); ts2.scrollToRealTime(); } } catch (e) {} }
-  function brkOpen(t) { BRKON = t; brkEl.hidden = false; brkKey = ""; brkBuild(); brkFit(); ctPaint(); }
-  function brkClose() { BRKON = null; brkEl.hidden = true; ctPaint(); }
+  /* remember the open price-only chart (per chart slot) so a page refresh opens it again (Qazi 19 Dec 2026) */
+  var brkNeedFit = false;
+  function brkRem() { store("qlc-brkon", BRKON || ""); }
+  function brkOpen(t) { BRKON = t; brkEl.hidden = false; brkKey = ""; brkNeedFit = true; brkBuild(); if (brk2 && brkData.length) { brkFit(); brkNeedFit = false; } ctPaint(); brkRem(); }
+  function brkClose() { BRKON = null; brkEl.hidden = true; ctPaint(); brkRem(); }
   function brkTick() { if (!BRKON || !raw.length) return; var lb = raw[raw.length - 1], k = sym.id + tf[0] + raw.length + ":" + lb.time + ":" + lb.close; if (BRKON === "pnf") brkPnf(); if (k === brkKey || Date.now() - brkT < 500) return; brkKey = k; brkT = Date.now(); brkBuild(); }
   brkHd.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var t = b.getAttribute("data-bt"); if (t === "close") brkClose(); else if (t === "line") { brkAdd = !brkAdd; brkHead(); if (brkAdd) toastMsg("Click on the chart where you want the line."); } else if (t === "clr") { BRKS.hl[sym.id] = []; brkSave(); brkKey = ""; brkBuild(); }
-    else if (b.hasAttribute("data-bi")) { var bi = b.getAttribute("data-bi"); BRKS.ind[bi] = BRKS.ind[bi] ? 0 : 1; brkSave(); brkKey = ""; brkBuild(); } else if (t) { BRKON = t; brkKey = ""; brkBuild(); brkFit(); ctPaint(); } });
+    else if (b.hasAttribute("data-bi")) { var bi = b.getAttribute("data-bi"); BRKS.ind[bi] = BRKS.ind[bi] ? 0 : 1; brkSave(); brkKey = ""; brkBuild(); } else if (t) { BRKON = t; brkKey = ""; brkBuild(); brkFit(); ctPaint(); brkRem(); } });
   brkHd.addEventListener("change", function (e) { var k = e.target.getAttribute("data-bk"); if (!k) return; var v = parseFloat(e.target.value); if (k === "box") BRKS.box[BRKON] = v > 0 ? v : 0; else BRKS[k] = v > 0 ? Math.round(v) : 3; try { localStorage.setItem("qlc-brk", JSON.stringify(BRKS)); } catch (x) {} brkKey = ""; brkBuild(); brkFit(); });
+  (function () { var t0 = store("qlc-brkon"); if (t0 && BRK.some(function (b) { return b[0] === t0; })) brkOpen(t0); })();
   root.querySelectorAll("[data-brk]").forEach(function (b) { b.addEventListener("click", function () { var m = root.querySelector(".qlc-ctm"); if (m) m.hidden = true; brkOpen(b.getAttribute("data-brk")); }); });
   /* navigation buttons like TradingView: zoom out / in, scroll left / right, reset; shown when the mouse is near the bottom of the chart, hidden again by themselves */
   var navb = document.createElement("div"); navb.className = "qlc-navb"; navb.setAttribute("data-m", SET.navB || "hover"); navb.setAttribute("role", "toolbar"); navb.setAttribute("aria-label", "Chart navigation");
