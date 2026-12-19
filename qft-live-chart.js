@@ -217,6 +217,8 @@
     candles: '<path d="M7 3v4M7 16v5M17 3v6M17 15v6"/><rect x="5" y="7" width="4" height="9" fill="currentColor"/><rect x="15" y="9" width="4" height="6"/>',
     hollow: '<path d="M7 3v4M7 16v5M17 3v6M17 15v6"/><rect x="5" y="7" width="4" height="9"/><rect x="15" y="9" width="4" height="6" fill="currentColor"/>',
     bars: '<path d="M7 3v18M4 7h3M7 16h3M17 5v14M14 9h3M17 14h3"/>',
+    vcandles: '<path d="M6 3v4M6 17v4M16 2v4M16 18v4"/><rect x="4.5" y="7" width="3" height="10" fill="currentColor"/><rect x="12" y="6" width="8" height="12"/>',
+    hlcarea: '<path d="M3 9l5-4 5 3 8-5"/><path d="M3 13l5-3 5 2 8-4" opacity=".6"/><path d="M3 18l5-3 5 2 8-4"/><path d="M3 9l5-4 5 3 8-5v5l-8 4-5-2-5 3z" fill="currentColor" opacity=".2" stroke="none"/>',
     ha: '<path d="M6 4v16M12 2v18M18 6v14"/><rect x="4" y="8" width="4" height="7" fill="currentColor"/><rect x="10" y="5" width="4" height="8" fill="currentColor"/><rect x="16" y="9" width="4" height="7"/>',
     line: '<path d="M3 17l5-6 4 3 5-8 4 4"/>',
     area: '<path d="M3 17l5-6 4 3 5-8 4 4v10H3z" fill="currentColor" opacity=".25"/><path d="M3 17l5-6 4 3 5-8 4 4"/>',
@@ -386,7 +388,7 @@
   var NEWT = {}, MULTI = { ghostfeed: 1, path: 1, polyline: 1 }, TXT = { anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, callout: 1 };
   "trendangle regression flattop disjoint schiff mschiff inside fibchannel fibfan fibtbtime fibcircles fibspiral fibarcs fibwedge pitchfan gannbox gannsqfixed gannsq gannfan cypher cyclic timecycles sine forecast barspattern ghostfeed projection avwap fixedvp anchoredvp highlighter arrowmarker rotrect path polyline arc curve dcurve anchoredtext note pricenote pin table callout comment signpost emoji".split(" ").forEach(function (k) { NEWT[k] = 1; EXTRA[k] = 1; });
   ICH.forEach(function (c, i) { SINGLE["ic" + i] = 1; }); QS.forEach(function (q, i) { SINGLE["qs" + i] = 1; });
-  var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["linem", "Line with markers"], ["step", "Step line"], ["area", "Area"], ["baseline", "Baseline"], ["columns", "Columns"], ["hilo", "High-low"]];
+  var CTYPES = [["candles", "Candles"], ["hollow", "Hollow candles"], ["bars", "Bars (OHLC)"], ["ha", "Heikin Ashi"], ["line", "Line"], ["linem", "Line with markers"], ["step", "Step line"], ["area", "Area"], ["baseline", "Baseline"], ["columns", "Columns"], ["hilo", "High-low"], ["vcandles", "Volume candles"], ["hlcarea", "HLC area"]];
   ICON.brk_renko = '<path d="M3 19h5v-5H3zM8 14h5V9H8zM13 9h5V4h-5zM18 14h3v5h-3z"/>'; ICON.brk_range = '<path d="M6 4v16M4 8h2M6 15h2M12 6v13M10 9h2M12 16h2M18 3v15M16 6h2M18 13h2"/>';
   ICON.brk_lbreak = '<path d="M3 16h4v4H3zM7 11h4v5H7zM11 6h4v5h-4zM15 10h4v6h-4z"/>'; ICON.brk_kagi = '<path d="M3 18h4V8h5v7h4V4h5"/>'; ICON.brk_pnf = '<path d="M4 4l4 4M8 4l-4 4M4 10l4 4M8 10l-4 4"/><circle cx="16" cy="9" r="2"/><circle cx="16" cy="15" r="2"/><path d="M20 15l2 2"/>';
   function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; if (/^qs\d+$/.test(n)) return qsHTML(+n.slice(2)); return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
@@ -687,6 +689,28 @@
   function SID() { return SET.scalePos === "left" ? "left" : "right"; }
   function XO() { try { return SET.scalePos === "left" ? chart.priceScale("left").width() : 0; } catch (e) { return 0; } }
   function DP() { return SET.prec === "auto" ? sym.dp : +SET.prec; }
+  /* Volume candles (width follows volume) and HLC area (high / low / close lines with fills), drawn as LightweightCharts custom series like TradingView */
+  function qcView(kind) { var D = null, O = {};
+    function drawV(ctx, pc, hr, vr) { var b = D.bars, r = D.visibleRange; if (!r) return; var i0 = Math.max(0, r.from - 1), i1 = Math.min(b.length - 1, r.to + 1), mx = 0, i;
+      for (i = i0; i <= i1; i++) mx = Math.max(mx, +b[i].originalData.vol || 0);
+      var bs = D.barSpacing * hr, N = "rgba(0,0,0,0)";
+      for (i = i0; i <= i1; i++) { var o = b[i].originalData; if (o.close === undefined) continue; var up = o.close >= o.open, x = Math.round(b[i].x * hr), rel = mx > 0 && o.vol > 0 ? o.vol / mx : 1, w = Math.max(Math.round(hr), Math.round(bs * 0.94 * Math.max(0.08, rel)));
+        var yo = pc(o.open), yc = pc(o.close), yh = pc(o.high), yl = pc(o.low); if (yo == null || yc == null) continue;
+        yo *= vr; yc *= vr; yh *= vr; yl *= vr; var top = Math.round(Math.min(yo, yc)), bot = Math.round(Math.max(yo, yc)); if (bot - top < Math.round(vr)) bot = top + Math.round(vr);
+        var fc = o.color || (O.body ? (up ? O.up : O.dn) : N), bc = o.borderColor || (up ? O.bUp : O.bDn), wc = o.wickColor || (up ? O.wUp : O.wDn), lw = Math.max(1, Math.round(hr)), xl = x - Math.floor(w / 2);
+        if (O.wick && yh != null && yl != null) { ctx.fillStyle = wc; ctx.fillRect(x - Math.floor(lw / 2), Math.round(yh), lw, top - Math.round(yh)); ctx.fillRect(x - Math.floor(lw / 2), bot, lw, Math.round(yl) - bot); }
+        if (fc !== N) { ctx.fillStyle = fc; ctx.fillRect(xl, top, w, bot - top); }
+        if (O.border && w > 2 * lw) { ctx.strokeStyle = bc; ctx.lineWidth = lw; ctx.strokeRect(xl + lw / 2, top + lw / 2, w - lw, Math.max(0, bot - top - lw)); } } }
+    function drawH(ctx, pc, hr, vr) { var b = D.bars, r = D.visibleRange; if (!r) return; var P = [], i;
+      for (i = Math.max(0, r.from - 1); i <= Math.min(b.length - 1, r.to + 1); i++) { var o = b[i].originalData; if (o.close === undefined) continue; var h = pc(o.high), l = pc(o.low), c = pc(o.close); if (h == null || l == null || c == null) continue; P.push([b[i].x * hr, h * vr, l * vr, c * vr]); }
+      if (P.length < 2) return; var k = function (j) { ctx.beginPath(); P.forEach(function (p, n) { ctx[n ? "lineTo" : "moveTo"](p[0], p[j]); }); };
+      var band = function (a, z, col) { ctx.beginPath(); P.forEach(function (p, n) { ctx[n ? "lineTo" : "moveTo"](p[0], p[a]); }); for (var n = P.length - 1; n >= 0; n--) ctx.lineTo(P[n][0], P[n][z]); ctx.closePath(); ctx.fillStyle = col; ctx.fill(); };
+      band(1, 3, hexA(O.up, 0.2)); band(3, 2, hexA(O.dn, 0.2)); ctx.lineJoin = "round";
+      ctx.lineWidth = Math.max(1, hr); k(1); ctx.strokeStyle = O.up; ctx.stroke(); k(2); ctx.strokeStyle = O.dn; ctx.stroke();
+      ctx.lineWidth = 2 * hr; k(3); ctx.strokeStyle = O.cl; ctx.stroke(); }
+    return { renderer: function () { return { draw: function (t, pc) { if (!D) return; t.useBitmapCoordinateSpace(function (sc) { var ctx = sc.context; ctx.save(); try { (kind === "hlcarea" ? drawH : drawV)(ctx, pc, sc.horizontalPixelRatio, sc.verticalPixelRatio); } catch (e) {} ctx.restore(); }); } }; },
+      update: function (d, o) { D = d; O = o; }, priceValueBuilder: function (d) { return d.close === undefined ? [NaN] : [d.low, d.high, d.close]; },
+      isWhitespace: function (d) { return d.close === undefined; }, defaultOptions: function () { return { up: "#089981", dn: "#f23645", cl: "#787b86", body: true, border: true, wick: true, bUp: "#089981", bDn: "#f23645", wUp: "#089981", wDn: "#f23645" }; }, destroy: function () {} }; }
   function pfmt() { var d = DP(); return { type: "price", precision: d, minMove: Math.pow(10, -d) }; }
   function mkMain() { /* (re)build the main price series for the chosen chart type */
     if (cs) { try { chart.removeSeries(cs); } catch (e) {} pdL = []; hlL = []; hlKey = ""; }
@@ -698,6 +722,8 @@
     else if (T === "columns") { cs = chart.addSeries(LC.HistogramSeries, Object.assign({ color: up, base: 0 }, base), 0); colBase(); }
     else if (T === "hilo") cs = chart.addSeries(LC.CandlestickSeries, Object.assign({ upColor: lc, downColor: lc, borderVisible: true, borderUpColor: lc, borderDownColor: lc, wickVisible: false }, base), 0);
     else if (T === "area") cs = chart.addSeries(LC.AreaSeries, Object.assign({ lineColor: lc, topColor: hexA(lc, .28), bottomColor: hexA(lc, .02), lineWidth: 2 }, base), 0);
+    else if (T === "vcandles" && chart.addCustomSeries) cs = chart.addCustomSeries(qcView("vcandles"), Object.assign({ color: up, up: up, dn: dn, body: !!SET.body, border: !!SET.border, wick: !!SET.wick, bUp: SET.bUp || up, bDn: SET.bDn || dn, wUp: SET.wUp || up, wDn: SET.wDn || dn }, base), 0);
+    else if (T === "hlcarea" && chart.addCustomSeries) cs = chart.addCustomSeries(qcView("hlcarea"), Object.assign({ color: SET.upC ? lc : "#787b86", up: up, dn: dn, cl: SET.upC ? lc : (dark() ? "#b2b5be" : "#787b86") }, base), 0);
     else if (T === "baseline") cs = chart.addSeries(LC.BaselineSeries, Object.assign({ baseValue: { type: "price", price: 0 }, topLineColor: up, topFillColor1: hexA(up, .28), topFillColor2: hexA(up, .04), bottomLineColor: dn, bottomFillColor1: hexA(dn, .04), bottomFillColor2: hexA(dn, .28), lineWidth: 2 }, base), 0);
     else cs = chart.addSeries(LC.CandlestickSeries, Object.assign({ upColor: T === "hollow" || !SET.body ? N : up, downColor: SET.body ? dn : N, borderVisible: !!SET.border || T === "hollow" || !SET.body,
       borderUpColor: SET.bUp || up, borderDownColor: SET.bDn || dn, wickVisible: !!SET.wick, wickUpColor: SET.wUp || up, wickDownColor: SET.wDn || dn }, base), 0);
@@ -715,9 +741,10 @@
     var b = raw[i], T = SET.ctype;
     if (T === "line" || T === "area" || T === "baseline" || T === "linem" || T === "step") return { time: b.time, value: b.close + off };
     if (T === "columns") return { time: b.time, value: b.close + off, color: hexA(i > 0 && b.close < raw[i - 1].close ? dnc() : upc(), 0.75) };
+    if (T === "hlcarea") return { time: b.time, high: b.high + off, low: b.low + off, close: b.close + off };
     if (T === "hilo") return { time: b.time, open: b.high + off, high: b.high + off, low: b.low + off, close: b.low + off };
     if (T === "ha") { var c = (b.open + b.high + b.low + b.close) / 4 + off, pr = haArr[i - 1], o = pr ? (pr[0] + pr[3]) / 2 : (b.open + b.close) / 2 + off, r = [o, Math.max(b.high + off, o, c), Math.min(b.low + off, o, c), c]; haArr[i] = r; return { time: b.time, open: r[0], high: r[1], low: r[2], close: r[3] }; }
-    var d = disp(b);
+    var d = disp(b); if (T === "vcandles") d.vol = b.vol || 0;
     if (SET.prevClr && i > 0 && T !== "hollow") { var u = b.close >= raw[i - 1].close, col = u ? upc() : dnc();
       if (T === "bars") d.color = col; else { d.color = SET.body ? col : "rgba(0,0,0,0)"; d.borderColor = u ? (SET.bUp || col) : (SET.bDn || col); d.wickColor = u ? (SET.wUp || col) : (SET.wDn || col); } }
     return d;
