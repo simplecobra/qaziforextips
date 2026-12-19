@@ -82,3 +82,36 @@
   window.addEventListener("online", netNote); window.addEventListener("offline", netNote);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", netNote); else netNote();
 })();
+
+/* High-impact news countdown + "alert me 30 min and 5 min before" button (19 Dec 2026), used by Home and the News tab */
+(function () {
+  var A = window.QAPP; if (!A) return;
+  A.cdFmt = function (s) {
+    s = Math.max(0, Math.round(s)); var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    if (d > 0) return d + "d " + h + "h"; if (h > 0) return h + "h " + m + "m";
+    return (m < 10 ? "0" : "") + m + ":" + (x < 10 ? "0" : "") + x;
+  };
+  A.cdState = function (s) { return s <= 300 ? "cd-now" : s <= 1800 ? "cd-soon" : ""; };
+  var st = document.createElement("style");
+  st.textContent = ".cd.cd-soon{color:#c58a00!important}.cd.cd-now{color:#d6312f!important;animation:qcdp 1s ease-in-out infinite}@keyframes qcdp{50%{opacity:.55}}" +
+    ".qnb{display:inline-flex;align-items:center;gap:5px;margin-top:8px;border:1px solid var(--line,#e6dccb);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font:600 12px/1.2 inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+    ".qnb.on{border-color:#c9a24a;background:rgba(201,162,74,.14)}html[data-theme=dark] .qnb{border-color:rgba(255,255,255,.22)}html[data-theme=dark] .qnb.on{border-color:#f3d27a;background:rgba(243,210,122,.14)}" +
+    "@media (prefers-reduced-motion:reduce){.cd.cd-now{animation:none}}";
+  document.head.appendChild(st);
+  function txt(on) {
+    var ur = A.lang === "ur";
+    return on ? (ur ? "🔔 الرٹ آن: 30 اور 5 منٹ پہلے" : "🔔 Alerts on: 30 & 5 min before") : (ur ? "🔕 الرٹ لگائیں: 30 اور 5 منٹ پہلے" : "🔕 Alert me 30 & 5 min before");
+  }
+  function paint(b) { var on = !!(window.QFTN && window.QFTN.hasTopic && window.QFTN.hasTopic("news")); b.classList.toggle("on", on); b.textContent = txt(on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
+  A.newsBell = function (b) {
+    if (!b || b.dataset.qnb) { if (b) paint(b); return; } b.dataset.qnb = "1"; paint(b);
+    b.addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var N = window.QFTN; if (!N || !N.topic) { b.textContent = A.lang === "ur" ? "ایک لمحہ…" : "One moment…"; setTimeout(function () { paint(b); }, 1500); return; }
+      var on = !N.hasTopic("news"); b.disabled = true; b.textContent = A.lang === "ur" ? "…" : "…";
+      N.topic("news", on).then(function () { b.disabled = false; paint(b); if (navigator.vibrate) try { navigator.vibrate(10); } catch (x) {} })
+        .catch(function (err) { b.disabled = false; paint(b); alert((err && err.message) || "Could not turn on alerts"); });
+    });
+    setInterval(function () { paint(b); }, 5000);
+  };
+})();

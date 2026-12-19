@@ -230,7 +230,17 @@
       rpc("save_guest_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_topics: null }, true).then(function () { ls.set("qftn-link", String(Date.now() + 864e5)); ls.set("qftn-on", "1"); }).catch(function () {}); });
   }
 
-  window.QFTN = { open: openSheet, subscribe: subscribe, unsubscribe: unsubscribe, current: curSub, reload: function () { return load(true); } };
+  /* one topic on/off from anywhere (19 Dec 2026: news alerts button on the app Home and News tab); subscribes this device if needed */
+  function hasTopic(t) { return ls.get("qftn-on") === "1" && "Notification" in window && Notification.permission === "granted" && myTopics().indexOf(t) >= 0; }
+  function topic(t, on) {
+    var a = myTopics().filter(function (x) { return x !== t; }); if (on) a.push(t);
+    ls.set("qftn-topics", JSON.stringify(a));
+    return curSub().then(function (s) {
+      if (s && ls.get("qftn-on") === "1") return rpc("set_sub_topics", { p_endpoint: s.endpoint, p_topics: a });
+      if (on) return subscribe("news");
+    });
+  }
+  window.QFTN = { open: openSheet, subscribe: subscribe, unsubscribe: unsubscribe, current: curSub, reload: function () { return load(true); }, hasTopic: hasTopic, topic: topic };
   function start() {
     var tries = 0, t = setInterval(function () { tries++; placeBells(); if (tries > 40) clearInterval(t); }, 300); /* headers, app bar and chart toolbar appear at different times */
     placeBells();

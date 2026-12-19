@@ -129,6 +129,7 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 
   <div class="sec"><h2 data-t="next">Next big news</h2><a href="/qft-app-news.html" data-t="cal">Calendar ›</a></div>
   <a class="card nx row" href="/qft-app-news.html" id="nx"><span class="grow skel">loading next news</span></a>
+  <button type="button" class="qnb" id="nxb" style="margin:-4px 0 6px 4px"></button>
 
   <div class="sec"><h2 data-t="explore">Explore</h2></div>
   <section class="qg">
@@ -167,7 +168,7 @@ sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی
 new:"چارٹ پر نیا",f_t:"ٹریڈنگ ویو کے پیڈ ٹولز یہاں فری",f_p:"والیوم پروفائل، مارکیٹ پروفائل (TPO) اور ایس ایم سی ٹیچر موڈ، ہمارے لائیو گولڈ اور فاریکس چارٹ پر۔",f_b:"آزمائیں",
 note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",and_t:"اینڈرائیڈ پر انسٹال کریں",and_p:"کروم میں اوپر دائیں طرف مینیو (⋮) دبائیں، پھر \"Install app\" یا \"Add to Home screen\"۔ اگر ایپ پہلے سے انسٹال ہے تو ہوم سکرین سے کھولیں۔",ok:"ٹھیک ہے",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
 </script>
-<script src="/qft-app.js?v=4"></script>
+<script src="/qft-app.js?v=5"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);};
@@ -256,16 +257,18 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   /* next high-impact news */
   var EV=[];
   fetch("/data/calendar.json?"+Date.now()).then(function(r){return r.json();}).then(function(d){EV=(d.events||[]).filter(function(e){return e.i==="H";}).sort(function(a,b){return a.t-b.t;});nextNews();}).catch(function(){$("nx").innerHTML='<span class="empty grow">–</span>';});
+  var NK="";
   function nextNews(){
     var now=Date.now()/1000,e=EV.filter(function(x){return x.t>now-60;})[0],el=$("nx");
-    if(!e){el.innerHTML='<span class="grow muted">'+A.t("nonews","No high-impact news in the calendar now.")+'</span>';return;}
-    var s=Math.max(0,Math.round(e.t-now)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),dd=Math.floor(h/24);
-    var cd=dd>0?dd+"d "+(h%24)+"h":h>0?h+"h "+m+"m":m+"m";
-    el.innerHTML='<div class="grow"><div class="row" style="gap:8px"><span class="cur">'+A.esc(e.c)+'</span><span class="badge b-h">HIGH</span></div><div style="font-weight:700;font-size:15.5px;margin-top:7px">'+A.esc(e.n)+'</div><div class="muted sm">'+A.pk(new Date(e.t*1000),{weekday:"short",day:"numeric",month:"short"})+' · '+A.pkTime(new Date(e.t*1000))+' PKT'+(e.f?' · F '+A.esc(e.f):'')+'</div></div><div style="text-align:right"><div class="muted sm">'+A.t("in","in")+'</div><div class="cd">'+cd+'</div></div>';
+    if(!e){NK="";el.innerHTML='<span class="grow muted">'+A.t("nonews","No high-impact news in the calendar now.")+'</span>';return;}
+    var s=e.t-now,k=e.t+"|"+e.n+"|"+A.lang;
+    if(k!==NK){NK=k;
+      el.innerHTML='<div class="grow"><div class="row" style="gap:8px"><span class="cur">'+A.esc(e.c)+'</span><span class="badge b-h">HIGH</span></div><div style="font-weight:700;font-size:15.5px;margin-top:7px">'+A.esc(e.n)+'</div><div class="muted sm">'+A.pk(new Date(e.t*1000),{weekday:"short",day:"numeric",month:"short"})+' · '+A.pkTime(new Date(e.t*1000))+' PKT'+(e.f?' · F '+A.esc(e.f):'')+'</div></div><div style="text-align:right"><div class="muted sm" id="nxin">'+A.t("in","in")+'</div><div class="cd" id="nxcd"></div></div>';}
+    var c=$("nxcd");c.textContent=s<=0?A.t("nowlive","Now"):A.cdFmt(s);c.className="cd "+(s<=0?"cd-now":A.cdState(s));
   }
-  A.ur.nonews="ابھی کیلنڈر میں کوئی بڑی نیوز نہیں۔";A.ur["in"]="باقی";
-  setInterval(nextNews,30000);
-  A.onLang.push(function(){sessions();nextNews();today();});
+  A.ur.nonews="ابھی کیلنڈر میں کوئی بڑی نیوز نہیں۔";A.ur["in"]="باقی";A.ur.nowlive="ابھی";
+  setInterval(nextNews,1000);A.newsBell($("nxb"));
+  A.onLang.push(function(){sessions();NK="";nextNews();today();A.newsBell($("nxb"));});
 })();
 </script>
 <script src="/app-shell.js?v=9" defer></script>
