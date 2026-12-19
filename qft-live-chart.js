@@ -170,12 +170,12 @@
   var raw = [], off = 0, ws = null, wsTry = 0, gen = 0, dirty = false, lastMsg = 0, hiddenAt = 0;
   var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null, mq = null;
   /* chart settings (like TradingView's Chart settings dialog); "" = follow the site's light / dark theme */
-  var DEF = { evs: "H", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
+  var DEF = { evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
     slTitle: true, slOhlc: true, slChg: true, slVol: false,
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
   var SET = Object.assign({}, DEF);
-  try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; if (ss) ["bg2", "bgT", "scLC", "sesBC"].forEach(function (k3) { if (k3 in ss) SET[k3] = ss[k3]; }); } catch (e) {}
+  try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; if (ss) ["bg2", "bgT", "scLC", "sesBC"].forEach(function (k3) { if (k3 in ss) SET[k3] = ss[k3]; }); if (ss && ss.evs !== undefined && ss.evH === undefined) { var e0 = String(ss.evs); SET.evH = e0.indexOf("H") >= 0; SET.evM = e0.indexOf("M") >= 0; SET.evL = false; } } catch (e) {}
   function saveSet() { store("qlc-set", JSON.stringify(SET)); try { if (thCur) { TSL[thCur] = thPick(); store("qlc-setT", JSON.stringify(TSL)); store("qlc-setTh", thCur); } } catch (e) {} }
   /* Qazi 18 Dec 2026: chart colours are kept per theme. A light template (white background) never shows in dark mode, and the light colours come back when you switch back to light. */
   var THK = ["upC", "dnC", "bUp", "bDn", "wUp", "wDn", "bg", "bg2", "bgT", "txtC", "gridC", "gridA", "xhC", "scLC", "sesBC"];
@@ -1708,7 +1708,7 @@
     act("Invert price scale", "Alt+I", function () { SET.inv = !SET.inv; saveSet(); applySettings(); fullData(); }); act("Log scale on / off", "Alt+L", function () { setMode(1); }); act("Percent scale on / off", "Alt+P", function () { setMode(2); });
     act("Full screen", "Shift+F", function () { actBtn("full"); }); act(dark() ? "Light theme" : "Dark theme", "Alt+Shift+K", themeToggle); act("Chart layouts (load / save)", ".", function () { var b = layBtn(); if (b) b.click(); });
     act("Hide / show all drawings", "Ctrl+Alt+H", function () { actBtn("hideall"); }); act("Lock / unlock all drawings", "Alt+Shift+L", function () { actBtn("lockall"); }); act("Magnet on / off", "Alt+M", function () { actBtn("magnet"); });
-    act("Settings", "", function () { setOpen("symbol"); }); act("Data window", "Alt+D", function () { dwToggle(); }); act("Economic events on chart: high impact", "", function () { SET.evs = "H"; saveSet(); evLoad(); dirty = true; }); act("Economic events on chart: off", "", function () { SET.evs = "0"; saveSet(); dirty = true; }); act("Keyboard shortcuts", "Ctrl+/", function () { kdOpen("help"); });
+    act("Settings", "", function () { setOpen("symbol"); }); act("Data window", "Alt+D", function () { dwToggle(); }); act("Economic events (news) settings", "", function () { setOpen("events"); }); act("Keyboard shortcuts", "Ctrl+/", function () { kdOpen("help"); });
     TFS.forEach(function (x) { A.push(["Timeframe", x[5] + " (" + x[2] + ")", "", function () { goTf(x); }]); });
     Object.keys(TNAME).forEach(function (k) { A.push(["Drawing tools", TNAME[k], TSC[k] || "", function () { setTool(k); }]); });
     SYMS.concat(TVSYMS).forEach(function (x) { A.push(["Symbols", symLbl(x.id) + (x.name ? " — " + x.name : ""), "", function () { choose(x.id); }]); });
@@ -1783,7 +1783,8 @@
   /* ---------- Economic events on the chart (from our forex calendar): flags under the candles, hover / tap for details ---------- */
   var EVD = null, evHit = [], evAt = 0, evTip = null;
   function evLoad() { if (Date.now() - evAt < 60000 && EVD) return; evAt = Date.now(); fetch("/data/calendar.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { EVD = (j && j.events) || []; dirty = true; }).catch(function () {}); }
-  if ((SET.evs || "H") !== "0") evLoad(); setInterval(function () { if ((SET.evs || "H") !== "0") { evAt = 0; evLoad(); } }, 30 * 60000);
+  function evAny() { return !!(SET.evH || SET.evM || SET.evL); }
+  if (evAny()) evLoad(); setInterval(function () { if (evAny()) { evAt = 0; evLoad(); } }, 30 * 60000);
   function evCcy() { var id = String(sym.id).toUpperCase().replace(/SPOT$|\.[A-Z]+$/, ""), L = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "NZD", "CHF", "CNY"], out = { ALL: 1 };
     [id.slice(0, 3), id.slice(3, 6)].forEach(function (c) { if (L.indexOf(c) >= 0) out[c] = 1; });
     if (Object.keys(out).length === 1 || /^(XAU|XAG|BTC|ETH|US30|NAS|SPX|US500|USOIL|WTI|DXY)/.test(id)) out.USD = 1; return out; }
@@ -1801,11 +1802,13 @@
     ALL: '<rect width="30" height="20" fill="#2962ff"/><circle cx="15" cy="10" r="6" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M9 10h12M15 4c-3 3-3 9 0 12M15 4c3 3 3 9 0 12" stroke="#fff" stroke-width="1" fill="none"/>' };
   var FLI = {}; function flagSrc(c) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20">' + (FLG[c] || FLG.ALL) + "</svg>"); }
   function flagImg(c) { if (!FLI[c]) { var im = new Image(); im.onload = function () { dirty = true; }; im.src = flagSrc(c); FLI[c] = im; } return FLI[c]; }
-  function evPaint(pw, ph) { evHit = []; var m = SET.evs || "H"; if (m === "0" || !EVD || !EVD.length || !raw.length || sym.tv) return;
-    var cc = evCcy(), lvl = m === "HM" ? { H: 1, M: 1 } : { H: 1 }, G = {}, t0 = raw[0].time;
-    EVD.forEach(function (e) { if (!lvl[e.i] || !cc[e.c] || e.t < t0) return; var i = rawIdxAt(e.t), bt = i >= 0 ? raw[i].time : e.t; if (i === raw.length - 1 && e.t >= raw[i].time + tf[1]) bt = e.t; var x = t2x(bt); if (x === null || x < 0 || x > pw) return; var k = Math.round(x); (G[k] = G[k] || []).push(e); });
+  function evPaint(pw, ph) { evHit = []; if (!evAny()) return; if (!EVD) { evLoad(); return; } if (!EVD.length || !raw.length || sym.tv) return;
+    var cc = SET.evC === "all" ? null : evCcy(), lvl = { H: SET.evH, M: SET.evM, L: SET.evL }, G = {}, t0 = raw[0].time;
+    EVD.forEach(function (e) { if (!lvl[e.i] || (cc && !cc[e.c]) || e.t < t0) return; var i = rawIdxAt(e.t), bt = i >= 0 ? raw[i].time : e.t; if (i === raw.length - 1 && e.t >= raw[i].time + tf[1]) bt = e.t; var x = t2x(bt); if (x === null || x < 0 || x > pw) return; var k = Math.round(x); (G[k] = G[k] || []).push(e); });
+    /* badges closer than ~44px join into one (zoomed out: no pile of flags on top of each other) */
+    var G2 = {}, lastK = null; Object.keys(G).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) { if (lastK !== null && k - lastK < 44) G2[lastK] = G2[lastK].concat(G[k]); else { G2[k] = G[k].slice(); lastK = k; } }); G = G2;
     cx.save(); cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "center";
-    Object.keys(G).forEach(function (k) { var L = G[k], x = +k, top = L.some(function (e) { return e.i === "H"; }) ? "H" : "M", fut = L[0].t > Date.now() / 1000;
+    Object.keys(G).forEach(function (k) { var L = G[k], x = +k, top = L.some(function (e) { return e.i === "H"; }) ? "H" : L.some(function (e) { return e.i === "M"; }) ? "M" : "L", fut = L[0].t > Date.now() / 1000;
       var cs2 = [], seen = {}; L.forEach(function (e) { if (!seen[e.c]) { seen[e.c] = 1; cs2.push(e.c); } }); cs2 = cs2.slice(0, 2);
       var fw = 18, fh = 12, gap = 3, txt = L.length > 1 ? String(L.length) : "", tw = txt ? cx.measureText(txt).width + 4 : 0, w = 6 + cs2.length * fw + (cs2.length - 1) * gap + tw + 2, h = 18, y = ph - h - 4, xl = x - w / 2;
       cx.globalAlpha = fut ? 0.8 : 1; cx.fillStyle = EVC[top]; cx.beginPath(); if (cx.roundRect) cx.roundRect(xl, y, w, h, 4); else cx.rect(xl, y, w, h); cx.fill();
@@ -2406,7 +2409,7 @@
       if (nI) it.push(["rmi", "Remove " + nI + " indicator" + (nI === 1 ? "" : "s")]);
       if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
       if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
-      it.push("-", ["dwin", dwOpen ? "Hide data window" : "Data window", "Alt+D"], "Economic events", ["ev0", "Events off", "", SET.evs === "0"], ["evH", "High-impact news", "", (SET.evs || "H") === "H"], ["evHM", "High + medium impact", "", SET.evs === "HM"]);
+      it.push("-", ["dwin", dwOpen ? "Hide data window" : "Data window", "Alt+D"], "Economic events (news)", ["evH", "High impact", "", !!SET.evH], ["evM", "Medium impact", "", !!SET.evM], ["evL", "Low impact", "", !!SET.evL], ["evC", SET.evC === "all" ? "Showing: all currencies" : "Showing: this chart's currencies"], ["evS", "Event settings…"]);
       it.push("-", "Magnet", ["mag0", "Magnet off", "", !magnet], ["mag1", "Weak magnet", "", magnet === 1], ["mag2", "Strong magnet", "", magnet === 2]);
       it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["theme", dark() ? "Light theme" : "Dark theme"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
       it.push("-", ["keys", "Keyboard shortcuts", "Ctrl+/"], ["set", "Settings…"]);
@@ -2420,7 +2423,9 @@
     if (a.indexOf("sn_") === 0) { snapAct(a.slice(3)); return; }
     if (a === "keys") { kdOpen("help"); return; }
     if (a === "dwin") { dwToggle(); return; }
-    if (/^ev[0HM]$/.test(a)) { SET.evs = a === "ev0" ? "0" : a === "evH" ? "H" : "HM"; saveSet(); dirty = true; if (SET.evs !== "0") evLoad(); toastMsg(SET.evs === "0" ? "Economic events hidden" : SET.evs === "H" ? "High-impact news shown on the chart" : "High + medium impact news shown on the chart"); return; }
+    if (/^ev[HML]$/.test(a)) { SET[a] = !SET[a]; saveSet(); dirty = true; if (evAny()) evLoad(); toastMsg({ evH: "High", evM: "Medium", evL: "Low" }[a] + " impact news " + (SET[a] ? "shown" : "hidden")); return; }
+    if (a === "evC") { SET.evC = SET.evC === "all" ? "sym" : "all"; saveSet(); dirty = true; toastMsg(SET.evC === "all" ? "News of all currencies shown" : "Only news of this chart's currencies shown"); return; }
+    if (a === "evS") { setOpen("events"); return; }
     if (/^mag[012]$/.test(a)) { magnet = +a.slice(3); if (magnet) magLast = magnet; store("qlc-mag", magnet); toggles(); toastMsg(["Magnet off", "Weak magnet on: points stick to Open / High / Low / Close when the mouse is close", "Strong magnet on: points always stick to the nearest Open / High / Low / Close"][magnet]); return; }
     if (a === "shot") { snapAct("dl"); return; }
     if (a === "ind" || a === "multi" || a === "full") { var tb = a === "ind" ? root.querySelector(".qlc-indb") : root.querySelector('[data-act="' + (a === "multi" ? "lay" : a) + '"]'); if (tb) setTimeout(function () { tb.click(); }, 0); return; }
@@ -2487,8 +2492,9 @@
   function tzList() { return [["local", "Your device time"], ["UTC", "UTC"]].concat(TZC0.map(function (z) { return [z[0], tzLbl(z[0]) + " " + z[1]]; }), TZOFF); }
   var TZS = tzList();
   function tzMenu() { var L = tzList(), out = ["Time zone"]; L.forEach(function (z, i) { if (i === 2) out.push("Countries (summer / winter time automatic)"); if (z[0].indexOf("Etc/GMT") === 0 && (i === 0 || L[i - 1][0].indexOf("Etc/GMT") !== 0)) out.push("Fixed GMT offset"); out.push(["tz:" + z[0], z[1], "", SET.tz === z[0]]); }); return out; }
-  var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"]];
+  var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"], ["events", "Events"]];
   var SPEC = {
+    events: [["h", "Economic events (news) on the chart"], ["chk", "evH", "High impact (red)"], ["chk", "evM", "Medium impact (orange)"], ["chk", "evL", "Low impact (grey)"], ["sel", "evC", "Currencies", [["sym", "Only this chart's currencies (gold = USD)"], ["all", "All currencies"]]], ["h", "Flags sit under the candles. Hover (or tap on a phone) to see time, forecast, previous and actual. Data: Qazi Forex Tips forex calendar."]],
     symbol: [["h", "Colour templates"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
       ["chk", "prevClr", "Colour bars based on previous close"], ["h", "Data"], ["sel", "prec", "Precision", [["auto", "Default"], ["0", "1"], ["1", "0.1"], ["2", "0.01"], ["3", "0.001"], ["4", "0.0001"], ["5", "0.00001"], ["6", "0.000001"], ["8", "0.00000001"]]], ["sel", "tz", "Timezone", TZS]],
     status: [["h", "Symbol"], ["chk", "slTitle", "Title (symbol and timeframe)"], ["chk", "slOhlc", "Open, high, low, close values"], ["chk", "slChg", "Bar change values"], ["chk", "slVol", "Volume"]],
