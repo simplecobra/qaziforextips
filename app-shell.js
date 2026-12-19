@@ -128,7 +128,7 @@
     markets: '<path d="M3.5 17l5-5.5 4 3.5 7.5-8.5"/><path d="M15 6.5h5v5"/>'
   };
   var TABS = [["qft-app.html", "Home", "home"], ["qft-app-markets.html", "Markets", "markets"], ["chart.html", "Chart", "chart"], ["qft-app-news.html", "News", "news"], ["qft-app-learn.html", "Learn", "learn"], ["qft-app-portal.html", "Portal", "portal"]];
-  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, markets: /qft-app-markets/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
+  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, markets: /qft-app-(markets|alerts)/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
 
   function tabBar() {
     var old = d.getElementById("qftTab"); if (old) old.remove();

@@ -2,7 +2,7 @@
    - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are always loaded fresh from the network; nothing else is cached, so site updates show at once. */
-var CACHE = "qft-shell-v7", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
+var CACHE = "qft-shell-v8", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -12,7 +12,7 @@ self.addEventListener("activate", function (e) {
 });
 /* App tabs (Home, News, Learn, Portal) and the data they show: always try the network first (updates show at once),
    keep the last good copy, and use it when there is no internet, so the app opens with the last prices / news instead of an error page. */
-var KEEP = /^\/(qft-app(-news|-learn|-portal|-markets)?\.html|qft-app\.(css|js)|app-shell\.js|data\/(rates|calendar|forex-basics|calendar-lessons-(en|ur))\.json|logo-128\.webp)$/;
+var KEEP = /^\/(qft-app(-news|-learn|-portal|-markets|-alerts)?\.html|qft-app\.(css|js)|app-shell\.js|data\/(rates|calendar|forex-basics|calendar-lessons-(en|ur))\.json|logo-128\.webp)$/;
 self.addEventListener("fetch", function (e) {
   var u = new URL(e.request.url);
   if (e.request.method === "GET" && u.origin === self.location.origin && KEEP.test(u.pathname)) {

@@ -5367,7 +5367,14 @@
   function alSrvSync() { if (!SYNC.on || !IAL.some(function (a) { return a.sid; })) return; SYNC.sb.rpc("my_ind_alerts").then(function (r) { if (r.error) return; var by = {}; (r.data || []).forEach(function (x) { by[x.id] = x; }); var ch = false;
       IAL.forEach(function (a) { var x = a.sid && by[a.sid]; if (a.sid && (!x || x.fired_at)) { if (x && x.fired_at) { a.n = (a.n || 0) + 1; a.on = false; } a.sid = null; ch = true; } }); if (ch) { ialSave(); if (!aldlg.hidden) alRender(); } }).catch(function () {}); }
   function alFire(msg) { toastMsg("🔔 " + msg); beep(); sysNotify(msg); }
-  function ialCheck() { if (!IAL.length || !raw.length) return; var bt = raw[raw.length - 1].time, ch = false, now = Date.now();
+  /* an alert paused and turned on again in the app's Alerts center lost its server copy: make it again here (same market and timeframe) */
+  function alSrvRe() { if (!SYNC.on) return; IAL.forEach(function (a) { if (a.srv && a.on && !a.sid && a.sym === sym.id && a.tf === tf[0] && alSrv(a)) { delete a.srv; alSrvAdd(a); } }); }
+  /* the Alerts center (another page of the same site) changed alerts: reload them here */
+  window.addEventListener("storage", function (e) { if (!e.key) return; try {
+    if (e.key === "qlc-ial") { var old = {}; IAL.forEach(function (a) { old[a.id] = a; }); IAL = (JSON.parse(e.newValue || "[]") || []).map(function (a) { var o = old[a.id]; if (o) for (var k in o) if (k.charAt(0) === "_") a[k] = o[k]; return a; }); if (!aldlg.hidden) alRender(); }
+    else if (e.key === "qlc-alog") { ALOG = JSON.parse(e.newValue || "[]") || []; }
+    else if (e.key === dkey()) { loadDrawings(); dirty = true; ftbFor = -2; } } catch (x) {} });
+  function ialCheck() { alSrvRe(); if (!IAL.length || !raw.length) return; var bt = raw[raw.length - 1].time, ch = false, now = Date.now();
     IAL.forEach(function (a) { if (!a.on || a.sym !== sym.id || ((a.src !== "price" || a.bc) && a.tf !== tf[0])) return;
       if (a.exp && now > a.exp) { a.on = false; alSrvDel(a); ch = true; alOut(alLabel(a) + " — alert expired"); return; }
       var bk = a.bc ? 1 : 0; /* "once per bar close": judge the last closed candle, once, when a new candle opens */
@@ -5394,6 +5401,7 @@
       '<label>Expires (optional)<input type="datetime-local" data-af="exp"></label>' +
       '<label class="wd">Message (optional)<input type="text" maxlength="120" data-af="msg" placeholder="e.g. RSI overbought, look for sells"></label>' +
       '<button type="button" class="ok" data-ax="add">Create alert</button></div>' +
+      '<p class="qlc-alnote"><a href="/qft-app-alerts.html" style="font-weight:700">📋 All my alerts (every market) →</a></p>' +
       '<p class="qlc-alnote">Unlimited alerts with optional expiry, checked while this chart page is open (any tab). Logged in to the Student Portal? Price lines and RSI / EMA / SMA alerts (on close, 1m to 1D) are also saved on the server and reach your phone (📱) when the page is closed. Indicator alerts use the timeframe they were made on.</p>' +
       "<h4>Indicator and price alerts (" + IAL.length + ")</h4>" + (IAL.length ? IAL.map(function (a, k) { return '<div class="qlc-alr' + (a.on ? "" : " off") + '"><span>' + QE(alLabel(a)) + (a.msg ? ' <i>“' + QE(a.msg) + '”</i>' : "") + (a.sid ? ' <small title="Saved on the server: reaches your phone when the page is closed">📱</small>' : "") + (a.n ? ' <small>fired ' + a.n + "×</small>" : "") + '</span><button type="button" data-ax="tog" data-k="' + k + '">' + (a.on ? "Pause" : "Turn on") + '</button><button type="button" data-ax="del" data-k="' + k + '" aria-label="Delete">✕</button></div>'; }).join("") : '<p class="qlc-alnote">No alerts yet.</p>') +
       "<h4>Price lines with alerts on this chart (" + dl.length + ")</h4>" + (dl.length ? dl.map(function (d) { var i = drawings.indexOf(d); return '<div class="qlc-alr"><span>' + QE((TNAME[d.type] || "Line") + " at " + fmt(lineAt(d, raw.length ? raw[raw.length - 1].time : d.t1))) + '</span><button type="button" data-ax="dl" data-k="' + i + '" aria-label="Remove alert">✕</button></div>'; }).join("") : '<p class="qlc-alnote">Tip: right-click the price scale or press Alt+A to add a price alert line.</p>') +
@@ -5409,6 +5417,7 @@
   function alTgRead() { aldlg.querySelectorAll("[data-at]").forEach(function (el) { var k = el.getAttribute("data-at"); ALTG[k] = el.type === "checkbox" ? el.checked : el.value.trim(); }); try { localStorage.setItem("qlc-altg", JSON.stringify(ALTG)); } catch (e) {} }
   aldlg.addEventListener("input", function (e) { if (e.target.hasAttribute("data-at")) alTgRead(); });
   function alOpen() { alRender(); alForm(); aldlg.hidden = false; alSrvSync(); }
+  if (qs.get("alerts") === "1" && !SLOT) { try { qs.delete("alerts"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } catch (e) {} (function w(n) { if (raw.length || n > 40) alOpen(); else setTimeout(function () { w(n + 1); }, 300); })(0); }
   function alForm() { var g = function (n) { return aldlg.querySelector('[data-af="' + n + '"]'); }, op = g("op") && g("op").value, cmp = g("cmp") && g("cmp").value, r = function (n) { return aldlg.querySelector('[data-ar="' + n + '"]'); }, L = function (n, t) { var el = aldlg.querySelector('[data-al="' + n + '"]'); if (el) el.textContent = t; };
     if (!op) return; var ch2 = !!ALCH[op], mv = !!ALMV[op], cx2 = !ch2 && !mv; r("cmp").hidden = !cx2; r("v").hidden = cx2 && !!cmp; r("v2").hidden = !(ch2 || mv);
     L("v", ch2 ? "Lower value" : mv ? "Percent %" : "Value"); L("v2", ch2 ? "Upper value" : "Within bars"); if (mv && g("v2")) { if (!+g("v2").value || +g("v2").value > 500 || String(g("v2").value).indexOf(".") >= 0) g("v2").value = 1; if (+g("v").value > 100) g("v").value = 0.5; } }

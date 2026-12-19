@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<title>My Alerts: All Price and Indicator Alerts – Qazi Forex Tips App</title>
+<meta name="description" content="Every price-line and indicator alert you made on the QFT live chart, across all markets, in one list with live distance to price. Pause, delete or open any alert.">
+<link rel="canonical" href="https://qaziforextips.com/xauusd-live-chart.html">
+<meta name="robots" content="noindex, follow">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="theme-color" content="#7a1426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/logo.png" type="image/png">
+<link rel="stylesheet" href="/qft-app.css?v=2">
+<style>
+.top{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:20;background:var(--bg);padding:4px 0 8px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.sum div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:9px 10px;box-shadow:var(--sh)}
+.sum b{display:block;font:700 22px "Saira C",sans-serif;line-height:1.1}.sum small{color:var(--mu);font-size:11.5px;font-weight:600}
+.sum .a b{color:var(--up)}.sum .f b{color:var(--g-ink,#9a6b00)}
+.flt{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.flt::-webkit-scrollbar{display:none}
+.flt button{flex:none;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;background:var(--card);border:1px solid var(--ln);color:var(--mu)}
+.flt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.al{padding:2px 14px}
+.ar{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--ln)}
+.ar:first-child{border-top:0}
+.ar.off{opacity:.55}
+.ar a{display:flex;align-items:center;gap:11px;flex:1;min-width:0;color:inherit}
+.ar .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:700 11px "Saira C",sans-serif;flex:none;background:var(--card2);color:var(--mu)}
+.ar .ic.ln{background:var(--dn-soft);color:var(--dn)}.ar .ic.in{background:var(--m-soft);color:var(--m)}
+.ar .n{flex:1;min-width:0}
+.ar .n b{display:block;font-weight:700;font-size:14.5px;line-height:1.3}
+.ar .n small{display:block;color:var(--mu);font-size:12px;line-height:1.4;margin-top:1px}
+.ar .n i{display:block;font-style:normal;font-size:12px;color:var(--ink);opacity:.8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar .d{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--card2);color:var(--mu);font-variant-numeric:tabular-nums}
+.ar .d.near{background:rgba(212,160,23,.18);color:#9a6b00}
+html[data-theme=dark] .ar .d.near{color:#f0c14b}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:1px;background:var(--up-soft);color:var(--up)}
+.sw{position:relative;width:44px;height:26px;border-radius:999px;background:var(--ln);flex:none;border:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw.on{background:var(--up)}.sw.on::after{transform:translateX(18px)}
+.dl{width:34px;height:34px;display:grid;place-items:center;flex:none;color:var(--mu);border-radius:10px}
+.dl svg{width:19px;height:19px}
+.lg2{padding:2px 14px}
+.lr{padding:10px 0;border-top:1px solid var(--ln);font-size:13.5px;line-height:1.45}
+.lr:first-child{border-top:0}.lr small{display:block;color:var(--mu);font-size:11.5px;font-weight:600}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:16px 4px 8px}
+.hd h2{font-size:15px;margin:0}.hd button{font-size:12.5px;font-weight:700;color:var(--m);background:none;border:0}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:7px;padding:12px 17px;border-radius:999px;background:var(--m);color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(122,20,38,.35)}
+.fab svg{width:18px;height:18px}
+.ph{display:flex;align-items:center;gap:12px}
+.ph p{margin:0;flex:1;font-size:13px;line-height:1.45;color:var(--mu)}.ph p b{color:var(--ink);display:block;font-size:14px}
+.ph .btn{flex:none}
+.un{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 15px;display:flex;align-items:center;gap:14px;font-size:13.5px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.un button{background:none;border:0;color:#f0c14b;font-weight:800;font-size:13.5px}
+.pad{height:90px}
+</style>
+<style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
+</head>
+<body>
+<header class="ab">
+  <a class="ib" href="/qft-app-markets.html" aria-label="Back to Markets"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1><span data-t="title">My Alerts</span><small data-t="sub">All markets · live distance</small></h1>
+  <button class="ib txt" data-act="lang" type="button" aria-label="Language">اردو</button>
+  <button class="ib" data-act="theme" type="button" aria-label="Light or dark theme"><svg class="th-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="th-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</header>
+<main class="wrap">
+  <div class="top">
+    <div class="sum"><div class="a"><b id="nA">0</b><small data-t="s_a">Active</small></div><div><b id="nP">0</b><small data-t="s_p">Paused</small></div><div class="f"><b id="nF">0</b><small data-t="s_f">Fired today</small></div></div>
+    <div class="flt" id="flt"><button data-f="all" class="on" data-t="f_all">All</button><button data-f="on" data-t="f_on">Active</button><button data-f="off" data-t="f_off">Paused</button><button data-f="log" data-t="f_log">Alert log</button></div>
+  </div>
+  <section class="card al" id="list"></section>
+  <div id="logw" hidden><div class="hd"><h2 data-t="log_h">Triggered alerts</h2><button type="button" id="lclr" data-t="clr">Clear</button></div><section class="card lg2" id="log"></section></div>
+  <section class="card ph" id="push"></section>
+  <p class="note" data-t="note">Alerts are checked while the chart is open. Logged in to the Student Portal? Price lines and RSI / EMA / SMA alerts marked 📱 are also checked on our server and reach your phone when the app is closed. Not financial advice: an alert is a reminder to look at the chart, not a signal.</p>
+  <div class="pad"></div>
+</main>
+<a class="fab" id="fab" href="/chart.html?alerts=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="new">New alert</span></a>
+<script>
+window.QFT_UR={title:"میرے الرٹس",sub:"ہر مارکیٹ · قیمت سے فاصلہ لائیو",s_a:"ایکٹو",s_p:"رُکے ہوئے",s_f:"آج بجے",f_all:"سب",f_on:"ایکٹو",f_off:"رُکے ہوئے",f_log:"الرٹ لاگ",log_h:"بجنے والے الرٹس",clr:"صاف کریں",new:"نیا الرٹ",
+note:"الرٹس اس وقت چیک ہوتے ہیں جب چارٹ کھلا ہو۔ اسٹوڈنٹ پورٹل میں لاگ اِن ہیں؟ 📱 والی price lines اور RSI / EMA / SMA الرٹس ہمارے سرور پر بھی چیک ہوتے ہیں اور ایپ بند ہو تب بھی فون پر آتے ہیں۔ یہ مالی مشورہ نہیں: الرٹ چارٹ دیکھنے کی یاد دہانی ہے، سگنل نہیں۔",
+empty:"ابھی کوئی الرٹ نہیں۔ چارٹ پر price scale پر ٹیپ کر کے یا 🔔 Alerts سے پہلا الرٹ بنائیں۔",emptyF:"اس فلٹر میں کوئی الرٹ نہیں۔",nolog:"ابھی کوئی الرٹ نہیں بجا۔",
+line:"Price line",away:"دور",del:"الرٹ ڈیلیٹ ہو گیا",undo:"واپس",lineKeep:"لائن چارٹ پر رہے گی",
+pOn:"فون نوٹیفکیشن آن ہیں",pOnD:"📱 والے الرٹس ایپ بند ہونے پر بھی آئیں گے۔",pOff:"فون پر الرٹ چاہیے؟",pOffD:"نوٹیفکیشن آن کریں، پھر اسٹوڈنٹ پورٹل میں لاگ اِن کر کے الرٹ بنائیں۔",pBtn:"سیٹنگز",pBtn2:"آن کریں",
+onPh:"فون پر",fired:"بجا",once:"صرف ایک بار",perBar:"ہر کینڈل میں ایک بار",barClose:"کینڈل بند ہونے پر",exp:"ختم",expd:"وقت ختم",resume:"الرٹ دوبارہ آن۔ 📱 فون والی کاپی اگلی بار یہ چارٹ کھولنے پر خود بن جائے گی۔"};
+</script>
+<script src="/qft-app.js?v=5"></script>
+<script>
+(function(){
+  /* QFT App Alerts center (19 Dec 2026): every alert made on the live chart, on every market, in one list.
+     Reads the chart's own storage (same site): qlc-ial = indicator/price alerts, qlc-draw-<SYM> = drawings with alert:true,
+     qlc-alog = what fired. Live price + distance from the QFT broker feed (/wq) and Binance. Pause / delete here;
+     server copies (📱, logged-in students) are removed on the server too. */
+  var A=QAPP,$=function(i){return document.getElementById(i);},FEED="https://feed.qaziforextips.com";
+  var SB_URL="https://ndnusskcokveqemgtlml.supabase.co",SB_KEY="sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F",SB_TOK="sb-ndnusskcokveqemgtlml-auth-token";
+  var NM={XAUUSDSPOT:"Gold",XAUUSD:"Gold 24/7",XAGUSD:"Silver",XPTUSD:"Platinum",USOIL:"WTI Oil",UKOIL:"Brent Oil",NATGAS:"Natural Gas",DXY:"Dollar Index",US30:"Dow Jones",NAS100:"Nasdaq 100",SPX500:"S&P 500",GER40:"DAX 40",UK100:"FTSE 100",JPN225:"Nikkei 225",BTCUSD:"Bitcoin",ETHUSD:"Ethereum",SOLUSD:"Solana",XRPUSD:"XRP",BNBUSD:"BNB",DOGEUSD:"Dogecoin"};
+  var IC={XAUUSDSPOT:"AU",XAUUSD:"AU",XAGUSD:"AG",BTCUSD:"₿"};
+  var OPS={cu:"crossing up",cd:"crossing down",cx:"crossing",gt:"greater than",lt:"less than",ent:"entering",ext:"exiting",in:"inside",out:"outside",mu:"moving up",md:"moving down"};
+  var OPU={cu:"اوپر کراس",cd:"نیچے کراس",cx:"کراس",gt:"سے اوپر",lt:"سے نیچے",ent:"چینل میں داخل",ext:"چینل سے باہر",in:"چینل کے اندر",out:"چینل سے باہر",mu:"اوپر جائے",md:"نیچے جائے"};
+  var LN={hline:"Horizontal line",hray:"Horizontal ray",crossline:"Cross line",trend:"Trend line",ray:"Ray",extline:"Extended line",info:"Info line"};
+  var HZ={hline:1,hray:1,crossline:1},ALT={hline:1,hray:1,trend:1,ray:1,extline:1,crossline:1,info:1};
+  var F=A.ls.get("qft-al-f")||"all",Q={},undo=null,sb=null;
+  function J(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
+  function W(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function nm(s){return NM[s]||String(s).replace(/SPOT$/,"").replace(/^([A-Z]{3})([A-Z]{3})$/,"$1/$2");}
+  function dp(s){if(/JPY$/.test(s))return 3;if(/^(DOGE)/.test(s))return 5;if(/^(XRP|XAG)/.test(s))return 4;if(/^(XAU|XPT|BTC|ETH|SOL|BNB|US30|NAS|SPX|GER|UK1|JPN|DXY|USOIL|UKOIL)/.test(s))return 2;if(/^[A-Z]{6}$/.test(s))return 5;return 2;}
+  function fmt(v,s){return(+v).toLocaleString("en-US",{minimumFractionDigits:dp(s),maximumFractionDigits:dp(s)});}
+  function bin(s){return s==="XAUUSD"?"PAXGUSDT":/^(BTC|ETH|SOL|BNB|XRP|DOGE|ADA|TRX|LINK|AVAX|DOT|LTC|BCH|SHIB|PEPE|TON|SUI|NEAR|APT|ARB|OP|UNI|ATOM|FIL|ETC|XLM|HBAR|ICP|INJ|AAVE|MATIC|POL|WIF|BONK|FLOKI|TIA|SEI|RENDER|FET)USD$/.test(s)?s+"T":null;}
+
+  /* ---- collect every alert ---- */
+  function drawKeys(){var o=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("qlc-draw-")===0)o.push(k);}return o;}
+  function collect(){var out=[],now=Date.now();
+    J("qlc-ial",[]).forEach(function(a,k){if(!a||!a.sym)return;out.push({kind:"i",k:k,a:a,sym:a.sym,on:!!a.on&&!(a.exp&&now>a.exp)});});
+    drawKeys().forEach(function(key){var s=key.slice(9),ds=J(key,[]);if(!Array.isArray(ds))return;ds.forEach(function(d,i){if(d&&d.alert&&ALT[d.type])out.push({kind:"d",key:key,i:i,d:d,sym:s,on:true});});});
+    out.sort(function(x,y){return(y.on-x.on)||(x.sym<y.sym?-1:x.sym>y.sym?1:0);});return out;}
+  function lvl(it){if(it.kind==="d")return HZ[it.d.type]?+it.d.p1:null;var a=it.a;return a.src==="price"&&!a.cmp&&/^(cu|cd|cx|gt|lt)$/.test(a.op)?+a.v:null;}
+  function trig(a){return a.bc?A.t("barClose","once per bar close"):a.once?A.t("once","only once"):A.t("perBar","once per bar");}
+  function title(it){var s=nm(it.sym);if(it.kind==="d"){var p=lvl(it);return s+" · "+(p!=null?fmt(p,it.sym):(LN[it.d.type]||"Line"));}
+    var a=it.a,op=A.lang==="ur"?OPU[a.op]||a.op:OPS[a.op]||a.op,tg=/^(ent|ext|in|out)$/.test(a.op)?fmt(a.v,it.sym)+" – "+fmt(a.v2,it.sym):/^(mu|md)$/.test(a.op)?(+a.v)+"% / "+(a.v2||1)+" bar":a.cmpL?a.cmpL:(a.src==="price"?fmt(a.v,it.sym):+(+a.v).toFixed(2));
+    return s+" · "+(a.lbl||a.src)+" "+op+" "+tg;}
+  function sub(it){if(it.kind==="d"){var t=LN[it.d.type]||A.t("line","Price line");return A.esc(t)+" · "+A.t("once","only once")+(it.d.sid?'<span class="tag">📱 '+A.t("onPh","on phone")+'</span>':"");}
+    var a=it.a,x=[];if(!(a.src==="price"&&!a.bc))x.push(a.tf);x.push(trig(a));if(a.exp)x.push((Date.now()>a.exp?A.t("expd","expired"):A.t("exp","ends"))+" "+A.pk(new Date(a.exp),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}));if(a.n)x.push(A.t("fired","fired")+" "+a.n+"×");
+    return A.esc(x.join(" · "))+(a.sid?'<span class="tag">📱 '+A.t("onPh","on phone")+'</span>':"");}
+  function distTxt(it){var p=lvl(it),q=Q[it.sym];if(p==null||!q)return"";var d=p-q,pc=Math.abs(d/q*100),n=pc<0.15;
+    return '<span class="d'+(n?" near":"")+'">'+(d>=0?"▲ ":"▼ ")+fmt(Math.abs(d),it.sym)+" "+A.t("away","away")+" ("+pc.toFixed(2)+"%) · "+fmt(q,it.sym)+"</span>";}
+  var DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  var ALL=[];
+  function render(){ALL=collect();var nA=ALL.filter(function(x){return x.on;}).length;$("nA").textContent=nA;$("nP").textContent=ALL.length-nA;
+    var lg=J("qlc-alog",[]),day=A.pkDay(new Date());$("nF").textContent=lg.filter(function(x){return A.pkDay(new Date(x.t))===day;}).length;
+    $("flt").querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-f")===F);});
+    var isLog=F==="log";$("list").hidden=isLog;$("logw").hidden=!isLog;
+    if(isLog){$("log").innerHTML=lg.length?lg.slice(0,80).map(function(x){return '<div class="lr"><small>'+A.esc(A.pk(new Date(x.t),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}))+' PKT</small>'+A.esc(x.m)+'</div>';}).join(""):'<div class="empty">'+A.t("nolog","No alert has fired yet.")+'</div>';$("lclr").hidden=!lg.length;return;}
+    var L=ALL.filter(function(x){return F==="all"||(F==="on"?x.on:!x.on);});
+    if(!L.length){$("list").innerHTML='<div class="empty">'+(ALL.length?A.t("emptyF","No alerts in this filter."):A.t("empty","No alerts yet. On the chart, tap the price scale or open 🔔 Alerts to make your first one."))+'</div>';return;}
+    $("list").innerHTML=L.map(function(it){var id=it.kind==="i"?"i"+it.k:"d"+it.key.slice(9)+"|"+it.i,href="/chart.html?symbol="+encodeURIComponent(it.sym)+(it.kind==="i"&&it.a.tf?"&tf="+encodeURIComponent(it.a.tf):"");
+      var ic=IC[it.sym]||String(it.sym).replace(/SPOT$/,"").slice(0,3);
+      return '<div class="ar'+(it.on?"":" off")+'" data-id="'+A.esc(id)+'"><a href="'+href+'"><span class="ic '+(it.kind==="d"?"ln":"in")+'">'+A.esc(ic)+'</span><span class="n"><b>'+A.esc(title(it))+'</b><small>'+sub(it)+'</small>'+
+        (it.kind==="i"&&it.a.msg?'<i>“'+A.esc(it.a.msg)+'”</i>':"")+distTxt(it)+'</span></a>'+
+        (it.kind==="i"?'<button type="button" class="sw'+(it.on?" on":"")+'" data-x="tog" aria-label="'+(it.on?"Pause":"Turn on")+'"></button>':"")+
+        '<button type="button" class="dl" data-x="del" aria-label="Delete alert">'+DEL+'</button></div>';}).join("");}
+  function find(id){return ALL.filter(function(it){return(it.kind==="i"?"i"+it.k:"d"+it.key.slice(9)+"|"+it.i)===id;})[0];}
+
+  /* ---- server copies (logged-in students) ---- */
+  function loadSb(cb){if(sb)return cb(sb);var tok=null;try{tok=localStorage.getItem(SB_TOK);}catch(e){}if(!tok)return;
+    function go(){try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){return;}cb(sb);}
+    if(window.supabase&&window.supabase.createClient)return go();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";s.async=true;s.onload=go;document.head.appendChild(s);}
+  function rpc(n,p){loadSb(function(c){c.rpc(n,p).then(function(){},function(){});});}
+  function drawSave(key,ds){W(key,ds);var sk="d:"+key.slice(9),lt=J("qlc-synct",{}),t=Date.now();lt[sk]=t;W("qlc-synct",lt);rpc("save_chart_state",{p_key:sk,p_val:ds,p_t:t});}
+
+  /* ---- actions ---- */
+  function haptic(){if(navigator.vibrate)try{navigator.vibrate(8);}catch(x){}}
+  function toast(msg,fn){var u=$("un");if(u)u.remove();clearTimeout(toast.t);u=document.createElement("div");u.className="un";u.id="un";u.innerHTML="<span>"+A.esc(msg)+"</span>"+(fn?'<button type="button">'+A.t("undo","Undo")+"</button>":"");document.body.appendChild(u);
+    if(fn)u.querySelector("button").onclick=function(){fn();u.remove();};toast.t=setTimeout(function(){u.remove();if(undo){undo.commit();undo=null;}},5000);}
+  $("list").addEventListener("click",function(e){var b=e.target.closest("button[data-x]");if(!b)return;e.preventDefault();var r=b.closest(".ar"),it=find(r.getAttribute("data-id"));if(!it)return;haptic();
+    if(undo){undo.commit();undo=null;}
+    var x=b.getAttribute("data-x");
+    if(x==="tog"){var L=J("qlc-ial",[]),a=L[it.k];if(!a)return;a.on=!(it.on);if(a.on&&a.exp&&Date.now()>a.exp)a.exp=undefined;
+      if(!a.on&&a.sid){rpc("del_ind_alert",{p_id:a.sid});a.sid=null;a.srv=1;}
+      W("qlc-ial",L);if(a.on&&a.srv)toast(A.t("resume","Alert on again. The 📱 phone copy is made again the next time you open this chart."));render();return;}
+    if(x==="del"){
+      if(it.kind==="i"){var L2=J("qlc-ial",[]),a2=L2[it.k];if(!a2)return;var keep=L2.slice();L2.splice(it.k,1);W("qlc-ial",L2);render();
+        undo={commit:function(){if(a2.sid)rpc("del_ind_alert",{p_id:a2.sid});}};toast(A.t("del","Alert deleted"),function(){W("qlc-ial",keep);undo=null;render();});}
+      else{var ds=J(it.key,[]),d=ds[it.i];if(!d)return;var bak=JSON.parse(JSON.stringify(ds)),sid=d.sid;d.alert=false;d.sid=null;delete d._side;drawSave(it.key,ds);render();
+        undo={commit:function(){if(sid)rpc("del_price_alert",{p_id:sid});}};toast(A.t("del","Alert deleted")+" · "+A.t("lineKeep","the line stays on the chart"),function(){drawSave(it.key,bak);undo=null;render();});}}});
+  window.addEventListener("pagehide",function(){if(undo){undo.commit();undo=null;}});
+  $("flt").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(!b)return;F=b.getAttribute("data-f");A.ls.set("qft-al-f",F);render();});
+  $("lclr").addEventListener("click",function(){try{localStorage.removeItem("qlc-alog");}catch(x){}render();});
+  window.addEventListener("storage",function(e){if(!e.key||/^qlc-(ial|draw-|alog)/.test(e.key))render();});
+
+  /* ---- phone notifications card ---- */
+  function pushCard(){var on=window.Notification&&Notification.permission==="granted",el=$("push");
+    el.innerHTML='<span class="ic" style="font-size:22px">'+(on?"📱":"🔕")+'</span><p><b>'+(on?A.t("pOn","Phone notifications are on"):A.t("pOff","Want alerts on your phone?"))+'</b>'+(on?A.t("pOnD","Alerts marked 📱 reach you even when the app is closed."):A.t("pOffD","Turn on notifications, then log in to the Student Portal and make the alert."))+'</p><button type="button" class="btn" id="pbtn">'+(on?A.t("pBtn","Settings"):A.t("pBtn2","Turn on"))+'</button>';
+    $("pbtn").onclick=function(){if(window.QFTN&&QFTN.open)QFTN.open();else if(window.Notification&&Notification.permission==="default")Notification.requestPermission().then(pushCard);};}
+
+  /* ---- live prices for the distance chip ---- */
+  function prices(){var syms={};ALL.forEach(function(it){if(lvl(it)!=null)syms[it.sym]=1;});var all=Object.keys(syms);if(!all.length)return;
+    var bk=all.filter(function(s){return !bin(s);}).slice(0,30),cr=all.filter(bin);
+    if(bk.length)fetch(FEED+"/wq?s="+encodeURIComponent(bk.join(",")),{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){var q=j&&j.q||{};Object.keys(q).forEach(function(k){if(q[k]&&q[k].p)Q[k]=+q[k].p;});render();}).catch(function(){});
+    if(cr.length)fetch("https://data-api.binance.vision/api/v3/ticker/price?symbols="+encodeURIComponent(JSON.stringify(cr.map(bin))),{cache:"no-store"}).then(function(r){return r.json();}).then(function(a){(Array.isArray(a)?a:[]).forEach(function(t){cr.forEach(function(s){if(bin(s)===t.symbol)Q[s]=+t.price;});});render();}).catch(function(){});}
+  var lastSym=A.ls.get("qlc-sym");if(lastSym)$("fab").href="/chart.html?symbol="+encodeURIComponent(lastSym)+"&alerts=1";
+  render();pushCard();prices();
+  setInterval(function(){if(!document.hidden)prices();},15000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){render();prices();pushCard();}});
+  A.onLang.push(function(){render();pushCard();});
+})();
+</script>
+<script src="/app-shell.js?v=9" defer></script>
+<script src="qft-analytics.js?v=3" defer></script>
+</body>
+</html>
