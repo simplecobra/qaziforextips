@@ -170,7 +170,7 @@
   var raw = [], off = 0, ws = null, wsTry = 0, gen = 0, dirty = false, lastMsg = 0, hiddenAt = 0;
   var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null, mq = null;
   /* chart settings (like TradingView's Chart settings dialog); "" = follow the site's light / dark theme */
-  var DEF = { dwI: true, dwX: true, dwV: true, evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
+  var DEF = { tcur: true, dwI: true, dwX: true, dwV: true, evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
     slTitle: true, slOhlc: true, slChg: true, slVol: false,
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
@@ -2607,7 +2607,7 @@
       ["col", "xhC", "Crosshair colour"], ["sel", "xhSt", "Crosshair line", [["0", "Solid"], ["1", "Dotted"], ["2", "Dashed"], ["3", "Large dashed"]]], ["sel", "xhMode", "Crosshair magnet", [["0", "Off (free)"], ["1", "Close price"], ["3", "Open, high, low, close"]]],
       ["sel", "wmS", "Watermark", [["1", "Visible"], ["0", "Hidden"]]], ["h", "Scales"], ["col", "txtC", "Text colour"], ["sel", "fs", "Text size", [["10", "10"], ["11", "11"], ["12", "12"], ["13", "13"], ["14", "14"], ["16", "16"]]], ["col", "scLC", "Lines (scale borders)"],
       ["h", "Buttons"], ["sel", "navB", "Navigation buttons", [["hover", "Visible on mouse over"], ["always", "Always visible"], ["never", "Always invisible"]]],
-      ["h", "Margins"], ["num", "mTop", "Top (%)", 0, 40], ["num", "mBot", "Bottom (%)", 0, 40], ["num", "rOff", "Right (bars)", 0, 100]]
+      ["h", "Margins"], ["num", "mTop", "Top (%)", 0, 40], ["num", "mBot", "Bottom (%)", 0, 40], ["num", "rOff", "Right (bars)", 0, 100], ["h", "Drawing on phone / tablet"], ["chk", "tcur", "Draw above the finger (TradingView style)"]]
   };
   function eff(k) {
     var v = SET[k]; if (v) return v;
