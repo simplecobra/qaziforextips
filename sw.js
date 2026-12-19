@@ -2,7 +2,7 @@
    - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are always loaded fresh from the network; nothing else is cached, so site updates show at once. */
-var CACHE = "qft-shell-v2";
+var CACHE = "qft-shell-v3", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -10,7 +10,19 @@ self.addEventListener("install", function (e) {
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("qft-shell-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
+/* App tabs (Home, News, Learn, Portal) and the data they show: always try the network first (updates show at once),
+   keep the last good copy, and use it when there is no internet, so the app opens with the last prices / news instead of an error page. */
+var KEEP = /^\/(qft-app(-news|-learn|-portal)?\.html|qft-app\.(css|js)|app-shell\.js|data\/(rates|calendar|forex-basics|calendar-lessons-(en|ur))\.json|logo-128\.webp)$/;
 self.addEventListener("fetch", function (e) {
+  var u = new URL(e.request.url);
+  if (e.request.method === "GET" && u.origin === self.location.origin && KEEP.test(u.pathname)) {
+    var key = u.origin + u.pathname;
+    e.respondWith(fetch(e.request.mode === "navigate" ? new Request(e.request, { cache: "no-cache" }) : e.request).then(function (r) {
+      if (r && r.ok) { var c = r.clone(); caches.open(LAST).then(function (ca) { ca.put(key, c); }); }
+      return r;
+    }).catch(function () { return caches.open(LAST).then(function (ca) { return ca.match(key); }).then(function (m) { return m || (e.request.mode === "navigate" ? caches.match("/offline.html") : Response.error()); }); }));
+    return;
+  }
   if (e.request.mode !== "navigate") return;
   e.respondWith(fetch(e.request.mode === "navigate" ? new Request(e.request, { cache: "no-cache" }) : e.request).catch(function () { return caches.match("/offline.html"); }));
 });

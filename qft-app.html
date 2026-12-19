@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Qazi Forex Tips">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/qft-app.css?v=1">
+<link rel="stylesheet" href="/qft-app.css?v=2">
 <style>
 .hello{margin:6px 2px 12px}
 .hello b{font:700 26px/1.1 "Saira C",sans-serif;letter-spacing:.2px}
@@ -106,7 +106,7 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 
   <section class="hero">
     <div class="k"><span class="sym">XAUUSD</span><span data-t="gold">Gold spot, per ounce</span></div>
-    <div class="p num" id="xau">–</div>
+    <div class="p num" id="xau"></div>
     <span class="c" id="xauc"></span>
     <svg class="sp" id="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
     <div class="acts"><a class="pri" href="/chart.html?symbol=XAUUSDSPOT" data-t="open_chart">Open live chart</a><a href="/gold-rate-pakistan.html" data-t="gold_pk">Gold rate in Pakistan</a></div>
@@ -115,10 +115,10 @@ html[data-theme=dark] .qg .q svg{color:var(--g2)}
 
   <div class="sec"><h2 data-t="rates">Rates</h2><a href="/gold-rate-pakistan.html" data-t="all">All rates ›</a></div>
   <section class="card rl">
-    <a href="/gold-rate-pakistan.html"><span class="ic" style="background:var(--g-soft);color:var(--g-ink)">24K</span><span class="n grow"><b data-t="tola">Gold 24K per tola</b><small data-t="pk_mkt">Pakistan market</small></span><span class="v"><b class="num" id="tola">–</b><span id="tolac"></span></span></a>
-    <a href="/dollar-rate-pakistan.html"><span class="ic" style="background:var(--up-soft);color:var(--up)">$</span><span class="n grow"><b>USD / PKR</b><small data-t="interbank">Dollar rate</small></span><span class="v"><b class="num" id="pkr">–</b><span id="pkrc"></span></span></a>
-    <a href="/silver-rate-pakistan.html"><span class="ic" style="background:var(--card2);color:var(--mu)">AG</span><span class="n grow"><b data-t="silver">Silver per tola</b><small data-t="pk_mkt">Pakistan market</small></span><span class="v"><b class="num" id="slv">–</b></span></a>
-    <a href="/chart.html?symbol=BTCUSD"><span class="ic" style="background:var(--m-soft);color:var(--m)">₿</span><span class="n grow"><b>Bitcoin</b><small>BTC / USD</small></span><span class="v"><b class="num" id="btc">–</b><span id="btcc"></span></span></a>
+    <a href="/gold-rate-pakistan.html"><span class="ic" style="background:var(--g-soft);color:var(--g-ink)">24K</span><span class="n grow"><b data-t="tola">Gold 24K per tola</b><small data-t="pk_mkt">Pakistan market</small></span><span class="v"><b class="num" id="tola"></b><span id="tolac"></span></span></a>
+    <a href="/dollar-rate-pakistan.html"><span class="ic" style="background:var(--up-soft);color:var(--up)">$</span><span class="n grow"><b>USD / PKR</b><small data-t="interbank">Dollar rate</small></span><span class="v"><b class="num" id="pkr"></b><span id="pkrc"></span></span></a>
+    <a href="/silver-rate-pakistan.html"><span class="ic" style="background:var(--card2);color:var(--mu)">AG</span><span class="n grow"><b data-t="silver">Silver per tola</b><small data-t="pk_mkt">Pakistan market</small></span><span class="v"><b class="num" id="slv"></b><span id="slvc"></span></span></a>
+    <a href="/chart.html?symbol=BTCUSD"><span class="ic" style="background:var(--m-soft);color:var(--m)">₿</span><span class="n grow"><b>Bitcoin</b><small>BTC / USD</small></span><span class="v"><b class="num" id="btc"></b><span id="btcc"></span></span></a>
   </section>
 
   <div class="sec"><h2 data-t="sess">Sessions · Pakistan time</h2><a href="/guide-forex-trading-sessions.html" data-t="guide">Guide ›</a></div>
@@ -167,7 +167,7 @@ sess:"سیشن · پاکستان ٹائم",guide:"گائیڈ ›",next:"اگلی
 new:"چارٹ پر نیا",f_t:"ٹریڈنگ ویو کے پیڈ ٹولز یہاں فری",f_p:"والیوم پروفائل، مارکیٹ پروفائل (TPO) اور ایس ایم سی ٹیچر موڈ، ہمارے لائیو گولڈ اور فاریکس چارٹ پر۔",f_b:"آزمائیں",
 note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس اور گولڈ ٹریڈنگ میں نقصان کا رسک ہے۔",ios_t:"آئی فون پر انسٹال کریں",and_t:"اینڈرائیڈ پر انسٹال کریں",and_p:"کروم میں اوپر دائیں طرف مینیو (⋮) دبائیں، پھر \"Install app\" یا \"Add to Home screen\"۔ اگر ایپ پہلے سے انسٹال ہے تو ہوم سکرین سے کھولیں۔",ok:"ٹھیک ہے",ios_p:"سفاری میں شیئر بٹن دبائیں، پھر \"Add to Home Screen\"۔"};
 </script>
-<script src="/qft-app.js?v=3"></script>
+<script src="/qft-app.js?v=4"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);};
@@ -189,7 +189,8 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
     if(d.gold){if(!last){prev=d.gold.usd_prev;$("xau").textContent="$"+f2(d.gold.usd_oz);chg($("xauc"),d.gold.chg_pct,Math.abs(d.gold.chg_pct).toFixed(2)+"% "+A.t("today_c","today"),1);}
       var k=d.gold.karats&&d.gold.karats["24K"];if(k){$("tola").textContent="Rs "+f0(k.tola);if(d.gold.tola24_change!=null)chg($("tolac"),d.gold.tola24_change,"Rs "+f0(Math.abs(d.gold.tola24_change)));}}
     if(d.usdpkr){$("pkr").textContent=d.usdpkr.toFixed(2);if(d.usdpkr_prev)chg($("pkrc"),d.usdpkr-d.usdpkr_prev,Math.abs(d.usdpkr-d.usdpkr_prev).toFixed(2));}
-    if(d.silver)$("slv").textContent="Rs "+f0(d.silver.tola);
+    if(d.usdpkr)PKR=d.usdpkr;
+    if(d.silver&&!slvLive)$("slv").textContent="Rs "+f0(d.silver.tola);silverLive();
     if(d.btc){$("btc").textContent="$"+f0(d.btc.usd);chg($("btcc"),d.btc.chg24,Math.abs(d.btc.chg24).toFixed(2)+"%");}
     if(d.candles&&!live){closes=d.candles.slice(-96).map(function(c){return c[4];});if(last)closes[closes.length-1]=last;spark(closes);}
     if(!last)$("upd").textContent="Updated "+(d.updated_pkt||"");
@@ -219,6 +220,11 @@ note:"یہ تعلیمی ٹولز ہیں، سگنل نہیں۔ فاریکس او�
   function fallback(){fetch("https://api.gold-api.com/price/XAU").then(function(r){return r.json();}).then(function(j){if(j&&j.price&&!live){showGold(+j.price);}}).catch(function(){});}
   function startGold(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(function(){live=false;fallback();if(!fbT)fbT=setInterval(function(){brokerQuote().then(function(){clearInterval(fbT);fbT=null;brokerSpark();stream();}).catch(fallback);},60000);});}
   startGold();
+  /* Silver per tola, live from the same broker feed (XAGUSD): tola = USD/oz × USD/PKR × 11.6638 g ÷ 31.1035 g, change vs yesterday's close */
+  var PKR=0,slvLive=false;
+  function silverLive(){if(!PKR)return;gj(FEED+"/wq?s=XAGUSD").then(function(j){var q=j&&j.q&&j.q.XAGUSD;if(!q||!q.p)return;var k=PKR*11.6638/31.1035,t=+q.p*k;slvLive=true;$("slv").textContent="Rs "+f0(t);
+    if(q.ref){var ch=(+q.p-q.ref)*k;chg($("slvc"),ch,"Rs "+f0(Math.abs(ch)));}}).catch(function(){});}
+  setInterval(function(){if(!document.hidden)silverLive();},60000);
   setInterval(function(){if(live&&!document.hidden){brokerQuote().catch(function(){});}},60000); /* keeps prev-day close fresh and covers a dropped stream */
   setInterval(function(){if(live&&!document.hidden)brokerSpark();},900000);
   document.addEventListener("visibilitychange",function(){if(document.hidden)stopStream();else if(live){brokerQuote().catch(function(){});stream();}else startGold();});

@@ -74,4 +74,11 @@
   var m0 = document.querySelector('meta[name="theme-color"]'); if (m0 && root.getAttribute("data-theme") === "dark") m0.content = "#0b0d12";
   try { matchMedia("(display-mode: standalone)").addEventListener("change", refreshInstall); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { applyLang(); refreshInstall(); }); else { applyLang(); refreshInstall(); }
+  /* no internet: a small note that the last saved prices / news are shown (the service worker keeps them) */
+  var offEl = null;
+  function netNote() { if (navigator.onLine) { if (offEl) { offEl.remove(); offEl = null; } return; }
+    if (offEl) return; offEl = document.createElement("div"); offEl.className = "qft-off"; offEl.setAttribute("role", "status");
+    offEl.textContent = APP.lang === "ur" ? "انٹرنیٹ نہیں: آخری محفوظ ریٹس اور نیوز دکھائی جا رہی ہیں" : "No internet: showing the last saved rates and news"; document.body.appendChild(offEl); }
+  window.addEventListener("online", netNote); window.addEventListener("offline", netNote);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", netNote); else netNote();
 })();

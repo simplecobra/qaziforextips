@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/qft-app.css?v=1">
+<link rel="stylesheet" href="/qft-app.css?v=2">
 <style>
 .cont{display:flex;gap:12px;align-items:center;border-radius:18px;padding:14px;color:var(--ink);background:radial-gradient(110% 90% at 100% 0%,rgba(241,207,119,.45),transparent 60%),linear-gradient(180deg,#fffdf8,#fff6e2);border:1px solid #f0dfb4;box-shadow:0 10px 26px rgba(150,110,20,.12)}
 html[data-theme=dark] .cont{color:#fff;border-color:transparent;background:linear-gradient(150deg,#5a1020,#1d0a10)}
@@ -29,6 +29,8 @@ html[data-theme=dark] .cont{color:#fff;border-color:transparent;background:linea
 .course .tag{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.6);color:#fff;font:700 11px "Source S",sans-serif;border-radius:7px;padding:3px 8px;letter-spacing:.3px}
 .cg{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:560px){.cg{grid-template-columns:1fr 1fr}}
+/* phone: compact course rows (thumbnail left, text right) instead of tall full-width cards */
+@media (max-width:559px){.course{display:flex;align-items:center;gap:0;min-height:88px}.course img{width:40%;max-width:170px;flex:none;align-self:center;aspect-ratio:auto;height:108px;object-fit:cover;object-position:center top}.course .in{padding:10px 12px;min-width:0}.course b{font-size:15.5px}.course .mt{margin-top:5px;gap:5px}.course .mt span{font-size:11.5px;padding:2px 7px}.course .tag{top:6px;left:6px;font-size:9.5px;padding:2px 6px}}
 .vid{width:240px;display:block}
 .vid .th{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--card2)}
 .vid .th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -93,7 +95,7 @@ window.QFT_UR={title:"سیکھیں",sub:"اردو، ہندی اور انگلش �
 pa_t:"پرائس ایکشن",pa_b:"پرائس ایکشن: بیسک",pa2_b:"پرائس ایکشن: ایڈوانس",yt:"یوٹیوب پلے لسٹ",st_t:"سٹریٹیجیز",st_b:"ٹریڈنگ سٹریٹیجیز اور گولڈ سکیلپنگ",live_t:"لائیو بیچ",pam_b:"پرائس ایکشن ماسٹری بیچ",pam_m:"لائیو کلاسز · اسائنمنٹس",
 latest:"نئے ویڈیو لیسنز",all:"سب ›",guides:"گائیڈز",c_all:"سب",c_b:"بیسکس",c_s:"ایس ایم سی / آئی سی ٹی",c_r:"رسک اور سائیکالوجی",c_g:"گولڈ اور نیوز",qa_h:"سوال جواب",qa_b:"ہمارے فیس بک گروپ کے اصل سوالات",qa_s:"اردو اور انگلش میں جواب: بروکر، ڈپازٹ، سٹریٹیجی، غلطیاں۔",note:"تمام کورسز فری ہیں۔ صرف تعلیم کے لیے، سگنل نہیں۔"};
 </script>
-<script src="/qft-app.js?v=3"></script>
+<script src="/qft-app.js?v=4"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);};
@@ -108,9 +110,10 @@ latest:"نئے ویڈیو لیسنز",all:"سب ›",guides:"گائیڈز",c_all
   $("q").addEventListener("input",guides);
   $("cat").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;cat=b.getAttribute("data-c");$("cat").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});guides();});
   guides();
+  function dur(v){var m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(v));if(!m)return v;var h=+(m[1]||0),mi=+(m[2]||0),se=+(m[3]||0);return(h?h+":"+String(mi).padStart(2,"0"):mi)+":"+String(se).padStart(2,"0");} /* PT16M32S -> 16:32 */
   fetch("/data/forex-basics.json").then(function(r){return r.json();}).then(function(d){
     var L=(d.lessons||[]).filter(function(l){return l.vid&&l.slug;});
-    $("vids").innerHTML=L.slice().reverse().map(function(l){return'<a class="vid" href="/'+l.slug+'"><span class="th"><img src="https://i.ytimg.com/vi/'+l.vid+'/mqdefault.jpg" alt="" loading="lazy"><i>L'+A.esc(l.n)+'</i>'+(l.duration?'<span>'+A.esc(l.duration)+'</span>':'')+'</span><b>'+A.esc(l.short||l.seo_title||l.title)+'</b></a>';}).join("");
+    $("vids").innerHTML=L.slice().reverse().map(function(l){return'<a class="vid" href="/'+l.slug+'"><span class="th"><img src="https://i.ytimg.com/vi/'+l.vid+'/mqdefault.jpg" alt="" loading="lazy"><i>L'+A.esc(l.n)+'</i>'+(l.duration?'<span>'+A.esc(dur(l.duration))+'</span>':'')+'</span><b>'+A.esc(l.short||l.seo_title||l.title)+'</b></a>';}).join("");
     var last=null;try{last=JSON.parse(localStorage.getItem("qft-last-learn")||"null");}catch(e){}
     if(last&&last.u&&last.t){$("cont").href=last.u;$("contt").textContent=last.t;$("contk").setAttribute("data-en","Continue where you left");A.ur.cont_k="جہاں چھوڑا تھا وہیں سے";A.applyLang();}
     else if(L[0]){$("cont").href="/"+L[0].slug;$("contt").textContent="Lesson "+L[0].n+": "+(L[0].short||L[0].seo_title);}

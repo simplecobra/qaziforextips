@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" href="/logo.png" type="image/png">
-<link rel="stylesheet" href="/qft-app.css?v=1">
+<link rel="stylesheet" href="/qft-app.css?v=2">
 <style>
 .top{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:20;background:var(--bg);padding:4px 0 8px}
 .flt{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
@@ -71,7 +71,7 @@ html[data-theme=dark] .ev .more a{color:var(--g2)}
 window.QFT_UR={title:"فاریکس نیوز",sub:"تمام اوقات پاکستان ٹائم میں",nextbig:"اگلی ہائی امپیکٹ نیوز",today:"آج",tom:"کل",week:"اس ہفتے",hi:"ہائی امپیکٹ",hm:"ہائی + میڈیم",alli:"سب",full:"پورا کیلنڈر صفحہ کھولیں ›",
 note:"اوقات پاکستان ٹائم میں ہیں۔ بڑی نیوز گولڈ (XAUUSD) کو تیزی سے ہلا سکتی ہے: سٹاپ لاس اور کم رسک کے ساتھ ٹریڈ کریں۔"};
 </script>
-<script src="/qft-app.js?v=3"></script>
+<script src="/qft-app.js?v=4"></script>
 <script>
 (function(){
   var A=QAPP,$=function(i){return document.getElementById(i);},EV=[],LES={en:{},ur:{}},R="today",I="H",C="ALL";
@@ -90,7 +90,14 @@ note:"اوقات پاکستان ٹائم میں ہیں۔ بڑی نیوز گول�
       if(R==="today"&&k!==today)return false; if(R==="tom"&&k!==tom)return false; if(R==="week"&&(e.t<now-86400||e.t>now+7*86400))return false;
       if(I==="H"&&e.i!=="H")return false; if(I==="HM"&&e.i==="L")return false;
       if(C!=="ALL"&&e.c!==C)return false; return true;});
-    if(!list.length){$("list").innerHTML='<div class="card empty">'+A.t("none","No news for this filter. Try “All” or another day.")+'</div>';return;}
+    /* nothing in this filter (weekend / quiet day): explain, and show this week's high-impact news with their results instead of an empty screen */
+    var note="";
+    if(!list.length){
+      var up=EV.some(function(e){return e.t>now;}),fb=EV.filter(function(e){return e.i==="H"&&e.t>now-7*86400&&e.t<=now&&(C==="ALL"||e.c===C);}).reverse();
+      if(!fb.length){$("list").innerHTML='<div class="card empty">'+A.t("none","No news for this filter. Try “All” or another day.")+'</div>';return;}
+      note='<div class="card empty" style="text-align:start"><b>'+(up?A.t("none2","No news for this filter."):A.t("wkend","This week's news is over."))+'</b><br><small>'+(up?A.t("none3","Try “All” or another day. Below: this week's high-impact news and their results."):A.t("wkend2","Next week's calendar arrives on Sunday night (PKT). Below: this week's high-impact news and their results."))+'</small></div><div class="day"><span'+(ur?' class="ur"':'')+'>'+A.t("pastH","This week: high-impact results")+'</span><span></span></div>';
+      list=fb;
+    }
     var html="",lastDay="",nextShown=false;
     list.forEach(function(e,i){
       var k=dayKey(e.t);
@@ -101,13 +108,15 @@ note:"اوقات پاکستان ٹائم میں ہیں۔ بڑی نیوز گول�
       html+='<div class="ev'+(past?" past":"")+(isNow&&e.i==="H"?" now":"")+'" data-k="'+i+'"><button type="button"><span class="bar" style="background:'+col+'"></span><span class="tm"><b>'+(e.d?"All day":A.pkTime(new Date(e.t*1000)))+'</b><small>PKT</small></span><span class="grow"><span class="row" style="gap:6px"><span class="cur">'+A.esc(e.c)+'</span><span class="badge '+(e.i==="H"?"b-h":e.i==="M"?"b-m":"b-l")+'">'+(e.i==="H"?"HIGH":e.i==="M"?"MED":"LOW")+'</span></span><div class="nm">'+A.esc(e.n)+'</div><div class="fp">'+(e.a?'<span class="act">Actual <b>'+A.esc(e.a)+'</b></span>':'')+(e.f?'<span>Forecast <b>'+A.esc(e.f)+'</b></span>':'')+(e.p?'<span>Prev <b>'+A.esc(e.p)+'</b></span>':'')+'</div></span>'+(les.length?'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>':'')+'</button>'+
         (les.length?'<div class="more'+(ur?' ur':'')+'">'+les.slice(0,2).map(function(p){return"<p>"+A.esc(p)+"</p>";}).join("")+'<p><a href="/forex-calendar.html">'+A.t("learn","Learn more on the calendar page ›")+'</a></p></div>':'')+'</div>';
     });
-    $("list").innerHTML=html;
+    $("list").innerHTML=note+html;
   }
-  A.ur.none="اس فلٹر میں کوئی نیوز نہیں۔ \"سب\" یا کوئی اور دن دیکھیں۔";A.ur.learn="کیلنڈر صفحے پر مزید پڑھیں ›";
+  A.ur.none="اس فلٹر میں کوئی نیوز نہیں۔ \"سب\" یا کوئی اور دن دیکھیں۔";A.ur.learn="کیلنڈر صفحے پر مزید پڑھیں ›";A.ur.none2="اس فلٹر میں کوئی نیوز نہیں۔";A.ur.none3="\"سب\" یا کوئی اور دن دیکھیں۔ نیچے اس ہفتے کی ہائی امپیکٹ نیوز اور ان کے رزلٹ ہیں۔";A.ur.wkend="اس ہفتے کی نیوز ختم ہو گئی۔";A.ur.wkend2="اگلے ہفتے کا کیلنڈر اتوار کی رات (پاکستان ٹائم) آ جائے گا۔ نیچے اس ہفتے کی ہائی امپیکٹ نیوز اور ان کے رزلٹ ہیں۔";A.ur.pastH="اس ہفتے: ہائی امپیکٹ رزلٹ";A.ur.nbw="اگلے ہفتے کا کیلنڈر اتوار کی رات آئے گا";
   $("list").addEventListener("click",function(e){var b=e.target.closest(".ev>button");if(!b)return;var ev=b.parentNode;if(ev.querySelector(".more"))ev.classList.toggle("open");});
   function banner(){
     var now=Date.now()/1000,e=EV.filter(function(x){return x.i==="H"&&x.t>now-60;})[0];
-    if(!e){$("nb").style.display="none";return;}
+    if(!e){ /* no upcoming high-impact news in this week's data (weekend): say when the next calendar comes instead of hiding */
+      if(!EV.length){$("nb").style.display="none";return;}
+      $("nb").style.display="";$("nbn").textContent=A.t("wkend","This week's news is over.");$("nbt").textContent=A.t("nbw","Next week's calendar comes on Sunday night");$("nbc").textContent="";return;}
     $("nbn").textContent=e.c+" · "+e.n;$("nbt").textContent=A.pk(new Date(e.t*1000),{weekday:"short",day:"numeric",month:"short"})+" · "+A.pkTime(new Date(e.t*1000))+" PKT";
     var s=Math.max(0,Math.round(e.t-now)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),dd=Math.floor(h/24);
     $("nbc").textContent=dd>0?dd+"d "+(h%24)+"h":h>0?h+"h "+m+"m":m+"m "+(s%60)+"s";
