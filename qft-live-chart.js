@@ -170,7 +170,7 @@
   var raw = [], off = 0, ws = null, wsTry = 0, gen = 0, dirty = false, lastMsg = 0, hiddenAt = 0;
   var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null, mq = null;
   /* chart settings (like TradingView's Chart settings dialog); "" = follow the site's light / dark theme */
-  var DEF = { evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
+  var DEF = { dwI: true, dwX: true, dwV: true, evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
     slTitle: true, slOhlc: true, slChg: true, slVol: false,
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
@@ -1767,8 +1767,8 @@
     var dt = ""; try { dt = new Date(b.time * 1000).toLocaleString("en-GB", { timeZone: tz, weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: SET.h12 === "1" }); } catch (e) { dt = new Date(b.time * 1000).toUTCString(); }
     var row = function (k, v, c2) { return '<div class="rw"><span>' + k + "</span><b" + (c2 ? ' class="' + c2 + '"' : "") + ">" + v + "</b></div>"; };
     var h2 = '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" title="Hide data window" aria-label="Hide data window">×</button></span></div><div class="qlc-dwt">' + dt + "</div><div class=\"qlc-dwb\">" +
-      '<h4><i style="background:' + (c >= o ? "#089981" : "#f23645") + '"></i>' + symLbl(sym.id) + " · " + tf[2] + "</h4>" + row("Open", fmt(o)) + row("High", fmt(h)) + row("Low", fmt(l)) + row("Close", fmt(c), cl) + row("Change", (ch > 0 ? "+" : "") + fmt(ch) + " (" + (ch > 0 ? "+" : "") + chp.toFixed(2) + "%)", cl) + row("Range (H − L)", fmt(h - l)) + (b.vol ? row("Volume", Math.round(b.vol).toLocaleString("en-US")) : "");
-    STD.forEach(function (s0) { var d = SDEF[s0.t], r = stRes[s0.u]; if (!d || !r || s0.hid) return; var lines = [];
+      '<h4><i style="background:' + (c >= o ? "#089981" : "#f23645") + '"></i>' + symLbl(sym.id) + " · " + tf[2] + "</h4>" + row("Open", fmt(o)) + row("High", fmt(h)) + row("Low", fmt(l)) + row("Close", fmt(c), cl) + (SET.dwX !== false ? row("Change", (ch > 0 ? "+" : "") + fmt(ch) + " (" + (ch > 0 ? "+" : "") + chp.toFixed(2) + "%)", cl) + row("Range (H − L)", fmt(h - l)) : "") + (b.vol && SET.dwV !== false ? row("Volume", Math.round(b.vol).toLocaleString("en-US")) : "");
+    if (SET.dwI !== false) STD.forEach(function (s0) { var d = SDEF[s0.t], r = stRes[s0.u]; if (!d || !r || s0.hid) return; var lines = [];
       d.o.forEach(function (pl) { var a = r[pl[0]]; if (pl[4] === "z" || !Array.isArray(a)) return; var v = a[i]; if (v === null || v === undefined || (typeof v === "number" && !isFinite(v))) v = null;
         lines.push(row(pl[1], v === null ? "∅" : typeof v === "number" ? (Math.abs(v) >= 1000 || /^(close|open|high|low|ma|ema|sma|basis|upper|lower|mid|vwap|st|sar|line|plot)/i.test(pl[0]) ? fmt(v) : (+v.toFixed(Math.abs(v) < 1 ? 4 : 2)).toString()) : String(v))); });
       if (lines.length) h2 += '<h4><i style="background:' + ((s0.c && s0.c[0]) || (d.o[0] && d.o[0][2]) || "#2962ff") + '"></i>' + stName(s0) + "</h4>" + lines.join(""); });
@@ -1810,12 +1810,15 @@
     cx.save(); cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "center";
     Object.keys(G).forEach(function (k) { var L = G[k], x = +k, top = L.some(function (e) { return e.i === "H"; }) ? "H" : L.some(function (e) { return e.i === "M"; }) ? "M" : "L", fut = L[0].t > Date.now() / 1000;
       var cs2 = [], seen = {}; L.forEach(function (e) { if (!seen[e.c]) { seen[e.c] = 1; cs2.push(e.c); } }); cs2 = cs2.slice(0, 2);
-      var fw = 18, fh = 12, gap = 3, txt = L.length > 1 ? String(L.length) : "", tw = txt ? cx.measureText(txt).width + 4 : 0, w = 6 + cs2.length * fw + (cs2.length - 1) * gap + tw + 2, h = 18, y = ph - h - 4, xl = x - w / 2;
-      cx.globalAlpha = fut ? 0.8 : 1; cx.fillStyle = EVC[top]; cx.beginPath(); if (cx.roundRect) cx.roundRect(xl, y, w, h, 4); else cx.rect(xl, y, w, h); cx.fill();
-      cx.beginPath(); cx.moveTo(x - 4, y); cx.lineTo(x, y - 5); cx.lineTo(x + 4, y); cx.fill(); cx.globalAlpha = 1;
-      var fx = xl + 4; cs2.forEach(function (c) { var im = flagImg(c); cx.fillStyle = "#fff"; cx.fillRect(fx - 0.5, y + 2.5, fw + 1, fh + 1); if (im.complete && im.naturalWidth) cx.drawImage(im, fx, y + 3, fw, fh); fx += fw + gap; });
-      if (txt) { cx.fillStyle = "#fff"; cx.textAlign = "left"; cx.fillText(txt, fx - gap + 3, y + h / 2 + 0.5); cx.textAlign = "center"; }
-      if (fut) { cx.setLineDash([2, 2]); cx.strokeStyle = EVC[top]; cx.lineWidth = 1; cx.strokeRect(xl - 1.5, y - 1.5, w + 3, h + 3); cx.setLineDash([]); }
+      /* clean TradingView-like marker: the flag itself with a thin white edge and soft shadow, a small impact-coloured bar under it, count in a neutral chip */
+      var fw = 20, fh = 13, gap = 3, txt = L.length > 1 ? String(L.length) : "", tw = txt ? Math.max(14, cx.measureText(txt).width + 8) : 0, fwAll = cs2.length * fw + (cs2.length - 1) * gap, w = fwAll + (txt ? tw + 3 : 0), h = fh + 5, y = ph - h - 6, xl = x - fwAll / 2;
+      cx.globalAlpha = fut ? 0.7 : 1;
+      var fx = xl; cs2.forEach(function (c) { var im = flagImg(c); cx.save(); cx.shadowColor = "rgba(0,0,0,.28)"; cx.shadowBlur = 3; cx.shadowOffsetY = 1; cx.fillStyle = "#fff"; cx.beginPath(); if (cx.roundRect) cx.roundRect(fx - 1, y - 1, fw + 2, fh + 2, 2.5); else cx.rect(fx - 1, y - 1, fw + 2, fh + 2); cx.fill(); cx.restore();
+        cx.save(); cx.beginPath(); if (cx.roundRect) cx.roundRect(fx, y, fw, fh, 2); else cx.rect(fx, y, fw, fh); cx.clip(); if (im.complete && im.naturalWidth) cx.drawImage(im, fx, y, fw, fh); cx.restore(); fx += fw + gap; });
+      cx.fillStyle = EVC[top]; cx.beginPath(); if (cx.roundRect) cx.roundRect(xl, y + fh + 2.5, fwAll, 2.5, 1.25); else cx.rect(xl, y + fh + 2.5, fwAll, 2.5); cx.fill();
+      if (fut) { cx.setLineDash([2, 2]); cx.strokeStyle = EVC[top]; cx.lineWidth = 1; cx.strokeRect(xl - 2.5, y - 2.5, fwAll + 5, fh + 5); cx.setLineDash([]); }
+      if (txt) { var tx0 = xl + fwAll + 3; cx.fillStyle = dark() ? "#2a2e39" : "#ffffff"; cx.strokeStyle = dark() ? "#434651" : "#d1d4dc"; cx.lineWidth = 1; cx.beginPath(); if (cx.roundRect) cx.roundRect(tx0, y, tw, fh, fh / 2); else cx.rect(tx0, y, tw, fh); cx.fill(); cx.stroke(); cx.fillStyle = dark() ? "#d1d4dc" : "#131722"; cx.fillText(txt, tx0 + tw / 2, y + fh / 2 + 0.5); }
+      cx.globalAlpha = 1; xl = xl - 2; w = w + 4;
       evHit.push({ x: xl, y: y, w: w, h: h, L: L }); });
     cx.restore(); }
   function evTipShow(H, px, py) { if (!evTip) { evTip = document.createElement("div"); evTip.className = "qlc-evtip"; box.appendChild(evTip); var st = document.createElement("style"); st.textContent = "#qlc .qlc-evtip{position:absolute;z-index:30;max-width:340px;padding:8px 10px;border-radius:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.25);font:400 12px var(--f-body);pointer-events:none}#qlc .qlc-evtip p{margin:0 0 6px}#qlc .qlc-evtip p:last-child{margin:0}#qlc .qlc-evtip b{font-weight:600}#qlc .qlc-evtip p{display:block}#qlc .qlc-evtip i{display:inline-block!important;vertical-align:1px;width:8px;height:8px;border-radius:50%;margin-right:5px}#qlc .qlc-evtip small{color:var(--muted,#787b86)}"; document.head.appendChild(st); }
@@ -2366,8 +2369,11 @@
   function drOrder(i, k) { snap(); var d = drawings.splice(i, 1)[0], j = k === "front" ? drawings.length : k === "back" ? 0 : k === "fwd" ? Math.min(drawings.length, i + 1) : Math.max(0, i - 1);
     drawings.splice(j, 0, d); sel = j; saveDrawings(); dirty = true; }
   function cmSub(btn) { var old = cmP().querySelector(".qlc-cm2"); clearTimeout(cm._st); if (old) { if (old._for === btn.getAttribute("data-cm")) return; old.remove(); }
-    var a = btn.getAttribute("data-cm"), d = cmHit && drawings[cmHit.i]; if (!d) return; var it;
-    if (a === "sub_order") { var n = drawings.length, i = cmHit.i; it = [["vo_front", "Bring to front", "", undefined, i >= n - 1], ["vo_fwd", "Bring forward", "", undefined, i >= n - 1], ["vo_bwd", "Send backward", "", undefined, i <= 0], ["vo_back", "Send to back", "", undefined, i <= 0]]; }
+    var a = btn.getAttribute("data-cm"), d = cmHit && drawings[cmHit.i], it;
+    if (a === "sub_dw") it = [["dwin", "Show data window", "", dwOpen], ["dwI", "Indicator values", "", SET.dwI !== false], ["dwX", "Change and range", "", SET.dwX !== false], ["dwV", "Volume", "", SET.dwV !== false]];
+    else if (a === "sub_ev") it = [["evH", "High impact", "", !!SET.evH], ["evM", "Medium impact", "", !!SET.evM], ["evL", "Low impact", "", !!SET.evL], ["evCs", "Only this chart's currencies", "", SET.evC !== "all"], ["evCa", "All currencies", "", SET.evC === "all"], ["evS", "Event settings…"]];
+    else if (!d) return;
+    else if (a === "sub_order") { var n = drawings.length, i = cmHit.i; it = [["vo_front", "Bring to front", "", undefined, i >= n - 1], ["vo_fwd", "Bring forward", "", undefined, i >= n - 1], ["vo_bwd", "Send backward", "", undefined, i <= 0], ["vo_back", "Send to back", "", undefined, i <= 0]]; }
     else { var cur = visPreset(d); it = [["vi_up", "Current interval and above", "", cur === "up"], ["vi_down", "Current interval and below", "", cur === "down"], ["vi_only", "Current interval only", "", cur === "only"], ["vi_all", "All intervals", "", cur === "all"]]; }
     var m = document.createElement("div"); m.className = "qlc-cm qlc-cm2"; m._for = a; m.setAttribute("role", "menu");
     m.innerHTML = it.map(function (x) { var ic = CMI[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CMI[x[0]] + "</svg>" : ""; return '<button type="button" role="menuitem" data-cm="' + x[0] + '"' + (x[4] ? " disabled" : "") + '><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + x[1] + "</span></button>"; }).join("");
@@ -2409,8 +2415,7 @@
       if (nI) it.push(["rmi", "Remove " + nI + " indicator" + (nI === 1 ? "" : "s")]);
       if (nD && nI) it.push(["rma", "Remove drawings and indicators"]);
       if (nD) it.push("-", ["hide", hideAll ? "Show all drawings" : "Hide all drawings"], ["lock", lockAll ? "Unlock all drawings" : "Lock all drawings"]);
-      it.push("-", ["dwin", dwOpen ? "Hide data window" : "Data window", "Alt+D"], "Economic events (news)", ["evH", "High impact", "", !!SET.evH], ["evM", "Medium impact", "", !!SET.evM], ["evL", "Low impact", "", !!SET.evL], ["evC", SET.evC === "all" ? "Showing: all currencies" : "Showing: this chart's currencies"], ["evS", "Event settings…"]);
-      it.push("-", "Magnet", ["mag0", "Magnet off", "", !magnet], ["mag1", "Weak magnet", "", magnet === 1], ["mag2", "Strong magnet", "", magnet === 2]);
+      it.push("-", ["sub_dw", "Data window"], ["sub_ev", "Economic events (news)"]);
       it.push("-", ["ind", "Add indicator…"], ["multi", "Multi-chart layout…"], ["shot", "Take a snapshot"], ["theme", dark() ? "Light theme" : "Dark theme"], ["full", document.fullscreenElement ? "Exit full screen" : "Full screen"]);
       it.push("-", ["keys", "Keyboard shortcuts", "Ctrl+/"], ["set", "Settings…"]);
     }
@@ -2424,6 +2429,8 @@
     if (a === "keys") { kdOpen("help"); return; }
     if (a === "dwin") { dwToggle(); return; }
     if (/^ev[HML]$/.test(a)) { SET[a] = !SET[a]; saveSet(); dirty = true; if (evAny()) evLoad(); toastMsg({ evH: "High", evM: "Medium", evL: "Low" }[a] + " impact news " + (SET[a] ? "shown" : "hidden")); return; }
+    if (/^dw[IXV]$/.test(a)) { SET[a] = SET[a] === false; saveSet(); dwRender(); if (!dwOpen) dwToggle(true); return; }
+    if (a === "evCs" || a === "evCa") { SET.evC = a === "evCa" ? "all" : "sym"; saveSet(); dirty = true; toastMsg(SET.evC === "all" ? "News of all currencies shown" : "Only news of this chart's currencies shown"); return; }
     if (a === "evC") { SET.evC = SET.evC === "all" ? "sym" : "all"; saveSet(); dirty = true; toastMsg(SET.evC === "all" ? "News of all currencies shown" : "Only news of this chart's currencies shown"); return; }
     if (a === "evS") { setOpen("events"); return; }
     if (/^mag[012]$/.test(a)) { magnet = +a.slice(3); if (magnet) magLast = magnet; store("qlc-mag", magnet); toggles(); toastMsg(["Magnet off", "Weak magnet on: points stick to Open / High / Low / Close when the mouse is close", "Strong magnet on: points always stick to the nearest Open / High / Low / Close"][magnet]); return; }
