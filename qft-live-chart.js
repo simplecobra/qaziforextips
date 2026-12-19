@@ -2771,6 +2771,18 @@
   }
   function boxZ(D, i0, i1, top, bot, col, txt, extra) { var z = { k: "box", t1: D.T[i0], t2: i1 === null ? null : tEnd(D, i1), p1: top, p2: bot, c: col, txt: txt }; for (var x in extra || {}) z[x] = extra[x]; return z; }
   /* sessions in a time zone: [startMin, endMin) local; returns boxes with high/low */
+  /* session / killzone times: typed in the zone the user picked ("Times are in"). Auto DST = keep following each market's own
+     summer / winter time (the typed time is today's equivalent); off = the times stay fixed in the picked zone all year. */
+  function zoneOf(z) { if (z === "local") { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } } return z; }
+  function sessDef(t, I) { var M = SESSM[t], d = SDEF[t]; if (!M || !d) return false; return d.i.every(function (r) { return r[3] !== "time" || I[r[0]] === undefined || I[r[0]] === r[2]; }); }
+  function sessIn(I, mkt, s0, s1, t) { var tz0 = I.tz || mkt; if (tz0 === "exch" || (t && sessDef(t, I))) return [mkt, s0, s1]; /* untouched default times are the market's own times */ var Z = zoneOf(tz0); if (Z === mkt) return [mkt, s0, s1];
+    if (I.dst === "no") return [Z, s0, s1]; var now = Math.floor(Date.now() / 1000), dm = Math.round((tzOff(mkt, now) - tzOff(Z, now)) / 900) * 15, w = function (m) { return ((m + dm) % 1440 + 1440) % 1440; }; return [mkt, w(s0), w(s1)]; }
+  var SESSM = { ict_sess: { sy: "Australia/Sydney", tk: "Asia/Tokyo", ld: "Europe/London", ny: "America/New_York" }, ict_kz: { as: "America/New_York", lo: "America/New_York", ny: "America/New_York", lc: "America/New_York" } };
+  /* when "Times are in" changes, move every start / end time to the same moment in the new zone (so the boxes stay where they are) */
+  function sessConv(s, nz) { var M = SESSM[s.t]; if (!M) return false; var oz = s.inp.tz || (s.t === "ict_kz" ? "America/New_York" : "exch"); if (oz === nz) return false; var now = Math.floor(Date.now() / 1000), d = SDEF[s.t];
+    Object.keys(M).forEach(function (k) { [k + "0", k + "1"].forEach(function (key) { var r = d.i.filter(function (x) { return x[0] === key; })[0]; if (!r) return; var v = String(s.inp[key] || r[2]), m = /^(\d{1,2}):(\d{2})/.exec(v); if (!m) return;
+      var a = oz === "exch" ? M[k] : zoneOf(oz), b = nz === "exch" ? M[k] : zoneOf(nz), mm = (+m[1] % 24) * 60 + +m[2] + Math.round((tzOff(b, now) - tzOff(a, now)) / 900) * 15; mm = (mm % 1440 + 1440) % 1440;
+      s.inp[key] = two(Math.floor(mm / 60)) + ":" + two(mm % 60); }); }); return true; }
   function sessZ(D, zone, s0, s1, col, txt, keep, op) {
     var n = D.C.length, cur = null, out = [];
     for (var i = 0; i < n; i++) {
@@ -3169,19 +3181,19 @@
 
     /* ---------- ICT ---------- */
     ict_kz: { n: "ICT Killzones (New York time)", sh: "Killzones", nmOnly: 1, c: "ict", p: 0, ds: "Asia 20:00–00:00, London 02:00–05:00, New York 07:00–10:00, London close 10:00–12:00 (New York time, auto summer / winter). Each killzone can be switched on or off and its start / end time changed; or pick Pakistan time / UTC and type the times in that zone. Intraday charts only.",
-      i: [["tz", "Times are in", "America/New_York", [["America/New_York", "New York time (auto DST)"], ["Asia/Karachi", "Pakistan time (PKT)"], ["Asia/Kolkata", "India time (IST)"], ["UTC", "UTC / GMT"], ["Europe/London", "London time"]]],
+      i: [["tz", "Times are in", "America/New_York", [["America/New_York", "New York time (ICT standard)"]].concat([["Asia/Karachi", "Pakistan time (PKT)"], ["local", "My computer / phone time"], ["Asia/Kolkata", "India time (IST)"], ["Asia/Dhaka", "Bangladesh time"], ["Asia/Dubai", "UAE time (Dubai)"], ["Asia/Riyadh", "Saudi Arabia time"], ["Europe/Istanbul", "Turkey time"], ["Asia/Kuala_Lumpur", "Malaysia / Singapore time"], ["Asia/Jakarta", "Indonesia time (WIB)"], ["Africa/Lagos", "Nigeria time"], ["Africa/Johannesburg", "South Africa time"], ["Europe/London", "UK time (London)"], ["America/New_York", "New York time"], ["UTC", "UTC / GMT"]].filter(function (x) { return x[0] !== "America/New_York"; }))], ["dst", "Auto DST (summer / winter time)", "yes", [["yes", "Yes: sessions follow each market's summer / winter time"], ["no", "No: keep the times fixed in my zone"]]],
         ["as", "Asia killzone", "yes", YN], ["as0", "Asia start", "20:00", "time"], ["as1", "Asia end", "00:00", "time"],
         ["lo", "London killzone", "yes", YN], ["lo0", "London start", "02:00", "time"], ["lo1", "London end", "05:00", "time"],
         ["ny", "New York killzone", "yes", YN], ["ny0", "New York start", "07:00", "time"], ["ny1", "New York end", "10:00", "time"],
         ["lc", "London close", "yes", YN], ["lc0", "London close start", "10:00", "time"], ["lc1", "London close end", "12:00", "time"],
         ["box", "Fill box", "yes", YN], ["op", "Box opacity %", 10, [0, 80, 1]], ["lbl", "Names", "yes", YN], ["hl", "High / Low lines", "no", YN], ["mid", "50% (mid) line", "no", YN], ["keep", "Days to show", 10, [1, 60, 1]]],
       o: [["as", "Asia", "#7e57c2", 1, "z"], ["lo", "London", "#2962ff", 1, "z"], ["ny", "New York", "#089981", 1, "z"], ["lc", "London close", "#ff9800", 1, "z"]],
-      f: function (I, D) { if (!smallTf()) return {}; var mn = function (v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(String(v || d)); return m ? (+m[1] % 24) * 60 + Math.min(59, +m[2]) : 0; }, op = { box: I.box !== "no", a: Math.max(0, Math.min(80, +I.op || 0)) / 100, lbl: I.lbl !== "no", hl: I.hl === "yes", mid: I.mid === "yes" }, z = [], N = I.tz || "America/New_York";
+      f: function (I, D) { if (!smallTf()) return {}; var mn = function (v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(String(v || d)); return m ? (+m[1] % 24) * 60 + Math.min(59, +m[2]) : 0; }, op = { box: I.box !== "no", a: Math.max(0, Math.min(80, +I.op || 0)) / 100, lbl: I.lbl !== "no", hl: I.hl === "yes", mid: I.mid === "yes" }, z = [];
         [["as", "Asia KZ", "20:00", "00:00"], ["lo", "London KZ", "02:00", "05:00"], ["ny", "NY KZ", "07:00", "10:00"], ["lc", "London Close", "10:00", "12:00"]].forEach(function (K) {
-          if (I[K[0]] === "no") return; var s0 = mn(I[K[0] + "0"], K[2]), s1 = mn(I[K[0] + "1"], K[3]); if (s0 === s1) return; z = z.concat(sessZ(D, N, s0, s1, K[0], K[1], I.keep, op)); });
+          if (I[K[0]] === "no") return; var s0 = mn(I[K[0] + "0"], K[2]), s1 = mn(I[K[0] + "1"], K[3]); if (s0 === s1) return; var q = sessIn(I, "America/New_York", s0, s1, "ict_kz"); z = z.concat(sessZ(D, q[0], q[1], q[2], K[0], K[1], I.keep, op)); });
         return { _z: z }; } },
     ict_sess: { n: "Trading Sessions (Sydney / Tokyo / London / New York)", sh: "Sessions", nmOnly: 1, c: "ict", p: 0, ds: "Session boxes with each session's high and low. Every session can be switched on or off and its start / end time changed. Times are in each market's own local time (summer / winter changes automatic), or pick Pakistan time / UTC / New York time and type the times in that zone.",
-      i: [["tz", "Times are in", "exch", [["exch", "Each market's own time (auto DST)"], ["Asia/Karachi", "Pakistan time (PKT)"], ["Asia/Kolkata", "India time (IST)"], ["UTC", "UTC / GMT"], ["America/New_York", "New York time"]]],
+      i: [["tz", "Times are in", "exch", [["exch", "Each market's own time"]].concat([["Asia/Karachi", "Pakistan time (PKT)"], ["local", "My computer / phone time"], ["Asia/Kolkata", "India time (IST)"], ["Asia/Dhaka", "Bangladesh time"], ["Asia/Dubai", "UAE time (Dubai)"], ["Asia/Riyadh", "Saudi Arabia time"], ["Europe/Istanbul", "Turkey time"], ["Asia/Kuala_Lumpur", "Malaysia / Singapore time"], ["Asia/Jakarta", "Indonesia time (WIB)"], ["Africa/Lagos", "Nigeria time"], ["Africa/Johannesburg", "South Africa time"], ["Europe/London", "UK time (London)"], ["America/New_York", "New York time"], ["UTC", "UTC / GMT"]])], ["dst", "Auto DST (summer / winter time)", "yes", [["yes", "Yes: sessions follow each market's summer / winter time"], ["no", "No: keep the times fixed in my zone"]]],
         ["sy", "Sydney", "no", YN], ["sy0", "Sydney start", "07:00", "time"], ["sy1", "Sydney end", "16:00", "time"],
         ["tk", "Tokyo", "yes", YN], ["tk0", "Tokyo start", "09:00", "time"], ["tk1", "Tokyo end", "18:00", "time"],
         ["ld", "London", "yes", YN], ["ld0", "London start", "08:00", "time"], ["ld1", "London end", "16:30", "time"],
@@ -3190,7 +3202,7 @@
       o: [["sy", "Sydney", "#00bcd4", 1, "z"], ["tk", "Tokyo", "#e91e63", 1, "z"], ["ld", "London", "#2962ff", 1, "z"], ["ny", "New York", "#ff9800", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var mn = function (v, d) { var m = /^(\d{1,2}):(\d{2})/.exec(String(v || d)); return m ? (+m[1] % 24) * 60 + Math.min(59, +m[2]) : 0; }, op = { box: I.box !== "no", a: Math.max(0, Math.min(80, +I.op || 0)) / 100, lbl: I.lbl !== "no", hl: I.hl === "yes", mid: I.mid === "yes" }, z = [];
         [["sy", "Australia/Sydney", "Sydney", "07:00", "16:00"], ["tk", "Asia/Tokyo", "Tokyo", "09:00", "18:00"], ["ld", "Europe/London", "London", "08:00", "16:30"], ["ny", "America/New_York", "New York", "08:00", "17:00"]].forEach(function (S) {
-          if (I[S[0]] !== "yes") return; var s0 = mn(I[S[0] + "0"], S[3]), s1 = mn(I[S[0] + "1"], S[4]); if (s0 === s1) return; z = z.concat(sessZ(D, I.tz === "exch" ? S[1] : I.tz, s0, s1, S[0], S[2], I.keep, op)); });
+          if (I[S[0]] !== "yes") return; var s0 = mn(I[S[0] + "0"], S[3]), s1 = mn(I[S[0] + "1"], S[4]); if (s0 === s1) return; var q = sessIn(I, S[1], s0, s1, "ict_sess"); z = z.concat(sessZ(D, q[0], q[1], q[2], S[0], S[2], I.keep, op)); });
         return { _z: z }; } },
     ict_sb: { n: "ICT Silver Bullet windows", sh: "Silver Bullet", c: "ict", p: 0, ds: "One-hour windows 03:00–04:00, 10:00–11:00 and 14:00–15:00 New York time where ICT looks for an FVG entry.",
       i: [["keep", "Days to show", 5, [1, 60, 1]]], o: [["sb", "Window", "#ffb300", 1, "z"]],
@@ -4205,7 +4217,7 @@
   var edlg = document.createElement("div"); edlg.className = "qlc-dlg qlc-edlg"; edlg.hidden = true; edlg.setAttribute("role", "dialog"); edlg.setAttribute("aria-modal", "true"); root.appendChild(edlg);
   var eCur = null, eBak = null, eTab = "inputs";
   function hx2(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff"; }
-  function sdOpen(s) { cmClose(); eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
+  function sdOpen(s) { cmClose(); if (SESSM[s.t] && s.inp && s.inp.tz && sessDef(s.t, s.inp)) { var tz1 = s.inp.tz, nat = s.t === "ict_kz" ? "America/New_York" : "exch"; if (tz1 !== nat) { s.inp.tz = nat; sessConv(s, tz1); s.inp.tz = tz1; } } eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
   function edRender() { var s = eCur, d = SDEF[s.t], h = "";
     if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && typeof r[3][0] === "string") r = [r[0], r[1], r[2], r[3].map(function (x) { return [x, x]; })]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       if (r[3] === "time") return '<div class="qlc-row"><span>' + r[1] + '</span><input type="time" data-ei="' + r[0] + '" value="' + QE(String(v || r[2])) + '"></div>';
@@ -4236,6 +4248,7 @@
     else if (a === "mkall" || a === "mkon") { Object.keys(eCur.pl).forEach(function (k) { eCur.pl[k].mk = a === "mkon"; }); stRebuild(); edRender(); }
     else if (a === "def") { var n = stNew(eCur.t); n.u = eCur.u; Object.keys(n).forEach(function (k) { eCur[k] = n[k]; }); stRebuild(); edRender(); } });
   function edChange(e) { var el = e.target, s = eCur; if (!s) return;
+    if (el.tagName === "SELECT" && el.getAttribute("data-ei") === "tz" && SESSM[s.t] && sessConv(s, el.value)) { s.inp.tz = el.value; setTimeout(edRender, 0); toastMsg("Session times moved to " + el.options[el.selectedIndex].text); }
     if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else if (r[3] === "time") { if (!/^\d{1,2}:\d{2}/.test(el.value)) return; s.inp[r[0]] = el.value.slice(0, 5); } else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
     else if (el.hasAttribute("data-eon")) s.pl[el.getAttribute("data-eon")].on = el.checked;
     else if (el.hasAttribute("data-ec")) s.pl[el.getAttribute("data-ec")].c = el.value;
