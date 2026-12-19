@@ -133,7 +133,7 @@ Course free hai, lekin is ka matlab yeh nahi ke yahan rules nahi.
 Q: tradingview | trading view | kaunsa software | kis software | software | konsa software | platform kaunsa | chart kahan
 A: Course ki practice **TradingView** pe hoti hai. Shuru mein TradingView ki basics ki video di jati hai taake practice ke waqt koi pareshani na ho:
 [TradingView Tutorial](https://qaziforextips.com/lesson-tradingview-tutorial.html)
-TradingView na chale ya account ka masla ho to hamara free **Live Chart** browser mein foran khulta hai (Gold, forex pairs, indices, crypto, drawing tools aur Chart Analysis ke saath): [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
+TradingView na chale, account ka masla ho ya free plan ki limit (1 chart, 2 indicators, 3 alerts) tang kare, to hamara free **Live Chart** browser aur phone mein foran khulta hai: 8 charts, 190+ indicators, alerts bina limit, Volume Profile, Renko aur SMC tools: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
 
 Q: advance level | advanced course | advance course | agla level
 A: Jo students **saari assignments** mukammal karte hain, unhein phir **Advanced level** course mein shamil kiya jata hai.
@@ -368,7 +368,9 @@ LINK: drawdown-calculator.html | Drawdown Calculator: Recovery Gain & Losing Str
 LINK: pivot-point-calculator.html | Pivot Point Calculator: Classic, Camarilla, Woodie, Fib
 LINK: fibonacci-calculator.html | Fibonacci Calculator: Retracement, OTE & Extensions
 LINK: smc-market-scanner.html | SMC Market Scanner: Free Forex & Gold Scanner
-LINK: xauusd-live-chart.html | XAUUSD Live Chart – Best Free Gold Live Chart (TV Style)
+LINK: xauusd-live-chart.html | XAUUSD Live Chart Free – TradingView Alternative, No Limits
+LINK: forex-app.html | Free Forex & Gold App in Urdu – TradingView Alternative
+LINK: qft-live-chart-keyboard-shortcuts.html | QFT Live Chart Keyboard Shortcuts
 LINK: chart.html | Live Chart (Supercharts)
 LINK: free-mt5-tools.html | Best Free MT5 Indicators: FVG, ICT Killzones & Forex Tools
 LINK: free-trading-journal-mt5.html | Best Free MT5 Trading Journal: Automatic Mistake Finder
@@ -407,12 +409,75 @@ Q: zero to hero | forex basics course | basics playlist | playlist kab | kab poo
 A: **Forex Basics: Zero to Hero** bilkul naye logon ke liye free series hai: taqreeban **113 lessons**, aur roz **1 naya lesson** aata hai (har lesson ke saath website par notes). Jo lessons aa chuke hain woh yahan tarteeb se hain: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html)
 Is ke baad Price Action: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
 
+# ---------- LIVE CHART + QFT APP (updated 19 Dec 2026) ----------
+Q: live chart | live chart features | chart features | qft chart | qft live chart | supercharts | live chart kya hai | live chart mein kya | chart mein kya kya
+A: Hamara **QFT Live Chart** bilkul **free** hai, koi sign-up, card ya trial nahi, aur browser/phone dono par chalta hai: [Live Chart](https://qaziforextips.com/chart.html) · tafseel: [XAUUSD Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
+- **Real broker prices** (FP Markets feed): Gold, Silver, forex pairs, DXY, Oil, US30, NAS100, BTC, ETH
+- **190+ indicators**, har chart par **koi limit nahi**, aur 90+ drawing tools
+- **1, 2, 3, 4, 6 ya 8 charts** aik screen par, symbol/timeframe/crosshair/drawings sync ke saath
+- **Chart types:** candles, hollow, Heikin Ashi, bars, line, area, baseline, **Volume candles, HLC area, Renko, Range bars, Line break, Kagi, Point & Figure** (har timeframe par)
+- **Volume Profile, TPO, footprint** aur SMC/ICT tools (Order Block, FVG, BOS/CHoCH, killzones) + SMC Teacher Mode
+- **Chart Analysis** button: market structure, supply/demand zones aur 3 timeframes aik saath (taleemi, signal nahi)
+- **Alerts** bina limit: price ya indicator line, channel, % move, line-cross (maslan EMA 20 x EMA 50), alert log, **Telegram/WhatsApp** par
+- Kai **watchlists** flags aur sections ke saath, chart par **news** (flags ke saath), **43 mulkon ka time zone**, Data Window, TradingView jaise **keyboard shortcuts**, snapshot WhatsApp/Facebook par share
+- English, **Urdu** aur Hindi
+Ahem: entry hamesha apne broker ke chart par confirm karein.
+
+Q: tradingview free | tradingview paid | tradingview alternative | trading view alternative | tradingview subscription | tradingview premium | tradingview plan | tradingview ki jagah | tradingview mehnga | tradingview ke paise | free tradingview | tradingview limit | indicator limit | 2 indicator | do indicator
+A: TradingView ke **free (Basic) plan** mein aik tab mein **1 chart**, har chart par **2 indicators**, sirf **3 price alerts** (indicator alert nahi) aur ads hote hain. Zyada charts/indicators, Volume Profile, intraday Renko/Kagi, multiple watchlists aur volume candles ke liye **paid plan** lena parta hai.
+Hamare **QFT Live Chart** par yeh sab **free** hai:
+- **8 charts** aik screen par, **190+ indicators** bina limit, **alerts bina limit** (Telegram/WhatsApp par bhi)
+- Volume Profile, TPO, footprint, Renko/Kagi/Line break/P&F/Range bars, volume candles, kai watchlists, SMC tools, **koi ads nahi**, Urdu bhi
+Poora muqabla (table): [Free TradingView Alternative](https://qaziforextips.com/xauusd-live-chart.html#vs-tradingview)
+Imaandari se: TradingView ke paas stocks screener, Pine Script aur community hai jo hamare paas nahi. TradingView ki limits 19 Dec 2026 ko unki site se check ki gayi thin; yeh badal sakti hain.
+
+Q: chart alert | price alert | alert lagana | alert kaise | alert set | notification alert | telegram alert | whatsapp alert | indicator alert | ema cross alert
+A: **QFT Live Chart** par alert lagane ki **koi limit nahi**:
+- Price ya kisi bhi indicator line par: cross, cross up/down, greater/less, **channel** mein enter/exit, **N bars mein % move**, aur aik line ka doosri ko cross karna (maslan **EMA 20 x EMA 50**)
+- Sirf aik dafa, har bar mein aik dafa, ya **bar close** par; **expiry date**; har alert ka **log**
+- Alert **Telegram** (apna free bot) ya **WhatsApp** (free CallMeBot key) par, test button ke saath
+- Page band ho tab bhi notification ke liye Student Portal login karein
+Chart kholein: [Live Chart](https://qaziforextips.com/chart.html) · Tareeqa: [Alerts guide](https://qaziforextips.com/xauusd-live-chart.html#new)
+
+Q: multi chart | multiple chart | kai chart | 8 chart | 4 chart | aik screen | ek screen | chart layout | watchlist
+A: **QFT Live Chart** par aik screen par **1, 2, 3, 4, 6 ya 8 charts** free hain (maslan Gold ke 1W, 1D, 4H, 1H, 30m, 15m, 5m, 1m aik saath), symbol, timeframe, crosshair, time aur drawings **sync** ke saath. Upar **Layouts** button se chunein.
+**Watchlists:** kai lists (Gold & Metals, Forex, Crypto, Indices ya apni), 7 rang ke flags, drag hone wale sections, aur High/Low/Volume columns.
+[Live Chart](https://qaziforextips.com/chart.html)
+
+Q: renko | range bar | range bars | kagi | line break | point and figure | heikin ashi | volume candle | volume candles | chart type | hlc area
+A: **QFT Live Chart** par yeh sab chart types **free** aur **har timeframe** par hain: **Renko, Range bars, Line break, Kagi, Point & Figure** (auto box size ATR 14 ya apna), **Volume candles**, **HLC area**, Heikin Ashi, hollow candles, bars, line, area, baseline, columns.
+Inhein normal candles ki tarah drag/zoom kar sakte hain, aur jo type chuna ho woh **refresh ke baad bhi** khula rehta hai. TradingView par intraday Renko/Kagi aur volume candles paid plans mein hain.
+[Live Chart](https://qaziforextips.com/chart.html)
+
+Q: mobile drawing | phone drawing | mobile par drawing | ungli | finger | thumb | angootha | rectangle mobile | mobile chart
+A: **QFT Live Chart / App** mein phone par drawing **TradingView app jaisi** hai: point aap ki **ungli se upar** banta hai, taa ke angootha usay na chhupaye. Crosshair touchpad ki tarah ungli ke saath chalta hai, ungli uthayen to point lag jata hai. Pehli dafa aik chhoti guide bhi aati hai.
+Rectangle ya koi drawing weekend ya aakhri candle ke aage le jayein to **size nahi badalta** (bars ke hisaab se chalti hai).
+Yeh option band karna ho to: Settings → Canvas → "Draw above the finger".
+[Live Chart](https://qaziforextips.com/chart.html) · [App](https://qaziforextips.com/forex-app.html)
+
+Q: qft app | forex app | trading app | mobile app | app download | app install | app kahan | play store | apk | gold rate app
+A: **Qazi Forex Tips App** bilkul **free** hai, Play Store ki zaroorat nahi: website se aik tap mein install hoti hai: [Free Forex & Gold App](https://qaziforextips.com/forex-app.html)
+App mein:
+- **Live chart full screen** (TradingView app jaisa): 190+ indicators, 8 charts, alerts, phone-friendly drawing
+- **Gold aur Silver rate per tola** (PKR) live
+- **Forex news Pakistan time** mein (weekend par is hafte ke high-impact results)
+- Free **Urdu courses** aur Student Portal
+- Net band ho to bhi aakhri saved rates aur news khul jati hain
+Install: Android Chrome mein "Install app", iPhone Safari mein Share → "Add to Home Screen".
+
+Q: shortcut | shortcuts | keyboard shortcut | hotkey | ctrl k
+A: Live chart par TradingView jaise **keyboard shortcuts** chalte hain, aur **Ctrl + K** se command search khulti hai. Poori list: [Live Chart Keyboard Shortcuts](https://qaziforextips.com/qft-live-chart-keyboard-shortcuts.html)
+
+Q: bar replay | chart replay | replay chart | backtest chart
+A: Live chart mein **Bar Replay abhi nahi** hai (yeh agla feature hai). Abhi replay/backtesting ke liye MT5 ka **QFT Replay Simulator** hai: [QFT Replay Simulator](https://qaziforextips.com/simulator.html) (free demo, licence paid).
+
 # ---------- FREE TOOLS (Dec 2026) ----------
 Q: free tools | free tool | tools kahan | tools kaha | sab tools | all tools | forex calculator | forex calculators | calculators | calculator kahan | trading calculator | trading calculators
 A: Hamare saare **free tools** website ke menu mein **Free Tools** ke andar hain:
 - [Forex Calculators](https://qaziforextips.com/forex-calculators.html): Lot Size, Pip Value, Margin, Profit, Risk:Reward, Drawdown, Pivot Points, Fibonacci (live prices ke saath)
 - [SMC Market Scanner](https://qaziforextips.com/smc-market-scanner.html): 29 markets ka 3-timeframe SMC scan
-- [Live Chart](https://qaziforextips.com/xauusd-live-chart.html): Gold aur forex ka live chart + Chart Analysis
+- [Live Chart](https://qaziforextips.com/xauusd-live-chart.html): Gold aur forex ka live chart: 8 charts, 190+ indicators, alerts (Telegram/WhatsApp), Renko, Volume Profile
+- [Qazi Forex Tips App](https://qaziforextips.com/forex-app.html): live chart, gold rate per tola, news aur courses phone par (free)
 - [Free MT5/MT4 Indicators](https://qaziforextips.com/free-mt5-tools.html) aur [Free Trading Journal](https://qaziforextips.com/free-trading-journal-mt5.html)
 - [QFT Replay Simulator](https://qaziforextips.com/simulator.html) aur [QFT Trade Assistant](https://qaziforextips.com/trade-assistant.html) (demo free)
 
@@ -445,8 +510,8 @@ Q: scanner | market scanner | smc scanner | konsa pair | kaunsa pair | best pair
 A: Hamara free **SMC Market Scanner** 29 markets (majors, minors, Gold, Silver, US30, NAS100, BTC, ETH) ko 3 timeframes par scan karta hai: trend, premium/discount, supply/demand zone aur BOS/CHoCH, aur har market ko 5 mein se score deta hai: [SMC Market Scanner](https://qaziforextips.com/smc-market-scanner.html)
 Yaad rahe: yeh **signal nahi**, sirf taleemi tool hai. Entry se pehle chart khud check karein.
 
-Q: live chart | gold chart | xauusd chart | gold live | online chart | chart dekhna | chart open | chart analysis | ai analysis | analysis tool | supply demand zone
-A: Hamara free **Live Chart** browser mein Gold (XAUUSD), forex pairs, indices aur crypto dikhata hai, drawing tools ke saath. Is mein **Chart Analysis** button market structure, supply/demand zones aur 3 timeframes (maslan H4 + H1 + M15) ek saath dikhata hai: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
+Q: gold chart | xauusd chart | gold live | online chart | chart dekhna | chart open | chart analysis | ai analysis | analysis tool | supply demand zone
+A: Hamara free **Live Chart** browser aur phone mein Gold (XAUUSD), forex pairs, indices aur crypto dikhata hai: 8 charts, 190+ indicators, alerts, 90+ drawing tools. Is mein **Chart Analysis** button market structure, supply/demand zones aur 3 timeframes (maslan H4 + H1 + M15) ek saath dikhata hai: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
 Yeh taleemi analysis hai, signal nahi.
 
 Q: trading journal | journal | trade record | trades record | mistakes record
