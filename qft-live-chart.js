@@ -1612,8 +1612,8 @@
   var TC = null, tcS = null, tcTool = "", tcFresh = false;
   function tcSkip() { return tool === "cursor" || tool === "brush" || tool === "highlighter" || SET.tcur === false; }
   /* the point actually used: TC, or the nearest Open/High/Low/Close of the candle under it when within ~16px (touch drawing always snaps, like MT5 mobile) */
-  var TP = null, tcSn = false;
-  function tcSnap() { TP = TC; tcSn = false; if (!TC || !MAGT(tool)) return; var sv = magnet, sk = magKey; if (!magnet) magnet = 1; magKey = false; var r = null; try { r = snapQ(TC.x, TC.y, x2t(TC.x), y2p(TC.y)); } catch (x) {} magnet = sv; magKey = sk;
+  var TP = null, tcSn = false, TCSNAP = false, TCZOOM = false; /* snap + zoom bubble turned off on Qazi's request (19 Dec 2026, "maza nahi aa raha"); set true to bring back */
+  function tcSnap() { TP = TC; tcSn = false; if (!TC || !MAGT(tool) || !TCSNAP) return; var sv = magnet, sk = magKey; if (!magnet) magnet = 1; magKey = false; var r = null; try { r = snapQ(TC.x, TC.y, x2t(TC.x), y2p(TC.y)); } catch (x) {} magnet = sv; magKey = sk;
     if (r) { var sx = t2x(r.t), sy = p2y(r.p); if (sx !== null && sy !== null && Math.abs(sy - TC.y) <= 16 && Math.abs(sx - TC.x) <= 18) { TP = { x: sx, y: sy }; tcSn = true; } } }
   function tcEv(e) { var r = box.getBoundingClientRect(), P0 = TP || TC; return { button: 0, target: box, pointerType: "touchc", pointerId: e.pointerId, ctrlKey: false, metaKey: false, shiftKey: false, clientX: P0.x + r.left + XO(), clientY: P0.y + r.top, preventDefault: function () {}, stopPropagation: function () {} }; }
   /* first-time guide for touch drawing (shown once per device) */
@@ -1631,7 +1631,7 @@
     var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     e.preventDefault(); e.stopImmediatePropagation(); cmClose();
     if (tcTool !== tool || !TC) { tcTool = tool; tcFresh = true; TC = { x: q.x, y: Math.max(10, q.y - 80) }; } else tcFresh = false;
-    tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (tcFresh) tcGuide(); magStart(); tcCross();
+    tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (tcFresh) tcGuide(); if (TCZOOM) magStart(); tcCross();
   }, true);
   box.addEventListener("pointermove", function (e) {
     if (!tcS || e.pointerId !== tcS.id) return; e.preventDefault(); e.stopImmediatePropagation();
