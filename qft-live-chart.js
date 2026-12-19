@@ -1591,6 +1591,7 @@
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
+    if (h && h.part === "body" && (e.ctrlKey || e.metaKey) && drawings[h.i] && !drawings[h.i].lock) { snap(); var cc0 = JSON.parse(JSON.stringify(drawings[h.i])); delete cc0.lock; drawings.push(cc0); h.i = drawings.length - 1; saveDrawings(); } /* Ctrl + drag = clone (TradingView) */
     if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
     dirty = true;
@@ -2073,7 +2074,7 @@
     else if (a === "txt" && drawings[sel] && LBLT[drawings[sel].type] && textEdit(sel)) return;
     else if (a === "txt") { var dd = drawings[sel], tx = t2x(dd.t1), ty = p2y(dd.p1), tx2 = dd.t2 !== undefined ? t2x(dd.t2) : null, ty2 = dd.p2 !== undefined ? p2y(dd.p2) : ty; if (tx === null) tx = paneW() / 2; if (tx2 === null || dd.type === "hline" || dd.type === "hray") tx2 = dd.type === "hline" ? paneW() - 90 : tx2 === null ? paneW() - 90 : tx2; textIn({ x: (tx + tx2) / 2 - 80, y: ((ty || 0) + (ty2 || ty || 0)) / 2 - 22 }, 0, 0, sel, false); return; }
     else if (a === "alert") { setD(function (x) { x.alert = !x.alert; x._side = undefined; }); if (d.alert && window.Notification && Notification.permission === "default") try { Notification.requestPermission(); } catch (x2) {} toastMsg(d.alert ? (HZ[d.type] && SYNC.on ? "Alert set." : HZ[d.type] ? "Alert set (works while this page is open). Log in to the Student Portal to also get it when the page is closed." : "Alert set. Sloped-line alerts work while this page is open.") : "Alert removed."); }
-    else if (a === "more") { var r = b.getBoundingClientRect(), br = box.getBoundingClientRect(); cmHit = { i: sel }; cmShow([(TNAME[d.type] || "Drawing"), ["d_set", "Settings…"], ["d_front", "Bring to front"], ["d_back", "Send to back"], "-", ["clone", "Clone"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-", ["tree", "Object tree…"]], { x: r.left - br.left - XO() - 180, y: r.bottom - br.top + 6 }); return; }
+    else if (a === "more") { var r = b.getBoundingClientRect(), br = box.getBoundingClientRect(); cmHit = { i: sel }; cmShow([(TNAME[d.type] || "Drawing"), ["d_set", "Settings…"], ["sub_order", "Visual order"], ["sub_vis", "Visibility on intervals"], "-", ["clone", "Clone", "Ctrl+Drag"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-", ["tree", "Object tree…"]], { x: r.left - br.left - XO() - 180, y: r.bottom - br.top + 6 }); return; }
     ftbFor = -2; dirty = true;
   });
   ftp.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
@@ -2209,14 +2210,15 @@
   ddlg.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") { if (dsRen) { dsRen = false; dsRender(); } else dsClose(false); return; } if (e.key === "Enter" && e.target.hasAttribute("data-dname")) { dsRen = false; dsRender(); return; } if (e.key === "Enter" && e.target.hasAttribute("data-tname")) { e.preventDefault(); var dd = drawings[dsI]; if (dd && tplSave(dd, e.target.value)) dsRender(); return; } if (e.key === "Enter" && e.target.tagName === "INPUT") dsClose(true); });
   /* right-click menus like TradingView: chart, drawing, price scale and time scale */
   var cm = $(".qlc-cm"), cmPrice = null, cmHit = null, cmT = null, clip = null, vlock = null;
-  function cmClose() { if (!cm.hidden) cm.hidden = true; }
+  function cmP() { return cm.parentNode || root; }
+  function cmClose() { if (!cm.hidden) cm.hidden = true; var c2 = cmP().querySelector(".qlc-cm2"); if (c2) c2.remove(); }
   function nInd() { return Object.keys(ind).filter(function (k) { return ind[k]; }).length + STD.length; }
   function rmDrawings() { if (drawings.length) { snap(); drawings = []; sel = -1; saveDrawings(); dirty = true; } }
   function rmIndicators() { STD.length = 0; stRebuild(); Object.keys(ind).forEach(function (k) { ind[k] = false; }); store("qlc-ind", JSON.stringify(ind)); root.querySelectorAll("[data-ind]").forEach(function (c) { c.checked = false; }); fullData(); }
   function paste() { if (!clip) return; snap(); var c2 = JSON.parse(clip), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); drawings.push(c2); sel = drawings.length - 1; clip = JSON.stringify(c2); saveDrawings(); dirty = true; }
   function setSet(k, v) { SET[k] = v; saveSet(); applySettings(); fullData(); ctPaint(); countdown(); }
   /* context menu like TradingView: thin icon column, label, grey shortcut, clean separators */
-  var CMI = { sn_dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/>', sn_cp: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', sn_link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', sn_tab: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  var CMI = { sub_order: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>', vo_front: '<rect x="9" y="9" width="11" height="11" rx="1"/><path d="M15 5H5v10"/>', vo_fwd: '<path d="M12 19V7"/><path d="M7 11l5-5 5 5"/>', vo_bwd: '<path d="M12 5v12"/><path d="M7 13l5 5 5-5"/>', vo_back: '<rect x="4" y="4" width="11" height="11" rx="1"/><path d="M9 19h10V9"/>', sn_dl: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 19h14"/>', sn_cp: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', sn_link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>', sn_tab: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     sn_wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.3-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/>', sn_fb: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M15 8.5h-1.5a1.5 1.5 0 0 0-1.5 1.5V20"/><path d="M10 13h5"/>', reset: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>', paste: '<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2"/>',
     alert_px: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4l-2 2M19 4l2 2"/>', hl: '<path d="M3 12h18"/><circle cx="12" cy="12" r="2"/>', vlock: '<path d="M12 3v18"/><rect x="8" y="10" width="8" height="6" rx="1"/>', tree: '<path d="M5 5h6M5 12h14M5 19h10"/><circle cx="3" cy="5" r=".5"/>',
     rmd: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rmi: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', rma: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', ddel: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -2232,12 +2234,48 @@
       if (x === "-") { if (!prevHr) html.push("<hr>"); prevHr = true; return; }
       prevHr = false; if (typeof x === "string") { html.push('<p class="h">' + x + "</p>"); return; }
       var ic = CMI[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CMI[x[0]] + "</svg>" : "";
-      html.push('<button type="button" role="menuitem" data-cm="' + x[0] + '"><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + String(x[1]).replace(/^🔔\s*/, "") + "</span>" + (x[2] ? "<kbd>" + kbdTV(x[2]) + "</kbd>" : "") + "</button>"); });
+      var sub = x[0].indexOf("sub_") === 0;
+      html.push('<button type="button" role="menuitem" data-cm="' + x[0] + '"' + (sub ? ' aria-haspopup="true"' : "") + '><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + String(x[1]).replace(/^🔔\s*/, "") + "</span>" + (sub ? '<kbd class="sub">›</kbd>' : x[2] ? "<kbd>" + kbdTV(x[2]) + "</kbd>" : "") + "</button>"); });
     while (html.length && html[html.length - 1] === "<hr>") html.pop();
     cm.innerHTML = html.join("");
     cm.hidden = false; var mw = cm.offsetWidth, mh = cm.offsetHeight;
     cm.style.left = Math.max(4, Math.min(q.x + XO(), box.clientWidth - mw - 4)) + "px"; cm.style.top = Math.max(4, Math.min(q.y, box.clientHeight - mh - 4)) + "px";
   }
+  /* ---------- drawing submenus: Visual order + Visibility on intervals (like TradingView) ---------- */
+  var VB = ["sec", "min", "hr", "day", "wk", "mon"];
+  function visPreset(d) { var b = tfB(), v = tfVal(), bi = VB.indexOf(b), R = {}; VISR.forEach(function (V) { R[V[0]] = V; });
+    var on = function (k) { return !d.vis || d.vis[k] !== false; }, rng = function (k) { return (d.vr && d.vr[k]) || [R[k][2], R[k][3]]; }, full = function (k) { var r = rng(k); return on(k) && r[0] === R[k][2] && r[1] === R[k][3]; }, off = function (k) { return !on(k); };
+    var lo = VB.slice(0, bi), hi = VB.slice(bi + 1), r = rng(b);
+    if (VB.every(full)) return "all";
+    if (on(b) && r[0] === v && r[1] === v && lo.every(off) && hi.every(off)) return "only";
+    if (on(b) && r[0] === v && r[1] === R[b][3] && lo.every(off) && hi.every(full)) return "up";
+    if (on(b) && r[0] === R[b][2] && r[1] === v && hi.every(off) && lo.every(full)) return "down";
+    return ""; }
+  function drVis(d, k) { if (d.lock && k !== "all") { /* locked drawings can still change visibility */ }
+    snap(); var b = tfB(), v = tfVal(), bi = VB.indexOf(b), R = {}; VISR.forEach(function (V) { R[V[0]] = V; });
+    if (k === "all") { delete d.vis; delete d.vr; }
+    else { d.vis = {}; d.vr = {}; VB.forEach(function (c, i) { var below = i < bi, above = i > bi;
+        if (c === b) { d.vis[c] = true; d.vr[c] = k === "only" ? [v, v] : k === "up" ? [v, R[c][3]] : [R[c][2], v]; }
+        else d.vis[c] = k === "up" ? above : k === "down" ? below : false; }); }
+    saveDrawings(); dirty = true;
+    toastMsg({ all: "Shown on all timeframes", up: "Shown on " + tf[2] + " and higher timeframes", down: "Shown on " + tf[2] + " and lower timeframes", only: "Shown on " + tf[2] + " only" }[k]); }
+  function drOrder(i, k) { snap(); var d = drawings.splice(i, 1)[0], j = k === "front" ? drawings.length : k === "back" ? 0 : k === "fwd" ? Math.min(drawings.length, i + 1) : Math.max(0, i - 1);
+    drawings.splice(j, 0, d); sel = j; saveDrawings(); dirty = true; }
+  function cmSub(btn) { var old = cmP().querySelector(".qlc-cm2"); clearTimeout(cm._st); if (old) { if (old._for === btn.getAttribute("data-cm")) return; old.remove(); }
+    var a = btn.getAttribute("data-cm"), d = cmHit && drawings[cmHit.i]; if (!d) return; var it;
+    if (a === "sub_order") { var n = drawings.length, i = cmHit.i; it = [["vo_front", "Bring to front", "", undefined, i >= n - 1], ["vo_fwd", "Bring forward", "", undefined, i >= n - 1], ["vo_bwd", "Send backward", "", undefined, i <= 0], ["vo_back", "Send to back", "", undefined, i <= 0]]; }
+    else { var cur = visPreset(d); it = [["vi_up", "Current interval and above", "", cur === "up"], ["vi_down", "Current interval and below", "", cur === "down"], ["vi_only", "Current interval only", "", cur === "only"], ["vi_all", "All intervals", "", cur === "all"]]; }
+    var m = document.createElement("div"); m.className = "qlc-cm qlc-cm2"; m._for = a; m.setAttribute("role", "menu");
+    m.innerHTML = it.map(function (x) { var ic = CMI[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CMI[x[0]] + "</svg>" : ""; return '<button type="button" role="menuitem" data-cm="' + x[0] + '"' + (x[4] ? " disabled" : "") + '><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + x[1] + "</span></button>"; }).join("");
+    m.addEventListener("mouseover", function () { clearTimeout(cm._st); });
+    m.addEventListener("click", function (e) { var b2 = e.target.closest("[data-cm]"); if (!b2 || b2.disabled) return; var t = document.createElement("button"); t.type = "button"; t.hidden = true; t.setAttribute("data-cm", b2.getAttribute("data-cm")); cm.appendChild(t); t.click(); t.remove(); m.remove(); });
+    cmP().appendChild(m); var bw = cm.offsetWidth, mw = m.offsetWidth, W = box.clientWidth + XO(), left = cm.offsetLeft + bw + mw + 4 <= W ? cm.offsetLeft + bw - 4 : cm.offsetLeft - mw + 4;
+    var top = cm.offsetTop + btn.offsetTop - cm.scrollTop - 6; m.style.left = Math.max(4, left) + "px"; m.style.top = Math.max(4, Math.min(top, box.clientHeight - m.offsetHeight - 4)) + "px";
+    cm.querySelectorAll("[data-cm^='sub_']").forEach(function (x) { x.classList.toggle("open", x === btn); }); }
+  cm.addEventListener("mouseover", function (e) { var b = e.target.closest && e.target.closest("[data-cm]"); if (!b) return; if (b.closest(".qlc-cm2")) { clearTimeout(cm._st); return; } var a = b.getAttribute("data-cm"), o = cmP().querySelector(".qlc-cm2");
+    if (a.indexOf("sub_") === 0) { if (!o || o._for !== a) { clearTimeout(cm._st); cm._st = setTimeout(function () { if (!cm.hidden && b.isConnected) cmSub(b); }, 120); } }
+    else if (o) { clearTimeout(cm._st); cm._st = setTimeout(function () { var o2 = cmP().querySelector(".qlc-cm2"); if (o2) { o2.remove(); cm.querySelectorAll(".open").forEach(function (x) { x.classList.remove("open"); }); } }, 250); } });
+  (function () { var st = document.createElement("style"); st.textContent = "#qlc .qlc-cm2{position:absolute;min-width:250px;z-index:10}#qlc .qlc-cm kbd.sub{font-size:16px!important;padding-left:12px}#qlc .qlc-cm button.open{background:color-mix(in srgb,var(--ink) 7%,transparent)!important}#qlc .qlc-cm button[disabled]{opacity:.4;cursor:default}"; document.head.appendChild(st); })();
   box.addEventListener("contextmenu", function (e) {
     if (sym.tv) return; e.preventDefault(); flyClose();
     if (tool !== "cursor") { /* right-click ends the drawing tool (stay-in-drawing mode), like TradingView */
@@ -2255,7 +2293,7 @@
     } else {
       cmHit = hit(q.x, q.y); if (cmHit) { sel = cmHit.i; dirty = true; }
       if (cmHit) { var d = drawings[cmHit.i];
-        it.push((TNAME[d.type] || "Drawing"), ["d_front", "Bring to front"], ["d_back", "Send to back"], "-", ["clone", "Clone"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-"); }
+        it.push((TNAME[d.type] || "Drawing"), ["sub_order", "Visual order"], ["sub_vis", "Visibility on intervals"], "-", ["clone", "Clone", "Ctrl+Drag"], ["d_copy", "Copy", "Ctrl+C"], ["dlock", d.lock ? "Unlock" : "Lock"], ["d_hide", "Hide"], ["ddel", "Remove", "Del"], "-"); }
       var symN = sym.id.replace(/SPOT$/, ""), nD = drawings.length, nI = nInd();
       it.push(["reset", "Reset chart view", "Alt+R"], "-");
       if (cmPrice !== null) it.push(["copy", "Copy price " + fmt(cmPrice)]);
@@ -2273,7 +2311,9 @@
     cmShow(it, q);
   });
   cm.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-cm]"); if (!b) return; var a = b.getAttribute("data-cm"); cmClose();
+    var b = e.target.closest("[data-cm]"); if (!b) return; var a = b.getAttribute("data-cm"); if (a.indexOf("sub_") === 0) { cmSub(b); return; } cmClose();
+    if (a.indexOf("vo_") === 0 && cmHit && drawings[cmHit.i]) { drOrder(cmHit.i, a.slice(3)); return; }
+    if (a.indexOf("vi_") === 0 && cmHit && drawings[cmHit.i]) { drVis(drawings[cmHit.i], a.slice(3)); return; }
     if (a.indexOf("sn_") === 0) { snapAct(a.slice(3)); return; }
     if (a === "keys") { kdOpen("help"); return; }
     if (a === "shot") { snapAct("dl"); return; }
@@ -2325,7 +2365,7 @@
     if (oi) { var k = oi.slice(1); if (oi[0] === "h") { IS[k].hid = !IS[k].hid; saveIS(); applyInd(); } else if (oi[0] === "s") { odlg.hidden = true; iOpen(k); return; } else { ind[k] = false; store("qlc-ind", JSON.stringify(ind)); var cb = root.querySelector('[data-ind="' + k + '"]'); if (cb) cb.checked = false; fullData(); } }
     treeRender();
   });
-  document.addEventListener("pointerdown", function (e) { if (!cm.hidden && !cm.contains(e.target)) cmClose(); }, true);
+  document.addEventListener("pointerdown", function (e) { if (!cm.hidden && !cm.contains(e.target) && !(e.target.closest && e.target.closest(".qlc-cm2"))) cmClose(); }, true);
   /* settings dialog (Symbol / Status line / Scales / Canvas), changes show live; Cancel restores */
   var dlg = $(".qlc-dlg"), setBak = null, setTab = "symbol";
   var TZS = [["local", "Your device time"], ["UTC", "UTC"], ["Asia/Karachi", "(UTC+5) Karachi"], ["Asia/Kolkata", "(UTC+5:30) Kolkata"], ["Asia/Dubai", "(UTC+4) Dubai"], ["Asia/Riyadh", "(UTC+3) Riyadh"], ["Europe/London", "London"], ["America/New_York", "New York"], ["Asia/Tokyo", "(UTC+9) Tokyo"], ["Australia/Sydney", "Sydney"]];
