@@ -2,7 +2,7 @@
    - adds the app manifest + theme colour, registers /sw.js (push alerts + offline page)
    - keeps Chrome's install prompt (window.__qftInstall) for the Install buttons
    - INSIDE the installed app (or with ?app=1 for testing):
-       * bottom tab bar on every page: Home, Chart, News, Learn, Portal (app screens qft-app*.html)
+       * bottom tab bar on every page: Home, Markets, Chart, News, Learn, Portal (app screens qft-app*.html)
        * on normal website pages: the website header/footer are hidden and an app top bar is shown
          (back button, page title, light/dark button), so every screen looks like the app
    Install bar on other pages: SHOW_BAR (on since the app launch, Qazi 14 Dec 2026).
@@ -124,10 +124,11 @@
     chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-7"/>',
     news: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="M8 14h3M8 17h6"/>',
     learn: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.2 8 2.2 11 0V11"/><path d="M21.5 9v5"/>',
-    portal: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/>'
+    portal: '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8"/>',
+    markets: '<path d="M3.5 17l5-5.5 4 3.5 7.5-8.5"/><path d="M15 6.5h5v5"/>'
   };
-  var TABS = [["qft-app.html", "Home", "home"], ["chart.html", "Chart", "chart"], ["qft-app-news.html", "News", "news"], ["qft-app-learn.html", "Learn", "learn"], ["qft-app-portal.html", "Portal", "portal"]];
-  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
+  var TABS = [["qft-app.html", "Home", "home"], ["qft-app-markets.html", "Markets", "markets"], ["chart.html", "Chart", "chart"], ["qft-app-news.html", "News", "news"], ["qft-app-learn.html", "Learn", "learn"], ["qft-app-portal.html", "Portal", "portal"]];
+  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, markets: /qft-app-markets/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
 
   function tabBar() {
     var old = d.getElementById("qftTab"); if (old) old.remove();
