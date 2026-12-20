@@ -106,10 +106,19 @@
     "#qftnSheet .ls img{flex:none;width:86px;height:48px;object-fit:cover;border-radius:8px;align-self:center}" +
     "#qftnSheet .ls .new b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#d4252f;margin-left:6px;vertical-align:middle}" +
     "#qftnSheet .em{padding:30px 16px;text-align:center;opacity:.7}" +
-    "#qftnBan,#qftnAsk{position:fixed;left:10px;right:10px;margin:0 auto;max-width:480px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483050;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;background:#7a1426;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);font:14px/1.35 'Source S','Source Sans 3',system-ui,sans-serif;animation:qftnUp .3s ease-out}" +
-    "body.qft-in-app #qftnBan,body.qft-in-app #qftnAsk{bottom:calc(78px + env(safe-area-inset-bottom))}body.qft-imm #qftnBan,body.qft-imm #qftnAsk,body:has(#qftInst) #qftnAsk{display:none!important}" +
-    "#qftnBan .e,#qftnAsk .e{font-size:22px;flex:none}#qftnBan p,#qftnAsk p{flex:1;margin:0;min-width:0}#qftnBan b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qftnBan span{font-size:12.5px;opacity:.85}" +
-    "#qftnBan .x,#qftnAsk .x{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;opacity:.8;cursor:pointer;padding:2px 4px;align-self:flex-start}" +
+    "#qftnBan{position:fixed;right:18px;top:calc(62px + env(safe-area-inset-top));width:370px;max-width:calc(100vw - 20px);z-index:2147483050;display:flex;gap:12px;padding:14px 14px 16px;border-radius:14px;background:rgba(30,34,45,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px rgba(0,0,0,.45);color:#e8eaf0;font:14px/1.35 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;animation:qftnIn .32s cubic-bezier(.2,.9,.3,1.15)}" +
+    "#qftnBan.out{opacity:0;transform:translateX(24px);transition:.28s}@keyframes qftnIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}" +
+    "#qftnBan .ic{flex:none;width:38px;height:38px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:#7a1426;font-size:20px}#qftnBan .ic img{width:38px;height:38px;display:block}" +
+    "#qftnBan .m{flex:1;min-width:0;padding-right:14px}#qftnBan .h{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8b90a0;margin-bottom:3px}#qftnBan .h i{width:4px;height:4px;border-radius:50%;background:#555b6b}" +
+    "#qftnBan .tt{display:block;font-weight:700;font-size:14.5px;color:#fff;line-height:1.3}#qftnBan .bd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;color:#b5bac7;margin-top:3px;line-height:1.4}" +
+    "#qftnBan .bt{display:flex;gap:8px;margin-top:10px}#qftnBan .bt button{border:0;cursor:pointer;padding:7px 13px;border-radius:8px;font:700 12.5px Inter,system-ui,sans-serif}#qftnBan .bt .g{background:#2962ff;color:#fff}#qftnBan .bt .g:hover{background:#1e53e5}#qftnBan .bt .l{background:rgba(255,255,255,.08);color:#d1d4dc}#qftnBan .bt .l:hover{background:rgba(255,255,255,.14)}" +
+    "#qftnBan .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#8b90a0;font-size:19px;line-height:1;cursor:pointer;padding:4px}#qftnBan .x:hover{color:#fff}" +
+    "#qftnBan .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#2962ff,#7aa2ff);transform-origin:left;animation:qftnBar 12s linear forwards}#qftnBan:hover .bar{animation-play-state:paused}@keyframes qftnBar{to{transform:scaleX(0)}}" +
+    "@media(max-width:600px){#qftnBan{left:10px;right:10px;width:auto;margin:0 auto;top:calc(54px + env(safe-area-inset-top))}}body.qft-imm #qftnBan{display:none!important}" +
+    "#qftnAsk{position:fixed;left:10px;right:10px;margin:0 auto;max-width:480px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483050;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;background:#7a1426;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);font:14px/1.35 'Source S','Source Sans 3',system-ui,sans-serif;animation:qftnUp .3s ease-out}" +
+    "body.qft-in-app #qftnAsk{bottom:calc(78px + env(safe-area-inset-bottom))}body.qft-imm #qftnAsk,body:has(#qftInst) #qftnAsk{display:none!important}" +
+    "#qftnAsk .e{font-size:22px;flex:none}#qftnAsk p{flex:1;margin:0;min-width:0}" +
+    "#qftnAsk .x{background:transparent;border:0;color:#fff;font-size:20px;line-height:1;opacity:.8;cursor:pointer;padding:2px 4px;align-self:flex-start}" +
     "#qftnAsk{flex-wrap:wrap}#qftnAsk .r{display:flex;gap:8px;width:100%;justify-content:flex-end}#qftnAsk .qftn-btn.l{color:#fff;border-color:rgba(255,255,255,.4)}" +
     "[dir=rtl] #qftnSheet .p,.qftn-ur{font-family:'Noto Nastaliq Urdu','Jameel Noori Nastaleeq',serif;line-height:1.9}";
   d.head.appendChild(css);
@@ -209,11 +218,17 @@
     if (d.getElementById("qftnBan") || d.getElementById("qftnAsk") || d.getElementById("qftnSheet")) return;
     var b = ls.get("qftn-ban") || 0, n = items.filter(function (x) { return x.banner !== false && x.id > +b && x.id > seen() && Date.now() - new Date(x.t).getTime() < 48 * 3600e3; })[0];
     if (!n) return;
-    var el = d.createElement("div"); el.id = "qftnBan"; el.setAttribute("role", "status");
-    el.innerHTML = '<span class="e">' + (ICON[n.cat] || "\ud83d\udce2") + '</span><p><b></b><span></span></p><button class="qftn-btn g" type="button">' + esc(T.open) + '</button><button class="x" type="button" aria-label="' + esc(T.close) + '">&times;</button>';
-    el.querySelector("b").textContent = n.title; el.querySelector("p span").textContent = n.body || "";
-    var off = function () { ls.set("qftn-ban", String(n.id)); el.remove(); };
-    el.querySelector(".x").onclick = off;
+    /* Sample A (20 Dec 2026): dark glass card, top right; auto-hides after 12 s (pauses on hover) */
+    var ago = function (t) { var m = Math.round((Date.now() - new Date(t).getTime()) / 60000); return m < 2 ? (UR ? "\u0627\u0628\u06be\u06cc" : "just now") : m < 60 ? m + " min" : Math.round(m / 60) + " h"; };
+    var el = d.createElement("div"); el.id = "qftnBan"; el.setAttribute("role", "status"); el.setAttribute("aria-live", "polite");
+    el.innerHTML = '<span class="ic"><img src="/logo-128.webp" alt="" width="38" height="38"></span><div class="m"><div class="h">Qazi Forex Tips <i></i> <span class="ag"></span></div><b class="tt"></b><span class="bd"></span>' +
+      '<div class="bt"><button class="g" type="button">' + esc(T.open) + '</button><button class="l" type="button">' + esc(T.later || T.close) + '</button></div></div><button class="x" type="button" aria-label="' + esc(T.close) + '">&times;</button><span class="bar"></span>';
+    el.querySelector(".ag").textContent = (ICON[n.cat] ? ICON[n.cat] + " " : "") + ago(n.t);
+    el.querySelector(".tt").textContent = n.title; el.querySelector(".bd").textContent = n.body || ""; if (!n.body) el.querySelector(".bd").remove();
+    ls.set("qftn-ban", String(n.id));
+    var gone = false, off = function () { if (gone) return; gone = true; el.classList.add("out"); setTimeout(function () { el.remove(); }, 300); };
+    el.querySelector(".x").onclick = off; el.querySelector(".l").onclick = off;
+    el.querySelector(".bar").addEventListener("animationend", off);
     el.querySelector(".g").onclick = function () { off(); var u = safeUrl(n.url); if (/^https:\/\/(www\.|m\.)?youtu/.test(u)) window.open(u, "_blank", "noopener"); else location.href = u; };
     d.body.appendChild(el);
   }

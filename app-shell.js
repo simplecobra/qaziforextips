@@ -245,7 +245,7 @@
     if (inApp) topBar();
     maybeInstall();
     /* QFT Notifications: bell, inbox, banner and opt-in on every page (17 Dec 2026) */
-    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=5"; nj.defer = true; d.body.appendChild(nj); }
+    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=6"; nj.defer = true; d.body.appendChild(nj); }
     /* QFT own ads (20 Dec 2026): small promo cards set in qft-ads-admin.html; loaded when the page is idle so speed is not affected */
     window.__qftInApp = inApp;
     var adGo = function () { if (!d.getElementById("qadJs")) { var aj = d.createElement("script"); aj.id = "qadJs"; aj.src = "/qft-ads.js?v=1"; aj.async = true; d.body.appendChild(aj); } };
