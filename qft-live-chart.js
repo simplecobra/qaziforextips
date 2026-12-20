@@ -1331,7 +1331,17 @@
 
   /* ---------- drawings ---------- */
   function dkey() { return "qlc-draw-" + sym.id; }
-  function loadDrawings() { sel = -1; temp = null; drag = null; undoS = []; redoS = []; try { drawings = JSON.parse(store(dkey()) || "[]") || []; } catch (e) { drawings = []; } }
+  /* repair (20 Dec 2026): v179 briefly replaced the copy helper, so styles saved then were wrapped as {n: value, v: {}}; unwrap them */
+  var CPFK = ["upC", "dnC", "bUp", "bDn", "wUp", "wDn"];
+  function cpFix(o, st) {
+    if (Array.isArray(o)) return o.map(function (x) { return cpFix(x, st); });
+    if (!o || typeof o !== "object") return o;
+    var k = Object.keys(o);
+    if (k.length === 2 && "n" in o && "v" in o && o.v && typeof o.v === "object" && !Array.isArray(o.v) && Object.keys(o.v).every(function (q) { return CPFK.indexOf(q) >= 0; })) { st.f = 1; return cpFix(o.n, st); }
+    var r = {}; k.forEach(function (q) { r[q] = cpFix(o[q], st); }); return r;
+  }
+  function loadDrawings() { sel = -1; temp = null; drag = null; undoS = []; redoS = []; try { drawings = JSON.parse(store(dkey()) || "[]") || []; } catch (e) { drawings = []; }
+    var st = {}; drawings = cpFix(drawings, st); if (st.f) { try { store(dkey(), JSON.stringify(drawings)); } catch (e) {} } }
   function saveDrawings() { store(dkey(), JSON.stringify(drawings)); if (SLOT) gsSend({ k: "dr", key: dkey() }); }
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
@@ -2224,7 +2234,7 @@
   var PAL = (function () { var g = ["#ffffff", "#d1d4dc", "#b2b5be", "#9598a1", "#787b86", "#5d606b", "#434651", "#2a2e39", "#131722", "#000000"], h = ["#f23645", "#ff9800", "#ffeb3b", "#4caf50", "#089981", "#00bcd4", "#2962ff", "#673ab7", "#9c27b0", "#e91e63"];
     function mix(c, t, a) { var n = parseInt(c.slice(1), 16), r = n >> 16, gg = n >> 8 & 255, b = n & 255, T = t ? 255 : 0; return "#" + [r, gg, b].map(function (v) { return ("0" + Math.round(v + (T - v) * a).toString(16)).slice(-2); }).join(""); }
     var rows = [g, h]; [[1, 0.8], [1, 0.6], [1, 0.4], [1, 0.2], [0, 0.25], [0, 0.45]].forEach(function (m) { rows.push(h.map(function (c) { return mix(c, m[0], m[1]); })); }); return rows; })();
-  var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; }
+  var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; } (function () { var st = {}; DSTY = cpFix(DSTY, st); if (st.f) store("qlc-dsty", JSON.stringify(DSTY)); })();
   /* remember the user's last style per tool automatically (colour, width, line style, fill, text) */
   var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp"];
   function cp(v) { return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v; }
@@ -2637,10 +2647,10 @@
       return '<button type="button" class="qlc-cpb' + (on ? " on" : "") + '" data-tpl="' + i + '">' + cpIcon(v, v.bg || P.bg) + "<span>" + t.n + "</span></button>"; }).join("") + "</div>"; }
   /* candle colour presets (20 Dec 2026, TradeMuv style chips): only the candles change, background stays. Ours + TradeMuv's set + your own saved ones */
   var CPKEYS = ["upC", "dnC", "bUp", "bDn", "wUp", "wDn"];
-  function cp(n, up, dn, bu, bd, wu, wd) { return { n: n, v: { upC: up, dnC: dn, bUp: bu || up, bDn: bd || dn, wUp: wu || bu || up, wDn: wd || bd || dn } }; }
-  var CPRE = [cp("QFT default", "", "", "", "", "", ""), cp("QFT Gold", "#e7b94f", "#c0392b"), cp("MT5 Lime & Red", "#00ff00", "#ff2a2a"), cp("Vivid", "#00e676", "#ff1744"), cp("Classic", "#089981", "#f23645"),
-    cp("Black & White", "#ffffff", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffffff"), cp("Blue & White", "#ffffff", "#2962ff"), cp("Neon", "#00ff88", "#ff0055"), cp("Ocean", "#26c6da", "#7e57c2"),
-    cp("Gold & Navy", "#f5b72a", "#3d5afe"), cp("Pastel", "#81c784", "#e57373"), cp("Monochrome", "#d1d4dc", "#5d606b"), cp("Teal & Orange", "#00bfa5", "#ff6d00")];
+  function cpMk(n, up, dn, bu, bd, wu, wd) { return { n: n, v: { upC: up, dnC: dn, bUp: bu || up, bDn: bd || dn, wUp: wu || bu || up, wDn: wd || bd || dn } }; }
+  var CPRE = [cpMk("QFT default", "", "", "", "", "", ""), cpMk("QFT Gold", "#e7b94f", "#c0392b"), cpMk("MT5 Lime & Red", "#00ff00", "#ff2a2a"), cpMk("Vivid", "#00e676", "#ff1744"), cpMk("Classic", "#089981", "#f23645"),
+    cpMk("Black & White", "#ffffff", "#000000", "#ffffff", "#ffffff", "#ffffff", "#ffffff"), cpMk("Blue & White", "#ffffff", "#2962ff"), cpMk("Neon", "#00ff88", "#ff0055"), cpMk("Ocean", "#26c6da", "#7e57c2"),
+    cpMk("Gold & Navy", "#f5b72a", "#3d5afe"), cpMk("Pastel", "#81c784", "#e57373"), cpMk("Monochrome", "#d1d4dc", "#5d606b"), cpMk("Teal & Orange", "#00bfa5", "#ff6d00")];
   var cpSaving = false;
   function cpMy() { try { var a = JSON.parse(store("qlc-ctpl") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function cpIcon(v, bg) { var up = v.upC || P.up, dn = v.dnC || P.down, bu = v.bUp || up, bd = v.bDn || dn, wu = v.wUp || bu, wd = v.wDn || bd;
@@ -4510,7 +4520,7 @@
     Object.keys(srv || {}).forEach(function (sk) { var it = srv[sk]; if (!it || typeof it.t !== "number" || !lsKey(sk)) return; if (it.t > (SYNC.LT[sk] || 0)) { store0(lsKey(sk), JSON.stringify(it.v)); SYNC.LT[sk] = it.t; changed = true; } });
     if (!changed) return; ltSave();
     loadDrawings();
-    try { FAV = JSON.parse(store0("qlc-fav") || "[]") || []; } catch (e) {} try { IFAV = JSON.parse(store0("qlc-ifav") || "[]") || []; } catch (e) {} try { DSTY = JSON.parse(store0("qlc-dsty") || "{}") || {}; } catch (e) {}
+    try { FAV = JSON.parse(store0("qlc-fav") || "[]") || []; } catch (e) {} try { IFAV = JSON.parse(store0("qlc-ifav") || "[]") || []; } catch (e) {} try { DSTY = JSON.parse(store0("qlc-dsty") || "{}") || {}; var st9 = {}; DSTY = cpFix(DSTY, st9); if (st9.f) store("qlc-dsty", JSON.stringify(DSTY)); } catch (e) {}
     try { var ni = JSON.parse(store0("qlc-ind") || "null"); if (ni) Object.keys(ind).forEach(function (k) { ind[k] = !!ni[k]; }); } catch (e) {}
     try { var ns = JSON.parse(store0("qlc-std") || "[]") || []; STD.length = 0; ns.filter(function (s) { return SDEF[s.t]; }).forEach(function (s) { STD.push(s); stUid = Math.max(stUid, s.u || 0); }); } catch (e) {}
     root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; });
