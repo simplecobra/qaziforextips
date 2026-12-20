@@ -1213,6 +1213,7 @@
       if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 1; }
       else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > 6000) raw = raw.slice(-4000); }
       else return;
+      if (FP.ct && FP.key) fpCtTick(k, p, +d.t);
       if (curSt !== "live") status("live"); pending = true;
       if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
     };
@@ -4016,14 +4017,15 @@
      Each candle is split into price rows; every row shows sell volume x buy volume (taker side from the trade itself).
      History: recent Binance aggTrades fetched backwards by id; live: the chart's own aggTrade stream (fpAdd). */
   var FP = { key: "", step: 0, bars: {}, est: {}, hi: 0, lo: 0, busy: false, done: false, err: "", from: 0, n: 0 };
-  function fpOk() { return !!(sym && sym.bin && !ctAct() && !sym.der && !sym.calc && !sym.tv); }
+  function fpBin() { return !!(sym && sym.bin && !ctAct() && !sym.der && !sym.calc && !sym.tv); }
+  function fpOk() { return fpBin() || ctAct(); } /* crypto: real trades from Binance; gold/forex/indices (cTrader): estimated from price ticks */
   function fpOn() { return STD.some(function (s) { return s.t === "vol_fp" && stShow(s); }); }
   function fpNice(x) { if (!(x > 0)) return 0; var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
   function fpAutoStep() { var n = Math.min(100, raw.length), s = 0, c = 0; for (var i = raw.length - n; i < raw.length; i++) { if (i < 0) continue; s += raw[i].high - raw[i].low; c++; } var p = raw.length ? raw[raw.length - 1].close : 1;
     return fpNice(Math.max(c ? s / c / 40 : 0, p * 1e-6)); }
   function fpPut(T, p, q, sell) { var t = bucket(T / 1000), b = FP.bars[t]; if (!b) b = FP.bars[t] = {}; var r = Math.floor((p + 1e-9) / FP.step), c = b[r]; if (!c) c = b[r] = [0, 0]; c[sell ? 0 : 1] += q; FP.n++; }
   function fpAdd(a, T, p, q, m) { if (!FP.key || !FP.step || !(a > FP.hi)) return; FP.hi = a; fpPut(T, p, q, m); }
-  function fpReset(rs) { FP.key = sym.bin + "|" + tf[0] + "|" + gen + "|" + rs; FP.step = rs > 0 ? +rs : fpAutoStep(); FP.bars = {}; FP.hi = 0; FP.lo = 0; FP.n = 0; FP.est = {}; FP.done = false; FP.err = ""; FP.from = 0; FP.busy = false; }
+  function fpReset(rs) { FP.ct = !fpBin(); FP.key = (FP.ct ? "ct:" + sym.id : sym.bin) + "|" + tf[0] + "|" + gen + "|" + rs; FP.hiT = 0; FP.lp = 0; FP.ld = 1; FP.noteT = 0; FP.step = rs > 0 ? +rs : fpAutoStep(); FP.bars = {}; FP.hi = 0; FP.lo = 0; FP.n = 0; FP.est = {}; FP.done = false; FP.err = ""; FP.from = 0; FP.busy = false; }
   function fpLoad(key, pages) { /* newest 1000 trades, then older pages by trade id (8 at a time) until the older candles are covered or the page budget is used;
        candles older than the trades are filled from 1-minute klines (their taker-buy volume), spread over each minute's range (marked as estimated) */
     var path = "/api/v3/aggTrades?symbol=" + sym.bin + "&limit=1000", need = raw.length ? raw[Math.max(0, raw.length - 150)].time * 1000 : 0, left = pages;
@@ -4046,15 +4048,27 @@
           for (var r2 = a; r2 <= z2; r2++) { var c = b[r2] || (b[r2] = [0, 0]); c[0] += sv / n; c[1] += bv / n; } });
         end = +k[0][0] - 1; dirty = true; setTimeout(one, 80); }).catch(function () { FP.busy = false; FP.done = true; dirty = true; }); };
     one(); }
-  function fpVol(v) { v = Math.abs(v); return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(0) + "K" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v > 0 ? v.toPrecision(2) : "0"; }
+  function fpLoadCt(key) { /* the QFT feed adds up the ticks per price row on the server and sends only the small totals */
+    FP.busy = true; dirty = true;
+    getJ(FEED + "/fp?s=" + encodeURIComponent(sym.id) + "&tf=" + tf[1] + "&n=120&st=" + FP.step).then(function (j) { if (key !== FP.key) return;
+      if (!j || !j.ok) { FP.busy = false; FP.err = "could not load ticks"; dirty = true; return; }
+      (j.bars || []).forEach(function (bk) { var b = FP.bars[bk[0]] || (FP.bars[bk[0]] = {}); bk[1].forEach(function (r) { var c = b[r[0]] || (b[r[0]] = [0, 0]); c[0] += r[1]; c[1] += r[2]; }); });
+      FP.hiT = +j.to || Date.now(); FP.lp = +j.lp || 0; FP.ld = j.ld || 1; FP.from = +j.from || 0; FP.busy = false; FP.done = true; FP.noteT = Date.now() + 9000; dirty = true;
+      setTimeout(function () { dirty = true; }, 9100); })
+      .catch(function () { if (key !== FP.key) return; FP.busy = false; FP.err = "could not load ticks"; dirty = true; }); }
+  function fpCtTick(k, p, tms) { /* live: every price tick already arriving for the chart = one tick of volume, side by the tick rule */
+    if (!FP.ct || !FP.done || !FP.step || !(tms > FP.hiT)) return; FP.hiT = tms;
+    var dir = FP.lp ? (p > FP.lp ? 1 : p < FP.lp ? -1 : FP.ld) : FP.ld; FP.lp = p; FP.ld = dir;
+    var b = FP.bars[k] || (FP.bars[k] = {}), r = Math.floor((p + 1e-9) / FP.step), c = b[r] || (b[r] = [0, 0]); c[dir < 0 ? 0 : 1] += 1; }
+  function fpVol(v) { v = Math.abs(v); if (v < 1e4 && v === Math.round(v)) return String(v); return v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(0) + "K" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v >= 0.01 ? v.toFixed(3) : v > 0 ? v.toPrecision(2) : "0"; }
   function fpNote(t, W, ts) { if (W < 560 && ts) t = ts; cx.font = "600 11px 'Source Sans 3',Arial,sans-serif"; var w = Math.min(W - 12, cx.measureText(t).width + 16), x = Math.max(6, (W - w) / 2), y = paneH() - 28 - (W < 460 ? 52 : 6), dk = dark();
     cx.fillStyle = dk ? "rgba(19,23,34,.85)" : "rgba(255,255,255,.9)"; rrect(x, y, w, 20, 4); cx.fill(); cx.strokeStyle = dk ? "#363a45" : "#d1d4dc"; cx.lineWidth = 1; cx.stroke();
     cx.fillStyle = dk ? "#d1d4dc" : "#131722"; cx.textBaseline = "middle"; cx.textAlign = "left"; cx.fillText(t, x + 8, y + 10.5, w - 16); }
   function fpPaint(z, col, W) {
-    if (!fpOk()) { fpNote("Volume Footprint: crypto only for now (real buy/sell trades). Gold & forex coming soon.", W, "Footprint: crypto only for now"); return; }
+    if (!fpOk()) { fpNote("Volume Footprint is not available for this symbol.", W, "Footprint: not available here"); return; }
     if (!raw.length) return;
-    var key = sym.bin + "|" + tf[0] + "|" + gen + "|" + (+z.rs || 0);
-    if (FP.key !== key) { fpReset(+z.rs || 0); fpLoad(FP.key, tf[1] <= 60 ? 160 : tf[1] <= 180 ? 60 : tf[1] <= 300 ? 40 : 16); }
+    var key = (fpBin() ? sym.bin : "ct:" + sym.id) + "|" + tf[0] + "|" + gen + "|" + (+z.rs || 0);
+    if (FP.key !== key) { fpReset(+z.rs || 0); if (FP.ct) { if (tf[1] <= 14400) fpLoadCt(FP.key); } else fpLoad(FP.key, tf[1] <= 60 ? 160 : tf[1] <= 180 ? 60 : tf[1] <= 300 ? 40 : 16); }
     if (tf[1] > 14400) { fpNote("Volume Footprint works up to the 4H chart. Use 1m–4H.", W, "Footprint: use 1m–4H"); return; }
     var vr = chart.timeScale().getVisibleLogicalRange(); if (!vr) return;
     var bs = chart.timeScale().options().barSpacing, cw = Math.max(2, bs * 0.86), i0 = Math.max(0, Math.floor(vr.from)), i1 = Math.min(raw.length - 1, Math.ceil(vr.to)), dk = dark();
@@ -4091,8 +4105,9 @@
         cx.fillStyle = dl2 >= 0 ? cB : cS; cx.fillText((FP.est[b.time] ? "~" : "") + (dl2 >= 0 ? "+" : "-") + fpVol(dl2), x, ys); cx.fillStyle = dk ? "#9598a1" : "#787b86"; cx.fillText(fpVol(tb + tsl), x, ys + 12); } }
     }
     cx.textBaseline = "alphabetic"; cx.textAlign = "left";
-    if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live trades still build new candles.", W);
-    else if (FP.busy) fpNote("Volume Footprint: loading recent trades…", W, "Footprint: loading…");
+    if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live " + (FP.ct ? "prices" : "trades") + " still build new candles.", W);
+    else if (FP.ct && FP.done && Date.now() < FP.noteT) fpNote("Gold/forex footprint is ESTIMATED: tick volume, side from price direction (forex has no exchange volume).", W, "Estimated (tick volume)");
+    else if (FP.busy) fpNote("Volume Footprint: loading recent " + (FP.ct ? "ticks" : "trades") + "…", W, "Footprint: loading…");
     else if (cw < 40 && cw >= 2) fpNote("Zoom in to read buy × sell numbers (colours show where volume and delta were).", W, "Zoom in to read the numbers");
   }
   function pfDraw(z, s, col, W, tmin, tmax) { var D = D_last; if (!D) return; cx.save();

@@ -123,6 +123,9 @@ export class FeedV2 {
           const last = this.last[k] ? this.last[k].b : b[n - 1][4], ref = n > 1 ? b[n - 2][4] : b[n - 1][1]; q[k] = { p: last, ref, d: this.map[k].d }; } catch (e) {} }
         return json({ ok: true, q }, 200, origin); }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
+      if (p === "/fp") { /* estimated volume footprint (gold/forex): see fpGet */
+        const r = await this.fpGet(url.searchParams.get("s"), +url.searchParams.get("tf"), +url.searchParams.get("n") || 100, +url.searchParams.get("st"));
+        const res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=5"); return res; }
       if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
       return json({ err: "not_found" }, 404, origin);
     } catch (e) { return json({ err: String((e && e.message) || e) }, 502, origin); }
@@ -190,7 +193,7 @@ export class FeedV2 {
     const type = N(f, 1), payload = f[2] ? dec(f[2][0]) : {}, id = S(f, 3);
     if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
-      this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t);
+      this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t); if (this.fps) { const fs = this.fps.get(k); if (fs && t >= fs.hi) { fs.t.push(t); fs.b.push(b); fs.hi = t; } }
       const m = JSON.stringify({ s: k, b, t, r: Date.now() }); for (const c of this.clients) if (c.subs.has(k)) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
@@ -255,6 +258,57 @@ export class FeedV2 {
     for (const [key, sr] of this.series) if (Date.now() - sr.used > 6 * 3600000 && !(WARM_S.includes(sr.k) && WARM_P.includes(sr.p)) && sr.p !== 7 && sr.p !== 9) this.series.delete(key);
   }
   /* ---------- history (cached, max ~4 requests a second to stay under cTrader's 5/s limit) ---------- */
+  /* ---------- estimated volume footprint for cTrader symbols (gold, forex, indices) ----------
+     Forex has no central exchange volume, so each price tick is one unit of "tick volume" and its side comes from the tick rule
+     (price up = buy, down = sell, unchanged = same side as the tick before). Ticks are kept in memory per symbol (only symbols
+     someone has opened the footprint on): history is pulled once from cTrader (GetTickData, newest first, ~10k a page) at low
+     priority (a visitor's normal chart always goes first, one shared 210 ms gap stays under 5 requests a second), then the
+     live prices that already arrive keep it current, so more viewers cost no more cTrader requests. Only small per-row
+     totals are sent to the chart (a few KB). Memory: last 26 hours, symbols unused for 30 minutes are dropped. */
+  async fpGet(k, tfs, n, st) {
+    if (!(tfs >= 60 && tfs <= 14400 && tfs % 60 === 0)) throw new Error("bad tf"); n = Math.max(5, Math.min(150, n | 0));
+    this.userT = this.userT || 0; await this.up(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    if (!(st > 0)) throw new Error("bad step");
+    if (!this.fps) { this.fps = new Map(); setInterval(() => { for (const [kk, f] of this.fps) if (Date.now() - f.used > 1800000 && !f.busy) this.fps.delete(kk); }, 300000); }
+    let f = this.fps.get(k); const now = Date.now();
+    if (!f) { f = { t: [], b: [], lo: now, hi: 0, used: now, busy: null, full: false }; this.fps.set(k, f); if (!this.subbed.has(k)) this.resub(); }
+    f.used = now;
+    const tfm = tfs * 1000, need = Math.max(now - 26 * 3600000, Math.floor(now / tfm) * tfm - (n - 1) * tfm);
+    if (f.lo > need && !f.full && !f.busy) f.busy = this.fpFill(sym, f, need).catch((e) => { f.err = String(e.code || e.message || e); }).finally(() => { f.busy = null; });
+    if (f.busy) await Promise.race([f.busy, new Promise((r) => setTimeout(r, 20000))]);
+    const ck = "fp|" + k + "|" + tfs + "|" + n + "|" + st + "|" + Math.floor(now / 3000), hit = this.cache.get(ck); if (hit && now - hit.t < 4000) return hit.v;
+    /* trim to 26 hours */ let cut = 0; const old = now - 26 * 3600000; while (cut < f.t.length && f.t[cut] < old) cut++; if (cut > 5000) { f.t = f.t.slice(cut); f.b = f.b.slice(cut); f.lo = Math.max(f.lo, old); }
+    const T = f.t, Bp = f.b, bars = new Map(); let lp = 0, dir = 1, i = 0; while (i < T.length && T[i] < need) { if (lp) dir = Bp[i] > lp ? 1 : Bp[i] < lp ? -1 : dir; lp = Bp[i]; i++; }
+    for (; i < T.length; i++) { const b = Bp[i]; if (lp) dir = b > lp ? 1 : b < lp ? -1 : dir; lp = b;
+      const bt = Math.floor(T[i] / tfm) * tfs, r = Math.floor(b / st + 1e-9); let m = bars.get(bt); if (!m) { m = new Map(); bars.set(bt, m); }
+      let c = m.get(r); if (!c) { c = [0, 0]; m.set(r, c); } c[dir < 0 ? 0 : 1]++; }
+    const out = []; for (const [bt, m] of bars) { const rows = []; for (const [r, c] of m) rows.push([r, c[0], c[1]]); out.push([bt, rows]); }
+    const v = { ok: true, s: k, tf: tfs, st, from: Math.max(f.lo, need), to: f.hi || now, lp, ld: dir, est: 1, bars: out, err: f.err || undefined };
+    this.cache.set(ck, { t: now, v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value);
+    return v;
+  }
+  async fpFill(sym, f, need) { /* older ticks, newest first, until "need" is covered (max 30 pages) */
+    let to = f.t.length ? f.t[0] - 1 : Date.now(), pages = 0; const d = sym.d, add = [];
+    while (to > need && pages < 30) { pages++;
+      while (this.uBusy > 0 || Date.now() - (this.userT || 0) < 1500) await new Promise((r) => setTimeout(r, 200)); /* a chart is loading: it goes first */
+      const sl = this.slotP.then(() => { const w = 210 - (Date.now() - this.lastH); return w > 0 ? new Promise((r) => setTimeout(r, w)) : 0; }).then(() => { this.lastH = Date.now(); });
+      this.slotP = sl; await sl;
+      const from = Math.max(need, to - 6 * 86400000);
+      const res = await this.req(2145, enc([[2, this.tok.acct], [3, sym.id], [4, 1], [5, Math.floor(from)], [6, Math.floor(to)]]), 20000);
+      const td = M(res, 3); let t = 0, b = 0; const pt = [], pb = [];
+      td.forEach((x, j) => { t += N(x, 1, 0); b += N(x, 2, 0); pt.push(t); pb.push(+(b / 1e5).toFixed(d)); }); /* first tick absolute, then differences */
+      if (pt.length > 1 && pt[1] > pt[0]) { /* safety: if the differences come with the other sign, rebuild */ t = 0; b = 0; pt.length = 0; pb.length = 0;
+        td.forEach((x, j) => { const dt = N(x, 1, 0), db = N(x, 2, 0); t = j ? t - dt : dt; b = j ? b - db : db; pt.push(t); pb.push(+(b / 1e5).toFixed(d)); }); }
+      (this.dbg = this.dbg || []).push({ fp: sym.id, from: new Date(from).toISOString().slice(0, 16), to: new Date(to).toISOString().slice(0, 16), n: pt.length, more: N(res, 4, 0) }); if (this.dbg.length > 12) this.dbg.shift();
+      if (!pt.length) { to = from - 1; if (from <= need) break; continue; }
+      for (let j = pt.length - 1; j >= 0; j--) add.push([pt[j], pb[j]]); /* oldest first within this page */
+      const oldest = pt[pt.length - 1]; to = oldest - 1; if (!N(res, 4, 0) && from <= need) { to = need; break; }
+    }
+    add.sort((a, b) => a[0] - b[0]); const lo = add.length ? add[0][0] : to;
+    const nt = [], nb = []; for (const [t, b] of add) if (!f.t.length || t < f.t[0]) { nt.push(t); nb.push(b); }
+    f.t = nt.concat(f.t); f.b = nb.concat(f.b); f.lo = Math.min(f.lo, to <= need ? need : lo); if (!f.hi && f.t.length) f.hi = f.t[f.t.length - 1];
+    if (pages >= 30 || to > need) f.full = true; /* budget used: keep what we have */
+  }
   async hist(k, p, n, to) {
     if (!PSEC[p]) throw new Error("bad period"); n = Math.max(10, Math.min(5000, n | 0));
     this.userT = Date.now(); await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");

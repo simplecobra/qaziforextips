@@ -69,6 +69,7 @@
       '<button class="ad-btn" type="button" id="qaRe" title="Refresh">' + ic("redo") + '</button><button class="ad-btn ghost" type="button" id="qaOut" title="' + esc(EMAIL) + '">' + ic("out") + "</button></div></header>" +
       '<div class="ad-kpis">' + kc("users", "All accounts", K.all, K.act + " active in 7 days") + kc("grad", "Batch students", K.bat, "PAM batches") + kc("user", "Website users", K.nor, "chart, portal, app") +
       kc("star", "New in 24 h", K.today, "sign-ups", "gold") + kc("ban", "Blocked", K.blk, "cannot log in", K.blk ? "warn" : "ok") + "</div>" +
+      '<div id="qaNet" class="ad-card qa-net"><p class="ad-mut">Server data: loading…</p></div>' +
       '<nav class="ad-tabs" role="tablist">' + [["batch", "grad", "Batch students (" + K.bat + ")"], ["users", "user", "Website users (" + K.nor + ")"], ["log", "list", "Activity log"]].map(function (t) {
         return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (TAB === t[0]) + '">' + ic(t[1]) + t[2] + "</button>"; }).join("") + "</nav>" +
       '<div id="adBody"></div><div id="adDrawer" class="ad-drawer" hidden><div class="ad-scrim" data-close></div><aside class="ad-panel" role="dialog" aria-modal="true" aria-label="Account details"><button class="ad-x" type="button" data-close aria-label="Close">' + ic("x") + '</button><div id="adDrawerBody"></div></aside></div>');
@@ -77,7 +78,26 @@
     $("qaRe").onclick = function () { LOG = null; load(); };
     $("qaOut").onclick = function () { sb.auth.signOut({ scope: "local" }).then(function () { location.href = "academy-admin.html"; }); };
     $("qaAdd").onclick = addUser;
+    netCard();
     if (TAB === "log") logTab(); else listTab();
+  }
+
+  /* ---------- server data counter: what the Oracle feed server sent out (counts against the free 10 TB a month) ---------- */
+  var NET = null;
+  function gbs(b) { return b >= 1e12 ? (b / 1e12).toFixed(2) + " TB" : b >= 1e9 ? (b / 1e9).toFixed(2) + " GB" : (b / 1e6).toFixed(0) + " MB"; }
+  function netCard() {
+    var el = $("qaNet"); if (!el) return;
+    var show = function (d) { el = $("qaNet"); if (!el) return; if (!d || !d.ok) { el.innerHTML = '<p class="ad-mut">Server data: could not reach the feed server.</p>'; return; }
+      var pct = d.monthTx / d.limit * 100, est = d.estMonthTx, ep = est ? est / d.limit * 100 : 0, warn = ep >= 80 ? "red" : ep >= 50 ? "gold" : "green";
+      var days = (d.days || []).slice(-30), mx = Math.max.apply(null, days.map(function (x) { return x.tx; }).concat([1]));
+      el.innerHTML = '<div class="qa-nh"><div><p class="ad-kicker">Server data (Oracle free 10 TB / month)</p><h3>' + gbs(d.monthTx) + ' <small>used in ' + esc(d.month) + " · " + pct.toFixed(pct < 1 ? 2 : 1) + '%</small></h3>' +
+        '<p class="ad-mut">Today ' + gbs((d.today && d.today.tx) || 0) + " · month-end estimate " + (est ? gbs(est) + " (" + ep.toFixed(ep < 1 ? 2 : 1) + "%)" : "—") + " · live chart users now " + d.clients + " · counting since " + esc(d.since) + '</p></div>' +
+        '<span class="ad-pill ' + warn + '">' + (ep >= 80 ? "Near the limit" : ep >= 50 ? "Watch" : "Safe") + '</span></div>' +
+        '<div class="qa-bar"><i style="width:' + Math.min(100, pct).toFixed(2) + '%"></i></div>' +
+        (days.length ? '<div class="qa-days" aria-label="Data sent per day, last 30 days">' + days.map(function (x) { return '<span title="' + esc(x.d) + ": " + gbs(x.tx) + " sent · peak " + x.peak + ' users"><i style="height:' + Math.max(2, Math.round(x.tx / mx * 100)) + '%"></i></span>'; }).join("") + "</div>" : "") +
+        '<p class="ad-mut qa-nf">Measured on the server\'s network card once a minute (everything the server sends). The free limit is 10 TB; the server warns well before it.</p>'; };
+    if (NET && Date.now() - NET.t < 60000) return show(NET.d);
+    fetch("https://feed.qaziforextips.com/__traffic", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { NET = { t: Date.now(), d: d }; show(d); }).catch(function () { show(null); });
   }
 
   function listTab() {

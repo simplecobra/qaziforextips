@@ -44,6 +44,32 @@ function makeEnv() {
     FEED: { idFromName: (n) => n, get: (id) => ({ fetch: async (input, init) => { const r = input instanceof Request ? input : new Request(input, init); const o = getObj(id); await o.ready; return o.obj.fetch(r); } }) } };
 }
 
+/* ---- server data counter (Admin Panel): bytes the VM's network card sends out = what Oracle counts against the free 10 TB/month.
+   Read from the kernel (/sys/class/net/<nic>/statistics/tx_bytes) once a minute, kept per day (Pakistan date) in traffic.json. ---- */
+const TRF = path.join(DIR, "traffic.json");
+let TR = { days: {}, last: null, nic: "" }; try { TR = Object.assign(TR, JSON.parse(fs.readFileSync(TRF, "utf8"))); } catch (e) {}
+function nicName() { try { let best = "", bx = -1; for (const n of fs.readdirSync("/sys/class/net")) { if (n === "lo" || /^(docker|veth|br-|virbr)/.test(n)) continue;
+  const v = +fs.readFileSync("/sys/class/net/" + n + "/statistics/tx_bytes", "utf8"); if (v > bx) { bx = v; best = n; } } return best; } catch (e) { return ""; } }
+function pkDay(ms) { return new Date(ms + 5 * 3600000).toISOString().slice(0, 10); }
+function liveClients() { let n = 0; for (const o of objs.values()) { try { n += (o.obj && o.obj.clients) ? o.obj.clients.size : 0; } catch (e) {} } return n; }
+function trTick() {
+  try { if (!TR.nic) TR.nic = nicName(); if (!TR.nic) return; const st = "/sys/class/net/" + TR.nic + "/statistics/";
+    const tx = +fs.readFileSync(st + "tx_bytes", "utf8"), rx = +fs.readFileSync(st + "rx_bytes", "utf8"), now = Date.now(), d = pkDay(now);
+    const day = TR.days[d] || (TR.days[d] = { tx: 0, rx: 0, peak: 0 });
+    if (TR.last) { const dt = tx >= TR.last.tx ? tx - TR.last.tx : tx, dr = rx >= TR.last.rx ? rx - TR.last.rx : rx; /* a reboot resets the kernel counters */
+      if (dt < 5e11) day.tx += dt; if (dr < 5e11) day.rx += dr; }
+    TR.last = { tx, rx, t: now }; day.peak = Math.max(day.peak || 0, liveClients());
+    const ks = Object.keys(TR.days).sort(); while (ks.length > 400) delete TR.days[ks.shift()];
+    const tmp = TRF + ".tmp"; fs.writeFileSync(tmp, JSON.stringify(TR)); fs.renameSync(tmp, TRF); } catch (e) { console.warn("traffic", String(e && e.message || e)); }
+}
+setTimeout(trTick, 5000); setInterval(trTick, 60000);
+function trafficJson() {
+  const now = Date.now(), m = pkDay(now).slice(0, 7), dim = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate(), today = pkDay(now);
+  let mon = 0; const days = Object.keys(TR.days).sort().slice(-60).map((d) => { const v = TR.days[d]; if (d.slice(0, 7) === m) mon += v.tx; return { d, tx: v.tx, rx: v.rx, peak: v.peak || 0 }; });
+  const dayNo = +today.slice(8, 10), frac = (dayNo - 1 + ((now + 5 * 3600000) % 86400000) / 86400000), est = frac > 0.05 ? mon / frac * dim : null;
+  const first = Object.keys(TR.days).sort()[0] || today;
+  return { ok: true, nic: TR.nic, since: first, now, month: m, monthTx: mon, estMonthTx: est, limit: 10e12, cap: 9e12, today: TR.days[today] || null, clients: liveClients(), days };
+}
 const relay = await import("./relay.mjs");
 Klass = relay.FeedV2; ENV = makeEnv();
 const worker = relay.default;
@@ -79,6 +105,8 @@ async function handle(req, body) {
     fs.mkdirSync(path.dirname(ENVF), { recursive: true }); fs.writeFileSync(ENVF, JSON.stringify({ CT_CLIENT_ID: v.CT_CLIENT_ID, CT_CLIENT_SECRET: v.CT_CLIENT_SECRET, FEED_ADMIN_KEY: v.FEED_ADMIN_KEY }), { mode: 0o600 });
     console.log("setup: keys stored, restarting"); setTimeout(() => process.exit(0), 300);
     return new Response(SETUP_HTML(true, "Saved. The feed restarts now; next step: connect the cTrader account."), { headers: { "content-type": "text/html; charset=utf-8" } }); }
+  if (u.pathname === "/__traffic") { const o = req.headers.origin || ""; const ok = /^https:\/\/(www\.)?qaziforextips\.com$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+    return new Response(JSON.stringify(trafficJson()), { headers: { "content-type": "application/json", "cache-control": "no-store", ...(ok ? { "access-control-allow-origin": o, vary: "Origin" } : {}) } }); }
   if (u.pathname === "/__ver") return new Response(JSON.stringify({ build: BUILD, setup: !!SECRETS.CT_CLIENT_ID, up: Math.round(process.uptime()) }), { headers: { "content-type": "application/json" } });
   if (u.pathname === "/__log") return adminOk(u) ? new Response(LOG.join("\n")) : new Response("no", { status: 403 });
   if (u.pathname === "/b" || u.pathname.startsWith("/b/")) return new Response(JSON.stringify({ err: "backup lives on Cloudflare" }), { status: 404, headers: { "content-type": "application/json" } });
