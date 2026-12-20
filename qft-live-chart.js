@@ -4341,11 +4341,29 @@
   var sdlg = document.createElement("div"); sdlg.className = "qlc-dlg qlc-sdlg"; sdlg.hidden = true; sdlg.setAttribute("role", "dialog"); sdlg.setAttribute("aria-modal", "true"); sdlg.setAttribute("aria-label", "Indicators, metrics and strategies"); root.appendChild(sdlg);
   var sCat = "all", sQ = "";
   function iList() { var L = Object.keys(SDEF).map(function (k) { return [k, SDEF[k].n, SDEF[k].c]; }).concat(LEGI); L.sort(function (a, b) { return a[1].localeCompare(b[1]); }); return L; }
+  /* search order (20 Dec 2026): the standard built-in indicator first, like TradingView. "rsi" -> Relative Strength Index, then other RSI types.
+     rank: exact short name / initials > name starts with it > a word starts with it > anywhere in the name > only in the description; ties: standard ones, then Top list, then A-Z */
+  var CORE = "sma ema wma hma vwma dema tema smma lsma macross ribbon bb kc dc env ichi psar st vwap alli zz rsi macd stoch srsi cci atr adx dmi wpr mom roc ao obv mfi cmf trix bbpb bbw hv aroon chop dpo tsi vi bop ad pvt cmo uo efi copp ppo pvol l_vol l_pdhl".split(" ");
+  function sdRank(L, q) {
+    var top = TOPL.map(function (x) { return x[0]; });
+    function sc(x) {
+      var d = SDEF[x[0]], nm = x[1].toLowerCase(), sh = d ? d.sh.toLowerCase() : "", w = nm.replace(/\(.*?\)/g, " ").split(/[^a-z0-9%]+/).filter(Boolean), ini = w.map(function (t) { return t[0]; }).join("");
+      var pa = (nm.match(/\(([^)]+)\)/) || [])[1]; pa = pa ? pa.toLowerCase() : "";
+      if (sh === q || nm === q || ini === q || pa === q || x[0] === q) return 0;
+      if (nm.indexOf(q) === 0 || sh.indexOf(q) === 0) return 1;
+      if (nm.split(/[^a-z0-9%]+/).some(function (t) { return t && t.indexOf(q) === 0; }) || sh.split(/[^a-z0-9%]+/).some(function (t) { return t && t.indexOf(q) === 0; })) return 2;
+      if (nm.indexOf(q) >= 0 || sh.indexOf(q) >= 0) return 3;
+      return 4;
+    }
+    return L.map(function (x, i) { var c = CORE.indexOf(x[0]), t = top.indexOf(x[0]); return [x, sc(x), c >= 0 ? 0 : 1, t >= 0 ? t : 999, i]; })
+      .sort(function (a, b) { return a[1] - b[1] || a[2] - b[2] || a[3] - b[3] || a[4] - b[4]; }).map(function (r) { return r[0]; });
+  }
   function sdRows() { var q = sQ.trim().toLowerCase(), L;
     if (sCat === "top" && !q) L = TOPL.filter(function (x) { return SDEF[x[0]]; }).map(function (x, j) { return [x[0], SDEF[x[0]].n, SDEF[x[0]].c, (j + 1) + ". " + x[1]]; });
     else L = iList().filter(function (x) { if (q) return (x[1] + " " + (SDEF[x[0]] ? SDEF[x[0]].sh + " " + SDEF[x[0]].c + " " + (SDEF[x[0]].ds || "") : "")).toLowerCase().indexOf(q) >= 0; return sCat === "all" || (sCat === "fav" ? IFAV.indexOf(x[0]) >= 0 : x[2] === sCat || (sCat === "vol" && x[2] === "vp")); });
     var VPO = ["vp_vr", "vp_ses", "vp_fix", "tpo"], vpF = function (A) { return A.filter(function (x) { return x[2] === "vp"; }).sort(function (u, v) { return VPO.indexOf(u[0]) - VPO.indexOf(v[0]); }); };
     if (!q && (sCat === "all" || sCat === "vp")) L = vpF(L).concat(L.filter(function (x) { return x[2] !== "vp"; }));
+    if (q) L = sdRank(L, q);
     if (!L.length) return '<p class="qlc-snone">' + (sCat === "fav" && !q ? "Click the star next to an indicator to add it to your favorites." : "No indicators match your search.") + "</p>";
     return L.map(function (x) { var f = IFAV.indexOf(x[0]) >= 0, cnt = SDEF[x[0]] ? STD.filter(function (s) { return s.t === x[0]; }).length : (ind[x[0].slice(2)] ? 1 : 0); return '<div class="qlc-srow" data-sk="' + x[0] + '" role="button" tabindex="0"><i class="qlc-sstar' + (f ? " on" : "") + '" data-sf="' + x[0] + '" title="' + (f ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + '</i><span>' + x[1] + (x[3] || (SDEF[x[0]] && SDEF[x[0]].ds) ? '<small>' + (x[3] || SDEF[x[0]].ds) + "</small>" : "") + "</span>" + (cnt ? '<b title="On the chart">' + cnt + "</b>" : "") + "</div>"; }).join(""); }
   function sdRender(keepQ) {
