@@ -70,11 +70,13 @@
     "@media (max-width:760px){body.qft-chart .qlc-pick{flex:none!important}body.qft-chart .qlc-symb{width:auto!important}body.qft-chart .qlc-bbar{display:none!important}body.qft-chart .qlc-tools{flex-direction:row;overflow-x:auto}}" +
     /* chart full screen (all buttons hidden, Back / Esc / the small button exits) */
     "body.qft-imm{overflow:hidden!important}" +
-    "body.qft-imm #qftTab,body.qft-imm #qftBar,body.qft-imm #waFloat,body.qft-imm .qlc-top,body.qft-imm .qlc-tools,body.qft-imm .qlc-rstrip,body.qft-imm .qlc-bbar,body.qft-imm .qlc-sync,body.qft-imm .qlc-quote,body.qft-imm .qlc-navb,body.qft-imm .qlc-wl,body.qft-imm .qlc-tip,body.qft-imm #qlc [data-sa],body.qft-imm #qlc [data-ia],body.qft-imm .qlc-legc{display:none!important}" +
+    "body.qft-imm #qftTab,body.qft-imm #qftBar,body.qft-imm #waFloat{display:none!important}" +
+    /* phone: zen full screen, every chart button hidden; desktop/tablet: TradingView-style full screen, toolbars stay */
+    "body.qft-zen .qlc-top,body.qft-zen .qlc-tools,body.qft-zen .qlc-rstrip,body.qft-zen .qlc-bbar,body.qft-zen .qlc-sync,body.qft-zen .qlc-quote,body.qft-zen .qlc-navb,body.qft-zen .qlc-wl,body.qft-zen .qlc-tip,body.qft-zen #qlc [data-sa],body.qft-zen #qlc [data-ia],body.qft-zen .qlc-legc{display:none!important}" +
     "body.qft-imm #qlc{position:fixed!important;inset:0!important;top:0!important;bottom:0!important;height:auto!important;z-index:2147483100!important;border:0!important;border-radius:0!important}" +
     "body.qft-imm #qlc .qlc-body{flex:1!important;min-height:0!important;height:auto!important}body.qft-imm #qlc .qlc-chart,body.qft-imm #qlc .qlc-tv{flex:1!important;min-height:0!important;height:auto!important}" +
     "#qftExit{position:fixed;z-index:2147483200;top:calc(10px + env(safe-area-inset-top));right:62px;width:40px;height:40px;border-radius:50%;display:none;place-items:center;background:rgba(20,22,28,.55);color:#fff;border:0;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .3s}" +
-    "#qftExit svg{width:20px;height:20px}body.qft-imm #qftExit{display:grid}#qftExit.dim{opacity:.25}" +
+    "#qftExit svg{width:20px;height:20px}body.qft-zen #qftExit{display:grid}#qftExit.dim{opacity:.25}" +
     "#qftFs{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftFs svg{width:18px;height:18px}" +
     "#qftTh{flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer;padding:0}#qftTh svg{width:18px;height:18px}#qftTh .sun{display:none}html[data-theme=dark] #qftTh .sun{display:block}html[data-theme=dark] #qftTh .moon{display:none}" +
     "#qftInst{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:8px;background:#7a1426;color:#fff;border-radius:14px;padding:7px 8px 7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.28);font:12px/1.3 system-ui,sans-serif;animation:qftUp .35s ease-out}" +
@@ -143,13 +145,14 @@
   var MOON = '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   function flipTheme() { var n = root.getAttribute("data-theme") === "dark" ? "light" : "dark"; root.setAttribute("data-theme", n); ls.set("qft-theme", n); }
 
-  /* chart full screen: hides every button; Back, Esc or the round button brings them back */
+  /* chart full screen: on desktop/tablet the toolbars stay (TradingView style); on phones every button hides and Back, Esc or the round button brings them back */
   var FS_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   var FS_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
   var imm = false, immPushed = false, dimT = 0;
   function immDim() { var x = d.getElementById("qftExit"); if (!x) return; x.classList.remove("dim"); clearTimeout(dimT); dimT = setTimeout(function () { x.classList.add("dim"); }, 2500); }
   function immEnter() {
     if (imm) return; imm = true; d.body.classList.add("qft-imm");
+    if (window.matchMedia && matchMedia("(max-width:820px), (pointer:coarse) and (max-height:500px)").matches) d.body.classList.add("qft-zen");
     var x = d.getElementById("qftExit");
     if (!x) { x = d.createElement("button"); x.id = "qftExit"; x.type = "button"; x.setAttribute("aria-label", "Exit full screen"); x.innerHTML = FS_OUT; x.onclick = function () { immExit(true); }; d.body.appendChild(x); }
     immDim();
@@ -158,7 +161,7 @@
     setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 80);
   }
   function immExit(fromUi) {
-    if (!imm) return; imm = false; d.body.classList.remove("qft-imm");
+    if (!imm) return; imm = false; d.body.classList.remove("qft-imm", "qft-zen");
     if (d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(function () {});
     if (fromUi && immPushed) { immPushed = false; history.back(); } else immPushed = false;
     setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 80);
