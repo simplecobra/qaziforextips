@@ -68,7 +68,9 @@ function trafficJson() {
   let mon = 0; const days = Object.keys(TR.days).sort().slice(-60).map((d) => { const v = TR.days[d]; if (d.slice(0, 7) === m) mon += v.tx; return { d, tx: v.tx, rx: v.rx, peak: v.peak || 0 }; });
   const dayNo = +today.slice(8, 10), frac = (dayNo - 1 + ((now + 5 * 3600000) % 86400000) / 86400000), est = frac > 0.05 ? mon / frac * dim : null;
   const first = Object.keys(TR.days).sort()[0] || today;
-  return { ok: true, nic: TR.nic, since: first, now, month: m, monthTx: mon, estMonthTx: est, limit: 10e12, cap: 9e12, today: TR.days[today] || null, clients: liveClients(), days };
+  let up = 0; try { up = +fs.readFileSync("/proc/uptime", "utf8").split(" ")[0]; } catch (e) {}
+  const boot = TR.last && up > 3600 ? { tx: TR.last.tx, rx: TR.last.rx, days: up / 86400, perMonth: TR.last.tx / (up / 86400) * 30.4 } : null; /* kernel totals since the VM started: a fair rate from day one */
+  return { ok: true, boot, nic: TR.nic, since: first, now, month: m, monthTx: mon, estMonthTx: est, limit: 10e12, cap: 9e12, today: TR.days[today] || null, clients: liveClients(), days };
 }
 const relay = await import("./relay.mjs");
 Klass = relay.FeedV2; ENV = makeEnv();

@@ -88,10 +88,11 @@
   function netCard() {
     var el = $("qaNet"); if (!el) return;
     var show = function (d) { el = $("qaNet"); if (!el) return; if (!d || !d.ok) { el.innerHTML = '<p class="ad-mut">Server data: could not reach the feed server.</p>'; return; }
-      var pct = d.monthTx / d.limit * 100, est = d.estMonthTx, ep = est ? est / d.limit * 100 : 0, warn = ep >= 80 ? "red" : ep >= 50 ? "gold" : "green";
+      var pct = d.monthTx / d.limit * 100, est = d.since !== (d.today ? d.days[d.days.length - 1].d : "") && d.estMonthTx ? d.estMonthTx : (d.boot ? d.boot.perMonth : null), ep = est ? est / d.limit * 100 : 0, warn = ep >= 80 ? "red" : ep >= 50 ? "gold" : "green";
       var days = (d.days || []).slice(-30), mx = Math.max.apply(null, days.map(function (x) { return x.tx; }).concat([1]));
       el.innerHTML = '<div class="qa-nh"><div><p class="ad-kicker">Server data (Oracle free 10 TB / month)</p><h3>' + gbs(d.monthTx) + ' <small>used in ' + esc(d.month) + " · " + pct.toFixed(pct < 1 ? 2 : 1) + '%</small></h3>' +
-        '<p class="ad-mut">Today ' + gbs((d.today && d.today.tx) || 0) + " · month-end estimate " + (est ? gbs(est) + " (" + ep.toFixed(ep < 1 ? 2 : 1) + "%)" : "—") + " · live chart users now " + d.clients + " · counting since " + esc(d.since) + '</p></div>' +
+        '<p class="ad-mut">Today ' + gbs((d.today && d.today.tx) || 0) + " · month-end estimate " + (est ? gbs(est) + " (" + ep.toFixed(ep < 1 ? 2 : 1) + "%)" : "—") + " · live chart users now " + d.clients + " · counting since " + esc(d.since) + '</p>' +
+        (d.boot ? '<p class="ad-mut">Since the server started (' + d.boot.days.toFixed(1) + " days): " + gbs(d.boot.tx) + " sent → about <b>" + gbs(d.boot.perMonth) + "</b> a month at this rate</p>" : "") + '</div>' +
         '<span class="ad-pill ' + warn + '">' + (ep >= 80 ? "Near the limit" : ep >= 50 ? "Watch" : "Safe") + '</span></div>' +
         '<div class="qa-bar"><i style="width:' + Math.min(100, pct).toFixed(2) + '%"></i></div>' +
         (days.length ? '<div class="qa-days" aria-label="Data sent per day, last 30 days">' + days.map(function (x) { return '<span title="' + esc(x.d) + ": " + gbs(x.tx) + " sent · peak " + x.peak + ' users"><i style="height:' + Math.max(2, Math.round(x.tx / mx * 100)) + '%"></i></span>'; }).join("") + "</div>" : "") +
