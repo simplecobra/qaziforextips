@@ -1,0 +1,205 @@
+/* QFT own ads (20 Dec 2026): small, closable promo cards (YouTube subscribe, FB group, WhatsApp, admission ...).
+   Every option is set in qft-ads-admin.html and read from Supabase rpc qft_ads_live (cached 5 min per tab).
+   Loaded by app-shell.js after the page is idle. Never in iframes or admin pages, never while the user is drawing or dragging.
+   window.QFTAD.card(ad) is also used by the admin page for the live preview. */
+(function () {
+  "use strict";
+  var W = window, d = document;
+  var SB = "https://ndnusskcokveqemgtlml.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F";
+  var path = location.pathname.replace(/^\/+/, "") || "index.html";
+  var ADMIN = /(admin|qft-stats)/.test(path);
+  var I = {
+    yt: '<svg viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#ff0033"/><path d="M10 8.7v6.6l5.6-3.3z" fill="#fff"/></svg>',
+    fb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.3 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3a16 16 0 0 0-1.8-.1c-1.8 0-3 1.1-3 3.1v1.8h-2v2.4h2v6z" fill="#fff"/></svg>',
+    wa: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M12 5.6a6.4 6.4 0 0 0-5.5 9.7L5.7 18l2.8-.8A6.4 6.4 0 1 0 12 5.6zm3.7 9c-.2.4-.9.8-1.3.9-.3 0-.8.1-1.2-.1a8 8 0 0 1-4-3.4c-.3-.4-.7-1.1-.7-2s.5-1.4.7-1.6c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.3l.6 1.4v.3l-.2.3-.3.3c-.1.1-.2.2-.1.4.1.2.5.9 1.1 1.4.8.7 1.4.9 1.6 1h.4l.6-.7c.1-.2.3-.1.4-.1l1.3.6c.2.1.3.1.3.2.1.1.1.5-.1 1z" fill="#fff"/></svg>',
+    tg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#29a9eb"/><path d="M5.6 11.7l10.9-4.2c.5-.2 1 .1.8.9l-1.8 8.7c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.1.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.8z" fill="#fff"/></svg>',
+    bell: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#f3b72a"/><path d="M12 6.2a3.6 3.6 0 0 0-3.6 3.6v2.6l-1.2 2h9.6l-1.2-2V9.8A3.6 3.6 0 0 0 12 6.2zm-1.5 9.4a1.5 1.5 0 0 0 3 0z" fill="#3a2600"/></svg>',
+    gift: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#7a1426"/><path d="M7 10.5h10V13H7zm.8 2.5h8.4v4.5H7.8zM12 10.5v7M12 10.5c-1.6 0-3-.6-3-1.6s1.4-1.2 3 1.6c1.6-2.8 3-2.6 3-1.6s-1.4 1.6-3 1.6z" fill="none" stroke="#f3d27a" stroke-width="1.4"/></svg>',
+    logo: '<img src="/logo-128.webp" alt="" width="44" height="44">'
+  };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var safeUrl = function (u) { u = String(u || "").trim(); return /^(https?:\/\/|\/|mailto:|tel:)/i.test(u) && !/^\/\//.test(u) ? u : (u ? "https://" + u.replace(/^[a-z]+:/i, "") : "#"); };
+  var isMob = function () { return matchMedia("(max-width: 820px)").matches || matchMedia("(pointer: coarse) and (max-width: 1100px)").matches; };
+
+  var CSS = ".qad{position:fixed;z-index:2147483000;box-sizing:border-box;font:14px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;border-radius:14px;box-shadow:0 14px 38px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.06) inset;overflow:visible;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.9,.3,1.2);-webkit-tap-highlight-color:transparent}" +
+    ".qad *{box-sizing:border-box}.qad.hid{opacity:0;transform:translateY(18px) scale(.97);pointer-events:none}.qad.fade.hid{transform:none}" +
+    ".qad-in{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px 11px 11px;border-radius:14px;overflow:hidden;cursor:pointer;text-decoration:none;color:inherit;position:relative}" +
+    ".qad-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;overflow:hidden}.qad-ic svg,.qad-ic img{width:44px;height:44px;display:block;object-fit:cover;border-radius:12px}" +
+    ".qad-tx{flex:1;min-width:0}.qad-tx b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:800;line-height:1.25}.qad-tx span{display:-webkit-box;-webkit-line-clamp:2;line-height:1.3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;opacity:.86;margin-top:2px}" +
+    ".qad-bt{flex:none;padding:8px 12px;border-radius:10px;font-weight:800;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.18)}" +
+    ".qad-img{display:block;padding:0;line-height:0}.qad-img img{display:block;width:100%;height:auto;object-fit:cover;border-radius:14px}" +
+    ".qad-tag{position:absolute;left:8px;top:-9px;z-index:2;font:700 10px/1 system-ui,sans-serif;letter-spacing:.4px;padding:3px 6px;border-radius:6px;background:#111827;color:#fff;opacity:.9;pointer-events:none}" +
+    ".qad-x{position:absolute;right:-9px;top:-11px;z-index:3;width:26px;height:26px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:#1f2937;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);padding:0}" +
+    ".qad-x svg{width:13px;height:13px}.qad-x:hover{background:#000}.qad-x:focus-visible,.qad-in:focus-visible{outline:2px solid #f3b72a;outline-offset:2px}" +
+    ".qad-tm{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.35;border-radius:0 3px 0 14px;transition:width linear}" +
+    "@media (prefers-reduced-motion:reduce){.qad{transition:opacity .2s}.qad.hid{transform:none}}";
+
+  /* the card itself (also used by the admin preview) */
+  function card(a, mob) {
+    a = a || {};
+    var bg = a.bg || "#7a1426", fg = a.fg || "#ffffff", bb = a.btnBg || "#f3d27a", bf = a.btnFg || "#2a1a02";
+    var tag = a.tag === "" ? "" : (a.tag || "Ad");
+    var ic = a.iconUrl ? '<img src="' + esc(a.iconUrl) + '" alt="" width="44" height="44" loading="lazy">' : (I[a.icon] || "");
+    var inner;
+    if (a.kind === "image" && (a.img || a.imgM)) {
+      var src = mob && a.imgM ? a.imgM : a.img;
+      inner = '<a class="qad-in qad-img" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ' aria-label="' + esc(a.title || a.alt || "Advertisement") + '"><img src="' + esc(src) + '" alt="' + esc(a.alt || a.title || "") + '" style="max-height:' + (mob ? (a.hM || 96) : (a.hD || 120)) + 'px"></a>';
+    } else {
+      inner = '<a class="qad-in" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ' style="background:' + esc(bg) + ";color:" + esc(fg) + '">' +
+        (ic ? '<span class="qad-ic">' + ic + "</span>" : "") +
+        '<span class="qad-tx"><b>' + esc(a.title || "") + "</b>" + (a.body ? "<span>" + esc(a.body) + "</span>" : "") + "</span>" +
+        (a.btn ? '<span class="qad-bt" style="background:' + esc(bb) + ";color:" + esc(bf) + '">' + esc(a.btn) + "</span>" : "") +
+        '<span class="qad-tm" style="width:0"></span></a>';
+    }
+    return (tag ? '<span class="qad-tag">' + esc(tag) + "</span>" : "") + inner +
+      '<button class="qad-x" type="button" aria-label="Close ad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  }
+  function css() { if (!d.getElementById("qadCss")) { var s = d.createElement("style"); s.id = "qadCss"; s.textContent = CSS; d.head.appendChild(s); } }
+  W.QFTAD = { card: card, css: css };
+  if (ADMIN || W.top !== W) return;
+
+  /* ---------- where am I ---------- */
+  var inApp = !!W.__qftInApp || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var page = /^chart\.html$/.test(path) ? "chart" : /^qft-app/.test(path) ? "app" : /^(index\.html)?$/.test(path) ? "home" : "site";
+  function signedIn() { try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) return true; } } catch (e) {} return false; }
+  function pathMatch(list) {
+    return String(list || "").split(/[\s,]+/).some(function (p) { p = p.replace(/^\/+/, ""); if (!p) return false; if (p.indexOf("*") >= 0) return new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(path); return p === path; });
+  }
+  function fits(a) {
+    var wh = a.where || { chart: true, app: true };
+    if (pathMatch(a.skip)) return false;
+    var ok = !!wh[page] || (inApp && wh.app && page !== "chart") || pathMatch(a.paths);
+    if (!ok) return false;
+    var who = a.who || "all", si = signedIn();
+    if ((who === "guest" && si) || (who === "user" && !si)) return false;
+    var dev = a.dev || "all", m = isMob();
+    if ((dev === "mobile" && !m) || (dev === "desktop" && m)) return false;
+    if (a.kind === "image" && !(a.img || a.imgM)) return false;
+    return true;
+  }
+
+  /* ---------- counters (tab session + today) ---------- */
+  var ss = { get: function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var lsx = { get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  var today = function () { var t = new Date(); return t.getFullYear() + "-" + (t.getMonth() + 1) + "-" + t.getDate(); };
+  var S = ss.get("qad-s") || { t0: Date.now(), last: 0, n: 0, per: {} };
+  ss.set("qad-s", S);
+  var D = lsx.get("qad-d") || {}; if (D.day !== today()) D = { day: today(), n: 0, per: {}, clk: D.clk || {}, cls: D.cls || {} };
+  function save() { ss.set("qad-s", S); lsx.set("qad-d", D); }
+
+  function hit(id, k) {
+    if (!id) return;
+    try { fetch(SB + "qft_ad_hit", { method: "POST", keepalive: true, headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: id, p_kind: k }) }); } catch (e) {}
+  }
+
+  /* ---------- is the user busy? (drawing, dragging, typing, a dialog open) ---------- */
+  var down = false, lastAct = 0;
+  ["pointerdown", "touchstart"].forEach(function (e) { d.addEventListener(e, function () { down = true; lastAct = Date.now(); }, { passive: true, capture: true }); });
+  ["pointerup", "pointercancel", "touchend"].forEach(function (e) { d.addEventListener(e, function () { down = false; lastAct = Date.now(); }, { passive: true, capture: true }); });
+  d.addEventListener("pointermove", function (e) { if (e.buttons) lastAct = Date.now(); }, { passive: true, capture: true });
+  d.addEventListener("wheel", function () { lastAct = Date.now(); }, { passive: true, capture: true });
+  function vis(el) { if (!el) return false; var r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none"; }
+  function busy() {
+    if (d.hidden || down || Date.now() - lastAct < 3000) return true;
+    var ae = d.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || (ae && ae.isContentEditable)) return true;
+    var m = d.querySelector('[aria-modal="true"], dialog[open], .qlc-wel, .qlc-pf, #qftnSheet, #qftInstHelp');
+    if (m && vis(m)) return true;
+    return false;
+  }
+
+  /* ---------- show / hide ---------- */
+  var box = null, timer = 0;
+  function place(el, a, mob) {
+    /* sit above our own bottom bars (app tabs, install bar, notification banner) */
+    var tabH = 0, vh = innerHeight;
+    ["qftTab", "qftInst", "qftnBan", "qftnAsk"].forEach(function (id) { var e = d.getElementById(id); if (vis(e)) { var r = e.getBoundingClientRect(); if (r.bottom > vh - 40 && r.top > vh / 2) tabH = Math.max(tabH, vh - r.top); } });
+    var dy = +a.dy || 0;
+    if (mob) {
+      var base = Math.max(tabH ? tabH + 10 : 0, page === "chart" ? 58 : 12);
+      el.style.left = "10px"; el.style.right = "10px"; el.style.width = "auto"; el.style.maxWidth = "460px"; el.style.margin = "0 auto";
+      if (a.mpos === "top") { el.style.top = "calc(env(safe-area-inset-top,0px) + " + (60 + dy) + "px)"; el.style.bottom = "auto"; }
+      else { el.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (base + dy) + "px)"; el.style.top = "auto"; }
+    } else {
+      var w = a.kind === "image" ? (+a.wD || 330) : (a.size === "l" ? 400 : a.size === "s" ? 300 : 350);
+      el.style.width = w + "px";
+      var side = page === "chart" ? 58 : 18, bot = Math.max(page === "chart" ? 66 : 20, tabH ? tabH + 12 : 0) + dy, p = a.pos || "bl";
+      el.style.bottom = bot + "px"; el.style.top = "auto";
+      if (p === "br") { el.style.right = (page === "chart" ? 74 : 18) + "px"; el.style.left = "auto"; }
+      else if (p === "bc") { el.style.left = "50%"; el.style.marginLeft = (-w / 2) + "px"; el.style.right = "auto"; }
+      else { el.style.left = side + "px"; el.style.right = "auto"; }
+    }
+  }
+  function close(how) {
+    if (!box) return;
+    var b = box, id = +b.dataset.id; box = null; clearTimeout(timer);
+    b.classList.add("hid"); setTimeout(function () { b.remove(); }, 400);
+    d.removeEventListener("keydown", onKey);
+    if (how === "x") { hit(id, "close"); D.cls[id] = Date.now(); save(); }
+  }
+  function onKey(e) { if (e.key === "Escape") close("x"); }
+  function show(item, test) {
+    var a = item.ad || {}, mob = isMob();
+    css();
+    var el = d.createElement("aside"); el.className = "qad hid" + (a.anim === "fade" ? " fade" : ""); el.dataset.id = item.id || 0;
+    el.setAttribute("aria-label", "Advertisement"); el.setAttribute("role", "complementary");
+    el.innerHTML = card(a, mob); place(el, a, mob); d.body.appendChild(el); box = el;
+    el.querySelector(".qad-x").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); close("x"); });
+    el.querySelector(".qad-in").addEventListener("click", function () { if (!test) { hit(item.id, "click"); D.clk[item.id] = Date.now(); save(); } setTimeout(function () { close("click"); }, 60); });
+    d.addEventListener("keydown", onKey);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove("hid"); }); });
+    var ac = +a.autoClose || 0;
+    if (ac > 0) {
+      var tm = el.querySelector(".qad-tm"); if (tm) { tm.style.transitionDuration = ac + "s"; requestAnimationFrame(function () { tm.style.width = "100%"; }); }
+      timer = setTimeout(function () { close("auto"); }, ac * 1000);
+    }
+    if (!test) {
+      hit(item.id, "view");
+      var now = Date.now(), p = S.per[item.id] || { n: 0, last: 0 };
+      p.n++; p.last = now; S.per[item.id] = p; S.n++; S.last = now; D.n++; D.per[item.id] = (D.per[item.id] || 0) + 1; save();
+    }
+  }
+
+  /* ---------- the loop ---------- */
+  var LIVE = null;
+  function load() {
+    var c = ss.get("qad-c");
+    if (c && Date.now() - c.t < 300000) { LIVE = c.v; return Promise.resolve(); }
+    return fetch(SB + "qft_ads_live", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (v) { if (v) { LIVE = v; ss.set("qad-c", { t: Date.now(), v: v }); } }).catch(function () {});
+  }
+  function pick() {
+    if (!LIVE || !LIVE.ads || !LIVE.ads.length) return null;
+    var g = LIVE.settings || {}, now = Date.now();
+    if (g.on === false) return null;
+    if (g.maxSession > 0 && S.n >= g.maxSession) return null;
+    if (g.maxDay > 0 && D.n >= g.maxDay) return null;
+    if (S.last && now - S.last < (+g.gap || 0) * 60000) return null;
+    var ok = LIVE.ads.filter(function (it) {
+      var a = it.ad || {}, p = S.per[it.id] || { n: 0, last: 0 };
+      if (!fits(a)) return false;
+      if (now - S.t0 < (a.first == null ? 60 : +a.first) * 1000) return false;
+      var ms = a.maxSession == null ? 3 : +a.maxSession; if (ms > 0 && p.n >= ms) return false;
+      var md = +a.maxDay || 0; if (md > 0 && (D.per[it.id] || 0) >= md) return false;
+      if (p.last && now - p.last < (a.every == null ? 5 : +a.every) * 60000) return false;
+      var cd = a.clickDays == null ? 7 : +a.clickDays; if (cd > 0 && D.clk[it.id] && now - D.clk[it.id] < cd * 86400000) return false;
+      var xd = +a.closeHours || 0; if (xd > 0 && D.cls[it.id] && now - D.cls[it.id] < xd * 3600000) return false;
+      return true;
+    });
+    if (!ok.length) return null;
+    var tot = ok.reduce(function (s, it) { return s + (+it.w || 1); }, 0), r = Math.random() * tot;
+    for (var i = 0; i < ok.length; i++) { r -= (+ok[i].w || 1); if (r <= 0) return ok[i]; }
+    return ok[0];
+  }
+  function tick() {
+    if (!box && !busy()) { var it = pick(); if (it) show(it); }
+    setTimeout(tick, 5000);
+  }
+
+  /* test from the admin panel: /chart.html?qadtest=1 shows the ad saved in localStorage qad-test after 2 s */
+  if (/[?&]qadtest=1/.test(location.search)) {
+    var t = lsx.get("qad-test"); if (t) setTimeout(function () { show({ id: 0, ad: t }, true); }, 2000);
+    return;
+  }
+  load().then(function () { setTimeout(tick, 3000); });
+  setInterval(load, 300000);
+})();
