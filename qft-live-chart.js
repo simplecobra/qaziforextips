@@ -4074,7 +4074,12 @@
     var bs = chart.timeScale().options().barSpacing, cw = Math.max(2, bs * 0.86), i0 = Math.max(0, Math.floor(vr.from)), i1 = Math.min(raw.length - 1, Math.ceil(vr.to)), dk = dark();
     var bg = SET.bg || P.bg || (dk ? "#131722" : "#ffffff"), cB = col("buy") || "#26a69a", cS = col("sell") || "#ef5350", cP = col("poc"), cI = col("imb"), ratio = (+z.imb || 300) / 100;
     /* rows are stored on a fine price step; on screen they are merged so each row is tall enough to read (auto), unless a fixed row size is set */
-    var rb = Math.abs(p2y(FP.step + off) - p2y(off)), kG = (+z.rs > 0) ? 1 : Math.max(1, Math.ceil(15 / (rb > 0 ? rb : 1)));
+    /* auto row size (TradeMuv / ATAS style): zoomed out = few big price blocks per candle, zoomed in = more, finer levels; the merged size is always a round number of ticks */
+    var rb = Math.abs(p2y(FP.step + off) - p2y(off)), kG = 1;
+    if (!(+z.rs > 0)) { var hS = 0, hN = 0; for (var hi2 = i0; hi2 <= i1; hi2++) { var yh2 = p2y(raw[hi2].high + off), yl2 = p2y(raw[hi2].low + off); if (yh2 !== null && yl2 !== null) { hS += Math.abs(yl2 - yh2); hN++; } }
+      var hAv = hN ? hS / hN : 60, rowsMax = cw >= 70 ? 40 : cw >= 40 ? 14 : cw >= 22 ? 8 : cw >= 10 ? 5 : 3, tPx = Math.max(cw >= 40 ? 17 : 12, hAv / rowsMax), need = tPx / (rb > 0 ? rb : 1);
+      if (need > 1) { var KS = [1, 2, 4, 5], e10 = 1; kG = 0; while (!kG && e10 < 1e9) { for (var ki = 0; ki < KS.length; ki++) if (KS[ki] * e10 >= need) { kG = KS[ki] * e10; break; } e10 *= 10; } kG = kG || 1; } }
+    FP.rowNow = FP.step * kG;
     var txt = cw >= 40, sumOn = z.sum !== "no", st = FP.step * kG, ph = paneH(), ty = z.ty;
     for (var i = i0; i <= i1; i++) {
       var b = raw[i], d0 = FP.bars[b.time]; if (!d0) continue; var d = d0;
@@ -4108,7 +4113,7 @@
     if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live " + (FP.ct ? "prices" : "trades") + " still build new candles.", W);
     else if (FP.ct && FP.done && Date.now() < FP.noteT) fpNote("Gold/forex footprint is ESTIMATED: tick volume, side from price direction (forex has no exchange volume).", W, "Estimated (tick volume)");
     else if (FP.busy) fpNote("Volume Footprint: loading recent " + (FP.ct ? "ticks" : "trades") + "…", W, "Footprint: loading…");
-    else if (cw < 40 && cw >= 2) fpNote("Zoom in to read buy × sell numbers (colours show where volume and delta were).", W, "Zoom in to read the numbers");
+    else if (cw < 40 && cw >= 2) fpNote("Row size " + fpVol(FP.rowNow) + " (auto). Zoom in for finer price levels and the buy × sell numbers.", W, "Row " + fpVol(FP.rowNow) + " · zoom in for more levels");
   }
   function pfDraw(z, s, col, W, tmin, tmax) { var D = D_last; if (!D) return; cx.save();
     if (z.k === "fp") { try { fpPaint(z, col, W); } catch (e) {} cx.restore(); return; }
