@@ -273,11 +273,11 @@ export class FeedV2 {
     let f = this.fps.get(k); const now = Date.now();
     if (!f) { f = { t: [], b: [], lo: now, hi: 0, used: now, busy: null, full: false }; this.fps.set(k, f); if (!this.subbed.has(k)) this.resub(); }
     f.used = now;
-    const tfm = tfs * 1000, need = Math.max(now - 26 * 3600000, Math.floor(now / tfm) * tfm - (n - 1) * tfm);
+    const tfm = tfs * 1000, anc = Math.min(now, (this.last[k] && this.last[k].t) || now), need = Math.max(anc - 26 * 3600000, Math.floor(anc / tfm) * tfm - (n - 1) * tfm); /* weekend: count back from the last price, not from now */
     if (f.lo > need && !f.full && !f.busy) f.busy = this.fpFill(sym, f, need).catch((e) => { f.err = String(e.code || e.message || e); }).finally(() => { f.busy = null; });
     if (f.busy) await Promise.race([f.busy, new Promise((r) => setTimeout(r, 20000))]);
     const ck = "fp|" + k + "|" + tfs + "|" + n + "|" + st + "|" + Math.floor(now / 3000), hit = this.cache.get(ck); if (hit && now - hit.t < 4000) return hit.v;
-    /* trim to 26 hours */ let cut = 0; const old = now - 26 * 3600000; while (cut < f.t.length && f.t[cut] < old) cut++; if (cut > 5000) { f.t = f.t.slice(cut); f.b = f.b.slice(cut); f.lo = Math.max(f.lo, old); }
+    /* trim to 26 hours */ let cut = 0; const old = anc - 26 * 3600000; while (cut < f.t.length && f.t[cut] < old) cut++; if (cut > 5000) { f.t = f.t.slice(cut); f.b = f.b.slice(cut); f.lo = Math.max(f.lo, old); }
     const T = f.t, Bp = f.b, bars = new Map(); let lp = 0, dir = 1, i = 0; while (i < T.length && T[i] < need) { if (lp) dir = Bp[i] > lp ? 1 : Bp[i] < lp ? -1 : dir; lp = Bp[i]; i++; }
     for (; i < T.length; i++) { const b = Bp[i]; if (lp) dir = b > lp ? 1 : b < lp ? -1 : dir; lp = b;
       const bt = Math.floor(T[i] / tfm) * tfs, r = Math.floor(b / st + 1e-9); let m = bars.get(bt); if (!m) { m = new Map(); bars.set(bt, m); }
