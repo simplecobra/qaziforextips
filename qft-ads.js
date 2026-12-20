@@ -17,6 +17,20 @@
     gift: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#7a1426"/><path d="M7 10.5h10V13H7zm.8 2.5h8.4v4.5H7.8zM12 10.5v7M12 10.5c-1.6 0-3-.6-3-1.6s1.4-1.2 3 1.6c1.6-2.8 3-2.6 3-1.6s-1.4 1.6-3 1.6z" fill="none" stroke="#f3d27a" stroke-width="1.4"/></svg>',
     logo: '<img src="/logo-128.webp" alt="" width="44" height="44">'
   };
+  /* white icons for the coloured side of the split banner (c = side colour) */
+  function sideIc(n, c, url) {
+    if (url) return '<img src="' + esc(url) + '" alt="" width="40" height="40">';
+    var W = {
+      yt: '<svg viewBox="0 0 24 24"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="#fff"/><path d="M10 8.7v6.6l5.6-3.3z" fill="' + c + '"/></svg>',
+      fb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M13.3 19.5v-6h2l.3-2.4h-2.3V9.6c0-.7.2-1.2 1.2-1.2h1.2V6.3a16 16 0 0 0-1.8-.1c-1.8 0-3 1.1-3 3.1v1.8h-2v2.4h2v6z" fill="' + c + '"/></svg>',
+      wa: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 5.6a6.4 6.4 0 0 0-5.5 9.7L5.7 18l2.8-.8A6.4 6.4 0 1 0 12 5.6zm3.7 9c-.2.4-.9.8-1.3.9-.3 0-.8.1-1.2-.1a8 8 0 0 1-4-3.4c-.3-.4-.7-1.1-.7-2s.5-1.4.7-1.6c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.3l.6 1.4v.3l-.2.3-.3.3c-.1.1-.2.2-.1.4.1.2.5.9 1.1 1.4.8.7 1.4.9 1.6 1h.4l.6-.7c.1-.2.3-.1.4-.1l1.3.6c.2.1.3.1.3.2.1.1.1.5-.1 1z" fill="' + c + '"/></svg>',
+      tg: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M5.6 11.7l10.9-4.2c.5-.2 1 .1.8.9l-1.8 8.7c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.1.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.8z" fill="' + c + '"/></svg>',
+      bell: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M12 6.2a3.6 3.6 0 0 0-3.6 3.6v2.6l-1.2 2h9.6l-1.2-2V9.8A3.6 3.6 0 0 0 12 6.2zm-1.5 9.4a1.5 1.5 0 0 0 3 0z" fill="' + c + '"/></svg>',
+      gift: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7 10.5h10V13H7zm.8 2.5h8.4v4.5H7.8zM12 10.5v7M12 10.5c-1.6 0-3-.6-3-1.6s1.4-1.2 3 1.6c1.6-2.8 3-2.6 3-1.6s-1.4 1.6-3 1.6z" fill="none" stroke="' + c + '" stroke-width="1.4"/></svg>',
+      logo: '<img src="/logo-128.webp" alt="" width="40" height="40">'
+    };
+    return W[n] || "";
+  }
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var safeUrl = function (u) { u = String(u || "").trim(); return /^(https?:\/\/|\/|mailto:|tel:)/i.test(u) && !/^\/\//.test(u) ? u : (u ? "https://" + u.replace(/^[a-z]+:/i, "") : "#"); };
   var isMob = function () { return matchMedia("(max-width: 820px)").matches || matchMedia("(pointer: coarse) and (max-width: 1100px)").matches; };
@@ -32,6 +46,12 @@
     ".qad-x{position:absolute;right:-9px;top:-11px;z-index:3;width:26px;height:26px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:#1f2937;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.35);padding:0}" +
     ".qad-x svg{width:13px;height:13px}.qad-x:hover{background:#000}.qad-x:focus-visible,.qad-in:focus-visible{outline:2px solid #f3b72a;outline-offset:2px}" +
     ".qad-tm{position:absolute;left:0;bottom:0;height:3px;background:currentColor;opacity:.35;border-radius:0 3px 0 14px;transition:width linear}" +
+    ".qad-sp{display:flex;align-items:stretch;padding:0;min-height:112px;background:#fff;color:#1a1d24}" +
+    ".qad-sl{position:relative;flex:none;width:132px;display:grid;place-items:center;text-align:center;color:#fff;z-index:0}.qad-sl::after{content:'';position:absolute;right:-18px;top:0;bottom:0;width:36px;background:inherit;transform:skewX(-12deg);z-index:-1}" +
+    ".qad-sl .qad-si{display:block;width:40px;height:40px;margin:0 auto 5px}.qad-sl .qad-si svg,.qad-sl .qad-si img{width:40px;height:40px;display:block;border-radius:50%}.qad-sl b{display:block;font:900 15px/1.05 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.5px;white-space:pre-line;text-transform:uppercase;padding:0 6px}" +
+    ".qad-sr{flex:1;min-width:0;padding:12px 16px 12px 30px;display:flex;flex-direction:column;justify-content:center}.qad-sr .qad-t{font-weight:900;font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qad-sr .qad-d{font-size:12.5px;color:#5b616e;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".qad-sr .qad-b{display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}.qad-sr .qad-c{flex:none;padding:7px 15px;border-radius:999px;font-weight:800;font-size:12.5px;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.15)}.qad-sr small{font-size:11.5px;color:#7a808c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".qad-sp:hover .qad-c{filter:brightness(1.08)}@media (max-width:420px){.qad-sl{width:108px}.qad-sl b{font-size:13px}.qad-sp{min-height:100px}.qad-sr{padding:10px 12px 10px 26px}.qad-sr .qad-t{font-size:14px}}" +
     "@media (prefers-reduced-motion:reduce){.qad{transition:opacity .2s}.qad.hid{transform:none}}";
 
   /* the card itself (also used by the admin preview) */
@@ -44,6 +64,13 @@
     if (a.kind === "image" && (a.img || a.imgM)) {
       var src = mob && a.imgM ? a.imgM : a.img;
       inner = '<a class="qad-in qad-img" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ' aria-label="' + esc(a.title || a.alt || "Advertisement") + '"><img src="' + esc(src) + '" alt="' + esc(a.alt || a.title || "") + '" style="max-height:' + (mob ? (a.hM || 96) : (a.hD || 120)) + 'px"></a>';
+    } else if ((a.design || "split") === "split") {
+      var sc = a.sideBg || a.btnBg || "#7a1426", side = a.side || "FREE";
+      inner = '<a class="qad-in qad-sp" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ">" +
+        '<span class="qad-sl" style="background:' + esc(sc) + '"><span><span class="qad-si">' + sideIc(a.icon, esc(sc), a.iconUrl) + "</span><b>" + esc(side).replace(/\\n|\|/g, "\n") + "</b></span></span>" +
+        '<span class="qad-sr"><span class="qad-t">' + esc(a.title || "") + "</span>" + (a.body ? '<span class="qad-d">' + esc(a.body) + "</span>" : "") +
+        '<span class="qad-b">' + (a.btn ? '<span class="qad-c" style="background:' + esc(a.btnBg || sc) + ";color:" + esc(a.btnFg || "#fff") + '">' + esc(a.btn) + "</span>" : "") + (a.note ? "<small>" + esc(a.note) + "</small>" : "") + "</span></span>" +
+        '<span class="qad-tm" style="width:0;color:' + esc(sc) + '"></span></a>';
     } else {
       inner = '<a class="qad-in" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ' style="background:' + esc(bg) + ";color:" + esc(fg) + '">' +
         (ic ? '<span class="qad-ic">' + ic + "</span>" : "") +
@@ -120,7 +147,7 @@
       if (a.mpos === "top") { el.style.top = "calc(env(safe-area-inset-top,0px) + " + (60 + dy) + "px)"; el.style.bottom = "auto"; }
       else { el.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (base + dy) + "px)"; el.style.top = "auto"; }
     } else {
-      var w = a.kind === "image" ? (+a.wD || 330) : (a.size === "l" ? 400 : a.size === "s" ? 300 : 350);
+      var sp = a.kind !== "image" && (a.design || "split") === "split", w = a.kind === "image" ? (+a.wD || 330) : sp ? (a.size === "l" ? 480 : a.size === "s" ? 380 : 420) : (a.size === "l" ? 400 : a.size === "s" ? 300 : 350);
       el.style.width = w + "px";
       var side = page === "chart" ? 58 : 18, bot = Math.max(page === "chart" ? 66 : 20, tabH ? tabH + 12 : 0) + dy, p = a.pos || "bl";
       el.style.bottom = bot + "px"; el.style.top = "auto";

@@ -248,7 +248,7 @@
     if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=6"; nj.defer = true; d.body.appendChild(nj); }
     /* QFT own ads (20 Dec 2026): small promo cards set in qft-ads-admin.html; loaded when the page is idle so speed is not affected */
     window.__qftInApp = inApp;
-    var adGo = function () { if (!d.getElementById("qadJs")) { var aj = d.createElement("script"); aj.id = "qadJs"; aj.src = "/qft-ads.js?v=1"; aj.async = true; d.body.appendChild(aj); } };
+    var adGo = function () { if (!d.getElementById("qadJs")) { var aj = d.createElement("script"); aj.id = "qadJs"; aj.src = "/qft-ads.js?v=2"; aj.async = true; d.body.appendChild(aj); } };
     if (window.requestIdleCallback) requestIdleCallback(adGo, { timeout: 4000 }); else setTimeout(adGo, 2500);
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", ready); else ready();

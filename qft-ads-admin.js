@@ -5,16 +5,16 @@
 (function () {
   var sb = QA.sb, esc = QA.esc, $ = function (id) { return document.getElementById(id); };
   var root = $("adApp"), DATA = { settings: {}, ads: [] }, CUR = null;
-  var DEF = { kind: "card", icon: "yt", title: "", body: "", btn: "", link: "", newTab: true, tag: "Ad", bg: "#7a1426", fg: "#ffffff", btnBg: "#f3d27a", btnFg: "#2a1a02",
+  var DEF = { kind: "card", design: "split", side: "", sideBg: "#7a1426", note: "", icon: "yt", title: "", body: "", btn: "", link: "", newTab: true, tag: "Ad", bg: "#7a1426", fg: "#ffffff", btnBg: "#f3d27a", btnFg: "#2a1a02",
     where: { chart: true, app: true, home: false, site: false }, paths: "", skip: "", who: "all", dev: "all", pos: "bl", size: "m", mpos: "bottom", dy: 0,
     first: 60, every: 5, maxSession: 3, maxDay: 0, autoClose: 0, clickDays: 7, closeHours: 0, anim: "slide", wD: 330, hD: 120, hM: 96 };
   var TPL = {
-    yt: ["YouTube subscribe", { icon: "yt", title: "Free forex classes on YouTube", body: "Urdu mein SMC, price action aur gold analysis. Subscribe karein.", btn: "Subscribe", link: "https://www.youtube.com/@QaziForexTips?sub_confirmation=1", bg: "#1a1a1a", fg: "#ffffff", btnBg: "#ff0033", btnFg: "#ffffff" }],
-    fb: ["FB group join", { icon: "fb", title: "Pakistan ka best forex group", body: "Qazi ForeX Tips group join karein: sawal poochein, charts share karein.", btn: "Join group", link: "https://www.facebook.com/groups/qaziforextips", bg: "#0d2a52", fg: "#ffffff", btnBg: "#1877f2", btnFg: "#ffffff" }],
-    wa: ["WhatsApp", { icon: "wa", title: "WhatsApp par rabta karein", body: "Admission, courses aur tools ke baare mein seedha poochein.", btn: "Chat now", link: "https://wa.me/923236700010", bg: "#073b2a", fg: "#ffffff", btnBg: "#25d366", btnFg: "#06311a" }],
-    tg: ["Telegram", { icon: "tg", title: "Telegram channel join karein", body: "Updates, naye lessons aur tools sab se pehle.", btn: "Join now", link: "https://t.me/", bg: "#0b3c5d", fg: "#ffffff", btnBg: "#29a9eb", btnFg: "#ffffff" }],
-    pam: ["Batch admission", { icon: "logo", title: "Price Action Mastery: admission open", body: "Naya batch shuru ho raha hai. Seats mehdood hain.", btn: "Details", link: "/academy.html", bg: "#7a1426", fg: "#ffffff", btnBg: "#f3d27a", btnFg: "#2a1a02" }],
-    app: ["App install", { icon: "logo", title: "Qazi Forex Tips app", body: "Live chart, gold rate aur alerts aap ke phone par. Free.", btn: "Get app", link: "/forex-app.html", newTab: false, bg: "#ffffff", fg: "#1a1a1a", btnBg: "#7a1426", btnFg: "#ffffff" }],
+    yt: ["YouTube subscribe", { icon: "yt", side: "FREE|CLASSES", sideBg: "#ff0033", note: "@QaziForexTips", title: "Forex Urdu mein seekhein", body: "SMC, price action, gold analysis", btn: "Subscribe", link: "https://www.youtube.com/@QaziForexTips?sub_confirmation=1", bg: "#1a1a1a", fg: "#ffffff", btnBg: "#ff0033", btnFg: "#ffffff" }],
+    fb: ["FB group join", { icon: "fb", side: "JOIN|GROUP", sideBg: "#1877f2", note: "Free · Urdu", title: "Pakistan ka best forex group", body: "Sawal poochein, charts share karein", btn: "Join", link: "https://www.facebook.com/groups/qaziforextips", bg: "#0d2a52", fg: "#ffffff", btnBg: "#1877f2", btnFg: "#ffffff" }],
+    wa: ["WhatsApp", { icon: "wa", side: "CHAT|NOW", sideBg: "#1fa855", note: "+92 323 6700010", title: "WhatsApp par rabta karein", body: "Admission, courses aur tools ke baare mein seedha poochein.", btn: "Chat now", link: "https://wa.me/923236700010", bg: "#073b2a", fg: "#ffffff", btnBg: "#25d366", btnFg: "#06311a" }],
+    tg: ["Telegram", { icon: "tg", side: "JOIN|CHANNEL", sideBg: "#229ed9", title: "Telegram channel join karein", body: "Updates, naye lessons aur tools sab se pehle.", btn: "Join now", link: "https://t.me/", bg: "#0b3c5d", fg: "#ffffff", btnBg: "#29a9eb", btnFg: "#ffffff" }],
+    pam: ["Batch admission", { icon: "logo", side: "ADMISSION|OPEN", sideBg: "#7a1426", title: "Price Action Mastery: admission open", body: "Naya batch shuru ho raha hai. Seats mehdood hain.", btn: "Details", link: "/academy.html", bg: "#7a1426", fg: "#ffffff", btnBg: "#f3d27a", btnFg: "#2a1a02" }],
+    app: ["App install", { icon: "logo", side: "FREE|APP", sideBg: "#7a1426", title: "Qazi Forex Tips app", body: "Live chart, gold rate aur alerts aap ke phone par. Free.", btn: "Get app", link: "/forex-app.html", newTab: false, bg: "#ffffff", fg: "#1a1a1a", btnBg: "#7a1426", btnFg: "#ffffff" }],
     img: ["Apni picture (banner)", { kind: "image", title: "", link: "", img: "" }]
   };
   var ICONS = [["yt", "YouTube"], ["fb", "Facebook"], ["wa", "WhatsApp"], ["tg", "Telegram"], ["bell", "Bell"], ["gift", "Gift"], ["logo", "Hamara logo"], ["", "Koi icon nahi"], ["custom", "Apni picture"]];
@@ -104,6 +104,10 @@
       f("", "Naam (sirf aap ke liye)", inp("eName", CUR.name, "text", ' maxlength="80" placeholder="Misal: YouTube subscribe Dec"')) +
       f("", "Qisam", sel("eKind", x.kind, [["card", "Card (icon + text + button)"], ["image", "Apni picture / banner"]])) +
       '<div id="eCardF">' +
+      f("", "Design", sel("eDesign", x.design || "split", [["split", "Split banner (rangeen hissa + safaid)"], ["card", "Simple card"]])) +
+      '<div id="eSplitF">' + f("", "Baayein bara text", inp("eSide", x.side, "text", ' maxlength="24" placeholder="FREE|CLASSES"'), "| = nayi line, 2 chhote lafz behtar") +
+      f("", "Baayein hisse ka rang", inp("eSideBg", x.sideBg || "#7a1426", "color")) +
+      f("", "Button ke saath chhota text (ikhtiyari)", inp("eNote", x.note, "text", ' maxlength="30" placeholder="@QaziForexTips"')) + "</div>" +
       f("", "Icon", sel("eIcon", icon, ICONS)) +
       '<div id="eIconUp"' + (icon === "custom" ? "" : ' hidden') + '>' + f("", "Icon ki picture", '<input type="file" id="eIconF" accept="image/*">', "chokor, 96×96 behtar") + (x.iconUrl ? '<img class="nt-pvi" src="' + esc(x.iconUrl) + '" alt="" style="width:48px">' : "") + "</div>" +
       f("", "Heading", inp("eTitle", x.title, "text", ' maxlength="60"'), "60 harf tak") +
@@ -125,7 +129,7 @@
       '<div class="qa-ed">' + f("", "Kis ko", sel("eWho", x.who, [["all", "Sab ko"], ["guest", "Sirf jo login nahi"], ["user", "Sirf login wale"]])) +
       f("", "Device", sel("eDev", x.dev, [["all", "Mobile + desktop"], ["mobile", "Sirf mobile"], ["desktop", "Sirf desktop"]])) +
       f("", "Desktop par jagah", sel("ePos", x.pos, [["bl", "Neeche left"], ["br", "Neeche right"], ["bc", "Neeche beech mein"]])) +
-      f("", "Card size (desktop)", sel("eSize", x.size, [["s", "Chhota (300px)"], ["m", "Darmiyana (350px)"], ["l", "Bara (400px)"]])) +
+      f("", "Card size (desktop)", sel("eSize", x.size, [["s", "Chhota"], ["m", "Darmiyana"], ["l", "Bara"]])) +
       f("", "Mobile par jagah", sel("eMpos", x.mpos, [["bottom", "Neeche (tabs ke upar)"], ["top", "Upar"]])) +
       f("", "Thora upar/neeche (px)", inp("eDy", x.dy, "number", ' min="-60" max="300"')) + "</div>" +
       "<h3>3. Kab aur kitni dafa</h3>" +
@@ -152,6 +156,7 @@
     var x = CUR.ad, v = function (id) { return $(id).value; }, num = function (id) { return +$(id).value || 0; };
     CUR.name = v("eName"); x.kind = v("eKind");
     var ic = v("eIcon"); if (ic === "custom") { x.icon = ""; } else { x.icon = ic; x.iconUrl = ""; }
+    x.design = v("eDesign"); x.side = v("eSide"); x.sideBg = v("eSideBg"); x.note = v("eNote");
     x.title = v("eTitle"); x.body = v("eBody"); x.btn = v("eBtn"); x.bg = v("eBg"); x.fg = v("eFg"); x.btnBg = v("eBb"); x.btnFg = v("eBf");
     x.alt = v("eAlt"); x.wD = num("eWd") || 330; x.hD = num("eHd") || 120; x.hM = num("eHm") || 96;
     x.link = v("eLink").trim(); x.newTab = $("eNew").checked; x.tag = v("eTag");
@@ -165,7 +170,9 @@
     read(); var x = CUR.ad; QFTAD.css();
     $("eCardF").hidden = x.kind === "image"; $("eImgF").hidden = x.kind !== "image";
     $("eIconUp").hidden = $("eIcon").value !== "custom";
-    var w = x.kind === "image" ? x.wD : (x.size === "l" ? 400 : x.size === "s" ? 300 : 350);
+    $("eSplitF").hidden = x.design !== "split";
+    ["eBg", "eFg"].forEach(function (id) { var l = $(id).closest("label"); if (l) l.hidden = x.design === "split"; });
+    var w = x.kind === "image" ? x.wD : x.design === "split" ? (x.size === "l" ? 480 : x.size === "s" ? 380 : 420) : (x.size === "l" ? 400 : x.size === "s" ? 300 : 350);
     var empty = x.kind === "image" && !x.img && !x.imgM;
     $("pvD").innerHTML = empty ? '<p style="color:#9aa">Picture upload karein</p>' : '<aside class="qad" style="position:relative;width:' + w + 'px;max-width:100%">' + QFTAD.card(x, false) + "</aside>";
     $("pvM").innerHTML = empty ? "" : '<aside class="qad" style="position:relative;width:100%">' + QFTAD.card(x, true) + "</aside>";
