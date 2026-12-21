@@ -3576,10 +3576,46 @@
       f: function (I, D) { var P = periods(D, "D"); if (P.length < 3) return {}; var cu = P[P.length - 1], prev = P.slice(Math.max(0, P.length - 1 - I.len), P.length - 1), avg = prev.reduce(function (s, x) { return s + x.h - x.l; }, 0) / prev.length;
         return { _z: [{ k: "line", t1: D.T[cu.a], t2: null, p: cu.l + avg, c: "h", txt: "ADR High", dash: [4, 3] }, { k: "line", t1: D.T[cu.a], t2: null, p: cu.h - avg, c: "l", txt: "ADR Low", dash: [4, 3] }] }; } }
   });
+
+  /* ---------- QFT Order Block Finder (21 Dec 2026, from a student's request): internal + swing order blocks with a volatility filter,
+     mitigation by close or wick, and each block's volume share. Our own implementation of the widely used method
+     (structure break of a leg pivot -> extreme candle of that leg, high-volatility candles use their body-less range swapped). ---------- */
+  function qobCore(D, I) { var n = D.C.length, H = D.H, L = D.L, C = D.C, V = D.V || [], tr = A_tr(D), vm = [], aH = [], aL = [], i;
+    if (I.filt === "ATR") vm = A_rma(tr, 200); else { var cs = 0; for (i = 0; i < n; i++) { cs += tr[i] || 0; vm.push(i ? cs / i : null); } }
+    for (i = 0; i < n; i++) { var hv = vm[i] !== null && vm[i] !== undefined && (H[i] - L[i]) >= 2 * vm[i]; aH.push(hv ? L[i] : H[i]); aL.push(hv ? H[i] : L[i]); }
+    function mk(len) { return { len: len, leg: 0, hi: { lv: null, x: false, i: 0 }, lo: { lv: null, x: false, i: 0 }, phi: null, plo: null }; }
+    var SW = mk(50), IN = mk(5), OBS = { s: [], n: [] };
+    function piv(S, k) { var len = S.len; if (k < len) return; var j = k - len, mx = -Infinity, mn = Infinity; for (var q = j + 1; q <= k; q++) { if (H[q] > mx) mx = H[q]; if (L[q] < mn) mn = L[q]; }
+      var lg = S.leg; if (H[j] > mx) lg = 0; else if (L[j] < mn) lg = 1; if (lg !== S.leg) { var pv = lg === 1 ? S.lo : S.hi; pv.lv = lg === 1 ? L[j] : H[j]; pv.x = false; pv.i = j; S.leg = lg; } }
+    function save(pv, k, dir, arr) { var idx = pv.i; for (var q = pv.i; q < k; q++) { if (dir > 0 ? aL[q] < aL[idx] : aH[q] > aH[idx]) idx = q; } if (pv.i >= k) return; arr.unshift({ top: aH[idx], bot: aL[idx], i: idx, dir: dir, v: V[idx] || 0 }); if (arr.length > 100) arr.pop(); }
+    function struct(S, isI, k) { var h = S.hi, l = S.lo, eh = !isI || (h.lv !== null && SW.hi.lv !== null && h.lv !== SW.hi.lv), el = !isI || (l.lv !== null && SW.lo.lv !== null && l.lv !== SW.lo.lv);
+      if (h.lv !== null && S.phi !== null && C[k] > h.lv && C[k - 1] <= S.phi && !h.x && eh) { h.x = true; save(h, k, 1, isI ? OBS.n : OBS.s); }
+      if (l.lv !== null && S.plo !== null && C[k] < l.lv && C[k - 1] >= S.plo && !l.x && el) { l.x = true; save(l, k, -1, isI ? OBS.n : OBS.s); } }
+    function mit(arr, k) { var bs = I.mit === "Close" ? C[k] : H[k], bb = I.mit === "Close" ? C[k] : L[k]; for (var q = arr.length - 1; q >= 0; q--) { var o = arr[q]; if ((o.dir < 0 && bs > o.top) || (o.dir > 0 && bb < o.bot)) arr.splice(q, 1); } }
+    for (var k = 0; k < n; k++) { piv(SW, k); piv(IN, k);
+      if (k > 0) { if (I.int === "yes") struct(IN, true, k); if (I.swg === "yes") struct(SW, false, k); }
+      if (I.int === "yes") mit(OBS.n, k); if (I.swg === "yes") mit(OBS.s, k);
+      SW.phi = SW.hi.lv; SW.plo = SW.lo.lv; IN.phi = IN.hi.lv; IN.plo = IN.lo.lv; }
+    return OBS; }
+  function qobVol(v) { return v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(2) + "K" : String(Math.round(v * 1000) / 1000); }
+  Object.assign(SDEF, {
+    smc_obf: { n: "QFT Order Block Finder (internal + swing, volume %)", sh: "OB Finder", c: "smc", p: 0, ds: "Internal (short-term) and swing (major) order blocks: the extreme candle of the leg that broke structure. Wide, high-volatility candles are filtered. A block disappears once price mitigates it (wick or close). Each block shows its candle volume and its share of the shown blocks.",
+      i: [["int", "Internal order blocks", "yes", YN], ["intn", "Internal blocks shown", 5, [1, 20, 1]], ["swg", "Swing order blocks", "no", YN], ["swn", "Swing blocks shown", 5, [1, 20, 1]],
+        ["filt", "Order block filter", "ATR", [["ATR", "ATR (200)"], ["CMR", "Cumulative mean range"]]], ["mit", "Mitigation", "High/Low", [["High/Low", "High / Low (wick)"], ["Close", "Close"]]],
+        ["sty", "Style", "Colored", [["Colored", "Colored"], ["Mono", "Monochrome"]]], ["met", "Show volume metrics", "yes", YN]],
+      o: [["ibu", "Internal bullish OB", "#31f5c4", 1, "z"], ["ibe", "Internal bearish OB", "#f77c80", 1, "z"], ["sbu", "Swing bullish OB", "#1848cc", 1, "z"], ["sbe", "Swing bearish OB", "#b22833", 1, "z"], ["mbu", "Monochrome bullish", "#b2b5be", 1, "z"], ["mbe", "Monochrome bearish", "#5d606b", 1, "z"]],
+      f: function (I, D) { if (D.C.length < 20) return {}; var R = qobCore(D, I), z = [];
+        function draw(arr, cnt, isI) { var L2 = arr.slice(0, cnt), tot = L2.reduce(function (a, o) { return a + o.v; }, 0);
+          L2.forEach(function (o) { var col = I.sty === "Mono" ? (o.dir > 0 ? "mbu" : "mbe") : isI ? (o.dir > 0 ? "ibu" : "ibe") : (o.dir > 0 ? "sbu" : "sbe");
+            var txt = I.met === "yes" && tot > 0 ? qobVol(o.v) + " (" + Math.floor(o.v / tot * 100) + "%)" : "";
+            z.push(boxZ(D, o.i, null, o.top, o.bot, col, txt, { a: I.sty === "Mono" ? 0.2 : isI ? 0.12 : 0.14, nb: isI ? 1 : 0, tr: 1 })); }); }
+        if (I.swg === "yes") draw(R.s, I.swn, false); if (I.int === "yes") draw(R.n, I.intn, true);
+        return { _z: z }; } }
+  });
   /* Top indicators: the most used tools of professional traders, in the order a student should learn them */
   var TOPL = [["crt", "CRT – Candle Range Theory: every sweep-and-close-back setup, plus 1H/4H/Daily CRT on lower charts (MTF)."], ["vfi", "Volume Flow Indicator (LazyBear): is money flowing in or out?"], ["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["vp_ses", "Volume profile for every day: daily POC and value area."], ["vp_fix", "Volume profile of the last N candles."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
     ["bb", "Volatility squeeze and mean reversion."], ["vwap", "Intraday fair price used by institutions."], ["st", "Simple trend-following stop and direction."], ["atr", "Stop loss and position size by volatility."],
-    ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
+    ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_obf", "Internal + swing order blocks with volume %."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
     ["piv", "Daily support and resistance levels."], ["ict_pwl", "Previous day / week high and low: liquidity."], ["srsi", "Fast entries in a trend."], ["adx", "Is there a trend at all? Above 25 = trending."], ["ichi", "Complete trend system in one indicator."], ["vsa_sig", "Smart money footprints in volume."], ["afib", "Pullback levels on the last swing."]];
   /* ===== Library 2: popular TradingView / Pine indicators (own implementation of the published formulas) ===== */
   function NA(n) { return new Array(n).fill(null); }
@@ -4272,7 +4308,7 @@
         if (z.t2 !== null && z.t2 !== undefined && z.t2 < tmin) return; if (z.t1 > tmax) return;
         var x1 = t2x(z.t1), x2 = z.t2 === null || z.t2 === undefined ? W : t2x(z.t2); if (x1 === null || x2 === null) return; x1 = Math.max(-5, x1); x2 = Math.min(W + 5, x2);
         if (z.k === "box") { var y1 = p2y(z.p1), y2 = p2y(z.p2); if (y1 === null || y2 === null) return; var ty = Math.min(y1, y2), h = Math.max(1, Math.abs(y2 - y1));
-          cx.fillStyle = hexA(c, z.a === undefined ? 0.15 : z.a); cx.fillRect(x1, ty, x2 - x1, h); cx.strokeStyle = hexA(c, 0.55); cx.lineWidth = 1; cx.setLineDash(z.dash || []); cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); cx.setLineDash([]);
+          cx.fillStyle = hexA(c, z.a === undefined ? 0.15 : z.a); cx.fillRect(x1, ty, x2 - x1, h); if (!z.nb) { cx.strokeStyle = hexA(c, 0.55); cx.lineWidth = 1; cx.setLineDash(z.dash || []); cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); cx.setLineDash([]); }
           if (act) { cx.strokeStyle = "#ff6d00"; cx.lineWidth = 2; cx.strokeRect(x1 + 0.5, ty + 0.5, x2 - x1 - 1, h - 1); }
           if (z.txt && h >= 9) { cx.font = "600 10px 'Source Sans 3',Arial,sans-serif"; cx.fillStyle = c; var bx = z.tr ? Math.min(x2, W) - cx.measureText(z.txt).width - 60 : Math.max(x1, 0) + 4, byy = z.tb ? ty + h - 3 : ty + Math.min(11, h - 1); var bw = cx.measureText(z.txt).width; if (tmz) { var pp = tmPlace(bx, byy, bw, z.tb ? 1 : -1); bx = pp[0]; byy = pp[1]; } cx.fillText(z.txt, bx, byy); if (tmz) TMH.push({ u: s.u, z: z, x0: bx - 3, x1: bx + bw + 3, y0: byy - 11, y1: byy + 3, lb: 1 }); } if (tmz) TMH.push({ u: s.u, z: z, x0: x1, x1: x2, y0: ty - 2, y1: ty + h + 2 }); return; }
         if (z.k === "line") { var ya = p2y(z.p), yb = z.p2 !== undefined ? p2y(z.p2) : ya; if (ya === null || yb === null) return;
