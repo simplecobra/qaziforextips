@@ -2156,8 +2156,13 @@
     var bg = o.labelBackgroundColor || (dark() ? "#363a45" : "#131722"), fs = +SET.fs || 12, rh = Math.round(fs + 7);
     xp.style.background = bg; xp.style.color = lum(bg) > 0.55 ? "#131722" : "#fff"; xp.style.fontSize = fs + "px"; xp.style.lineHeight = rh + "px";
     xp.style.left = cd.style.left; xp.style.width = cd.style.width; xp.style.top = Math.round(XY - rh / 2) + "px"; xp.textContent = ps; xp.hidden = false; }
+  /* last price line like TradingView (21 Dec 2026): candle colour, but with white/black (hollow / B&W) templates use the border colour, so the line never disappears into the background */
+  var PLC = "", PLS = null;
+  function plFix(b) { if (!cs || !b || /line|area|baseline|column|hlc/i.test(SET.ctype || "")) return; var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
+    if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
+    if (lb !== PLC || PLS !== cs) { PLC = lb; PLS = cs; try { cs.applyOptions({ priceLineColor: lb }); } catch (e) {} } }
   function countdown() {
-    var b = raw[raw.length - 1];
+    var b = raw[raw.length - 1]; plFix(b);
     if (sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
     var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), px = b.close + off, y = p2y(px), pw = paneW();
     if (y === null || y < 0 || y > paneH() - 30) { cdHide(); return; }
