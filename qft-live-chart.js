@@ -475,7 +475,7 @@
       "#qlc .qlc-wlm{position:absolute;z-index:30;min-width:210px;max-height:70%;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);padding:4px 0}#qlc .qlc-wlm p{margin:0;padding:6px 12px 3px;font:600 11px var(--f-mono);color:var(--muted);text-transform:uppercase}#qlc .qlc-wlm hr{border:0;border-top:1px solid var(--line);margin:4px 0}" +
       "#qlc .qlc-wlm button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:400 13px var(--f-body);padding:6px 12px;cursor:pointer;text-align:left}#qlc .qlc-wlm button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}#qlc .qlc-wlm .ck{width:12px;font-style:normal;color:#2962ff}#qlc .qlc-wlm i.fl{width:12px;height:12px}#qlc .qlc-wlm small{color:var(--muted);margin-left:auto}" +
       "#qlc .qlc-wld{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:2px}#qlc .qlc-wld small{color:var(--muted)}#qlc .qlc-wld .big{font:700 24px var(--f-mono);margin-top:4px}#qlc .qlc-wld .st{font-size:12px;color:var(--muted)}" +
-      "@media(max-width:820px){#qlc .qlc-wl{width:auto;border-left:0;border-top:1px solid var(--line);max-height:300px}#qlc .qlc-bbar{font-size:12px}}" +
+      "@media(max-width:820px){#qlc .qlc-wl{width:100%!important;max-width:none!important;border-left:0;border-top:1px solid var(--line);max-height:46vh;min-height:220px}#qlc .qlc-wl .qlc-wld{display:none}#qlc .qlc-wl .qlc-wll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#qlc .qlc-wlr{min-height:40px}#qlc .qlc-bbar{font-size:12px}}" +
       "#qlc .qlc-ctfbox{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}#qlc .qlc-ctfbox>div{display:flex;flex-wrap:wrap;gap:2px}#qlc .qlc-ctf{display:inline-flex;align-items:center}#qlc .qlc-ctf [data-ctfrm]{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px;font-size:13px}" +
       "#qlc .qlc-ctfadd{display:flex;gap:4px;align-items:center;padding:6px 4px}#qlc .qlc-ctfadd input{width:54px;font:400 13px var(--f-body);padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#qlc .qlc-ctfadd select{font:400 13px var(--f-body);padding:4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}#qlc .qlc-ctfadd button{border:1px solid var(--gold);background:none;color:var(--ink);border-radius:6px;padding:4px 8px;cursor:pointer;font:500 12.5px var(--f-body)}" +
       "#qlc .qlc-lpop{position:absolute;z-index:30;display:grid;gap:6px;padding:12px;width:min(320px,92%);max-height:70vh;overflow-y:auto}#qlc .qlc-lpop b{font:600 11px var(--f-mono);letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:4px}" +
@@ -4741,6 +4741,8 @@
   function wlVol(v) { if (v == null || isNaN(v) || !v) return "–"; v = +v; return v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v.toFixed(0); }
   function wlRender() { wlp.hidden = !wlOpen; root.classList.toggle("wlon", wlOpen); if (!wlOpen) return;
     var ae = document.activeElement; if (wlMenu || (wlEdit && ae && ae.tagName === "INPUT" && wlp.contains(ae))) { wlDirty = true; return; } /* keep an open menu or a half-typed name */
+    if ((wlDown || Date.now() - wlTouchT < 900) && !wlForce) { wlDirty = true; return; } /* user is scrolling/touching the list: repaint a moment later (21 Dec 2026 fix: list jumped back to the top) */
+    wlForce = false; var wlOld = wlp.querySelector(".qlc-wll"), wlSc = wlOld ? wlOld.scrollTop : 0;
     var cur = sym, C = wlCols(), L = wlCurL(), its = wlItems(), sec = "", gtc = "12px minmax(64px,1fr) 76px" + C.filter(function (k) { return k !== "v"; }).map(function () { return " 70px"; }).join("") + " 58px" + (WLCOL.v ? " 54px" : "") + " 14px";
     wlp.style.setProperty("--wlw", (268 + C.length * 66) + "px"); wlp.style.setProperty("--wlg", gtc);
     var ttl = wlFlt >= 0 ? '<i class="fl" style="background:' + WLFC[wlFlt] + '"></i>' + WLFN[wlFlt] + " flagged" : QE(L.n);
@@ -4755,8 +4757,14 @@
           (WLCOL.h ? '<span class="p">' + wlNum(x.h, dp) + "</span>" : "") + (WLCOL.l ? '<span class="p">' + wlNum(x.l, dp) + "</span>" : "") +
           '<span class="c ' + (x.ch == null ? "" : up ? "up" : "dn") + '">' + (x.ch == null ? "" : (up ? "+" : "") + x.ch.toFixed(2) + "%") + "</span>" + (WLCOL.v ? '<span class="p">' + wlVol(x.v) + "</span>" : "") + '<button type="button" data-wlrm="' + id + '" aria-label="Remove ' + id + '">×</button></div>'; }).join("") + "</div>" +
       '<div class="qlc-wld"><b>' + QE(symLbl(cur.id)) + '</b><small>' + QE(cur.name || "") + '</small><div class="big">' + ($(".qlc-px") ? $(".qlc-px").textContent : "") + '</div><div class="' + (ch24 == null ? "" : ch24 >= 0 ? "up" : "dn") + '">' + (ch24 == null ? "" : (ch24 >= 0 ? "+" : "") + (+ch24).toFixed(2) + "% (24h)") + '</div><span class="st">' + ($(".qlc-st em") ? $(".qlc-st em").textContent : "") + "</span></div>";
+    if (wlSc) { var wlNew = wlp.querySelector(".qlc-wll"); if (wlNew) wlNew.scrollTop = wlSc; }
     if (wlEdit) { var inp = wlp.querySelector(".qlc-wle input"); if (inp) { inp.focus(); inp.select(); } }
   }
+  var wlTouchT = 0, wlForce = false, wlDown = false;
+  ["touchmove", "wheel"].forEach(function (ev) { wlp.addEventListener(ev, function () { wlTouchT = Date.now(); }, { passive: true }); });
+  wlp.addEventListener("scroll", function () { wlTouchT = Date.now(); }, { passive: true, capture: true });
+  wlp.addEventListener("touchstart", function () { wlDown = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach(function (ev) { wlp.addEventListener(ev, function () { wlDown = false; }, { passive: true }); });
   function wlPop(anchor, html) { if (wlMenu) wlMenu.remove(); var m = wlMenu = document.createElement("div"); m.className = "qlc-wlm"; m.setAttribute("role", "menu"); m.innerHTML = html; wlp.appendChild(m);
     var r = anchor.getBoundingClientRect(), pr = wlp.getBoundingClientRect(); m.style.top = Math.min(r.bottom - pr.top + 2, wlp.clientHeight - m.offsetHeight - 4) + "px"; m.style.left = Math.max(4, Math.min(r.left - pr.left, wlp.clientWidth - m.offsetWidth - 4)) + "px"; }
   function wlPopClose() { if (wlMenu) { wlMenu.remove(); wlMenu = null; } }
