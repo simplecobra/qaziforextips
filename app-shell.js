@@ -185,8 +185,9 @@
     window.addEventListener("resize", pmTop);
     var tries = 0, t = setInterval(function () {
       var top = d.querySelector("#qlc .qlc-top"); tries++;
-      if (top && !d.getElementById("qftTh")) { var b = d.createElement("button"); b.id = "qftTh"; b.type = "button"; b.setAttribute("aria-label", "Light or dark theme"); b.innerHTML = MOON; b.onclick = flipTheme; top.appendChild(b);
-        var f = d.createElement("button"); f.id = "qftFs"; f.type = "button"; f.setAttribute("aria-label", "Full screen"); f.title = "Full screen"; f.innerHTML = FS_IN; top.appendChild(f); }
+      /* add our own theme / full-screen buttons only if the chart has none (21 Dec 2026: the chart now has both, so they showed twice) */
+      if (top && !d.getElementById("qftTh") && !top.querySelector('[data-act="theme"]')) { var b = d.createElement("button"); b.id = "qftTh"; b.type = "button"; b.setAttribute("aria-label", "Light or dark theme"); b.innerHTML = MOON; b.onclick = flipTheme; top.appendChild(b); }
+      if (top && !d.getElementById("qftFs") && !top.querySelector('[data-act="full"]')) { var f = d.createElement("button"); f.id = "qftFs"; f.type = "button"; f.setAttribute("aria-label", "Full screen"); f.title = "Full screen"; f.innerHTML = FS_IN; top.appendChild(f); }
       if (top || tries > 60) { clearInterval(t); window.dispatchEvent(new Event("resize")); }
     }, 250);
   }
