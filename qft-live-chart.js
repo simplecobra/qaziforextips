@@ -171,7 +171,7 @@
   var tool = "cursor", drawings = [], sel = -1, temp = null, drag = null, mq = null;
   /* chart settings (like TradingView's Chart settings dialog); "" = follow the site's light / dark theme */
   var DEF = { tcur: true, dwI: true, dwX: true, dwV: true, evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
-    slTitle: true, slOhlc: true, slChg: true, slVol: false,
+    slTitle: true, slOhlc: true, slChg: true, slVol: false, slIT: true, slIA: true, slIV: true,
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
   var SET = Object.assign({}, DEF);
@@ -439,7 +439,7 @@
       ".qlc-srow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;font:400 14px/1.2 var(--f-body);color:var(--ink)}.qlc-srow:hover,.qlc-srow:focus{background:color-mix(in srgb,var(--gold) 12%,transparent);outline:0}.qlc-srow span{flex:1}.qlc-srow small{display:block;margin-top:2px;font:400 12px/1.3 var(--f-body);color:var(--muted)}.qlc-topi{color:#f5b301;font-size:14px;width:16px;text-align:center;font-style:normal}.qlc-srow b{font:600 11px var(--f-mono);color:var(--gold-t,var(--gold));border:1px solid var(--gold);border-radius:9px;padding:1px 7px}.qlc-srow.added{background:color-mix(in srgb,#089981 22%,transparent)}" +
       ".qlc-sstar{display:grid;place-items:center;width:20px;height:20px;color:var(--muted);opacity:.35;font-style:normal}.qlc-srow:hover .qlc-sstar{opacity:.8}.qlc-sstar.on{opacity:1;color:#f5a623}.qlc-sstar.on svg{fill:#f5a623}.qlc-sstar svg{width:16px;height:16px}.qlc-snone{padding:18px;color:var(--muted);font-size:14px}" +
       ".qlc-ebox{width:min(460px,100%);grid-template-rows:auto auto 1fr auto}.qlc-htabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}.qlc-htabs button{font:500 14px var(--f-body);color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:11px 10px;cursor:pointer}.qlc-htabs button.on{color:var(--ink);border-bottom-color:var(--ink)}.qlc-ebox .qlc-dpane{min-height:0;padding-bottom:28px}.qlc-dlg .qlc-cset .qlc-dpane,.qlc-dlg .qlc-sbox .qlc-dpane{padding-bottom:28px}" +
-      ".qlc-plegs{position:absolute;left:0;top:0;width:0;height:0;z-index:4}.qlc-pl{position:absolute;left:10px;white-space:nowrap}.qlc-sleg{margin-top:1px}.qlc-ileg .r button[data-sa=more]{font-size:15px}" +
+      "#qlc.qlc-noIT .qlc-ileg .r .lt,#qlc.qlc-noIT .qlc-sleg .r .lt,#qlc.qlc-noIA .qlc-ileg .r .la,#qlc.qlc-noIA .qlc-sleg .r .la,#qlc.qlc-noIV .qlc-ileg .r .v,#qlc.qlc-noIV .qlc-sleg .r .v{display:none!important}" + ".qlc-plegs{position:absolute;left:0;top:0;width:0;height:0;z-index:4}.qlc-pl{position:absolute;left:10px;white-space:nowrap}.qlc-sleg{margin-top:1px}.qlc-ileg .r button[data-sa=more]{font-size:15px}" +
       "@media(max-width:600px){.qlc-smain{grid-template-columns:1fr}.qlc-snav{grid-auto-flow:column;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.qlc-snav p{display:none}.qlc-snav button{white-space:nowrap}}" +
       ".qlc-dlg .qlc-sbox{grid-template-rows:auto auto minmax(0,1fr)!important;align-content:stretch}.qlc-sbox .qlc-ssearch{min-height:0;height:auto}" +
       "#qlc .qlc-tools .qlc-emo{font-size:22px}#qlc .qlc-tools button.on{color:#2962ff;background:color-mix(in srgb,#2962ff 12%,transparent)}" +
@@ -798,7 +798,7 @@
     paneKey = ""; ilegKey = ""; inames();
     if (!noData) fullData();
   }
-  function applySettings() {
+  function applySettings() { /* status line: indicator titles / inputs / values like TradingView (21 Dec 2026, member سلیم شہزاد) */ root.classList.toggle("qlc-noIT", SET.slIT === false); root.classList.toggle("qlc-noIA", SET.slIA === false); root.classList.toggle("qlc-noIV", SET.slIV === false);
     var gc = hexA(SET.gridC || (dark() ? "#9aa4ba" : "#1a1214"), Math.max(0, Math.min(100, +SET.gridA)) / 100), xc = SET.xhC || (dark() ? "#758696" : "#9598a1");
     chart.applyOptions({ layout: { background: SET.bgT === "grad" ? { type: "gradient", topColor: SET.bg || P.bg, bottomColor: SET.bg2 || (dark() ? "#1b2440" : "#eef1f8") } : { type: "solid", color: SET.bg || P.bg }, textColor: SET.txtC || P.text, fontSize: +SET.fs || 12 },
       grid: { vertLines: { visible: !!SET.gridV, color: gc }, horzLines: { visible: !!SET.gridH, color: gc } },
@@ -2696,7 +2696,7 @@
     events: [["h", "Economic events (news) on the chart"], ["chk", "evH", "High impact (red)"], ["chk", "evM", "Medium impact (orange)"], ["chk", "evL", "Low impact (grey)"], ["sel", "evC", "Currencies", [["sym", "Only this chart's currencies (gold = USD)"], ["all", "All currencies"]]], ["h", "Flags sit under the candles. Hover (or tap on a phone) to see time, forecast, previous and actual. Data: Qazi Forex Tips forex calendar."]],
     symbol: [["h", "Candle colors"], ["cpre"], ["h", "Chart themes (candles + background)"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
       ["chk", "prevClr", "Colour bars based on previous close"], ["h", "Data"], ["sel", "prec", "Precision", [["auto", "Default"], ["0", "1"], ["1", "0.1"], ["2", "0.01"], ["3", "0.001"], ["4", "0.0001"], ["5", "0.00001"], ["6", "0.000001"], ["8", "0.00000001"]]], ["sel", "tz", "Timezone", TZS]],
-    status: [["h", "Symbol"], ["chk", "slTitle", "Title (symbol and timeframe)"], ["chk", "slOhlc", "Open, high, low, close values"], ["chk", "slChg", "Bar change values"], ["chk", "slVol", "Volume"]],
+    status: [["h", "Symbol"], ["chk", "slTitle", "Title (symbol and timeframe)"], ["chk", "slOhlc", "Open, high, low, close values"], ["chk", "slChg", "Bar change values"], ["chk", "slVol", "Volume"], ["h", "Indicators"], ["chk", "slIT", "Indicator titles"], ["chk", "slIA", "Indicator inputs (length, source…)"], ["chk", "slIV", "Indicator values"]],
     scales: [["h", "Price labels and lines"], ["chk", "lastLbl", "Symbol last price label"], ["chk", "pLine", "Symbol last price line"], ["chk", "cd", "Countdown to bar close"], ["chk", "hilo", "High and low price lines"], ["chk", "pdc", "Previous day close price line"],
       ["h", "Price scale"], ["sel", "mode", "Scale mode", [["0", "Regular"], ["1", "Logarithmic"], ["2", "Percent"], ["3", "Indexed to 100"]]], ["chk", "inv", "Invert scale"], ["sel", "scalePos", "Price scale placement", [["right", "Right"], ["left", "Left"]]], ["h", "Time scale"], ["sel", "h12", "Time hours format", [["0", "24-hours"], ["1", "12-hours"]]]],
     canvas: [["h", "Chart basic styles"], ["sel", "bgT", "Background", [["solid", "Solid"], ["grad", "Gradient"]]], ["col", "bg", "Background colour (top)"], ["col", "bg2", "Gradient bottom colour"],
@@ -4473,7 +4473,7 @@
   /* legends: overlay studies under the main legend; pane studies at the top-left of their own pane */
   var sleg = document.createElement("div"); sleg.className = "qlc-ileg qlc-sleg"; lw.appendChild(sleg);
   var pleg = document.createElement("div"); pleg.className = "qlc-plegs"; box.appendChild(pleg);
-  function legRow(s) { var n = stName(s); return '<div class="r' + (s.hid ? " off" : "") + '" data-su="' + s.u + '"><span>' + n + '</span><span class="v"></span>' +
+  function legRow(s) { var n = stName(s), sh = SDEF[s.t].sh, ar = n.indexOf(sh) === 0 ? n.slice(sh.length) : ""; return '<div class="r' + (s.hid ? " off" : "") + '" data-su="' + s.u + '"><span><span class="lt">' + (ar ? sh : n) + '</span>' + (ar ? '<span class="la">' + ar + "</span>" : "") + '</span><span class="v"></span>' +
     '<button type="button" data-sa="hide" title="' + (s.hid ? "Show" : "Hide") + '" aria-label="Hide or show ' + n + '">' + svg("eye") + '</button><button type="button" data-sa="set" title="Settings" aria-label="Settings of ' + n + '">' + svg("set") + '</button><button type="button" data-sa="rm" title="Remove" aria-label="Remove ' + n + '">✕</button><button type="button" data-sa="more" title="More" aria-label="More options">⋯</button></div>'; }
   function stLegRender() { if (sym.tv) { sleg.innerHTML = ""; pleg.innerHTML = ""; return; }
     sleg.innerHTML = STD.filter(function (s) { return !SDEF[s.t].p && !stHost(s) && visOK(s); }).map(legRow).join("");
