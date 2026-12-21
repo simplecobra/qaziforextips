@@ -5864,12 +5864,12 @@
         if (up) { if (c3 > ls.close) nb = [ls.close, c3]; else if (c3 < loN) nb = [ls.open, c3]; } else { if (c3 < ls.close) nb = [ls.close, c3]; else if (c3 > hiN) nb = [ls.open, c3]; }
         if (nb) out.push({ time: T(t3), open: nb[0], high: Math.max(nb[0], nb[1]), low: Math.min(nb[0], nb[1]), close: nb[1] }); } return out; }
     if (type === "kagi") { var s0 = cl(0), ext = s0, kd = 0, pts = [{ time: T(raw[0].time), value: s0 }], sh = Infinity, ws2 = -Infinity, yang = true;
-      var push = function (t, v, d) { if (d > 0) { if (v > sh) yang = true; sh = v; } else { if (v < ws2) yang = false; ws2 = v; } pts.push({ time: T(t), value: v, color: yang ? upc() : dnc() }); };
+      var push = function (t, v, d) { if (d > 0) { if (v > sh) yang = true; sh = v; } else { if (v < ws2) yang = false; ws2 = v; } pts.push({ time: T(t), value: v, color: yang ? brkVis(upc(), SET.bUp) : brkVis(dnc(), SET.bDn) }); };
       for (var m = 1; m < n; m++) { var c4 = cl(m), t4 = raw[m].time;
         if (kd === 0) { if (c4 >= s0 + bx) { kd = 1; ext = c4; } else if (c4 <= s0 - bx) { kd = -1; ext = c4; } }
         else if (kd > 0) { if (c4 > ext) ext = c4; else if (ext - c4 >= bx) { push(t4, ext, 1); kd = -1; ext = c4; } }
         else { if (c4 < ext) ext = c4; else if (c4 - ext >= bx) { push(t4, ext, -1); kd = 1; ext = c4; } } }
-      if (kd) push(raw[n - 1].time, ext, kd); if (sh === Infinity && ws2 === -Infinity) pts.forEach(function (p) { p.color = upc(); }); return pts; }
+      if (kd) push(raw[n - 1].time, ext, kd); if (sh === Infinity && ws2 === -Infinity) pts.forEach(function (p) { p.color = brkVis(upc(), SET.bUp); }); return pts; }
     if (type === "pnf") { var R = Math.max(1, BRKS.rev | 0), col = null, fl = function (v) { return Math.floor(v / bx) * bx; }, ce = function (v) { return Math.ceil(v / bx) * bx; };
       for (var w = 0; w < n; w++) { var bb = raw[w], H = bb.high + off, Lw = bb.low + off;
         if (!col) { var lv = fl(bb.close + off); col = { up: true, top: lv, bot: lv, t: bb.time }; out.push(col); }
@@ -5884,6 +5884,9 @@
       '<button type="button" data-bt="line"' + (brkAdd ? ' class="on"' : "") + ' title="Click the chart to place a horizontal line">＋ Line</button>' + ((BRKS.hl[sym.id] || []).length ? '<button type="button" data-bt="clr" title="Remove all lines">✕ Lines (' + BRKS.hl[sym.id].length + ")</button>" : "") +
       '<span class="sp"></span><span class="mu">' + symLbl(sym.id) + " · " + tf[2] + ' data · price only, no time</span><button type="button" class="x" data-bt="close">✕ Back to candles</button>'; }
   var BRKI = [["e20", "EMA 20", 20, "#2962ff"], ["e50", "EMA 50", 50, "#ff9800"], ["s200", "SMA 200", 200, "#9c27b0"], ["bb", "Bollinger 20", 20, "#26a69a"]];
+  /* colours that stay visible on the chart background: white / black candle templates (B&W, hollow) would draw white Renko bricks on a white chart (Qazi 21 Dec 2026) */
+  function brkBg() { return lum(SET.bg || P.bg) < 0.3 || dark(); }
+  function brkVis(c, b) { var bgDark = brkBg(), bad = function (x) { var L = lum(x); return bgDark ? L < 0.08 : L > 0.9; }; if (!bad(c)) return c; if (b && !bad(b)) return b; return bgDark ? "#d1d4dc" : "#131722"; }
   function brkSave() { try { localStorage.setItem("qlc-brk", JSON.stringify(BRKS)); } catch (x) {} }
   var brkIK = "";
   function brkInd() { var ik = brkSK + "|" + BRKI.filter(function (x) { return BRKS.ind[x[0]]; }).map(function (x) { return x[0]; }).join(","), keep = ik === brkIK && brkIS.length, li = 0; brkIK = ik;
@@ -5902,12 +5905,12 @@
     else { var o2 = chart.options(); brk2.applyOptions({ layout: { background: o2.layout.background, textColor: o2.layout.textColor }, grid: o2.grid }); }
     /* keep the same series while ticks arrive and only update / set its data: removing and re-adding the only series reset the view every half second,
        so the Renko / Kagi / P&F chart could not be dragged or scrolled back (Qazi 19 Dec 2026). The series is rebuilt only when the type, colours or symbol change. */
-    var up = upc(), dn = dnc(), sk = t + "|" + up + "|" + dn + "|" + DP() + "|" + sym.id + "|" + tf[0] + "|" + brkBox, fresh = sk !== brkSK, pts = t === "kagi" ? brkData : brkData.map(function (x) { return { time: x.time, open: x.open, high: x.high, low: x.low, close: x.close }; });
+    var up = upc(), dn = dnc(), bU = brkVis(SET.bUp || up, up), bD = brkVis(SET.bDn || dn, dn), sk = t + "|" + up + "|" + dn + "|" + bU + "|" + bD + "|" + DP() + "|" + sym.id + "|" + tf[0] + "|" + brkBox, fresh = sk !== brkSK, pts = t === "kagi" ? brkData : brkData.map(function (x) { return { time: x.time, open: x.open, high: x.high, low: x.low, close: x.close }; });
     var keepV = fresh && brkSK && brkSK.split("|")[0] === t && brkSK.split("|")[4] === sym.id, vr0 = null; if (keepV) try { vr0 = brk2.timeScale().getVisibleLogicalRange(); } catch (e) {}
     if (fresh) { brkPL.forEach(function (pl) { try { (brkC || brkL).removePriceLine(pl); } catch (e) {} }); brkPL = [];
       var oldS = brkC || brkL; brkC = null; brkL = null;
-      if (t === "kagi") brkL = brk2.addSeries(LC.LineSeries, { color: up, lineWidth: 2, lineType: 1, priceFormat: pfmt(), lastValueVisible: true, priceLineVisible: false });
-      else { var hid = t === "pnf"; brkC = brk2.addSeries(LC.CandlestickSeries, { upColor: hid ? "rgba(0,0,0,0)" : up, downColor: hid ? "rgba(0,0,0,0)" : dn, borderUpColor: hid ? "rgba(0,0,0,0)" : up, borderDownColor: hid ? "rgba(0,0,0,0)" : dn, wickVisible: t === "range", wickUpColor: up, wickDownColor: dn, priceFormat: pfmt(), priceLineVisible: false }); }
+      if (t === "kagi") brkL = brk2.addSeries(LC.LineSeries, { color: brkVis(up, bU), lineWidth: 2, lineType: 1, priceFormat: pfmt(), lastValueVisible: true, priceLineVisible: false });
+      else { var hid = t === "pnf"; brkC = brk2.addSeries(LC.CandlestickSeries, { upColor: hid ? "rgba(0,0,0,0)" : up, downColor: hid ? "rgba(0,0,0,0)" : dn, borderVisible: true, borderUpColor: hid ? "rgba(0,0,0,0)" : bU, borderDownColor: hid ? "rgba(0,0,0,0)" : bD, wickVisible: t === "range", wickUpColor: bU, wickDownColor: bD, priceFormat: pfmt(), priceLineVisible: false }); }
       (brkC || brkL).setData(pts); if (oldS) try { brk2.removeSeries(oldS); } catch (e) {} brkSK = sk; brkPrev = pts; if (vr0) try { brk2.timeScale().setVisibleLogicalRange(vr0); } catch (e) {} }
     else { var se1 = brkC || brkL, pv = brkPrev, m0 = pv.length;
       if (m0 && pts.length >= m0 && pts[m0 - 1].time === pv[m0 - 1].time && (m0 < 2 || pts[m0 - 2].time === pv[m0 - 2].time)) { for (var u = m0 - 1; u < pts.length; u++) se1.update(pts[u]); }
@@ -5916,7 +5919,7 @@
   function brkPnf() { var c = brkCv, cx2 = c.getContext("2d"), r = c.parentNode.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
     cx2.setTransform(dpr, 0, 0, dpr, 0, 0); cx2.clearRect(0, 0, r.width, r.height); if (BRKON !== "pnf" || !brk2 || !brkC) return; var ts = brk2.timeScale(), bs = ts.options().barSpacing || 8, w = Math.max(4, bs * 0.8), pw = r.width - (brk2.priceScale("right").width() || 0);
     cx2.save(); cx2.beginPath(); cx2.rect(0, 0, pw, r.height); cx2.clip(); cx2.lineWidth = 1.4;
-    brkData.forEach(function (col) { var x = ts.timeToCoordinate(col.time); if (x === null || x < -w || x > pw + w) return; cx2.strokeStyle = col.up ? upc() : dnc();
+    brkData.forEach(function (col) { var x = ts.timeToCoordinate(col.time); if (x === null || x < -w || x > pw + w) return; cx2.strokeStyle = col.up ? brkVis(upc(), SET.bUp) : brkVis(dnc(), SET.bDn);
       for (var lv = col.low; lv < col.high - brkBox / 2; lv += brkBox) { var y1 = brkC.priceToCoordinate(lv + brkBox), y2 = brkC.priceToCoordinate(lv); if (y1 === null || y2 === null) continue; var hh = Math.abs(y2 - y1), m = Math.min(w, hh) * 0.42, yc = (y1 + y2) / 2; if (hh < 1.5) { cx2.beginPath(); cx2.moveTo(x - w / 2, yc); cx2.lineTo(x + w / 2, yc); cx2.stroke(); continue; }
         cx2.beginPath(); if (col.up) { cx2.moveTo(x - m, yc - m); cx2.lineTo(x + m, yc + m); cx2.moveTo(x + m, yc - m); cx2.lineTo(x - m, yc + m); } else cx2.arc(x, yc, m, 0, Math.PI * 2); cx2.stroke(); } });
     cx2.restore(); }
