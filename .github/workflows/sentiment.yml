@@ -1,0 +1,36 @@
+name: Trader sentiment - live chart
+# Myfxbook Community Outlook -> data/sentiment.json, about every 17 minutes on weekdays (Qazi, 21 Dec 2026).
+# The workflow wakes every 5 minutes; update-sentiment.py calls Myfxbook only once per 17-minute slot
+# (about 85 calls a day; the free limit is 100 per 24 hours). Saturday morning writes the Friday close once.
+on:
+  schedule:
+    - cron: "*/5 * * * 1-5"
+    - cron: "23 4 * * 6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: trader-sentiment
+jobs:
+  sentiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - name: Myfxbook Community Outlook
+        env:
+          MYFXBOOK_EMAIL: ${{ secrets.MYFXBOOK_EMAIL }}
+          MYFXBOOK_PASSWORD: ${{ secrets.MYFXBOOK_PASSWORD }}
+          FORCE: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '23 4 * * 6') && '1' || '0' }}
+        run: python3 .github/scripts/update-sentiment.py || echo "sentiment skipped"
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sentiment.json
+          git commit -m "Update trader sentiment (automatic)"
+          for i in 1 2 3; do
+            if git pull --rebase -q origin main && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 5
+          done

@@ -4802,10 +4802,10 @@
   function wlCols() { return ["h", "l", "v"].filter(function (k) { return WLCOL[k]; }); }
   function wlNum(v, dp) { if (v == null || isNaN(v)) return "–"; return (+v).toFixed(dp); }
   function wlVol(v) { if (v == null || isNaN(v) || !v) return "–"; v = +v; return v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : v.toFixed(0); }
-  /* ---------- trader sentiment (21 Dec 2026): Myfxbook Community Outlook, written to /data/sentiment.json every 30 min by the rates workflow.
+  /* ---------- trader sentiment (21 Dec 2026): Myfxbook Community Outlook, written to /data/sentiment.json every 17 min by the sentiment workflow.
      Desktop: card under the watchlist price box. Everywhere: small pill next to the price; tap it for the card. ---------- */
   var SENT = null, sentPop = null, sentLast = "";
-  function sentLoad() { if (document.hidden && SENT) return; fetch("/data/sentiment.json?t=" + Math.floor(Date.now() / 600000), { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.s) { SENT = j; sentLast = ""; sentPaint(); if (wlOpen) wlDirty = true; } }).catch(function () {}); }
+  function sentLoad() { if (document.hidden && SENT) return; fetch("/data/sentiment.json?t=" + Math.floor(Date.now() / 300000), { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.s) { SENT = j; sentLast = ""; sentPaint(); if (wlOpen) wlDirty = true; } }).catch(function () {}); }
   function sentFor(id) { if (!SENT || !id) return null; var k = String(id).toUpperCase().replace(/SPOT$/, "").replace(/[^A-Z0-9]/g, ""); return SENT.s[k] || SENT.s[k.replace(/USDT$/, "USD")] || null; }
   function sentAgo() { var m = Math.max(0, Math.round((Date.now() / 1000 - SENT.t) / 60)); return m < 2 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; }
   function sentNote(x) { return x.l >= 70 ? "Most retail traders are buying. Contrarian traders read this as a warning for buyers. Use it as a filter with your own analysis, not as a signal." : x.s >= 70 ? "Most retail traders are selling. Contrarian traders read this as a warning for sellers. Use it as a filter with your own analysis, not as a signal." : "Positioning is fairly balanced, so sentiment gives no strong edge right now."; }
@@ -4828,7 +4828,7 @@
     sentEl.hidden = false; sentEl.innerHTML = sentGauge(x.l) + '<span class="up">' + x.l + '% <em>Buy</em></span><span class="dn">' + x.s + "% <em>Sell</em></span>"; sentEl.setAttribute("aria-label", "Trader sentiment: " + x.l + " percent buy, " + x.s + " percent sell. Tap for details"); }
   var sentEl = null;
   document.addEventListener("pointerdown", function (e) { if (sentPop && !sentPop.contains(e.target) && e.target !== sentEl && !(sentEl && sentEl.contains(e.target))) { sentPop.remove(); sentPop = null; } }, true);
-  if (!root.classList.contains("qlc-slot")) { setTimeout(sentLoad, 1500); setInterval(sentLoad, 600000); setInterval(function () { sentPaint(); if (sentPop && sentPop.getAttribute("data-s") !== sym.id) { sentPop.remove(); sentPop = null; } }, 1500); }
+  if (!root.classList.contains("qlc-slot")) { setTimeout(sentLoad, 1500); setInterval(sentLoad, 300000); setInterval(function () { sentPaint(); if (sentPop && sentPop.getAttribute("data-s") !== sym.id) { sentPop.remove(); sentPop = null; } }, 1500); }
   function wlRender() { wlp.hidden = !wlOpen; root.classList.toggle("wlon", wlOpen); if (!wlOpen) return;
     var ae = document.activeElement; if (wlMenu || (wlEdit && ae && ae.tagName === "INPUT" && wlp.contains(ae))) { wlDirty = true; return; } /* keep an open menu or a half-typed name */
     if ((wlDown || Date.now() - wlTouchT < 900) && !wlForce) { wlDirty = true; return; } /* user is scrolling/touching the list: repaint a moment later (21 Dec 2026 fix: list jumped back to the top) */

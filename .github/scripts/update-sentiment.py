@@ -3,8 +3,9 @@
 
 Logs in to the Myfxbook API with the MYFXBOOK_EMAIL / MYFXBOOK_PASSWORD repository secrets,
 reads the Community Outlook (all symbols in one call) and writes data/sentiment.json.
-Runs from the live-rates workflow every 30 minutes on weekdays: about 48 calls a day,
-inside Myfxbook's free limit of 100 a day. Without the secrets it does nothing.
+Runs from sentiment.yml: the workflow wakes every 5 minutes on weekdays, but the Myfxbook call is made
+only once per 17-minute slot (about 85 calls a day, inside Myfxbook's free limit of 100 outlook calls
+per 24 hours). FORCE=1 (manual run / Saturday close) skips the slot check. Without the secrets it does nothing.
 """
 import json, os, sys, time, urllib.parse, urllib.request
 
@@ -29,6 +30,18 @@ def num(v, nd=2):
 
 
 def main():
+    now_min = int(time.time() // 60)
+    if os.environ.get("FORCE") != "1":
+        if now_min % 17 >= 5:  # one 5-minute window per 17-minute slot
+            print("Not this slot; next Myfxbook call in", 17 - now_min % 17, "min")
+            return 0
+        try:
+            with open(OUT, encoding="utf-8") as f:
+                if time.time() - json.load(f).get("t", 0) < 12 * 60:  # a late/duplicate run in the same slot
+                    print("Sentiment is fresh; skipped")
+                    return 0
+        except Exception:
+            pass
     if not EMAIL or not PASSWORD:
         print("MYFXBOOK_EMAIL / MYFXBOOK_PASSWORD secrets are not set; sentiment skipped.")
         return 0
