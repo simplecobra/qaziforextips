@@ -3640,10 +3640,66 @@
         if (I.swg === "yes") draw(R.s, I.swn, false); if (I.int === "yes") draw(R.n, I.intn, true); qobAlert(I, D, R);
         return { _z: z }; } }
   });
+
+  /* ---------- Liquidity Lines MTF v2 (21 Dec 2026, from Qazi's Pine v6 port of Liquidity_Lines_MTF_v2.mq5): BSL / SSL pools from swing points of
+     M1 … MN1 built out of the chart's own candles, frozen grey "xxx" the moment a wick takes them, and BUY / SELL on the first opposite close after
+     a sweep on the chosen timeframe. Higher timeframes are made from the chart candles, so a timeframe lower than the chart is skipped. ---------- */
+  var LQTF = [["M1", 60], ["M5", 300], ["M15", 900], ["M30", 1800], ["H1", 3600], ["H4", 14400], ["D1", 86400], ["W1", 604800], ["MN1", 2592000]], LQA = {};
+  function lqCore(I, D) { var n = D.C.length, H = D.H, L = D.L, C = D.C, O = D.O, T = D.T, cs = tf[1] || 60, SL = Math.max(1, +I.sw || 2), mt = Math.pow(10, -DP()), out = { lv: [], sig: [], ev: [] };
+    var sel = LQTF.map(function (x) { return x[0]; }).indexOf(I.bstf), pend = [], LV = [], reg = {};
+    var ag = function (idx) { var sec = LQTF[idx][1], nm = LQTF[idx][0], B = [], cur = null;
+      for (var i = 0; i < n; i++) { var k = nm === "D1" ? periodOf(T[i], "D") : nm === "W1" ? periodOf(T[i], "W") : nm === "MN1" ? periodOf(T[i], "M") : nm === "H4" ? Math.floor((nyT(T[i]) + 7 * 3600) / sec) : Math.floor(T[i] / sec);
+        if (!cur || cur.k !== k) { cur = { k: k, a: i, b: i, h: H[i], l: L[i], t: T[i] }; B.push(cur); } else { cur.b = i; if (H[i] > cur.h) cur.h = H[i]; if (L[i] < cur.l) cur.l = L[i]; } } return B; };
+    var add = function (at, o) { (reg[at] = reg[at] || []).push(o); };
+    LQTF.forEach(function (x, idx) { if (I["t" + x[0]] !== "yes" && !(I.anyTf === "yes" && idx === sel && I.bs === "yes")) return; if (x[1] < cs) return; /* lower than the chart: cannot be built from these candles */
+      var B = ag(idx), last = B.length - 1, sec = x[1];
+      if (I.src === "last") { for (var q = 1; q <= last; q++) { add(B[q].a, { tf: idx, side: 1, p: B[q - 1].h, born: B[q - 1].t, pre: 0 }); add(B[q].a, { tf: idx, side: -1, p: B[q - 1].l, born: B[q - 1].t, pre: 0 }); } return; }
+      for (var k = SL; k + SL <= last; k++) { if (k + SL === last) break; /* the pivot needs SL closed bars on its right */
+        var ph = true, pl = true, hh = -Infinity, ll = Infinity;
+        for (var j = k - SL; j <= k + SL; j++) { if (j === k) continue; if (j < k ? B[j].h >= B[k].h : B[j].h > B[k].h) ph = false; if (j < k ? B[j].l <= B[k].l : B[j].l < B[k].l) pl = false; if (j > k) { hh = Math.max(hh, B[j].h); ll = Math.min(ll, B[j].l); } }
+        var at = B[k + SL].b; if (ph) add(at, { tf: idx, side: 1, p: B[k].h, born: B[k].t, pre: hh >= B[k].h ? B[k].t + SL * sec : 0 }); if (pl) add(at, { tf: idx, side: -1, p: B[k].l, born: B[k].t, pre: ll <= B[k].l ? B[k].t + SL * sec : 0 }); } });
+    var arm = function (side, p, i, hold) { pend.push({ p: p, dir: side > 0 ? -1 : 1, i: i, hold: hold }); if (pend.length > 200) pend.shift(); };
+    var start = +I.hist > 0 ? Math.max(0, n - +I.hist) : 0;
+    for (var i = start; i < n; i++) { var now = T[i];
+      (reg[i] || []).forEach(function (o) { if (LV.some(function (e) { return e.tf === o.tf && e.side === o.side && Math.abs(e.p - o.p) < mt * 0.5; })) return;
+        var e = { tf: o.tf, side: o.side, p: o.p, born: o.born, sw: !!o.pre, st: o.pre || 0 }; if (e.sw && o.tf === sel) arm(o.side, o.p, i, true); LV.push(e);
+        var live = LV.filter(function (x) { return x.tf === o.tf && x.side === o.side && !x.sw; }); while (live.length > (+I.maxL || 8)) { var old = live.reduce(function (a, b) { return b.born < a.born ? b : a; }); LV.splice(LV.indexOf(old), 1); live.splice(live.indexOf(old), 1); } });
+      LV.forEach(function (e) { if (e.sw) return; if (e.side > 0 ? H[i] >= e.p : L[i] <= e.p) { e.sw = true; e.st = now; out.ev.push({ i: i, e: e }); if (e.tf === sel) arm(e.side, e.p, i, false); } });
+      for (var r = LV.length - 1; r >= 0; r--) { var e2 = LV[r], ts = LQTF[e2.tf][1]; if (e2.sw ? (I.keep !== "yes" || now - e2.st > (+I.age || 100) * ts) : now - e2.born > (+I.scan || 600) * ts) LV.splice(r, 1); }
+      var swp = LV.filter(function (x) { return x.sw; }); if (swp.length > (+I.swMax || 150)) { swp.sort(function (a, b) { return a.st - b.st; }); swp.slice(0, swp.length - (+I.swMax || 150)).forEach(function (x) { LV.splice(LV.indexOf(x), 1); }); }
+      if (I.bs === "yes" && i < n - 1 && pend.length) { var fb = false, fs = false;
+        for (var q2 = pend.length - 1; q2 >= 0; q2--) { var pd = pend[q2], beyond = pd.dir === 1 ? C[i] < pd.p : C[i] > pd.p, opp = pd.dir === 1 ? C[i] > O[i] : C[i] < O[i];
+          if (I.hold === "yes" && beyond && !pd.hold) pd.hold = true; var exp = (+I.wait || 0) > 0 && !pd.hold && i - pd.i > (+I.wait || 0), can = I.cancel === "yes" && beyond;
+          if (can || exp) pend.splice(q2, 1); else if (opp) { if (pd.dir === 1 && !fb) { fb = true; out.sig.push({ i: i, buy: true, p: pd.p }); } if (pd.dir === -1 && !fs) { fs = true; out.sig.push({ i: i, buy: false, p: pd.p }); } pend.splice(q2, 1); } } } }
+    if (+I.merge > 0) LV.forEach(function (e) { if (e.sw && LV.some(function (o) { return o.sw && o.tf > e.tf && Math.abs(o.p - e.p) <= +I.merge * mt; })) e.hide = true; });
+    out.lv = LV.filter(function (e) { return !e.hide; }); return out; }
+  Object.assign(SDEF, {
+    lqmtf: { n: "Liquidity Lines MTF v2 (BSL / SSL sweeps + BUY / SELL)", sh: "LQM2", c: "ict", p: 0, ds: "Buy-side (BSL) and sell-side (SSL) liquidity from swing highs and lows of M1 to monthly. A line turns grey (xxx) the moment a wick takes it. After a sweep on the chosen timeframe, the first opposite candle close prints BUY / SELL. Higher timeframes are built from this chart's candles.",
+      lg: function (v) { return LQTF.filter(function (x) { return v["t" + x[0]] === "yes" && x[1] >= (tf[1] || 60); }).map(function (x) { return x[0]; }).join(" ") + (v.bs === "yes" ? " · signals " + v.bstf : ""); },
+      i: [["sw", "Swing strength (bars each side)", 2, [1, 30, 1]], ["src", "Level source", "swings", [["swings", "Swings"], ["last", "Last candle"]]], ["scan", "Scan window (own-TF bars)", 600, [50, 5000, 10]], ["maxL", "Max live levels per TF per side", 8, [1, 20, 1]], ["ext", "Extend live lines right (bars)", 7, [0, 500, 1]], ["hist", "History bars to process (0 = all)", 0, [0, 20000, 100]],
+        ["keep", "Keep swept levels frozen on the chart", "yes", YN], ["age", "Swept max age (own-TF bars)", 100, [1, 50000, 10]], ["swMax", "Max frozen levels kept", 150, [5, 5000, 5]], ["merge", "Hide duplicate frozen levels closer than (ticks, 0 = off)", 0, [0, 100000, 1]],
+        ["tM1", "M1", "no", YN], ["tM5", "M5", "yes", YN], ["tM15", "M15", "no", YN], ["tM30", "M30", "yes", YN], ["tH1", "H1", "no", YN], ["tH4", "H4", "yes", YN], ["tD1", "D1", "yes", YN], ["tW1", "W1", "yes", YN], ["tMN1", "MN1", "no", YN],
+        ["sty", "Line style", "dash", [["solid", "Solid"], ["dash", "Dashed"], ["dot", "Dotted"]]], ["wl", "Live width", 3, [1, 5, 1]], ["ws", "Swept width", 3, [1, 5, 1]],
+        ["lbl", "Show labels", "yes", YN], ["tag", "Timeframe tag on live labels", "yes", YN], ["lbB", "BSL text", "BSL", "text"], ["lbS", "SSL text", "SSL", "text"], ["lbSw", "Show label on swept levels", "yes", YN], ["swTxt", "Swept text", "xxx", "text"], ["swTag", "TF tag on swept labels", "yes", YN],
+        ["bs", "Show BUY / SELL labels", "yes", YN], ["bstf", "Sweep timeframe for BUY / SELL", "M30", [["M1", "M1"], ["M5", "M5"], ["M15", "M15"], ["M30", "M30"], ["H1", "H1"], ["H4", "H4"], ["D1", "D1"], ["W1", "W1"], ["MN1", "MN1"]]], ["anyTf", "Sweep timeframe levels on every chart TF", "yes", YN],
+        ["hold", "CLOSE beyond the level = setup holds (no expiry)", "yes", YN], ["wait", "Cancel untouched setup after X bars (0 = never)", 30, [0, 2000, 1]], ["cancel", "Cancel when price closes beyond the swept level", "no", YN],
+        ["alr", "Alerts", "Off", [["Off", "Off"], ["sweep", "Every sweep"], ["sig", "BUY / SELL only"], ["both", "Sweeps + BUY / SELL"]]]],
+      o: [["bsl", "BSL", "#ff6347", 1, "z"], ["ssl", "SSL", "#00bfff", 1, "z"], ["swc", "Swept", "#696969", 1, "z"], ["buy", "BUY", "#00bfff", 1, "z"], ["sel", "SELL", "#ff6347", 1, "z"]],
+      f: function (I, D) { var n = D.C.length; if (n < 10) return {}; var R = lqCore(I, D), z = [], cs = tf[1] || 60, dash = I.sty === "solid" ? [] : I.sty === "dot" ? [2, 3] : [6, 4], rightT = D.T[n - 1] + (+I.ext || 0) * cs;
+        R.lv.forEach(function (e) { var nm = LQTF[e.tf][0];
+          if (e.sw) { var x2 = Math.max(e.st, e.born + cs), tx = I.lbl === "yes" && I.lbSw === "yes" ? ((I.swTag === "yes" && I.swTxt ? nm + " " : "") + (I.swTxt || "")) : ""; z.push({ k: "line", t1: e.born, t2: x2, p: e.p, c: "swc", w: +I.ws || 3, dash: dash, txt: tx }); }
+          else { var lt = I.lbl === "yes" ? ((I.tag === "yes" ? nm + " " : "") + (e.side > 0 ? I.lbB || "BSL" : I.lbS || "SSL")) : ""; z.push({ k: "line", t1: e.born, t2: rightT, p: e.p, c: e.side > 0 ? "bsl" : "ssl", w: +I.wl || 3, dash: dash, txt: lt, le: 1 }); } });
+        if (I.bs === "yes") R.sig.forEach(function (g) { z.push({ k: "mark", t: D.T[g.i], p: g.buy ? D.L[g.i] : D.H[g.i], up: g.buy, txt: g.buy ? "BUY" : "SELL", c: g.buy ? "buy" : "sel" }); });
+        lqAlert(I, D, R); return { _z: z }; } }
+  });
+  function lqAlert(I, D, R) { if (!I.alr || I.alr === "Off" || !raw.length) return; var n = D.C.length, sig = sym.id + "|" + tf[0] + "|" + I._u, st = LQA[sig], first = !st; if (first) st = LQA[sig] = {};
+    var nm = function (e) { return LQTF[e.tf][0] + (e.side > 0 ? " BSL " : " SSL ") + fmt(e.p); };
+    if (I.alr !== "sig") R.ev.forEach(function (v) { if (v.i < n - 2) return; var k = "s" + v.e.tf + v.e.side + v.e.p; if (st[k]) return; st[k] = 1; if (!first) alFire(symLbl(sym.id) + " " + tf[0] + ": liquidity swept - " + nm(v.e)); });
+    if (I.alr !== "sweep") R.sig.forEach(function (g) { if (g.i < n - 3) return; var k = "g" + D.T[g.i] + g.buy; if (st[k]) return; st[k] = 1; if (!first) alFire(symLbl(sym.id) + " " + tf[0] + ": " + (g.buy ? "BUY - " + I.bstf + " SSL taken " : "SELL - " + I.bstf + " BSL taken ") + fmt(g.p) + " + first " + (g.buy ? "bullish" : "bearish") + " close"); }); }
   /* Top indicators: the most used tools of professional traders, in the order a student should learn them */
   var TOPL = [["crt", "CRT – Candle Range Theory: every sweep-and-close-back setup, plus 1H/4H/Daily CRT on lower charts (MTF)."], ["vfi", "Volume Flow Indicator (LazyBear): is money flowing in or out?"], ["vp_vr", "Volume profile of the candles you see (POC, value area)."], ["vp_ses", "Volume profile for every day: daily POC and value area."], ["vp_fix", "Volume profile of the last N candles."], ["tpo", "Market Profile (TPO): letters per 30 minutes, POC, value area."], ["ema", "Trend direction: price above EMA 50/200 = look for buys."], ["ribbon", "4 moving averages at once (20/50/100/200)."], ["rsi", "Momentum and overbought / oversold, divergences."], ["macd", "Trend + momentum shift with the histogram."],
     ["bb", "Volatility squeeze and mean reversion."], ["vwap", "Intraday fair price used by institutions."], ["st", "Simple trend-following stop and direction."], ["atr", "Stop loss and position size by volatility."],
-    ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_obf", "Internal + swing order blocks with volume %."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
+    ["smc_tm", "Learn SMC on your chart: click any label."], ["smc_ms", "Read structure: BOS and CHoCH."], ["smc_ob", "Institutional entry zones."], ["smc_obf", "Internal + swing order blocks with volume %."], ["lqmtf", "BSL / SSL liquidity lines from M1 to monthly, sweeps and BUY / SELL."], ["smc_fvg", "Imbalances price likes to fill."], ["snd_z", "Fresh supply and demand zones."], ["ict_kz", "The best hours to trade Gold and forex."],
     ["piv", "Daily support and resistance levels."], ["ict_pwl", "Previous day / week high and low: liquidity."], ["srsi", "Fast entries in a trend."], ["adx", "Is there a trend at all? Above 25 = trending."], ["ichi", "Complete trend system in one indicator."], ["vsa_sig", "Smart money footprints in volume."], ["afib", "Pullback levels on the last swing."]];
   /* ===== Library 2: popular TradingView / Pine indicators (own implementation of the published formulas) ===== */
   function NA(n) { return new Array(n).fill(null); }
@@ -4562,6 +4618,7 @@
   function edRender() { var s = eCur, d = SDEF[s.t], h = "";
     if (eTab === "inputs") h = d.i.map(function (r) { var v = s.inp[r[0]]; if (Array.isArray(r[3]) && typeof r[3][0] === "string") r = [r[0], r[1], r[2], r[3].map(function (x) { return [x, x]; })]; if (Array.isArray(r[3]) && Array.isArray(r[3][0])) return '<div class="qlc-row"><span>' + r[1] + '</span><select data-ei="' + r[0] + '">' + (r[0] === "src" ? r[3].concat(stSrcOpts(s)) : r[3]).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
       if (r[3] === "time") return '<div class="qlc-row"><span>' + r[1] + '</span><input type="time" data-ei="' + r[0] + '" value="' + QE(String(v || r[2])) + '"></div>';
+      if (r[3] === "text") return '<div class="qlc-row"><span>' + r[1] + '</span><input type="text" maxlength="24" data-ei="' + r[0] + '" value="' + QE(String(v === undefined ? r[2] : v)) + '"></div>';
       return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" data-ei="' + r[0] + '" min="' + r[3][0] + '" max="' + r[3][1] + '" step="' + r[3][2] + '" value="' + v + '"></div>'; }).join("") || '<p class="qlc-snone">This indicator has no inputs.</p>';
     else if (eTab === "style") { var sel2 = function (attr, k, list, v, lbl) { return '<select ' + attr + '="' + k + '" aria-label="' + lbl + '">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (String(v) === String(x[0]) ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") + "</select>"; };
       h = d.o.map(function (o) { var p = s.pl[o[0]], kind = o[4] || "l";
@@ -4590,7 +4647,7 @@
     else if (a === "def") { var n = stNew(eCur.t); n.u = eCur.u; Object.keys(n).forEach(function (k) { eCur[k] = n[k]; }); stRebuild(); edRender(); } });
   function edChange(e) { var el = e.target, s = eCur; if (!s) return;
     if (el.tagName === "SELECT" && el.getAttribute("data-ei") === "tz" && SESSM[s.t] && sessConv(s, el.value)) { s.inp.tz = el.value; setTimeout(edRender, 0); toastMsg("Session times moved to " + el.options[el.selectedIndex].text); }
-    if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else if (r[3] === "time") { if (!/^\d{1,2}:\d{2}/.test(el.value)) return; s.inp[r[0]] = el.value.slice(0, 5); } else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
+    if (el.hasAttribute("data-ei")) { var r = SDEF[s.t].i.filter(function (x) { return x[0] === el.getAttribute("data-ei"); })[0]; if (el.tagName === "SELECT") s.inp[r[0]] = el.value; else if (r[3] === "text") s.inp[r[0]] = String(el.value).slice(0, 24); else if (r[3] === "time") { if (!/^\d{1,2}:\d{2}/.test(el.value)) return; s.inp[r[0]] = el.value.slice(0, 5); } else { var v = +el.value; if (el.value === "" || isNaN(v)) return; s.inp[r[0]] = Math.max(r[3][0], Math.min(r[3][1], v)); } }
     else if (el.hasAttribute("data-eon")) s.pl[el.getAttribute("data-eon")].on = el.checked;
     else if (el.hasAttribute("data-ec")) s.pl[el.getAttribute("data-ec")].c = el.value;
     else if (el.hasAttribute("data-ew")) s.pl[el.getAttribute("data-ew")].w = +el.value;
