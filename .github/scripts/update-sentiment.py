@@ -31,7 +31,15 @@ def num(v, nd=2):
 
 def main():
     now_min = int(time.time() // 60)
-    if os.environ.get("FORCE") != "1":
+    if os.environ.get("STALE") == "1":  # backup from the 30-minute rates workflow: only when the data is 16+ minutes old
+        try:
+            with open(OUT, encoding="utf-8") as f:
+                if time.time() - json.load(f).get("t", 0) < 16 * 60:
+                    print("Sentiment is fresh; backup skipped")
+                    return 0
+        except Exception:
+            pass
+    elif os.environ.get("FORCE") != "1":
         if now_min % 17 >= 5:  # one 5-minute window per 17-minute slot
             print("Not this slot; next Myfxbook call in", 17 - now_min % 17, "min")
             return 0
