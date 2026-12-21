@@ -20,6 +20,11 @@ jobs:
         env:
           TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
         run: python3 .github/scripts/update-rates.py
+      - name: Trader sentiment for the live chart (Myfxbook Community Outlook)
+        env:
+          MYFXBOOK_EMAIL: ${{ secrets.MYFXBOOK_EMAIL }}
+          MYFXBOOK_PASSWORD: ${{ secrets.MYFXBOOK_PASSWORD }}
+        run: python3 .github/scripts/update-sentiment.py || echo "sentiment skipped"
       - name: Rebuild the USD to PKR history page
         run: python3 .github/scripts/build-usd-history.py || echo "history page skipped"
       - name: Rebuild the gold rate history page
