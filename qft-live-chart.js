@@ -1376,9 +1376,22 @@
   function x2tf(x) { var ts = chart.timeScale(), lg = ts.coordinateToLogical(x); if (lg === null || !raw.length) return null; /* exact position between candles (the library rounds to whole bars): brush / highlighter stay smooth */
     var L = Math.round(lg), a = ts.logicalToCoordinate(L), b = ts.logicalToCoordinate(L + 1); if (a !== null && b !== null && b !== a) lg = L + (x - a) / (b - a);
     return l2t(Math.round(lg * 10000) / 10000); }
-  function p2y(p) { return cs.priceToCoordinate(p); }
-  function y2p(y) { return cs.coordinateToPrice(y); }
-  function paneH() { var s = chart.paneSize(0); return s ? s.height : box.clientHeight; }
+  /* drawings on indicator panes (RSI, MACD...) like TradingView (21 Dec 2026, member Daniyal Khan): PC = the pane being drawn / painted / hit-tested.
+     Its y is pane-local; the drawing stores pn = id of the pane's indicator. */
+  var PC = null;
+  function paneCtxs() { var out = {}, br = box.getBoundingClientRect(), P; try { P = chart.panes(); } catch (e) { return out; }
+    for (var k = 1; k < P.length; k++) { var he = P[k].getHTMLElement && P[k].getHTMLElement(); if (!he) continue; var r = he.getBoundingClientRect(), sz = chart.paneSize(k), id = null, se = null;
+      Object.keys(STSER).some(function (u) { var o = STSER[u]; if (o.pane !== k) return false; var ks = Object.keys(o.p); if (!ks.length) return false; id = "s" + u; se = o.p[ks[0]]; return true; });
+      if (!se && rs) { try { if (rs.getPane().paneIndex() === k) { id = "rsi"; se = rs; } } catch (e) {} }
+      if (!se && mc) { try { var mcs = mc.h; if (mcs && mcs.getPane().paneIndex() === k) { id = "macd"; se = mcs; } } catch (e) {} }
+      if (!se) { try { se = P[k].getSeries()[0]; id = "p" + k; } catch (e) {} }
+      if (se) out[id] = { id: id, k: k, top: r.top - br.top, h: sz ? sz.height : r.height, s: se }; }
+    return out; }
+  function paneAtY(y) { var C = paneCtxs(), f = null; Object.keys(C).forEach(function (id) { var c = C[id]; if (y >= c.top && y <= c.top + c.h) f = c; }); return f; }
+  function paneOf(d) { return d && d.pn ? paneCtxs()[d.pn] || null : null; }
+  function p2y(p) { if (PC) { var v = PC.s.priceToCoordinate(p); return v === null || v === undefined ? null : v; } return cs.priceToCoordinate(p); }
+  function y2p(y) { if (PC) { var v = PC.s.coordinateToPrice(y); return v === null || v === undefined ? null : v; } return cs.coordinateToPrice(y); }
+  function paneH() { if (PC) return PC.h; var s = chart.paneSize(0); return s ? s.height : box.clientHeight; }
   function paneW() { var s = chart.paneSize(0); return s ? s.width : box.clientWidth; }
   var FIB = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
   /* Fibonacci levels like TradingView: 24 levels, each one with on/off, value and colour */
@@ -1463,15 +1476,18 @@
     AXL = []; var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
     if (SET.navB === "always" && typeof navb !== "undefined" && navb) nvPos();
-    wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && visOK(d)) { paint(d, i === sel);
+    wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { paint(d, i === sel);
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
-    if (temp) paint(temp, true);
+    if (temp && !temp.pn) paint(temp, true);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
     if (TC && tool !== "cursor" && !tcSkip()) { var tq = TP || TC, tcc = tcSn ? "#089981" : "#2962ff"; cx.save(); cx.setLineDash([]); cx.lineWidth = tcSn ? 2 : 1.5; cx.strokeStyle = tcc; cx.fillStyle = tcSn ? "rgba(8,153,129,.16)" : "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, tcSn ? 13 : 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = tcc; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill();
       if (tcSn) { cx.strokeStyle = "rgba(8,153,129,.5)"; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(TC.x, TC.y); cx.lineTo(tq.x, tq.y); cx.stroke(); } cx.restore(); }
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
-    cx.restore(); axSync();
+    cx.restore();
+    if (!hideAll || (temp && temp.pn)) { var PCs = null; drawings.concat(temp && temp.pn ? [temp] : []).forEach(function (d, i) { if (!d.pn || d.hid || (d !== temp && (hideAll || !visOK(d)))) return; PCs = PCs || paneCtxs(); var c = PCs[d.pn]; if (!c) return;
+      cx.save(); cx.translate(XO(), c.top); cx.beginPath(); cx.rect(0, 0, pw, c.h); cx.clip(); PC = c; try { paint(d, d === temp || i === sel); } catch (e) {} PC = null; cx.restore(); }); }
+    PC = null; axSync();
   }
   /* Horizontal line / ray price labels drawn on the price scale like TradingView. They step above or below the live price + countdown box so the live price always stays visible on top */
   var AXL = [], CDB = null;
@@ -1496,7 +1512,7 @@
     var ta = document.createElement("textarea"), done = false, before = d.text || ""; ta.className = "qlc-tin"; ta.value = before; ta.rows = 1; ta.spellcheck = false; ta.setAttribute("aria-label", "Edit text"); ta.placeholder = "Text";
     function place() { ta.style.width = "10px"; var W = Math.max(ta.scrollWidth + 4, 60), H, tx = g.al === "center" ? (g.x0 + g.w / 2) - W / 2 : g.al === "right" ? (g.x0 + g.w) - W : g.x0;
       ta.style.width = W + "px"; ta.style.height = "0px"; H = Math.max(ta.scrollHeight, g.lh); ta.style.height = H + "px"; ta.style.transform = "rotate(" + g.a + "rad) translate(" + (tx - 3) + "px," + (g.y0 + g.h - H - 3) + "px)"; }
-    ta.style.cssText = "left:" + (g.x + XO()) + "px;top:" + g.y + "px;font:" + g.font + ";color:" + g.col + ";line-height:" + g.lh + "px;text-align:" + g.al;
+    var pnT = paneOf(d); ta.style.cssText = "left:" + (g.x + XO()) + "px;top:" + (g.y + (pnT ? pnT.top : 0)) + "px;font:" + g.font + ";color:" + g.col + ";line-height:" + g.lh + "px;text-align:" + g.al;
     box.appendChild(ta); place(); ta.focus(); ta.select(); setTimeout(function () { ta.focus(); }, 0); ta.addEventListener("input", place);
     function commit(ok) { if (done) return; done = true; EDD = null; var v = ta.value.replace(/\s+$/, ""); ta.remove();
       if (ok && v !== before) { snap(); if (v) d.text = v; else if (d.type === "text") { var j = drawings.indexOf(d); if (j >= 0) drawings.splice(j, 1); sel = -1; } else delete d.text; saveDrawings(); ftbFor = -2; }
@@ -1556,11 +1572,11 @@
     cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.type === "hline") {
       cx.beginPath(); cx.moveTo(0, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, 0, y1, pw, y1, col); if (d.plbl !== false) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
+      dLabel(d, 0, y1, pw, y1, col); if (d.plbl !== false && !PC) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
     }
     if (d.type === "hray") {
       cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(pw, y1); cx.stroke();
-      dLabel(d, x1, y1, pw, y1, col); if (d.plbl !== false) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
+      dLabel(d, x1, y1, pw, y1, col); if (d.plbl !== false && !PC) AXL.push([d.p1, col]); if (on) handle(x1, y1); return;
     }
     if (d.type === "vline") {
       cx.beginPath(); cx.moveTo(x1, 0); cx.lineTo(x1, paneH()); cx.stroke(); if (on) handle(x1, y1); return;
@@ -1587,7 +1603,7 @@
   function hit(x, y) {
     if (hideAll) return null;
     for (var i = drawings.length - 1; i >= 0; i--) {
-      var d = drawings[i]; if (d.hid) continue;
+      var d = drawings[i]; if (d.hid) continue; if ((d.pn || "") !== (PC ? PC.id : "")) continue;
       if (d.pts || EXTRA[d.type]) { var hx = hitX(d, x, y); if (hx) return { i: i, part: hx }; continue; }
       var x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, R = 7;
       if (x1 === null || y1 === null) continue;
@@ -1619,7 +1635,9 @@
     }
     return null;
   }
-  function pos(e) { var r = box.getBoundingClientRect(); return { x: e.clientX - r.left - XO(), y: e.clientY - r.top }; }
+  function pos(e) { var r = box.getBoundingClientRect(), y = e.clientY - r.top;
+    PC = (temp || drag) ? paneOf(temp || drawings[sel]) : paneAtY(y); if (PC) { y -= PC.top; queueMicrotask(function () { PC = null; }); }
+    return { x: e.clientX - r.left - XO(), y: y }; }
   function newShape(type, tm, p) {
     if (/^ic\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, ch: ICH[+type.slice(2)] };
     if (/^qs\d+$/.test(type)) return { type: "emoji", t1: tm, p1: p, st: QS[+type.slice(2)][0] };
@@ -1653,7 +1671,7 @@
   box.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "touch" || tcSkip() || tcS) return;
     if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag,.qlc-tcg")) return;
-    var q = pos(e); if (q.x < 0 || q.x > paneW() || q.y > paneH()) return;
+    var q = pos(e); if (PC || q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     e.preventDefault(); e.stopImmediatePropagation(); cmClose();
     if (tcTool !== tool || !TC) { tcTool = tool; tcFresh = true; TC = { x: q.x, y: Math.max(10, q.y - 80) }; } else tcFresh = false;
     tcS = { id: e.pointerId, fx: q.x, fy: q.y, cx: TC.x, cy: TC.y, mv: false }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (tcFresh) tcGuide(); if (TCZOOM) magStart(); tcCross();
@@ -1729,7 +1747,7 @@
       else if (drag.part === "esz") { var ea2 = SP(d.t1, d.p1); if (ea2) d.sz = Math.round(Math.max(12, Math.min(200, (d.st && d.st !== "logo" ? Math.abs(q.y - ea2.y) : Math.max(Math.abs(q.x - ea2.x), Math.abs(q.y - ea2.y))) / 0.68))); }
       else if (drag.part === "entry") { var tk2 = Math.pow(10, -DP()), lo = Math.min(d.tp, d.sl) + tk2, hi = Math.max(d.tp, d.sl) - tk2; d.p1 = lo <= hi ? Math.max(lo, Math.min(hi, p)) : (lo + hi) / 2; d.t1 = Math.min(tm, d.t2 - tf[1]); }
       if (drag.part !== "body" && drag.part !== "esz") { /* keep the crosshair line and its price label on the price scale while dragging, so you see the exact level */
-        try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
+        try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && !PC) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
     if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh);
@@ -2199,7 +2217,7 @@
   var magPt = null, magKey = false, NOMAG = { brush: 1, highlighter: 1, zoom: 1, cursor: 1, eraser: 1, emoji: 1 };
   function MAGT(tp) { return !NOMAG[tp || tool]; }
   function magNow() { return magKey ? (magnet ? 0 : magLast || 1) : magnet; }
-  function snapQ(x, y, t, p) { var m = magNow(); if (!m || !cs) return null;
+  function snapQ(x, y, t, p) { var m = magNow(); if (!m || !cs || PC) return null;
     var lg = chart.timeScale().coordinateToLogical(x); if (lg === null) return null; var i = Math.round(lg), d = null;
     try { d = cs.dataByIndex(i, 0); } catch (e) { d = null; }
     if (!d || d.time === undefined) { var n = cs.data().length; if (i >= n) { try { d = cs.dataByIndex(n - 1, 0); } catch (e) { d = null; } } } /* right of the last candle: use the last candle */
@@ -2247,7 +2265,7 @@
   var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp"];
   function cp(v) { return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v; }
   function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; SK.forEach(function (q) { if (d[q] !== undefined && JSON.stringify(s[q]) !== JSON.stringify(d[q])) { s[q] = cp(d[q]); ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
-  function applyDef(d) { var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
+  function applyDef(d) { if (PC && d.pn === undefined) d.pn = PC.id; var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
   var ftp = document.createElement("div"); ftp.className = "qlc-ftp"; ftp.hidden = true; box.appendChild(ftp);
   var toast = document.createElement("div"); toast.className = "qlc-toast"; toast.hidden = true; box.appendChild(toast);
   function toastMsg(t) { toast.textContent = t; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.hidden = true; }, 6000); }
@@ -2387,7 +2405,7 @@
   function sndName(id) { if (id && id.indexOf("u:") === 0) { var f = SNDL.filter(function (x) { return "u:" + x.id === id; })[0]; return f ? f.n : "Classic"; } var p = SNDP.filter(function (x) { return x[0] === id; })[0]; return p ? p[1] : "Classic"; }
   function beep(sid) { sndPlay(sid); }
   function alertCheck() { var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, fired = false;
-    drawings.forEach(function (d) { if (!d.alert || !ALT[d.type]) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
+    drawings.forEach(function (d) { if (!d.alert || !ALT[d.type] || d.pn) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
       if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
         sysNotify(msg); } });
     if (fired) { saveDrawings(); ftbFor = -2; } }
@@ -5128,7 +5146,7 @@
     SYNC.sb.rpc("my_price_alerts").then(function (r) { if (r.error || mySym !== sym.id) return; var list = (r.data || []).filter(function (a) { return a.sym === mySym; }), byId = {}, changed = false, ops = [];
       list.forEach(function (a) { byId[a.id] = a; });
       drawings.forEach(function (d) { if (d.sid && byId[d.sid] && byId[d.sid].fired_at) { d.alert = false; d.sid = null; changed = true; } });
-      var want = drawings.filter(function (d) { return d.alert && HZ[d.type] && d.p1 > 0; }), keep = {};
+      var want = drawings.filter(function (d) { return d.alert && HZ[d.type] && d.p1 > 0 && !d.pn; }), keep = {};
       want.forEach(function (d) { var a = d.sid && byId[d.sid]; if (a && !a.fired_at && Math.abs(+a.level - d.p1) < 1e-9) { keep[a.id] = 1; return; }
         ops.push(function () { var last = raw.length ? raw[raw.length - 1].close + off : d.p1; return SYNC.sb.rpc("add_price_alert", { p_sym: mySym, p_feed: fd[0], p_code: fd[1], p_level: +(+d.p1).toFixed(6), p_px: last, p_label: (TNAME[d.type] || "Line") }).then(function (x) { if (!x.error && x.data) { d.sid = x.data; keep[x.data] = 1; changed = true; svaNew++; } else if (x.error) toastMsg("Alert saved on this device only: " + x.error.message); }); }); });
       list.forEach(function (a) { if (!a.fired_at && !keep[a.id] && !want.some(function (d) { return d.sid === a.id && Math.abs(+a.level - d.p1) < 1e-9; })) ops.push(function () { return SYNC.sb.rpc("del_price_alert", { p_id: a.id }); }); });
@@ -5163,12 +5181,12 @@
     var old = box.querySelector(".qlc-txt"); if (old) old.remove();
     var inp = document.createElement("input"), done = false; inp.className = "qlc-txt"; inp.type = "text"; inp.maxLength = idx >= 0 && drawings[idx] && drawings[idx].type === "table" ? 400 : 160; inp.placeholder = "Type, then Enter"; inp.setAttribute("aria-label", "Text on chart");
     if (idx >= 0) inp.value = drawings[idx].text || ""; if (idx >= 0 && drawings[idx].type === "table") inp.placeholder = "Cell|Cell ; Cell|Cell";
-    inp.style.left = Math.max(4, Math.min(q.x + XO(), box.clientWidth - 200)) + "px"; inp.style.top = Math.max(4, q.y - 16) + "px";
+    var pn0 = PC ? PC.id : null; inp.style.left = Math.max(4, Math.min(q.x + XO(), box.clientWidth - 200)) + "px"; inp.style.top = Math.max(4, q.y + (PC ? PC.top : 0) - 16) + "px";
     box.appendChild(inp); inp.focus(); setTimeout(function () { inp.focus(); }, 0);
     function commit(ok) {
       if (done) return; done = true; var v = inp.value.trim(); inp.remove();
       if (ok && !v && !fresh && idx >= 0 && drawings[idx] && LBLT[drawings[idx].type] && drawings[idx].text) { snap(); delete drawings[idx].text; saveDrawings(); ftbFor = -2; }
-      else if (ok && v) { if (!fresh) snap(); if (idx >= 0) { drawings[idx].text = v; ftbFor = -2; } else { drawings.push({ type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
+      else if (ok && v) { if (!fresh) snap(); if (idx >= 0) { drawings[idx].text = v; ftbFor = -2; } else { drawings.push(pn0 ? { type: "text", t1: tm, p1: p, text: v, pn: pn0 } : { type: "text", t1: tm, p1: p, text: v }); sel = drawings.length - 1; } saveDrawings(); }
       else if (fresh && idx >= 0 && drawings[idx] && drawings[idx].type !== "callout" && drawings[idx].type !== "note" && drawings[idx].type !== "pin") { drawings.splice(idx, 1); sel = -1; undoS.pop(); saveDrawings(); }
       if (idx < 0 || fresh) afterDraw(); dirty = true;
     }
@@ -5177,7 +5195,7 @@
     inp.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
   }
   box.addEventListener("dblclick", function (e) { if (temp && temp.pts && MULTI[temp.type]) { e.preventDefault(); e.stopPropagation(); temp.pts.pop(); while (temp.pts.length > 2 && Math.hypot(t2x(temp.pts[temp.pts.length - 1].t) - t2x(temp.pts[temp.pts.length - 2].t), p2y(temp.pts[temp.pts.length - 1].p) - p2y(temp.pts[temp.pts.length - 2].p)) < 4) temp.pts.pop(); if (temp.pts.length >= 2) finT(); return; }
-    var q = pos(e); if (!temp) for (var ti = drawings.length - 1; ti >= 0; ti--) { var td = drawings[ti]; if (!td.hid && !td.lock && (LBLT[td.type] || td.type === "text") && onText(td, q.x, q.y)) { e.preventDefault(); e.stopPropagation(); sel = ti; textEdit(ti); return; } }
+    var q = pos(e); if (!temp) for (var ti = drawings.length - 1; ti >= 0; ti--) { var td = drawings[ti]; if ((td.pn || "") !== (PC ? PC.id : "")) continue; if (!td.hid && !td.lock && (LBLT[td.type] || td.type === "text") && onText(td, q.x, q.y)) { e.preventDefault(); e.stopPropagation(); sel = ti; textEdit(ti); return; } }
     var h = hit(q.x, q.y); if (h && TXT[drawings[h.i].type]) { e.preventDefault(); e.stopPropagation(); var dq = drawings[h.i], ap = dq.pts ? dq.pts[dq.pts.length - 1] : { t: dq.t1, p: dq.p1 }; textIn({ x: t2x(ap.t), y: p2y(ap.p) }, 0, 0, h.i); return; }
     if (h && drawings[h.i].type === "text") { e.preventDefault(); e.stopPropagation(); textIn({ x: t2x(drawings[h.i].t1), y: p2y(drawings[h.i].p1) }, 0, 0, h.i); return; }
     if (h && !temp) { e.preventDefault(); e.stopPropagation(); sel = h.i; dirty = true; dsOpen(h.i); return; }
@@ -5701,7 +5719,7 @@
       if (!hit || a.lb === bt) return; a.lb = bt; a.n = (a.n || 0) + 1; if (a.once) { a.on = false; alSrvDel(a); } ch = true; alFire(alLabel(a) + " (now " + fmt(cur) + ")" + (a.msg ? ": " + a.msg : ""), a, cur); });
     if (ch) { ialSave(); if (!aldlg.hidden) alRender(); } }
   var aldlg = document.createElement("div"); aldlg.className = "qlc-dlg"; aldlg.hidden = true; aldlg.setAttribute("role", "dialog"); aldlg.setAttribute("aria-modal", "true"); aldlg.setAttribute("aria-label", "Alerts"); root.appendChild(aldlg);
-  function alRender() { var S = alSrcs(), dl = drawings.filter(function (d) { return d.alert && ALT[d.type]; }), cur = alVal("price");
+  function alRender() { var S = alSrcs(), dl = drawings.filter(function (d) { return d.alert && ALT[d.type] && !d.pn; }), cur = alVal("price");
     var h = '<div class="qlc-dbox qlc-albox"><div class="qlc-dhd"><span>🔔 Alerts</span><button type="button" data-ax="close" aria-label="Close">×</button></div><div class="qlc-dpane">' +
       '<h4>New alert · ' + symLbl(sym.id) + " · " + tf[2] + '</h4><div class="qlc-alf">' +
       '<label>Condition<select data-af="src">' + S.map(function (x) { return '<option value="' + x[0] + '">' + QE(x[1]) + "</option>"; }).join("") + "</select></label>" +
