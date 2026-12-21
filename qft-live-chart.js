@@ -2323,7 +2323,62 @@
   /* price alerts on line drawings (checked on every price update while the page is open) */
   function lineAt(d, t) { if (d.type === "hline" || d.type === "hray" || d.type === "crossline") return d.p1; if (d.t2 === undefined || d.t2 === d.t1) return d.p1; return d.p1 + (d.p2 - d.p1) * (t - d.t1) / (d.t2 - d.t1); }
   var beepCx = null;
-  function beep() { try { beepCx = beepCx || new (window.AudioContext || window.webkitAudioContext)(); var o = beepCx.createOscillator(), g = beepCx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(beepCx.destination); o.start(); setTimeout(function () { o.frequency.value = 660; }, 180); setTimeout(function () { o.stop(); }, 420); } catch (e) {} }
+  /* alert sounds (21 Dec 2026): 8 built-in tones (made in code, no files) + your own uploaded sounds (kept in this browser, IndexedDB).
+     Nothing is downloaded on page load; a custom sound is read only when it plays. Settings: qlc-snd {def, vol, rep}, list qlc-sndl */
+  var SNDP = [["classic", "Classic"], ["bell", "Bell"], ["chime", "Chime"], ["ding", "Ding"], ["alarm", "Alarm"], ["cash", "Cash register"], ["pulse", "Soft pulse"], ["triple", "Triple beep"]];
+  var SND = { def: "classic", vol: 0.7, rep: 1 }; try { SND = Object.assign(SND, JSON.parse(localStorage.getItem("qlc-snd") || "{}")); } catch (e) {}
+  var SNDL = []; try { SNDL = JSON.parse(localStorage.getItem("qlc-sndl") || "[]") || []; } catch (e) {}
+  var sndBuf = {};
+  function sndSave() { try { localStorage.setItem("qlc-snd", JSON.stringify(SND)); localStorage.setItem("qlc-sndl", JSON.stringify(SNDL)); } catch (e) {} }
+  function sndCx() { beepCx = beepCx || new (window.AudioContext || window.webkitAudioContext)(); if (beepCx.state === "suspended") try { beepCx.resume(); } catch (e) {} return beepCx; }
+  ["pointerdown", "keydown"].forEach(function (ev) { document.addEventListener(ev, function () { if (beepCx && beepCx.state === "suspended") try { beepCx.resume(); } catch (e) {} }, { passive: true, capture: true }); });
+  function sndDb() { return new Promise(function (ok, no) { var r = indexedDB.open("qft-snd", 1); r.onupgradeneeded = function () { r.result.createObjectStore("s"); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
+  function sndGet(id) { return sndDb().then(function (db) { return new Promise(function (ok, no) { var q = db.transaction("s").objectStore("s").get(id); q.onsuccess = function () { ok(q.result); }; q.onerror = function () { no(q.error); }; }); }); }
+  function sndPut(id, blob) { return sndDb().then(function (db) { return new Promise(function (ok, no) { var t = db.transaction("s", "readwrite"); t.objectStore("s").put(blob, id); t.oncomplete = ok; t.onerror = function () { no(t.error); }; }); }); }
+  function sndDel(id) { return sndDb().then(function (db) { var t = db.transaction("s", "readwrite"); t.objectStore("s").delete(id); }); }
+  function tone(cx, g, f, t0, d, type, f2) { var o = cx.createOscillator(), e = cx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d); e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(1, t0 + 0.01); e.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + d + 0.02); }
+  function sndPreset(id, cx, g, t) {
+    if (id === "bell") { tone(cx, g, 1318, t, 1.2); tone(cx, g, 2637, t, 0.6); return 1.2; }
+    if (id === "chime") { [1046, 1318, 1568].forEach(function (f, i) { tone(cx, g, f, t + i * 0.16, 0.7); }); return 1.0; }
+    if (id === "ding") { tone(cx, g, 1760, t, 0.5); return 0.5; }
+    if (id === "alarm") { for (var i = 0; i < 4; i++) tone(cx, g, i % 2 ? 660 : 990, t + i * 0.18, 0.17, "square"); return 0.75; }
+    if (id === "cash") { tone(cx, g, 2093, t, 0.12, "triangle"); tone(cx, g, 2637, t + 0.1, 0.5, "triangle"); return 0.65; }
+    if (id === "pulse") { tone(cx, g, 440, t, 0.35); tone(cx, g, 440, t + 0.45, 0.35); return 0.85; }
+    if (id === "triple") { for (var j = 0; j < 3; j++) tone(cx, g, 1000, t + j * 0.14, 0.1, "square"); return 0.45; }
+    tone(cx, g, 880, t, 0.2); tone(cx, g, 660, t + 0.18, 0.25); return 0.45;
+  }
+  function sndPlay(id, rep, vol) {
+    try {
+      var cx = sndCx(), g = cx.createGain(); g.gain.value = Math.max(0, Math.min(1, vol == null ? SND.vol : vol)) * 0.35; g.connect(cx.destination);
+      id = id || SND.def; rep = Math.max(1, Math.min(10, +(rep || SND.rep) || 1));
+      if (id.indexOf("u:") === 0) {
+        var go = function (buf) { g.gain.value = Math.max(0, Math.min(1, vol == null ? SND.vol : vol)) * 0.9; var t = cx.currentTime; for (var k = 0; k < rep; k++) { var s = cx.createBufferSource(); s.buffer = buf; s.connect(g); s.start(t); t += Math.min(buf.duration, 10) + 0.25; } };
+        if (sndBuf[id]) return go(sndBuf[id]);
+        sndGet(id.slice(2)).then(function (blob) { if (!blob) return sndPlay("classic", rep, vol); return blob.arrayBuffer().then(function (ab) { return cx.decodeAudioData(ab); }).then(function (buf) { sndBuf[id] = buf; go(buf); }); }).catch(function () { sndPlay("classic", rep, vol); });
+        return;
+      }
+      var t = cx.currentTime + 0.02; for (var k = 0; k < rep; k++) t += sndPreset(id, cx, g, t) + 0.2;
+    } catch (e) {}
+  }
+  /* uploaded file: first 10 s, mono, 22 kHz, saved as a small WAV (max ~440 KB) */
+  function sndUpload(file) {
+    return new Promise(function (ok, no) {
+      if (!file) return no(new Error("No file chosen")); if (file.size > 15e6) return no(new Error("File is larger than 15 MB"));
+      file.arrayBuffer().then(function (ab) { return sndCx().decodeAudioData(ab); }).then(function (buf) {
+        var sr = 22050, dur = Math.min(buf.duration, 10), oc = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(dur * sr), sr), src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(0); return oc.startRendering();
+      }).then(function (r) {
+        var d = r.getChannelData(0), n = d.length, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab), w = function (o, str) { for (var i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+        w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+        for (var i = 0; i < n; i++) { var x = Math.max(-1, Math.min(1, d[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+        var id = String(Date.now()), name = (file.name || "My sound").replace(/\.[a-z0-9]+$/i, "").slice(0, 30);
+        return sndPut(id, new Blob([ab], { type: "audio/wav" })).then(function () { SNDL.push({ id: id, n: name }); if (SNDL.length > 12) { var old = SNDL.shift(); sndDel(old.id); } sndSave(); ok("u:" + id); });
+      }).catch(function (e) { no(new Error("This file could not be read as sound")); });
+    });
+  }
+  function sndOpts(sel, withDef) { return (withDef ? '<option value="">Default (' + QE(sndName(SND.def)) + ")</option>" : "") + SNDP.map(function (x) { return '<option value="' + x[0] + '"' + (sel === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") +
+      (SNDL.length ? '<optgroup label="My sounds">' + SNDL.map(function (x) { return '<option value="u:' + x.id + '"' + (sel === "u:" + x.id ? " selected" : "") + ">" + QE(x.n) + "</option>"; }).join("") + "</optgroup>" : ""); }
+  function sndName(id) { if (id && id.indexOf("u:") === 0) { var f = SNDL.filter(function (x) { return "u:" + x.id === id; })[0]; return f ? f.n : "Classic"; } var p = SNDP.filter(function (x) { return x[0] === id; })[0]; return p ? p[1] : "Classic"; }
+  function beep(sid) { sndPlay(sid); }
   function alertCheck() { var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, fired = false;
     drawings.forEach(function (d) { if (!d.alert || !ALT[d.type]) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
       if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
@@ -5549,7 +5604,7 @@
     alStk.insertBefore(c, alStk.firstChild); while (alStk.children.length > 3) alStk.lastChild.remove();
   }
   if (/[?&]qlcaltest=1/.test(location.search)) setTimeout(function () { alCard({ sym: sym.id, tf: tf[0], src: "price", lbl: "Price", op: ALOPS[0][0], v: 3665, msg: "London high break" }, 3665.4); }, 2500);
-  function alFire(msg, a, cur) { if (a) alCard(a, cur); else toastMsg("🔔 " + msg); beep(); sysNotify(msg); }
+  function alFire(msg, a, cur) { if (a) alCard(a, cur); else toastMsg("🔔 " + msg); beep(a && a.snd); sysNotify(msg); }
   /* an alert paused and turned on again in the app's Alerts center lost its server copy: make it again here (same market and timeframe) */
   function alSrvRe() { if (!SYNC.on) return; IAL.forEach(function (a) { if (a.srv && a.on && !a.sid && a.sym === sym.id && a.tf === tf[0] && alSrv(a)) { delete a.srv; alSrvAdd(a); } }); }
   /* the Alerts center (another page of the same site) changed alerts: reload them here */
@@ -5582,6 +5637,7 @@
       '<label data-ar="v2" hidden><span data-al="v2">Upper value</span><input type="number" step="any" data-af="v2" value="' + (cur === null ? "" : +(cur * 1.002).toFixed(DP())) + '"></label>' +
       '<label>Trigger<select data-af="once"><option value="1">Only once</option><option value="0">Once per bar</option><option value="2">Once per bar close</option></select></label>' +
       '<label>Expires (optional)<input type="datetime-local" data-af="exp"></label>' +
+      '<label>Sound<select data-af="snd">' + sndOpts("", true) + '</select></label>' +
       '<label class="wd">Message (optional)<input type="text" maxlength="120" data-af="msg" placeholder="e.g. RSI overbought, look for sells"></label>' +
       '<button type="button" class="ok" data-ax="add">Create alert</button></div>' +
       '<p class="qlc-alnote"><a href="/qft-app-alerts.html" style="font-weight:700">📋 All my alerts (every market) →</a></p>' +
@@ -5589,6 +5645,12 @@
       "<h4>Indicator and price alerts (" + IAL.length + ")</h4>" + (IAL.length ? IAL.map(function (a, k) { return '<div class="qlc-alr' + (a.on ? "" : " off") + '"><span>' + QE(alLabel(a)) + (a.msg ? ' <i>“' + QE(a.msg) + '”</i>' : "") + (a.sid ? ' <small title="Saved on the server: reaches your phone when the page is closed">📱</small>' : "") + (a.n ? ' <small>fired ' + a.n + "×</small>" : "") + '</span><button type="button" data-ax="tog" data-k="' + k + '">' + (a.on ? "Pause" : "Turn on") + '</button><button type="button" data-ax="del" data-k="' + k + '" aria-label="Delete">✕</button></div>'; }).join("") : '<p class="qlc-alnote">No alerts yet.</p>') +
       "<h4>Price lines with alerts on this chart (" + dl.length + ")</h4>" + (dl.length ? dl.map(function (d) { var i = drawings.indexOf(d); return '<div class="qlc-alr"><span>' + QE((TNAME[d.type] || "Line") + " at " + fmt(lineAt(d, raw.length ? raw[raw.length - 1].time : d.t1))) + '</span><button type="button" data-ax="dl" data-k="' + i + '" aria-label="Remove alert">✕</button></div>'; }).join("") : '<p class="qlc-alnote">Tip: right-click the price scale or press Alt+A to add a price alert line.</p>') +
       "<h4>SMC Teacher Mode</h4>" + '<div class="qlc-alr"><span>Sound + message when a trade idea becomes POSSIBLE NOW</span><button type="button" data-ax="tm">' + (TMAL ? "On · turn off" : "Off · turn on") + "</button></div>" +
+      "<h4>Alert sound</h4>" +
+      '<div class="qlc-alf"><label>Default sound<select data-as="def">' + sndOpts(SND.def, false) + '</select></label><label>Volume <span data-asv>' + Math.round(SND.vol * 100) + '%</span><input type="range" min="0" max="1" step="0.05" value="' + SND.vol + '" data-as="vol"></label>' +
+      '<label>Play<select data-as="rep">' + [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (+SND.rep === n ? " selected" : "") + ">" + n + (n === 1 ? " time" : " times") + "</option>"; }).join("") + '</select></label><button type="button" data-ax="sndtest">▶ Test</button>' +
+      '<label class="wd">Upload your own sound (MP3, WAV, M4A, OGG; the first 10 seconds are kept)<input type="file" accept="audio/*" data-as="up"></label></div>' +
+      (SNDL.length ? SNDL.map(function (x) { return '<div class="qlc-alr"><span>🎵 ' + QE(x.n) + '</span><button type="button" data-ax="sndplay" data-sid="u:' + x.id + '">▶</button><button type="button" data-ax="snddel" data-sid="' + x.id + '" aria-label="Delete sound">✕</button></div>'; }).join("") : "") +
+      '<p class="qlc-alnote">Your sounds are saved in this browser (up to 12) and play while the chart or app is open. When the app is closed, your phone uses its own notification sound.</p>' +
       "<h4>Send alerts to my phone (Telegram / WhatsApp)</h4>" +
       '<div class="qlc-alf"><label><span class="ck"><input type="checkbox" data-at="tgOn"' + (ALTG.tgOn ? " checked" : "") + '> Telegram</span></label><label>Bot token<input type="text" data-at="tgTok" value="' + QE(ALTG.tgTok || "") + '" placeholder="123456:ABC…" autocomplete="off"></label><label>Chat ID<input type="text" data-at="tgChat" value="' + QE(ALTG.tgChat || "") + '" placeholder="e.g. 123456789"></label><button type="button" data-ax="tgtest">Send test</button></div>' +
       '<p class="qlc-alnote">Telegram (free): message <b>@BotFather</b> → /newbot → copy the token. Then message your new bot once and open <b>@userinfobot</b> to see your Chat ID.</p>' +
@@ -5599,6 +5661,12 @@
     aldlg.innerHTML = h; alForm(); }
   function alTgRead() { aldlg.querySelectorAll("[data-at]").forEach(function (el) { var k = el.getAttribute("data-at"); ALTG[k] = el.type === "checkbox" ? el.checked : el.value.trim(); }); try { localStorage.setItem("qlc-altg", JSON.stringify(ALTG)); } catch (e) {} }
   aldlg.addEventListener("input", function (e) { if (e.target.hasAttribute("data-at")) alTgRead(); });
+  aldlg.addEventListener("input", function (e) { if (e.target.getAttribute("data-as") === "vol") { SND.vol = +e.target.value; sndSave(); var l = aldlg.querySelector("[data-asv]"); if (l) l.textContent = Math.round(SND.vol * 100) + "%"; } });
+  aldlg.addEventListener("change", function (e) { var k = e.target.getAttribute("data-as"); if (!k) { if (e.target.getAttribute("data-af") === "snd" && e.target.value) sndPlay(e.target.value, 1); return; }
+    if (k === "def") { SND.def = e.target.value; sndSave(); sndPlay(SND.def, 1); }
+    else if (k === "rep") { SND.rep = +e.target.value; sndSave(); }
+    else if (k === "vol") { sndPlay(null, 1); }
+    else if (k === "up") { var f = e.target.files && e.target.files[0]; if (!f) return; toastMsg("Saving your sound…"); sndUpload(f).then(function (id) { SND.def = id; sndSave(); alRender(); sndPlay(id, 1); toastMsg("Sound saved and set as default."); }).catch(function (x) { toastMsg(x.message || "Could not save this sound."); }); } });
   function alOpen() { alRender(); alForm(); aldlg.hidden = false; alSrvSync(); }
   if (qs.get("alerts") === "1" && !SLOT) { try { qs.delete("alerts"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } catch (e) {} (function w(n) { if (raw.length || n > 40) alOpen(); else setTimeout(function () { w(n + 1); }, 300); })(0); }
   function alForm() { var g = function (n) { return aldlg.querySelector('[data-af="' + n + '"]'); }, op = g("op") && g("op").value, cmp = g("cmp") && g("cmp").value, r = function (n) { return aldlg.querySelector('[data-ar="' + n + '"]'); }, L = function (n, t) { var el = aldlg.querySelector('[data-al="' + n + '"]'); if (el) el.textContent = t; };
@@ -5614,12 +5682,15 @@
       if (ex && ex < Date.now()) { toastMsg("The expiry time is already past."); return; }
       if (src === "price" && (op === "cu" || op === "cd" || op === "cx") && !cmp && trg !== "2" && !ex) { addAlertAt(v); alRender(); return; }
       var SS = alSrcs(), lbl = (SS.filter(function (x) { return x[0] === src; })[0] || ["", src])[1], cl = cmp ? (SS.filter(function (x) { return x[0] === cmp; })[0] || ["", cmp])[1] : "";
-      IAL.push({ id: Date.now(), sym: sym.id, tf: tf[0], src: src, lbl: src === "price" ? "Price" : lbl, op: op, v: isNaN(v) ? 0 : v, v2: isNaN(v2) ? undefined : v2, cmp: cmp || undefined, cmpL: cl || undefined, bc: trg === "2" || undefined, exp: ex || undefined, once: trg === "1", msg: g("msg").slice(0, 120), on: true }); ialSave(); var na = IAL[IAL.length - 1], sv = alSrv(na); toastMsg("🔔 Alert created: " + alLabel(na) + (sv ? (SYNC.on ? ". It also reaches your phone when the page is closed." : ". Log in to the Student Portal to get it even when the page is closed.") : "")); alSrvAdd(na); alRender(); setTimeout(ialCheck, 300); return; }
+      IAL.push({ id: Date.now(), sym: sym.id, tf: tf[0], src: src, lbl: src === "price" ? "Price" : lbl, op: op, v: isNaN(v) ? 0 : v, v2: isNaN(v2) ? undefined : v2, cmp: cmp || undefined, cmpL: cl || undefined, bc: trg === "2" || undefined, exp: ex || undefined, once: trg === "1", msg: g("msg").slice(0, 120), snd: g("snd") || undefined, on: true }); ialSave(); var na = IAL[IAL.length - 1], sv = alSrv(na); toastMsg("🔔 Alert created: " + alLabel(na) + (sv ? (SYNC.on ? ". It also reaches your phone when the page is closed." : ". Log in to the Student Portal to get it even when the page is closed.") : "")); alSrvAdd(na); alRender(); setTimeout(ialCheck, 300); return; }
     if (a === "tog") { IAL[k].on = !IAL[k].on; IAL[k]._p = undefined; if (IAL[k].on) alSrvAdd(IAL[k]); else alSrvDel(IAL[k]); ialSave(); alRender(); return; }
     if (a === "del") { alSrvDel(IAL[k]); IAL.splice(k, 1); ialSave(); alRender(); return; }
     if (a === "dl") { var d = drawings[k]; if (d) { d.alert = false; d._side = undefined; saveDrawings(); dirty = true; } alRender(); return; }
     if (a === "tgtest" || a === "watest") { alTgRead(); var on0 = a === "tgtest" ? ALTG.tgOn : ALTG.waOn, ALT0 = ALTG; if (a === "tgtest") { if (!ALTG.tgTok || !ALTG.tgChat) { toastMsg("Enter the bot token and Chat ID first."); return; } } else if (!ALTG.waPhone || !ALTG.waKey) { toastMsg("Enter your phone number and CallMeBot API key first."); return; }
       ALTG = Object.assign({}, ALT0, a === "tgtest" ? { tgOn: true, waOn: false } : { waOn: true, tgOn: false }); alOut("Test: alerts from your QFT live chart will arrive here.", true); ALTG = ALT0; toastMsg("Test sent. Check " + (a === "tgtest" ? "Telegram" : "WhatsApp") + (on0 ? "." : " — and tick the box to turn it on.")); return; }
+    if (a === "sndtest") { sndPlay(); return; }
+    if (a === "sndplay") { sndPlay(b.getAttribute("data-sid"), 1); return; }
+    if (a === "snddel") { var sid = b.getAttribute("data-sid"); SNDL = SNDL.filter(function (x) { return x.id !== sid; }); if (SND.def === "u:" + sid) SND.def = "classic"; delete sndBuf["u:" + sid]; sndDel(sid); sndSave(); alRender(); return; }
     if (a === "logclr") { ALOG = []; try { localStorage.removeItem("qlc-alog"); } catch (x) {} alRender(); alForm(); return; }
     if (a === "tm") { TMAL = !TMAL; try { localStorage.setItem("qlc-tmal", TMAL ? "1" : "0"); } catch (x) {} tmiRender(); alRender(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !aldlg.hidden) aldlg.hidden = true; });
