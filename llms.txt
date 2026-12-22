@@ -349,6 +349,12 @@
 - [FOMO in Trading: Chasing Price and Missed Trades (Urdu)](https://qaziforextips.com/sd-fomo-chasing-missed-trades.html): FOMO and chasing price after a missed trade: risk-reward math and Gold data showing chasing averaged -0.18R, in Urdu.
 - [Fear of Limit Orders: Fear vs Rules (Urdu)](https://qaziforextips.com/sd-fear-of-limit-orders.html): Fear of limit orders: why confirmation did not help, fast vs slow approach data, and turning fear into written rules, in Urdu.
 - [Losing Streaks in Trading: How to Handle Them (Urdu)](https://qaziforextips.com/sd-losing-streak-psychology.html): Losing streaks: the probability math, 9 consecutive losses in Gold data, grading trades, and avoiding revenge trading, in Urdu.
+- [Daily Trading Routine for Supply and Demand (Urdu)](https://qaziforextips.com/sd-daily-trading-routine.html): A weekly, daily and evening routine for supply and demand traders: zone marking, alerts, journal and weekly review, in Urdu.
+- [How to Backtest Supply and Demand Honestly (Urdu)](https://qaziforextips.com/sd-backtesting-supply-demand.html): How to backtest supply and demand honestly: hiding the right side, sample size, curve fitting, and an in-sample vs out-of-sample Gold test, in Urdu.
+- [Replay Practice: Train Supply and Demand Faster (Urdu)](https://qaziforextips.com/sd-replay-practice.html): Chart replay practice: training supply and demand decisions faster without hindsight, session method and record sheet, in Urdu.
+- [Build Your Supply and Demand Trading Playbook (Urdu)](https://qaziforextips.com/sd-personal-trading-playbook.html): Building a personal trading playbook from your own data, with Gold results by zone type (DBD, DBR, RBR, RBD), in Urdu.
+- [Full Simulation Day: A Supply and Demand Trading Day (Urdu)](https://qaziforextips.com/sd-full-simulation-day.html): A full simulation trading day from morning news check to evening journal, step by step on Gold charts, in Urdu.
+- [Demo Forward Test Before Going Live (Urdu)](https://qaziforextips.com/sd-demo-forward-test.html): Demo forward testing before going live: realistic risk, 30-50 trades, multiple markets, pass criteria and a safe live start, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
