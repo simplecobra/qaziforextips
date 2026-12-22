@@ -153,3 +153,15 @@
 :root[data-theme] body .sdc .labq h4{display:inline;margin:0;color:var(--gold-t)}
 :root[data-theme] body .sdc .labq p{margin:2px 0 0;line-height:1.9}
 :root[data-theme] body .sdc .sdhud{position:static;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:auto}
+:root[data-theme] body .sdc[lang=en]{font-family:var(--f-body);font-size:16.5px;line-height:1.7}
+:root[data-theme] body .sdc[lang=en] .mcap,:root[data-theme] body .sdc[lang=en] .cap,:root[data-theme] body .sdc[lang=en] .panel,:root[data-theme] body .sdc[lang=en] .fbx,:root[data-theme] body .sdc[lang=en] table,:root[data-theme] body .sdc[lang=en] h3,:root[data-theme] body .sdc[lang=en] section.blk>h2,:root[data-theme] body .sdc[lang=en] details.q summary,:root[data-theme] body .sdc[lang=en] .fccmp,:root[data-theme] body .sdc[lang=en] .disc,:root[data-theme] body .sdc[lang=en] th,:root[data-theme] body .sdc[lang=en] td{line-height:1.6}
+:root[data-theme] body .sdc[lang=en] .kicker,:root[data-theme] body .sdc[lang=en] .sub{text-align:left}
+:root[data-theme] body .sdc[lang=en] .call{border-right:0;border-left:4px solid var(--gold);border-radius:0 12px 12px 0}
+:root[data-theme] body .sdc[lang=en] .warn{border-left-color:var(--r)} :root[data-theme] body .sdc[lang=en] .ok{border-left-color:var(--g)}
+:root[data-theme] body .sdc[lang=en] th,:root[data-theme] body .sdc[lang=en] td{text-align:left} :root[data-theme] body .sdc[lang=en] .q .opts button{text-align:left}
+:root[data-theme] body .sdc[lang=en] .btn,:root[data-theme] body .sdc[lang=en] .card .fa,:root[data-theme] body .sdc[lang=en] .card .fb,:root[data-theme] body .sdc[lang=en] .fcin,:root[data-theme] body .sdc[lang=en] textarea,:root[data-theme] body .sdc[lang=en] select{font-family:var(--f-body)}
+:root[data-theme] body .sdc[lang=en] .fcin,:root[data-theme] body .sdc[lang=en] textarea{direction:ltr;line-height:1.6}
+:root[data-theme] body .sdc[lang=en] .cheat ul{padding-right:0;padding-left:22px}
+:root[data-theme] body .sdc[lang=en] .xpbar{margin-left:0;margin-right:6px}
+
+:root[data-theme] body .ls-side .sd-toc[lang=en] ol{padding:0 0 0 18px}
