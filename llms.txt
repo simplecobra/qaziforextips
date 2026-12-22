@@ -316,6 +316,12 @@
 - [Overlapping and Nested Supply Demand Zones (Urdu)](https://qaziforextips.com/sd-overlapping-nested-zones.html): merging overlapping same-side zones into one zone with one risk, and nested 1H zones inside live 4H zones with honest small-sample data. Lesson 3.4.
 - [Supply and Demand Zone Drawing Standard: Max 3 Zones](https://qaziforextips.com/sd-qft-drawing-standard.html): the 5-step QFT drawing standard and why only the 3 nearest zones matter: Gold data shows price reached fresh zones within 3 ATR far more often than zones 9+ ATR away. Lesson 3.5.
 - [Supply and Demand Drawing Mistakes: Spot the Error](https://qaziforextips.com/sd-find-the-drawing-mistake.html): 8 common zone-drawing mistakes and a 10-chart spot-the-error exam on real Gold charts. Lesson 3.6.
+- [Supply and Demand Zone Strength: Leg-Out and Imbalance](https://qaziforextips.com/sd-leg-out-strength.html): Leg-out strength and the imbalance gap (FVG) in Urdu, with real Gold data showing bigger leg-outs are not better.
+- [Time at Base in Supply and Demand: 1-2 Candle Rule](https://qaziforextips.com/sd-time-at-base.html): How many base candles: 1-2 candle bases vs long bases, zone width and real Gold results, in Urdu.
+- [Fresh vs Tested Supply and Demand Zones: First Touch](https://qaziforextips.com/sd-zone-freshness-first-touch.html): Fresh vs tested zones and counting touches; Gold data shows second touches lose as trades, in Urdu.
+- [Supply and Demand Risk Reward: Room to Target](https://qaziforextips.com/sd-profit-margin-room-to-target.html): Measuring room to the opposing level in R before a trade, with honest Gold data, in Urdu.
+- [Trade Supply and Demand Zones With the Trend (SMA 100)](https://qaziforextips.com/sd-trade-zones-with-trend.html): SMA 100 trend filter for supply and demand zones; with-trend vs counter-trend Gold results, in Urdu.
+- [Supply and Demand Zone Checklist: QFT 10-Point Score](https://qaziforextips.com/sd-qft-zone-score.html): QFT 10-point zone score (gap, base, freshness, room, trend) with Gold data by score bucket, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
