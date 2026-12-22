@@ -1,18 +1,18 @@
 {
  "gold": {
-  "date": "2026-12-19",
-  "tola": 388236,
-  "g10": 332849,
+  "date": "2026-12-21",
+  "tola": 387536,
+  "g10": 332249,
   "source": "All Pakistan Sarafa Gems & Jewellers Association",
   "url": "https://www.urdupoint.com/business/gold-rates.html",
   "via": "UrduPoint",
-  "chg": 900,
-  "prev_date": "2026-12-18"
+  "chg": -700,
+  "prev_date": "2026-12-19"
  },
  "silver": {
-  "date": "2026-12-19",
-  "tola": 4766,
-  "g10": 4086,
+  "date": "2026-12-21",
+  "tola": 4756,
+  "g10": 4078,
   "source": "All Pakistan Sarafa Gems & Jewellers Association",
   "url": "https://www.urdupoint.com/business/gold-rates.html",
   "via": "UrduPoint"
