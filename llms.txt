@@ -337,6 +337,10 @@
 - [Stop Loss Placement for Supply and Demand Zones](https://qaziforextips.com/sd-stop-loss-placement.html): Stop loss beyond the distal line with a 0.1 ATR buffer; bigger buffers and fixed stops tested on Gold, in Urdu.
 - [Take Profit and Partials: 1R vs 2R vs 3R (Gold Data)](https://qaziforextips.com/sd-take-profit-partials.html): Take profit in R (1R vs 2R vs 3R) and partials, with break-even win rates and Gold results, in Urdu.
 - [Pre-Entry Checklist: 5 Questions Before Every Trade](https://qaziforextips.com/sd-pre-entry-checklist.html): Five pre-entry questions and a full trade plan; Gold trades passing all five averaged +0.61R at 3R (18 trades, in-sample), in Urdu.
+- [Liquidity Sweep and Inducement in Supply and Demand](https://qaziforextips.com/sd-liquidity-inducement.html): Liquidity, sweeps and inducement around zones; Gold data did not confirm that sweeps make zones stronger, in Urdu.
+- [Supply and Demand vs Order Block: The Real Difference](https://qaziforextips.com/sd-supply-demand-vs-order-block.html): Order blocks vs supply and demand zones: same logic, different drawing; on the same Gold trades zone +0.18R vs OB +0.08R, in Urdu.
+- [Compression into Supply and Demand Zones (Staircase)](https://qaziforextips.com/sd-compression-into-zone.html): Staircase compression into zones; Gold data: 3+ steps -0.17R vs 1-2 steps +0.21R, in Urdu.
+- [Gold (XAUUSD) Behaviour: Volatility, Hours and Days](https://qaziforextips.com/sd-gold-xauusd-behaviour.html): Gold (XAUUSD) behaviour: 1H ATR about $17, daily range, hourly volatility in Pakistan time, weekdays and round numbers, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
