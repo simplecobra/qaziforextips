@@ -231,13 +231,14 @@ function taskOverlays(T){const k=gTask.key,C=gTask.C;const ov=[];if(T.region)ov.
   (T.lines||[]).forEach(([p,t,col,dash])=>ov.push(hlineOv(p,T.region?T.region[0]:0,t?{t,up:true}:null,col||'#e7b94f',dash)));
   if(T.zone)ov.push(zoneOv(k));
   if(T.wrongBox){const w=T.wrongBox;ov.push((g,c)=>c.drawBox(w,'user'));}
+  if(T.ov)T.ov(k,C).forEach(f=>ov.push(f));
   return ov;}
 function navUpd(){const p=$('#prevBtn'),n=$('#nextBtn');if(p)p.classList.toggle('hide',cur<=0);if(n)n.classList.toggle('hide',cur>=TASKS.length-1);const e=$('#labEnd');if(e)e.classList.toggle('hide',cur<TASKS.length-1);}
 function load(i){cur=i;navUpd();checked=false;conf=null;picks=new Set();lvl=null;const T=TASKS[i];gTask=D(T.chart);if(T.keep!=null)gTask.key.keep=T.keep;else if(T.region&&gTask.key&&gTask.key.keep==null&&gTask.key.li0==null)gTask.key.keep=T.region[0];labC=new Chart($('#cvLab'),gTask,{fit:true,maxH:360});labC.box=null;labC.noZone=false;
   taskOverlays(T).forEach((f,j)=>labC.add(f,j===0&&!!T.region));
   $('#taskTitle').textContent='چارٹ '+(i+1)+' / '+TASKS.length;$('#taskTag').textContent=T.tag;$('#taskText').innerHTML=T.t;$('#labFb').innerHTML='';$('#ansBtn').disabled=true;
   $$('#confBox .btn').forEach(b=>b.classList.remove('on'));$('#patSel').value='';$('#noZone').classList.remove('on');T._hinted=false;
-  const kind=T.kind;$$('.tool-draw').forEach(e=>e.style.display=kind==='draw'?'':'none');$('#clearBox').style.display=(kind==='draw'||kind==='pick'||kind==='level')?'':'none';
+  const kind=T.kind;$('#cvLab').classList.toggle('drawing',kind==='draw');$$('.tool-draw').forEach(e=>e.style.display=kind==='draw'?'':'none');$('#clearBox').style.display=(kind==='draw'||kind==='pick'||kind==='level')?'':'none';
   $('#noZone').style.display=(kind==='draw'||(kind==='pick'&&T.allowNone))?'':'none';$('#noZone').innerHTML=kind==='draw'?'🚫 کوئی ویلڈ زون نہیں':'🚫 کوئی نہیں';
   $('#hintBtn').style.display=T.hint?'':'none';$('#drawTools').style.display=kind==='mcq'?'none':'flex';
   $('#mcqBox').innerHTML=kind==='mcq'?T.opts.map((o,j)=>`<button class="btn" style="display:block;width:100%;text-align:right;margin:4px 0" data-j="${j}">${o}</button>`).join(''):'';
@@ -308,7 +309,7 @@ function checkDraw(T,k){
   const items=[];const sideUr=k.side==='demand'?'ڈیمانڈ':'سپلائی';const tz=Math.abs(k.prox-k.dist),tol=Math.max(tz*.35,k.u*.35);
   if(!k.valid){if(labC.noZone)return {score:100,items:[{c:'ok',t:'✅ بالکل درست! اس چارٹ میں ویلڈ زون نہیں تھا۔ '+whyInvalid(k)}]};
     if(!labC.box){toast('زون ڈرا کریں یا «کوئی ویلڈ زون نہیں» دبائیں');return null;}
-    return {score:0,items:[{c:'bad',t:'❌ یہ نو انٹری چارٹ تھا۔ '+whyInvalid(k)}],j:{did:'کمزور سٹرکچر پر زون بنا دیا',why:whyInvalid(k),right:'«کوئی ویلڈ زون نہیں»، یعنی ٹریڈ نہیں',rule:k.why==='weak'?'لیگ آؤٹ بڑی باڈی اور تیز نہ ہو تو زون نہیں':'بیس کی ہر کینڈل کی باڈی رینج کے 50% سے کم ہو'}};}
+    return {score:0,items:[{c:'bad',t:'❌ یہ نو انٹری چارٹ تھا۔ '+whyInvalid(k)}],j:{did:'کمزور سٹرکچر پر زون بنا دیا',why:whyInvalid(k),right:'«کوئی ویلڈ زون نہیں»، یعنی ٹریڈ نہیں',rule:k.whyR||(k.why==='weak'?'لیگ آؤٹ بڑی باڈی اور تیز نہ ہو تو زون نہیں':'بیس کی ہر کینڈل کی باڈی رینج کے 50% سے کم ہو')}};}
   if(labC.noZone)return {score:0,items:[{c:'bad',t:`❌ یہاں ویلڈ ${k.pattern} ${sideUr} زون موجود تھا۔`}],j:{did:'ویلڈ زون کو «نو زون» کہا',why:'بیس اور مضبوط لیگ آؤٹ دونوں موجود تھے',right:`${k.pattern} ${sideUr} زون`,rule:'پہلے لیگ آؤٹ کی طاقت دیکھیں، پھر اس سے پہلے کی چھوٹی کینڈلیں'}};
   const b=labC.box;if(!b){toast('پہلے چارٹ پر زون کا باکس ڈرا کریں');return null;}const pat=$('#patSel').value;if(!pat){toast('پیٹرن چنیں');return null;}
   const i0=Math.min(b.i0,b.i1),i1=Math.max(b.i0,b.i1);let sc=0,J=null;const ovI=i1>=k.b0&&i0<=k.b1;const ovP=b.top>=Math.min(k.prox,k.dist)-tol&&b.bot<=Math.max(k.prox,k.dist)+tol;
@@ -320,7 +321,7 @@ function checkDraw(T,k){
   if(Math.abs(pe)<=tol){sc+=20;items.push({c:'ok',t:'✅ پروکسیمل درست۔'});}else{items.push({c:'bad',t:pe>0?'❌ پروکسیمل لائن لیگ آؤٹ میں چلی گئی۔':'❌ پروکسیمل لائن بیس کی باڈی تک نہیں پہنچی۔'});J=J||{did:'پروکسیمل غلط',why:'زون کا سائز غلط',right:'بیس کی باڈی کا کنارہ',rule:'لیگ آؤٹ کینڈل زون میں نہیں'};}
   if(Math.abs(de)<=tol){sc+=20;items.push({c:'ok',t:'✅ ڈسٹل درست۔'});}else{items.push({c:'bad',t:de>0?'❌ ڈسٹل لائن وِک سے بہت دور ہے۔':'❌ ڈسٹل لائن وِک تک نہیں پہنچی۔'});J=J||{did:'ڈسٹل غلط',why:'سٹاپ لاس غلط جگہ',right:'بیس کی آخری وِک',rule:'ڈسٹل = بیس کی سب سے دور والی وِک'};}
   return {score:sc,items,j:sc>=85?null:J};}
-function whyInvalid(k){return k.why==='weak'?'لیگ آؤٹ کمزور ہے: چھوٹی باڈیاں اور آہستہ موومنٹ۔':'بیس کی کینڈلوں کی باڈی بڑی ہے۔';}
+function whyInvalid(k){return k.whyT?k.whyT:k.why==='weak'?'لیگ آؤٹ کمزور ہے: چھوٹی باڈیاں اور آہستہ موومنٹ۔':'بیس کی کینڈلوں کی باڈی بڑی ہے۔';}
 
 /* ---------- journal + calibration ---------- */
 function journalRender(){const b=$('#jrBody');if(!b||!S.journal.length)return;b.innerHTML=S.journal.slice(0,30).map(j=>`<tr><td class="mono">${j.n}</td><td>${esc(j.did)}</td><td>${j.why}</td><td>${esc(j.right)}</td><td><b>${esc(j.rule)}</b></td></tr>`).join('');}
