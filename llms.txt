@@ -331,6 +331,12 @@
 - [Low-Probability Supply and Demand Zones: 4 Red Flags](https://qaziforextips.com/sd-low-probability-zones.html): A 4 red-flag checklist (4H against, flat market, score 6 or less, slow approach); Gold zones with zero flags averaged +0.60R (30 zones, in-sample), in Urdu.
 - [Gold Trading Sessions and News: Best Time (Pakistan)](https://qaziforextips.com/sd-news-sessions-zones.html): Gold trading sessions in Pakistan time and news rules; Asia touches held 29% vs New York 49%, in Urdu.
 - [Correlated Pairs in Forex: Gold, Silver and Dollar Risk](https://qaziforextips.com/sd-correlated-pairs-risk.html): Correlated pairs (gold, silver, EUR/USD, dollar) and hidden double risk; risk per trading idea, in Urdu.
+- [Limit Entry on Supply and Demand Zones: Set and Forget](https://qaziforextips.com/sd-limit-entry-set-and-forget.html): Limit entry at the proximal line with a distal stop and 2R target; best of three entry methods on Gold data, in Urdu.
+- [Confirmation Entry vs Limit Entry in Supply and Demand](https://qaziforextips.com/sd-confirmation-entry.html): Confirmation entry (close back out of the zone) vs limit; Gold data -0.14R vs +0.01R with fewer trades, in Urdu.
+- [Refined Entry Inside a Zone: 50% Entry and Adverse Selection](https://qaziforextips.com/sd-refined-entry.html): 50% refined entry inside a zone and adverse selection; Gold data -0.35R with fewer fills, in Urdu.
+- [Stop Loss Placement for Supply and Demand Zones](https://qaziforextips.com/sd-stop-loss-placement.html): Stop loss beyond the distal line with a 0.1 ATR buffer; bigger buffers and fixed stops tested on Gold, in Urdu.
+- [Take Profit and Partials: 1R vs 2R vs 3R (Gold Data)](https://qaziforextips.com/sd-take-profit-partials.html): Take profit in R (1R vs 2R vs 3R) and partials, with break-even win rates and Gold results, in Urdu.
+- [Pre-Entry Checklist: 5 Questions Before Every Trade](https://qaziforextips.com/sd-pre-entry-checklist.html): Five pre-entry questions and a full trade plan; Gold trades passing all five averaged +0.61R at 3R (18 trades, in-sample), in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
