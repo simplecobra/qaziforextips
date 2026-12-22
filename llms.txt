@@ -322,6 +322,12 @@
 - [Supply and Demand Risk Reward: Room to Target](https://qaziforextips.com/sd-profit-margin-room-to-target.html): Measuring room to the opposing level in R before a trade, with honest Gold data, in Urdu.
 - [Trade Supply and Demand Zones With the Trend (SMA 100)](https://qaziforextips.com/sd-trade-zones-with-trend.html): SMA 100 trend filter for supply and demand zones; with-trend vs counter-trend Gold results, in Urdu.
 - [Supply and Demand Zone Checklist: QFT 10-Point Score](https://qaziforextips.com/sd-qft-zone-score.html): QFT 10-point zone score (gap, base, freshness, room, trend) with Gold data by score bucket, in Urdu.
+- [Premium and Discount Zones in Supply and Demand](https://qaziforextips.com/sd-premium-discount-zones.html): Premium vs discount (50% equilibrium) for supply and demand zones; Gold data shows the textbook rule reversed in a trend, in Urdu.
+- [Multi-Timeframe Supply and Demand: 4H to 1H](https://qaziforextips.com/sd-multi-timeframe-zones.html): Top-down 4H to 1H analysis; Gold zones with the 4H trend held 47% vs 33% against, in Urdu.
+- [Flip Zones: When Supply Becomes Demand](https://qaziforextips.com/sd-flip-zones.html): Flip zones (broken supply becomes demand): the 3 steps and honest Gold results (half react, trades negative), in Urdu.
+- [When Is a Supply or Demand Zone Broken? Wick vs Close](https://qaziforextips.com/sd-zone-invalidation-rule.html): When a zone is broken: body close vs wick, Gold data after wicks, and stop-loss buffer tests, in Urdu.
+- [How Price Approaches a Supply or Demand Zone](https://qaziforextips.com/sd-zone-approach-type.html): How price approaches a zone (slow compression vs clean return) measured in ATR, with Gold results, in Urdu.
+- [Supply and Demand Zones in Trend vs Range Markets](https://qaziforextips.com/sd-zones-trend-vs-range.html): Supply and demand zones in trending vs ranging markets using SMA 100 slope; Gold data and range rules, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
