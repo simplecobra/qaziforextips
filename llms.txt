@@ -328,6 +328,9 @@
 - [When Is a Supply or Demand Zone Broken? Wick vs Close](https://qaziforextips.com/sd-zone-invalidation-rule.html): When a zone is broken: body close vs wick, Gold data after wicks, and stop-loss buffer tests, in Urdu.
 - [How Price Approaches a Supply or Demand Zone](https://qaziforextips.com/sd-zone-approach-type.html): How price approaches a zone (slow compression vs clean return) measured in ATR, with Gold results, in Urdu.
 - [Supply and Demand Zones in Trend vs Range Markets](https://qaziforextips.com/sd-zones-trend-vs-range.html): Supply and demand zones in trending vs ranging markets using SMA 100 slope; Gold data and range rules, in Urdu.
+- [Low-Probability Supply and Demand Zones: 4 Red Flags](https://qaziforextips.com/sd-low-probability-zones.html): A 4 red-flag checklist (4H against, flat market, score 6 or less, slow approach); Gold zones with zero flags averaged +0.60R (30 zones, in-sample), in Urdu.
+- [Gold Trading Sessions and News: Best Time (Pakistan)](https://qaziforextips.com/sd-news-sessions-zones.html): Gold trading sessions in Pakistan time and news rules; Asia touches held 29% vs New York 49%, in Urdu.
+- [Correlated Pairs in Forex: Gold, Silver and Dollar Risk](https://qaziforextips.com/sd-correlated-pairs-risk.html): Correlated pairs (gold, silver, EUR/USD, dollar) and hidden double risk; risk per trading idea, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
