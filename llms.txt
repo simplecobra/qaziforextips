@@ -341,6 +341,10 @@
 - [Supply and Demand vs Order Block: The Real Difference](https://qaziforextips.com/sd-supply-demand-vs-order-block.html): Order blocks vs supply and demand zones: same logic, different drawing; on the same Gold trades zone +0.18R vs OB +0.08R, in Urdu.
 - [Compression into Supply and Demand Zones (Staircase)](https://qaziforextips.com/sd-compression-into-zone.html): Staircase compression into zones; Gold data: 3+ steps -0.17R vs 1-2 steps +0.21R, in Urdu.
 - [Gold (XAUUSD) Behaviour: Volatility, Hours and Days](https://qaziforextips.com/sd-gold-xauusd-behaviour.html): Gold (XAUUSD) behaviour: 1H ATR about $17, daily range, hourly volatility in Pakistan time, weekdays and round numbers, in Urdu.
+- [Position Sizing: Gold Lot Size Calculation (Urdu)](https://qaziforextips.com/sd-position-sizing-lot-size.html): Gold lot size calculation (lot = risk / (SL x 100)), risk per trade, losing streaks and drawdown from real Gold trades, in Urdu.
+- [Break-Even and Trailing Stop: Trade Management (Urdu)](https://qaziforextips.com/sd-trade-management-break-even.html): Break-even and trailing stop tested on Gold supply and demand trades: what they save and what they cost, in Urdu.
+- [Trading Plan Template for Supply and Demand (Urdu)](https://qaziforextips.com/sd-trading-plan-template.html): A complete supply and demand trading plan template: market, session, setup rules, entry, SL, TP, risk and daily loss limits, in Urdu.
+- [Trading Journal and Expectancy Formula (Urdu)](https://qaziforextips.com/sd-trading-journal.html): Trading journal columns, grading trades by process not result, and the expectancy formula with Gold data, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
