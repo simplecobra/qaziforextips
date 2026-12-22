@@ -345,6 +345,10 @@
 - [Break-Even and Trailing Stop: Trade Management (Urdu)](https://qaziforextips.com/sd-trade-management-break-even.html): Break-even and trailing stop tested on Gold supply and demand trades: what they save and what they cost, in Urdu.
 - [Trading Plan Template for Supply and Demand (Urdu)](https://qaziforextips.com/sd-trading-plan-template.html): A complete supply and demand trading plan template: market, session, setup rules, entry, SL, TP, risk and daily loss limits, in Urdu.
 - [Trading Journal and Expectancy Formula (Urdu)](https://qaziforextips.com/sd-trading-journal.html): Trading journal columns, grading trades by process not result, and the expectancy formula with Gold data, in Urdu.
+- [Trading Patience: Waiting for the A+ Setup (Urdu)](https://qaziforextips.com/sd-patience-waiting-for-a-plus-setup.html): Trading patience: how rare A+ supply and demand setups are on Gold (18 in 518 days) and how to wait without boredom trades, in Urdu.
+- [FOMO in Trading: Chasing Price and Missed Trades (Urdu)](https://qaziforextips.com/sd-fomo-chasing-missed-trades.html): FOMO and chasing price after a missed trade: risk-reward math and Gold data showing chasing averaged -0.18R, in Urdu.
+- [Fear of Limit Orders: Fear vs Rules (Urdu)](https://qaziforextips.com/sd-fear-of-limit-orders.html): Fear of limit orders: why confirmation did not help, fast vs slow approach data, and turning fear into written rules, in Urdu.
+- [Losing Streaks in Trading: How to Handle Them (Urdu)](https://qaziforextips.com/sd-losing-streak-psychology.html): Losing streaks: the probability math, 9 consecutive losses in Gold data, grading trades, and avoiding revenge trading, in Urdu.
 
 ## Sawal Jawab answers
 - [Engulfing Candle Kis Timeframe Par? Best Setups (Urdu)](https://qaziforextips.com/qa-engulfing-candle-timeframe.html): Which timeframe gives the best engulfing setups, why most engulfing candles fail, and the three conditions that make one worth trading. Urdu, Hindi and English.
