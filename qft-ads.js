@@ -1,5 +1,5 @@
 /* QFT own ads (20 Dec 2026): small, closable promo cards (YouTube subscribe, FB group, WhatsApp, admission ...).
-   Every option is set in qft-ads-admin.html and read from Supabase rpc qft_ads_live (cached 5 min per tab).
+   Every option is set in qft-ads-admin.html and read from Supabase rpc qft_ads_live (cached 30 min per browser, shared by all tabs; hidden tabs do not ask).
    Loaded by app-shell.js after the page is idle. Never in iframes or admin pages, never while the user is drawing or dragging.
    window.QFTAD.card(ad) is also used by the admin page for the live preview. */
 (function () {
@@ -189,10 +189,11 @@
   /* ---------- the loop ---------- */
   var LIVE = null;
   function load() {
-    var c = ss.get("qad-c");
-    if (c && Date.now() - c.t < 300000) { LIVE = c.v; return Promise.resolve(); }
+    var c = lsx.get("qad-live"), age = c ? Date.now() - c.t : -1;
+    if (c && c.v && age >= 0 && age < 1800000) { LIVE = c.v; return Promise.resolve(); }
+    if (document.hidden) { if (c && c.v && !LIVE) LIVE = c.v; return Promise.resolve(); }
     return fetch(SB + "qft_ads_live", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: "{}" })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (v) { if (v) { LIVE = v; ss.set("qad-c", { t: Date.now(), v: v }); } }).catch(function () {});
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (v) { if (v) { LIVE = v; lsx.set("qad-live", { t: Date.now(), v: v }); } }).catch(function () {});
   }
   function pick() {
     if (!LIVE || !LIVE.ads || !LIVE.ads.length) return null;
@@ -228,5 +229,6 @@
     return;
   }
   load().then(function () { setTimeout(tick, 3000); });
-  setInterval(load, 300000);
+  setInterval(load, 300000); /* only looks at the cache unless it is 30 min old */
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 })();

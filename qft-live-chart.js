@@ -4685,14 +4685,14 @@
     store("qlc-mig1", "1"); })();
   stOverlays();
   /* ---------- save drawings + indicators to the student's QFT Academy account (works on every device after login) ---------- */
-  var SYNC = { sb: null, on: false, busy: 0, LT: {}, timers: {}, last: 0 };
+  var SYNC = { sb: null, on: false, busy: 0, LT: {}, timers: {}, go: {}, last: 0 };
   var SB_URL = "https://ndnusskcokveqemgtlml.supabase.co", SB_KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", SB_TOK = "sb-ndnusskcokveqemgtlml-auth-token";
   try { SYNC.LT = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; } catch (e) { SYNC.LT = {}; }
   function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty", "qlc-wl": "wl", "qlc-ctf": "ctf", "qlc-lay": "lay", "qlc-itpl": "itpl" }[k] || null; }
   function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty", wl: "qlc-wl", ctf: "qlc-ctf", lay: "qlc-lay", itpl: "qlc-itpl" }[sk]; }
   function ltSave() { try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
   var store0 = store;
-  store = function (k, v) { var r = store0(k, v); if (v !== undefined && !SLOT) { var sk = syncKey(k); if (sk) { SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
+  store = function (k, v) { var sk = v !== undefined && !SLOT ? syncKey(k) : null, was = sk ? store0(k) : null, r = store0(k, v); if (sk) { if (String(was) !== String(v)) { /* same value again = nothing to send */ SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
   var sybadge = document.createElement("p"); sybadge.className = "qlc-sync"; root.appendChild(sybadge);
   var SYT = { en: { out: "☁ Log in or create a free account to save your drawings and indicators on every device", on: "☁ Drawings and indicators are saved to your account", saving: "☁ Saving…", err: "☁ Could not save to your account right now (saved on this device)" },
     ur: { out: "☁ اپنی ڈرائنگز اور انڈیکیٹرز ہر ڈیوائس پر محفوظ رکھنے کے لیے لاگ اِن کریں یا فری اکاؤنٹ بنائیں", on: "☁ ڈرائنگز اور انڈیکیٹرز آپ کے اکاؤنٹ میں محفوظ ہیں", saving: "☁ محفوظ ہو رہا ہے…", err: "☁ ابھی اکاؤنٹ میں محفوظ نہیں ہو سکا (اس ڈیوائس پر محفوظ ہے)" },
@@ -4701,8 +4701,10 @@
   function syBadge(st) { SYNC.st = st || SYNC.st || "out"; if (sym.tv) { sybadge.hidden = true; return; } sybadge.hidden = false; var L2 = SYT[lang] || SYT.en, txt2 = '<span class="l">' + L2[SYNC.st] + '</span><span class="s">' + (SYS[lang] || SYS.en)[SYNC.st] + '</span><span class="i">☁</span>';
     sybadge.dir = lang === "ur" ? "rtl" : "ltr"; sybadge.title = L2[SYNC.st].replace("☁ ", ""); sybadge.innerHTML = SYNC.st === "out" ? '<a href="/academy.html?next=' + encodeURIComponent(location.pathname + location.search) + '" data-auth="1">' + txt2 + "</a>" : txt2; acRender(); sybadge.classList.toggle("ok", SYNC.st === "on"); }
   function lsVal(sk) { var raw2 = store0(lsKey(sk)); if (raw2 === null || raw2 === undefined) return null; try { return JSON.parse(raw2); } catch (e) { return null; } }
-  function syncPush(sk) { if (!SYNC.on) return; clearTimeout(SYNC.timers[sk]); SYNC.timers[sk] = setTimeout(function () { var v = lsVal(sk), t2 = SYNC.LT[sk] || Date.now(); SYNC.busy++; syBadge("saving");
-      SYNC.sb.rpc("save_chart_state", { p_key: sk, p_val: v, p_t: t2 }).then(function (r) { SYNC.busy--; if (r.error) { syBadge("err"); return; } if (r.data && r.data.ok === false && r.data.newer) syncApply({ [sk]: r.data.newer }); if (!SYNC.busy) syBadge("on"); }, function () { SYNC.busy--; syBadge("err"); }); }, 1500); }
+  function syncPush(sk) { if (!SYNC.on) return; clearTimeout(SYNC.timers[sk]); SYNC.go[sk] = 1; SYNC.timers[sk] = setTimeout(function () { syncSend(sk); }, 6000); } /* 23 Dec 2026: 6 s, so a burst of edits is one save; leaving the tab saves at once */
+  function syncFlush() { Object.keys(SYNC.go).forEach(function (sk) { if (SYNC.go[sk]) syncSend(sk); }); }
+  function syncSend(sk) { clearTimeout(SYNC.timers[sk]); SYNC.go[sk] = 0; var v = lsVal(sk), t2 = SYNC.LT[sk] || Date.now(); SYNC.busy++; syBadge("saving");
+      SYNC.sb.rpc("save_chart_state", { p_key: sk, p_val: v, p_t: t2 }).then(function (r) { SYNC.busy--; if (r.error) { syBadge("err"); return; } if (r.data && r.data.ok === false && r.data.newer) syncApply({ [sk]: r.data.newer }); if (!SYNC.busy) syBadge("on"); }, function () { SYNC.busy--; syBadge("err"); }); }
   function syncApply(srv) { var changed = false;
     Object.keys(srv || {}).forEach(function (sk) { var it = srv[sk]; if (!it || typeof it.t !== "number" || !lsKey(sk)) return; if (it.t > (SYNC.LT[sk] || 0)) { store0(lsKey(sk), JSON.stringify(it.v)); SYNC.LT[sk] = it.t; changed = true; } });
     if (!changed) return; ltSave();
@@ -4713,7 +4715,7 @@
     root.querySelectorAll("[data-ind]").forEach(function (cb) { cb.checked = !!ind[cb.getAttribute("data-ind")]; });
     try { var nw = JSON.parse(store0("qlc-wl") || "null"); if (Array.isArray(nw)) { WL = nw; wlFlt = -1; wlMerge(); wlSaveAll(); wlRender(); wlStart(); } } catch (e) {} favRender(); stOverlays(); paneKey = ""; if (raw.length) fullData(); dirty = true; ftbFor = -2; }
   function syncPull() { if (!SYNC.on) return; SYNC.last = Date.now();
-    return SYNC.sb.rpc("get_chart_state").then(function (r) { if (r.error || !r.data) { syBadge("err"); return; } var srv = r.data; syncApply(srv);
+    return SYNC.sb.rpc("get_chart_state").then(function (r) { if (r.error || !r.data) { syBadge("err"); return; } var srv = r.data; syncApply(srv); SYNC.ok = 1; alertSrvSync();
       /* upload what this device has and the account does not (or this device changed later) */
       for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), sk = syncKey(k); if (!sk) continue; var st2 = srv[sk], lt = SYNC.LT[sk] || 0, v = lsVal(sk);
         if (v === null || (Array.isArray(v) && !v.length && !st2)) continue; if (!st2 || lt > st2.t) { if (!lt) { SYNC.LT[sk] = Date.now(); ltSave(); } syncPush(sk); } }
@@ -4728,6 +4730,7 @@
     if (window.supabase && window.supabase.createClient) return go();
     var sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"; sc.async = true; sc.onload = go; sc.onerror = function () { syBadge("err"); }; document.head.appendChild(sc);
   }
+  document.addEventListener("visibilitychange", function () { if (document.hidden && SYNC.on) syncFlush(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && SYNC.on && Date.now() - SYNC.last > 60000) syncPull(); });
   setTimeout(syncStart, 1200);
   /* ---------- account: log in / sign up right on the chart (same account as the Student Portal), so drawings and indicators save to the account ---------- */
@@ -5251,15 +5254,21 @@
   var HZ = { hline: 1, hray: 1, crossline: 1 }, svaT = null, svaPush = null, svaNew = 0;
   function srvFeed() { if (sym.der) return ["d", sym.der]; if (sym.gold) return ["d", "frxXAUUSD"]; if (sym.calc || sym.fut) return null; if (sym.bin) return ["b", sym.bin]; return null; }
   function alertSrvSync() { clearTimeout(svaT); svaT = setTimeout(alertSrvRun, 1500); }
-  function alertSrvRun() { if (!SYNC.on || !SYNC.sb || sym.tv || SLOT) return; var fd = srvFeed(); if (!fd) return; var mySym = sym.id;
-    SYNC.sb.rpc("my_price_alerts").then(function (r) { if (r.error || mySym !== sym.id) return; var list = (r.data || []).filter(function (a) { return a.sym === mySym; }), byId = {}, changed = false, ops = [];
+  /* 23 Dec 2026: ask the server only when it can matter: this pair's alerts changed here, or it has open alerts and the last look is 5 min old (12 h otherwise) */
+  function svaUid() { try { return JSON.parse(localStorage.getItem(SB_TOK)).user.id || ""; } catch (e) { return ""; } }
+  function svaMem() { var m = null, u = svaUid(); try { m = JSON.parse(store0("qlc-sva") || "null"); } catch (e) {} return m && m.u === u && m.t <= Date.now() ? m : { u: u, t: 0, sig: {}, open: {} }; }
+  function svaSig() { return drawings.filter(function (d) { return d.alert && HZ[d.type] && d.p1 > 0 && !d.pn; }).map(function (d) { return (d.sid || "new") + "@" + (+d.p1).toFixed(6); }).sort().join(","); }
+  function svaSkip() { var m = svaMem(), sig = svaSig(), age = Date.now() - m.t; if (sig !== (m.sig[sym.id] || "")) return false; return age < (sig || m.open[sym.id] ? 300000 : 43200000); }
+  function alertSrvRun() { if (!SYNC.on || !SYNC.sb || sym.tv || SLOT || QCYV || !SYNC.ok) return; /* not before the account's drawings are here, or an alert set on another device would look deleted */ var fd = srvFeed(); if (!fd) return; var mySym = sym.id; if (svaSkip()) return;
+    SYNC.sb.rpc("my_price_alerts").then(function (r) { if (r.error || mySym !== sym.id) return; var mem = svaMem(); mem.t = Date.now(); mem.open = {}; (r.data || []).forEach(function (a) { if (!a.fired_at) mem.open[a.sym] = 1; }); var list = (r.data || []).filter(function (a) { return a.sym === mySym; }), byId = {}, changed = false, ops = [];
       list.forEach(function (a) { byId[a.id] = a; });
       drawings.forEach(function (d) { if (d.sid && byId[d.sid] && byId[d.sid].fired_at) { d.alert = false; d.sid = null; changed = true; } });
       var want = drawings.filter(function (d) { return d.alert && HZ[d.type] && d.p1 > 0 && !d.pn; }), keep = {};
-      want.forEach(function (d) { var a = d.sid && byId[d.sid]; if (a && !a.fired_at && Math.abs(+a.level - d.p1) < 1e-9) { keep[a.id] = 1; return; }
+      want.forEach(function (d) { var a = d.sid && byId[d.sid]; if (a && !a.fired_at && Math.abs(+a.level - d.p1) < 1e-6) { keep[a.id] = 1; return; }
         ops.push(function () { var last = raw.length ? raw[raw.length - 1].close + off : d.p1; return SYNC.sb.rpc("add_price_alert", { p_sym: mySym, p_feed: fd[0], p_code: fd[1], p_level: +(+d.p1).toFixed(6), p_px: last, p_label: (TNAME[d.type] || "Line") }).then(function (x) { if (!x.error && x.data) { d.sid = x.data; keep[x.data] = 1; changed = true; svaNew++; } else if (x.error) toastMsg("Alert saved on this device only: " + x.error.message); }); }); });
-      list.forEach(function (a) { if (!a.fired_at && !keep[a.id] && !want.some(function (d) { return d.sid === a.id && Math.abs(+a.level - d.p1) < 1e-9; })) ops.push(function () { return SYNC.sb.rpc("del_price_alert", { p_id: a.id }); }); });
+      list.forEach(function (a) { if (!a.fired_at && !keep[a.id] && !want.some(function (d) { return d.sid === a.id && Math.abs(+a.level - d.p1) < 1e-6; })) ops.push(function () { return SYNC.sb.rpc("del_price_alert", { p_id: a.id }); }); });
       return ops.reduce(function (p, f) { return p.then(f); }, Promise.resolve()).then(function () { if (changed && mySym === sym.id) { saveD0(); ftbFor = -2; dirty = true; }
+        if (mySym === sym.id) { var sg = svaSig(); if (sg.indexOf("new@") < 0) { if (sg) mem.sig[mySym] = sg; else delete mem.sig[mySym]; if (sg) mem.open[mySym] = 1; else delete mem.open[mySym]; store0("qlc-sva", JSON.stringify(mem)); } }
         if (svaNew) { svaNew = 0; (svaPush === null ? SYNC.sb.rpc("my_push_count").then(function (x) { svaPush = x.data || 0; }) : Promise.resolve()).then(function () {
           toastMsg(svaPush ? "🔔 Alert saved to your account. You will get a notification on this device even when the chart is closed." : "🔔 Alert saved to your account. To get it when the chart is closed, turn on notifications once in the Student Portal (bell button on the dashboard)."); }); } }); }).catch(function () {}); }
   var saveD0 = saveDrawings; saveDrawings = function () { saveD0(); alertSrvSync(); };
