@@ -115,3 +115,25 @@
     setInterval(function () { paint(b); }, 5000);
   };
 })();
+
+/* SMC setup alerts card (23 Dec 2026) for Home and Markets: <a data-setups>. Shows the newest setup and whether alerts are on. */
+(function () {
+  var A = window.QAPP, el = document.querySelector("[data-setups]"); if (!A || !el) return;
+  var NM = { XAUUSDSPOT: ["Gold", "گولڈ"], BTCUSD: ["Bitcoin", "بٹ کوائن"] }, TF = { "15m": "M15", "1h": "H1", "4h": "H4" }, last = null;
+  var st = document.createElement("style");
+  st.textContent = ".suc{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:12px 0;color:inherit;text-decoration:none}.suc .e{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:var(--m-soft);flex:none}" +
+    ".suc .n{flex:1;min-width:0}.suc .n b{display:block;font-size:15px;line-height:1.35}.suc .n small{display:block;color:var(--mu);font-size:12.6px;line-height:1.45;margin-top:1px}.suc .btn{flex:none}";
+  document.head.appendChild(st); el.classList.add("suc");
+  function nm(s) { var m = NM[s], u = A.lang === "ur"; return m ? m[u ? 1 : 0] : s.slice(0, 3) + "/" + s.slice(3); }
+  function kind(x) { var up = x.d > 0, u = A.lang === "ur"; return { choch: u ? "سٹرکچر تبدیل (CHoCH)" : "structure change (CHoCH)", bos: u ? "سٹرکچر بریک (BOS)" : "structure break (BOS)", sweep: u ? "لیکویڈیٹی سویپ" : "liquidity sweep",
+    zone: u ? (up ? "ڈیمانڈ" : "سپلائی") + " زون کا ٹچ" : (up ? "demand" : "supply") + " zone touched" }[x.k] || x.k; }
+  function paint() {
+    var u = A.lang === "ur", on = false; try { on = !!(JSON.parse(A.ls.get("qft-setups") || "null") || {}).on; } catch (e) {}
+    el.innerHTML = '<span class="e">🧭</span><span class="n"><b>' + (u ? "SMC سیٹ اپ الرٹس" : "SMC setup alerts") + "</b><small>" +
+      (last ? (u ? "تازہ: " : "Latest: ") + A.esc(nm(last.sym) + " " + (TF[last.tf] || last.tf) + " · " + kind(last)) : (u ? "سٹرکچر، سویپ اور زون، فری، فون پر" : "Structure, sweeps and zones, free on your phone")) +
+      '</small></span><span class="btn">' + (on ? (u ? "آن ہے" : "On") : (u ? "آن کریں" : "Turn on")) + "</span>";
+  }
+  paint(); A.onLang.push(paint); window.addEventListener("pageshow", paint);
+  fetch("https://ndnusskcokveqemgtlml.supabase.co/rest/v1/rpc/qft_setups_feed", { method: "POST", headers: { apikey: "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F", "content-type": "application/json" }, body: "{}" })
+    .then(function (r) { return r.json(); }).then(function (j) { if (Array.isArray(j) && j.length) { last = j[0]; paint(); } }).catch(function () {});
+})();
