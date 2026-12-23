@@ -1908,7 +1908,7 @@
 
   /* ---------- Economic events on the chart (from our forex calendar): flags under the candles, hover / tap for details ---------- */
   var EVD = null, evHit = [], evAt = 0, evTip = null;
-  function evLoad() { if (Date.now() - evAt < 60000 && EVD) return; evAt = Date.now(); fetch("/data/calendar.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { EVD = (j && j.events) || []; dirty = true; }).catch(function () {}); }
+  function evLoad() { if (Date.now() - evAt < (EVD ? 60000 : 20000)) return; evAt = Date.now(); /* one request at a time: the paint loop calls this until the first answer arrives */ fetch("/data/calendar.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (j) { EVD = (j && j.events) || []; dirty = true; }).catch(function () {}); }
   function evAny() { return !!(SET.evH || SET.evM || SET.evL); }
   if (evAny()) evLoad(); setInterval(function () { if (evAny()) { evAt = 0; evLoad(); } }, 30 * 60000);
   function evCcy() { var id = String(sym.id).toUpperCase().replace(/SPOT$|\.[A-Z]+$/, ""), L = ["USD", "EUR", "GBP", "JPY", "CAD", "AUD", "NZD", "CHF", "CNY"], out = { ALL: 1 };
