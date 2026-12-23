@@ -75,10 +75,11 @@
   var FEED = "", CTN = 0; try { FEED = String(window.QFT_FEED || root.getAttribute("data-feed") || (function(){var v=localStorage.getItem("qlc-feed");if(v&&/(qft-feed\.qazi-basit1\.workers\.dev\/?$|sslip\.io)/.test(v)){localStorage.removeItem("qlc-feed");v=null}return v})() || "https://feed.qaziforextips.com").replace(/\/+$/, ""); } catch (e) {}
   /* backup broker feed (IC Markets cTrader) on the same relay under /b: used only when the main feed stops answering */
   var FEED0 = FEED, FEEDB = "https://qft-feed.qazi-basit1.workers.dev/b" /* main feed: Oracle server; backup: Cloudflare (IC Markets) */, bkMap = null, bkWatch = 0;
+  function wlAgain() { try { if (wlOpen) wlStart(); } catch (x) {} } /* watchlist prices follow the feed that works */
+  function onBackup() { FEED = FEEDB; setTimeout(wlAgain, 0); if (bkWatch) return; bkWatch = setInterval(function () { /* every 2 minutes: go back to the main feed once it answers again */
+        getJ(FEED0 + "/status").then(function (j) { if (!j || !j.connected || !j.upstream || FEED === FEED0) return; FEED = FEED0; clearInterval(bkWatch); bkWatch = 0; wlAgain(); if (sym && sym.ct) { sym._bktry = 0; load(); } }).catch(function () {}); }, 120000); }
   function useBackup(cb) { if (!FEEDB || FEED === FEEDB) return cb(false);
-    var go = function () { if (!bkMap || !sym || !bkMap[sym.id]) return cb(false); FEED = FEEDB;
-      if (!bkWatch) bkWatch = setInterval(function () { /* every 5 minutes: go back to the main feed once it answers again */
-        getJ(FEED0 + "/status").then(function (j) { if (!j || !j.connected || !j.upstream || FEED === FEED0) return; FEED = FEED0; clearInterval(bkWatch); bkWatch = 0; if (sym && sym.ct) { sym._bktry = 0; load(); } }).catch(function () {}); }, 300000);
+    var go = function () { if (!bkMap || !sym || !bkMap[sym.id]) return cb(false); onBackup();
       cb(true); };
     if (bkMap) go(); else getJ(FEEDB + "/sym").then(function (j) { bkMap = j && j.map; go(); }).catch(function () { cb(false); }); }
   function ctApply(map) { if (!map) return; TVSYMS.forEach(function (s) { var m = map[s.id];
@@ -1190,13 +1191,22 @@
   function ctFail0(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}, fs = sym; sym._ctfail = 1;
     setTimeout(function () { /* try the broker feed again later; switch back quietly if this symbol is still open */ fs._ctfail = 0; fs._ctre = 0; var m = {}; m[fs.id] = { id: fs.ct0, d: fs.ctd }; if (fs.ct0) { ctApply(m); if (sym === fs) load(); } }, 120000); sym.ct = null; sym.tv = o.tv; sym.calc = o.calc; sym.fut = o.fut; sym.bin = o.bin; if (o.dp) sym.dp = o.dp; if (o.name) sym.name = o.name; load(); }
   function ctLoad(my) {
-    closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), done = false, had = raw.length > 0 && shownKey === sym.id + "|" + tf[0];
-    var bad = function () { if (my !== gen) return; if (!had && (sym._ctre || 0) < 3) { sym._ctre = (sym._ctre || 0) + 1; setTimeout(function () { if (my === gen) ctLoad(my); }, 1200 * sym._ctre); return; } if (had && wsTry >= 3 && !sym._bktry && FEEDB && FEED !== FEEDB) { sym._bktry = 1; useBackup(function (ok) { if (my !== gen) return; wsTry = 0; ctLoad(my); }); return; }
-      if (had) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); } else ctFail(my); };
-    var guard = setTimeout(function () { if (!done && my === gen) { done = true; bad(); } }, 12000);
-    getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n).then(function (j) {
-      if (my !== gen) return; done = true; clearTimeout(guard);
-      if (!j || !j.bars || !j.bars.length) return bad(); sym._ctre = 0;
+    closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), had = raw.length > 0 && shownKey === sym.id + "|" + tf[0];
+    /* Fast and safe opening (Qazi 23 Dec 2026: "app live chart slow / open nahi ho raha"): some mobile networks cannot reach the main feed or it answers very late.
+       Before, the chart asked it four times (about a minute of empty chart) before trying the backup. Now the backup is asked when the main feed fails, or has not
+       answered after 4 seconds, and whichever answers first draws the chart. */
+    var path = "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n, me = ctLoad.id = (ctLoad.id || 0) + 1, drawn = false, dead = false, first = curSt === "load",
+      hs = !FEEDB || FEED === FEEDB || (had && !first && wsTry < 1) ? 2 : 0, ht = 0; /* a chart that was already live gets one quiet reconnect to the main feed first */
+    var cur = function () { return my === gen && me === ctLoad.id && !drawn; };
+    var bad = function () { if (my !== gen) return; if (!had && (sym._ctre || 0) < 1) { sym._ctre = (sym._ctre || 0) + 1; setTimeout(function () { if (my === gen) ctLoad(my); }, 1200); return; } if (!had) { sym._bktry = 1; return ctFail(my); }
+      if (wsTry >= 3 && !sym._bktry && FEEDB && FEED !== FEEDB) { sym._bktry = 1; useBackup(function (ok) { if (my !== gen) return; wsTry = 0; ctLoad(my); }); return; }
+      status("recon"); wsTry++; setTimeout(function () { if (my === gen) ctLoad(my); }, Math.min(15000, 2000 * wsTry)); };
+    var over = function () { if (cur() && dead && hs === 2) { drawn = true; bad(); } };
+    var hedge = function () { clearTimeout(ht); if (!cur() || hs) return; hs = 1; var hd = setTimeout(function () { if (hs === 1) { hs = 2; over(); } }, 9000);
+      getJ(FEEDB + path).then(function (j) { clearTimeout(hd); if (!cur()) return; if (!j || !j.bars || !j.bars.length) throw 0; onBackup(); show(j); }).catch(function () { clearTimeout(hd); if (hs === 1) { hs = 2; over(); } }); };
+    var fail = function () { if (!cur() || dead) return; dead = true; if (!hs) hedge(); else over(); };
+    var guard = setTimeout(fail, 9000); if (!hs) ht = setTimeout(hedge, first ? 4000 : 7000);
+    var show = function (j) { drawn = true; clearTimeout(guard); clearTimeout(ht); sym._ctre = 0;
       var big = B[1] >= 86400; if (big) { var lt = j.bars[j.bars.length - 1][0]; ctShift = ctDayLbl(lt) - lt; }
       dBase = j.bars.map(function (b) { return { time: big ? ctDayLbl(b[0]) : b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5] }; });
       if (exact) raw = dBase.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }; });
@@ -1207,8 +1217,8 @@
       else fullData();
       quote(); status(Date.now() / 1000 - j.bars[j.bars.length - 1][0] < 1800 + Math.min(B[1], 86400) ? "live" : "closed");
       CTN = 1; /* no "live broker prices" toast: visitors do not need it */
-      ctDay(my); ctLive(my, B, exact);
-    }).catch(function () { if (my === gen && !done) { done = true; clearTimeout(guard); bad(); } });
+      ctDay(my); ctLive(my, B, exact); };
+    getJ(FEED + path).then(function (j) { if (!cur()) return; if (!j || !j.bars || !j.bars.length) return fail(); show(j); }).catch(fail);
   }
   function ctLive(my, B, exact) {
     /* live broker prices as a Server-Sent Events stream (plain HTTPS); the wrapper looks like a socket to the rest of the chart */
