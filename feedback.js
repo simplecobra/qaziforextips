@@ -4,23 +4,53 @@
    Reads approved feedback from the published Google Sheet ("Public" tab)
    plus any manual entries in content.js → testimonials, and sends the
    forms to the Google Form. Settings live in content.js → feedbackSystem.
-   Each feedback belongs to one product: course, simulator or
-   trade-assistant (empty = course). Nothing to edit here.
+   Each feedback belongs to one product key from PROD below
+   (empty = course). Nothing to edit here.
    ===================================================================== */
 (function () {
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  /* products: key → short label (chips) and full name (cards, Sheet) */
+  /* products: key → short label (chips), full name (cards, Sheet) and group (form dropdown).
+     "course" = Price Action Mastery batch (old rows with empty/"Course" stay here). */
   var PROD = {
-    "course":          { label: "Courses",          name: "Course" },
-    "simulator":       { label: "Replay Simulator", name: "QFT Replay Simulator" },
-    "trade-assistant": { label: "Trade Assistant",  name: "QFT Trade Assistant" }
+    "course":          { label: "Price Action Batch",  name: "Course",                                g: "c" },
+    "forex-basics":    { label: "Forex Basics",        name: "Forex Basics: Zero to Hero Course",     g: "c" },
+    "price-action":    { label: "Price Action Course", name: "Price Action Course (YouTube)",         g: "c" },
+    "smc-course":      { label: "SMC Course",          name: "SMC Course",                            g: "c" },
+    "sd-course":       { label: "Supply & Demand",     name: "Supply & Demand Course",                g: "c" },
+    "simulator":       { label: "Replay Simulator",    name: "QFT Replay Simulator",                  g: "t" },
+    "trade-assistant": { label: "Trade Assistant",     name: "QFT Trade Assistant",                   g: "t" },
+    "app":             { label: "QFT App",             name: "QFT Forex & Gold App",                  g: "t" },
+    "live-chart":      { label: "Live Chart",          name: "QFT Live Chart",                        g: "t" },
+    "smc-indicator":   { label: "SMC Indicator",       name: "QFT SMC Indicator (Teacher Mode)",      g: "t" },
+    "tv-chart":        { label: "TradingView Chart",   name: "QFT TradingView Chart (MT5)",           g: "t" },
+    "killzones":       { label: "Sessions & Killzones",name: "QFT Sessions & Killzones",              g: "t" },
+    "fvg-pro":         { label: "FVG Pro",             name: "QFT FVG Pro",                           g: "t" },
+    "crt":             { label: "CRT Indicator",       name: "QFT CRT Indicator",                     g: "t" },
+    "candle-timer":    { label: "Candle Timer",        name: "QFT Candle Timer + Info",               g: "t" },
+    "journal":         { label: "Trading Coach",       name: "QFT Trading Coach & Journal",           g: "t" },
+    "calculators":     { label: "Calculators",         name: "QFT Forex Calculators",                 g: "t" },
+    "scanner":         { label: "SMC Scanner",         name: "QFT SMC Market Scanner",                g: "t" },
+    "calendar":        { label: "News Calendar",       name: "QFT Forex News Calendar",               g: "t" },
+    "portal":          { label: "Student Portal",      name: "QFT Student Portal",                    g: "t" },
+    "other":           { label: "Other",               name: "Other / Website",                       g: "o" }
   };
   function prodKey(v) {
-    v = String(v || "").toLowerCase();
+    v = String(v || "").toLowerCase().trim();
+    for (var k in PROD) if (PROD[k].name.toLowerCase() === v || k === v) return k;
     if (/simul|replay/.test(v)) return "simulator";
     if (/assist/.test(v)) return "trade-assistant";
     return "course";
+  }
+  /* <option>s for a product dropdown, grouped into courses and tools */
+  function options() {
+    var G = { c: "Courses", t: "Tools & app", o: "Other" }, out = "";
+    ["c", "t", "o"].forEach(function (g) {
+      out += '<optgroup label="' + G[g] + '">';
+      for (var k in PROD) if (PROD[k].g === g) out += '<option value="' + k + '">' + esc(k === "course" ? "Price Action Mastery batch" : PROD[k].name) + "</option>";
+      out += "</optgroup>";
+    });
+    return out;
   }
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -202,5 +232,5 @@
     attachForm(S, { form: "rvForm", name: "rvName", city: "rvCity", text: "rvText", allow: "rvAllow", hp: "rvHp", send: "rvSend", err: "rvErr", ok: "rvOk" }, opt.waUrl || "", p);
   }
 
-  window.QFTFeedback = { load: load, card: card, stars: stars, summary: summary, attachForm: attachForm, mountReviews: mountReviews, products: PROD, prodKey: prodKey, esc: esc };
+  window.QFTFeedback = { load: load, card: card, stars: stars, summary: summary, attachForm: attachForm, mountReviews: mountReviews, products: PROD, prodKey: prodKey, options: options, esc: esc };
 })();
