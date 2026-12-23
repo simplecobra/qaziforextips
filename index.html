@@ -446,6 +446,22 @@ footer a:hover{color:var(--ink)}
 @media (max-width:600px){.photo .badge span,.tool .tag,.rl-card small,.panel-head .ill{font-size:12px}}
 </style>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
+<style id="hero-v2">
+.hbadge{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--surface));font:600 13px/1 var(--f-body,inherit);color:var(--ink);letter-spacing:.2px}
+.hb-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+.hero h1{text-transform:none;font-size:clamp(34px,3.5vw,54px);line-height:1.08;letter-spacing:-.2px;margin-top:20px;max-width:18ch}
+.hero h1 em{display:inline;background:linear-gradient(90deg,var(--wine),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .ur{margin-top:16px;line-height:1;text-align:left}
+.hero .ur span{display:inline-block;font-size:19px;line-height:2;padding:2px 16px 4px;border-right:3px solid var(--gold);border-radius:8px;background:color-mix(in srgb,var(--gold) 9%,transparent);color:var(--ink)}
+.hero .txt{font-size:17.5px;line-height:1.6;margin-top:14px;max-width:34em}
+@media (max-width:600px){.hero h1{font-size:32px;max-width:none}.hero .ur span{font-size:17px}}
+/* live chart panel: stands apart from the page */
+.panel{border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 8%,transparent),0 28px 70px rgba(0,0,0,.28)}
+.lc-go{background:linear-gradient(110deg,#141b2e 0%,#1d2540 55%,#3a1420 100%);border-bottom:1px solid color-mix(in srgb,var(--gold) 50%,transparent);color:#fff}
+.lc-go .lc-t b{color:#fff}.lc-go .lc-t small{color:#c9cfe0}
+.lc-go .lc-live{background:rgba(34,197,94,.16)}
+:root[data-theme="light"] .panel{background:linear-gradient(180deg,#fffdf8,#fbf6ea)}
+</style>
 </head>
 <body>
 <div class="ann" id="ann"><div class="wrap"><span class="ann-k" data-ann="app-1214">New</span><span class="ann-t" id="annT">New: the free Qazi Forex Tips app – live chart on real broker prices (gold, forex, indices, DXY), gold rate in PKR and Urdu courses. Install in 2 taps.</span><a class="ann-s" id="annS" href="forex-app.html">New: free Qazi Forex Tips app</a><a class="ann-l" id="annL" href="forex-app.html">Get the app</a><a class="ann-all" href="updates.html">All updates</a><button class="ann-x" id="annX" type="button" aria-label="Close this message">×</button></div></div>
@@ -465,9 +481,9 @@ footer a:hover{color:var(--ink)}
 <main id="top">
 <section class="hero"><div class="wrap">
   <div>
-    <div class="eyebrow rise">Since 2013 · Learn to trade like a professional</div>
+    <div class="hbadge rise"><span class="hb-dot"></span>Since 2013 · Free forex &amp; gold education</div>
     <h1 class="rise d1">Pakistan&#39;s Best Free Forex &amp; Gold Trading Course in <em>Urdu &amp; Hindi</em></h1>
-    <p class="ur rise d2" lang="ur">پروفیشنل ٹریڈر کی طرح ٹریڈنگ سیکھیں</p>
+    <p class="ur rise d2" lang="ur" dir="rtl"><span>پروفیشنل ٹریڈر کی طرح ٹریڈنگ سیکھیں</span></p>
     <p class="txt rise d2">Price action, Gold (XAUUSD) and risk management, from zero to your own written trading plan. 100+ free video lessons and free MT5 &amp; MT4 tools.</p>
     <div class="paths rise d3" id="hcta" role="group" aria-label="Choose where to start">
       <a class="path main" href="forex-basics-course.html"><small>Completely new to forex?</small><b>Start with Forex Basics</b><i>From zero · 113 short lessons</i></a>
