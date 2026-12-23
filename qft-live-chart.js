@@ -1672,7 +1672,7 @@
   function tcCross() { tcSnap(); try { var ct = chart.timeScale().coordinateToTime((TP || TC).x), cp = y2p((TP || TC).y); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && cp != null) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} dirty = true; }
   box.addEventListener("pointerdown", function (e) {
     if (e.pointerType !== "touch" || tcSkip() || tcS) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag,.qlc-tcg")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-mag,.qlc-tcg,.qlc-qcyv,.qlc-navb")) return;
     var q = pos(e); if (PC || q.x < 0 || q.x > paneW() || q.y > paneH()) return;
     e.preventDefault(); e.stopImmediatePropagation(); cmClose();
     if (tcTool !== tool || !TC) { tcTool = tool; tcFresh = true; TC = { x: q.x, y: Math.max(10, q.y - 80) }; } else tcFresh = false;
@@ -1692,7 +1692,7 @@
   var pdH, pmH;
   box.addEventListener("pointerdown", pdH = function (e) {
     if (e.button !== 0) return;
-    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-tcg")) return;
+    if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-tcg,.qlc-qcyv,.qlc-navb")) return;
     cmClose();
     if ((fly && !fly.hidden) || (tfm && !tfm.hidden) || ((function () { var m = root.querySelector(".qlc-langm"); return !!(m && !m.hidden); })()) || (radEl && !radEl.hidden)) { /* a menu is open: this tap on the chart only closes it */
       e.preventDefault(); e.stopPropagation(); flyClose(); tfMenu(false); langClose(); radClose(); return; }
@@ -4521,7 +4521,7 @@
   var tmDown = null;
   box.addEventListener("pointerdown", function (e) { tmDown = { x: e.clientX, y: e.clientY }; }, true);
   box.addEventListener("click", function (e) { if (tool !== "cursor" || !TMH.length || !tmDown) return; if (Math.abs(e.clientX - tmDown.x) > 5 || Math.abs(e.clientY - tmDown.y) > 5) return;
-    if (e.target.closest && e.target.closest(".qlc-tmp,.qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg")) return;
+    if (e.target.closest && e.target.closest(".qlc-tmp,.qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-qcyv,.qlc-navb")) return;
     var q = pos(e); if (hit(q.x, q.y)) return; var h = tmHit(q); if (!h) return;
     TMSEL = { u: h.u, id: h.z.tm.id, t: h.z.tm.t, d: h.z.tm.d, hl: h.z.tm.hl }; tmFocus(); TMMIN = false; tmRender(); });
   function tmHighlight() { if (!TMSEL || !TMFOCUS || !D_last) return; var s = stFind(TMSEL.u); if (!s || !stShow(s)) return; var D = D_last, bs = 8; try { bs = chart.timeScale().options().barSpacing || 8; } catch (e) {} var w = Math.max(5, bs * 0.85), used = [];
@@ -6085,6 +6085,9 @@
     var rb = null, rs = bodyEl.querySelector(".qlc-rstrip");
     if (rs) { rb = document.createElement("button"); rb.type = "button"; rb.setAttribute("data-rs", "qcy"); rb.title = "Community"; rb.setAttribute("aria-label", "Community"); rb.innerHTML = ICO; rs.insertBefore(rb, rs.children[2] || null); rb.addEventListener("click", function (e) { e.stopPropagation(); show(!QO); }); }
     var vb = document.createElement("div"); vb.className = "qlc-qcyv"; vb.hidden = true; $(".qlc-chart").appendChild(vb);
+    /* keep the viewing bar clear of the drawing toolbar: if they overlap, the bar goes just below it */
+    function vbPos() { if (vb.hidden) return; vb.style.top = ""; if (ftb.hidden) return; var a = vb.getBoundingClientRect(), t = ftb.getBoundingClientRect(); if (t.width && a.left < t.right && a.right > t.left && a.top < t.bottom + 4 && a.bottom > t.top - 4) vb.style.top = Math.round(t.bottom - vb.parentNode.getBoundingClientRect().top + 8) + "px"; }
+    if (window.MutationObserver) { var vbO = new MutationObserver(vbPos); vbO.observe(ftb, { attributes: true, attributeFilter: ["hidden", "style"], childList: true }); vbO.observe(vb, { attributes: true, attributeFilter: ["hidden"] }); }
     vb.addEventListener("click", function (e) { var b = e.target.closest("[data-qv]"); if (!b) return; var a = b.getAttribute("data-qv");
       if (a === "x") qcyEnd();
       else if (a === "cp" && QCYV) { var mine = []; try { mine = JSON.parse(store(dkey()) || "[]") || []; } catch (x) {} var add = JSON.parse(JSON.stringify(QCYV.d)); qcyEnd(true); drawings = mine.concat(add); saveDrawings(); dirty = true; toastMsg(add.length + " drawing" + (add.length === 1 ? "" : "s") + " copied to your chart."); } });
