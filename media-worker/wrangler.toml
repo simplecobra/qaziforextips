@@ -1,0 +1,19 @@
+# Community pictures (Cloudflare R2). Kept apart from qft-feed so the live chart prices are never touched.
+# Only uploads and deletes use this Worker. Pictures are READ straight from the bucket's own domain
+# (media.qaziforextips.com), so they do not use up the Workers request limit that the price feed shares.
+name = "qft-media"
+main = "src/index.js"
+compatibility_date = "2025-07-18"
+workers_dev = true
+
+[vars]
+SB_URL = "https://ndnusskcokveqemgtlml.supabase.co"
+SB_KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F"
+
+[[r2_buckets]]
+binding = "PICS"
+bucket_name = "qft-community"
+
+[observability]
+enabled = true
+head_sampling_rate = 0.05

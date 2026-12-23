@@ -1,0 +1,20 @@
+# Community pictures: creates the R2 bucket (first run) and deploys media-worker/. Manual run only.
+# CLOUDFLARE_API_TOKEN also needs "Workers R2 Storage: Edit".
+name: Deploy QFT Media (community pictures)
+on:
+  workflow_dispatch:
+concurrency: { group: media-worker, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bucket
+        run: npx -y wrangler@3.114.17 r2 bucket info qft-community || npx -y wrangler@3.114.17 r2 bucket create qft-community
+      - name: Deploy
+        working-directory: media-worker
+        run: npx -y wrangler@3.114.17 deploy
