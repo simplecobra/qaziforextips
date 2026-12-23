@@ -256,6 +256,15 @@
       rpc("save_guest_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_topics: null }, true).then(function () { ls.set("qftn-link", String(Date.now() + 864e5)); ls.set("qftn-on", "1"); }).catch(function () {}); });
   }
 
+  /* SMC setup alerts: once a day tell the server this device's choice again, so a renewed push address does not silently stop them */
+  function refreshSetups() {
+    var v; try { v = JSON.parse(ls.get("qft-setups") || "null"); } catch (e) {} if (!v || !v.on || +(ls.get("qftn-setups") || 0) > Date.now()) return;
+    curSub().then(function (s) { if (!s || Notification.permission !== "granted") return; var j = s.toJSON();
+      rpc("save_guest_sub", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_topics: null }, true)
+        .then(function () { return rpc("qft_setup_save", { p_endpoint: j.endpoint, p_syms: v.syms, p_tfs: v.tfs, p_kinds: v.kinds, p_cap: v.cap }); })
+        .then(function () { ls.set("qftn-setups", String(Date.now() + 864e5)); }).catch(function () {}); });
+  }
+
   /* one topic on/off from anywhere (19 Dec 2026: news alerts button on the app Home and News tab); subscribes this device if needed */
   function hasTopic(t) { return ls.get("qftn-on") === "1" && "Notification" in window && Notification.permission === "granted" && myTopics().indexOf(t) >= 0; }
   function topic(t, on) {
@@ -276,7 +285,7 @@
       if (first && Date.now() - first < 5000) { var old = items.filter(function (n) { return Date.now() - new Date(n.t).getTime() > 3 * 864e5; }).reduce(function (a, n) { return Math.max(a, n.id); }, 0); ls.set("qftn-seen", String(old)); paint(); }
       setTimeout(banner, 1500);
     });
-    ask(); refreshLink();
+    ask(); refreshLink(); refreshSetups();
     if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.qftn) load(true); });
   }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start); else start();

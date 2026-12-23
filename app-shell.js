@@ -130,7 +130,7 @@
     markets: '<path d="M3.5 17l5-5.5 4 3.5 7.5-8.5"/><path d="M15 6.5h5v5"/>'
   };
   var TABS = [["qft-app.html", "Home", "home"], ["qft-app-markets.html", "Markets", "markets"], ["chart.html", "Chart", "chart"], ["qft-app-news.html", "News", "news"], ["qft-app-learn.html", "Learn", "learn"], ["qft-app-portal.html", "Portal", "portal"]];
-  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, markets: /qft-app-(markets|alerts)/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
+  var GROUP = { home: /^(qft-app\.html|index\.html|app\.html)$/, markets: /qft-app-(markets|alerts|setups)/, chart: /chart/, news: /calendar|news|qft-app-news/, learn: /course|lesson|guide|smc-|qa-|group-qa|qft-app-learn|calculator|tools/, portal: /^academy|qft-app-portal|verify/ };
 
   function tabBar() {
     var old = d.getElementById("qftTab"); if (old) old.remove();
@@ -246,7 +246,7 @@
     if (inApp) topBar();
     maybeInstall();
     /* QFT Notifications: bell, inbox, banner and opt-in on every page (17 Dec 2026) */
-    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=6"; nj.defer = true; d.body.appendChild(nj); }
+    if (!d.getElementById("qftnJs")) { var nj = d.createElement("script"); nj.id = "qftnJs"; nj.src = "/qft-notify.js?v=7"; nj.defer = true; d.body.appendChild(nj); }
     /* QFT own ads (20 Dec 2026): small promo cards set in qft-ads-admin.html; loaded when the page is idle so speed is not affected */
     window.__qftInApp = inApp;
     var adGo = function () { if (!d.getElementById("qadJs")) { var aj = d.createElement("script"); aj.id = "qadJs"; aj.src = "/qft-ads.js?v=2"; aj.async = true; d.body.appendChild(aj); } };

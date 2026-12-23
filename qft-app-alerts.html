@@ -72,6 +72,7 @@ html[data-theme=dark] .ar .d.near{color:#f0c14b}
     <div class="sum"><div class="a"><b id="nA">0</b><small data-t="s_a">Active</small></div><div><b id="nP">0</b><small data-t="s_p">Paused</small></div><div class="f"><b id="nF">0</b><small data-t="s_f">Fired today</small></div></div>
     <div class="flt" id="flt"><button data-f="all" class="on" data-t="f_all">All</button><button data-f="on" data-t="f_on">Active</button><button data-f="off" data-t="f_off">Paused</button><button data-f="log" data-t="f_log">Alert log</button></div>
   </div>
+  <a class="card ph" href="/qft-app-setups.html" style="color:inherit;margin-bottom:10px"><span style="font-size:22px">🧭</span><p><b data-t="su_t">SMC setup alerts</b><span data-t="su_s">Structure, sweeps and zones on Gold and majors, free</span></p><span class="btn" data-t="su_b">Open</span></a>
   <section class="card al" id="list"></section>
   <div id="logw" hidden><div class="hd"><h2 data-t="log_h">Triggered alerts</h2><button type="button" id="lclr" data-t="clr">Clear</button></div><section class="card lg2" id="log"></section></div>
   <section class="card ph" id="push"></section>
@@ -80,7 +81,7 @@ html[data-theme=dark] .ar .d.near{color:#f0c14b}
 </main>
 <a class="fab" id="fab" href="/chart.html?alerts=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="new">New alert</span></a>
 <script>
-window.QFT_UR={title:"میرے الرٹس",sub:"ہر مارکیٹ · قیمت سے فاصلہ لائیو",s_a:"ایکٹو",s_p:"رُکے ہوئے",s_f:"آج بجے",f_all:"سب",f_on:"ایکٹو",f_off:"رُکے ہوئے",f_log:"الرٹ لاگ",log_h:"بجنے والے الرٹس",clr:"صاف کریں",new:"نیا الرٹ",
+window.QFT_UR={su_t:"SMC سیٹ اپ الرٹس",su_s:"گولڈ اور میجر پیئرز پر سٹرکچر، سویپ اور زون، فری",su_b:"کھولیں",title:"میرے الرٹس",sub:"ہر مارکیٹ · قیمت سے فاصلہ لائیو",s_a:"ایکٹو",s_p:"رُکے ہوئے",s_f:"آج بجے",f_all:"سب",f_on:"ایکٹو",f_off:"رُکے ہوئے",f_log:"الرٹ لاگ",log_h:"بجنے والے الرٹس",clr:"صاف کریں",new:"نیا الرٹ",
 note:"الرٹس اس وقت چیک ہوتے ہیں جب چارٹ کھلا ہو۔ اسٹوڈنٹ پورٹل میں لاگ اِن ہیں؟ 📱 والی price lines اور RSI / EMA / SMA الرٹس ہمارے سرور پر بھی چیک ہوتے ہیں اور ایپ بند ہو تب بھی فون پر آتے ہیں۔ یہ مالی مشورہ نہیں: الرٹ چارٹ دیکھنے کی یاد دہانی ہے، سگنل نہیں۔",
 empty:"ابھی کوئی الرٹ نہیں۔ چارٹ پر price scale پر ٹیپ کر کے یا 🔔 Alerts سے پہلا الرٹ بنائیں۔",emptyF:"اس فلٹر میں کوئی الرٹ نہیں۔",nolog:"ابھی کوئی الرٹ نہیں بجا۔",
 line:"Price line",away:"دور",del:"الرٹ ڈیلیٹ ہو گیا",undo:"واپس",lineKeep:"لائن چارٹ پر رہے گی",
