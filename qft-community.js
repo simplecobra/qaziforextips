@@ -18,7 +18,15 @@
   function ago(iso) { var s = (Date.now() - new Date(iso).getTime()) / 1000; if (s < 60) return ur() ? "ابھی" : "now"; if (s < 3600) return Math.floor(s / 60) + (ur() ? " منٹ" : "m"); if (s < 86400) return Math.floor(s / 3600) + (ur() ? " گھنٹے" : "h"); if (s < 604800) return Math.floor(s / 86400) + (ur() ? " دن" : "d"); return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
   function badge(r) { if (r === "owner") return '<em class="b o" title="Dr. Qazi Abdul Basit">✓ Dr. Qazi</em>'; if (r === "staff") return '<em class="b t">' + (ur() ? "استاد" : "Teacher") + "</em>"; if (r === "mod") return '<em class="b m">' + (ur() ? "ماڈریٹر" : "Moderator") + "</em>"; return ""; }
   function av(url, name) { var n = String(name || "?").trim().charAt(0).toUpperCase() || "?"; if (url && /^https:\/\//.test(url)) return '<span class="av"><img src="' + E(url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"><i>' + E(n) + "</i></span>"; return '<span class="av"><i>' + E(n) + "</i></span>"; }
-  function img(path) { return A.sbUrl + "/storage/v1/object/public/community/" + path; }
+  /* pictures live in Cloudflare R2 (media-worker/): read and written through the qft-media Worker; Supabase storage is the fallback */
+  var MW = "https://qft-media.qazi-basit1.workers.dev/";
+  function img(path) { return MW + path; }
+  function img0(path) { return A.sbUrl + "/storage/v1/object/public/community/" + path; }
+  function media(method, path, blob) { return SB.auth.getSession().then(function (r) { var k = r && r.data && r.data.session && r.data.session.access_token; if (!k) throw 0; var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
+    return fetch(MW + path, { method: method, headers: blob ? { Authorization: "Bearer " + k, "Content-Type": "image/webp" } : { Authorization: "Bearer " + k }, body: blob || undefined, signal: c ? c.signal : undefined }).then(function (x) { clearTimeout(t); return x.status; }, function (e) { clearTimeout(t); throw e; }); }); }
+  function upPic(path, b) { function old() { return SB.storage.from("community").upload(path, b, { contentType: "image/webp", upsert: false, cacheControl: "31536000" }).then(function (r) { return r.error ? null : path; }, function () { return null; }); }
+    return media("PUT", path, b).then(function (st) { return st === 200 ? path : st === 429 || st === 413 ? null : old(); }, old); }
+  function rmPic(path) { media("DELETE", path).then(function () {}, function () {}); if (ME && path.indexOf(ME.id + "/") === 0) SB.storage.from("community").remove([path]).then(function () {}, function () {}); }
   function errMsg(e) { var m = String((e && (e.message || e.error_description)) || e || ""); var u = ur();
     if (/reject:phone/.test(m)) return u ? "فون نمبر لکھنے کی اجازت نہیں۔ رابطہ کمیونٹی میں ہی کریں۔" : "Phone numbers are not allowed. Please talk inside the community.";
     if (/reject:link/.test(m)) return u ? "باہر کے لنک کی اجازت نہیں (صرف qaziforextips.com، YouTube، TradingView)۔" : "Outside links are not allowed (only qaziforextips.com, YouTube, TradingView).";
@@ -73,7 +81,7 @@
     if (p.hidden) h += '<div class="hw">' + l.hidden + (p.why && l.why[p.why] ? " · " + l.why[p.why] : "") + (p.reports ? " · ⚑ " + p.reports : "") + "</div>";
     else if (ROLE && p.reports) h += '<div class="hw">⚑ ' + p.reports + "</div>";
     h += '<div class="tx" dir="' + (isRtl(p.body) ? "rtl" : "ltr") + '">' + body(p.body) + "</div>";
-    if (p.img) h += '<img class="im" src="' + E(img(p.img)) + '" alt="' + E(A.symLbl(p.sym) + " " + (p.tf || "") + " chart shared by " + p.name) + '" loading="lazy" data-q="lb">';
+    if (p.img) h += '<img class="im" src="' + E(img(p.img)) + '" data-o="' + E(img0(p.img)) + '" onerror="var o=this.getAttribute(\'data-o\');if(o){this.removeAttribute(\'data-o\');this.src=o}" alt="' + E(A.symLbl(p.sym) + " " + (p.tf || "") + " chart shared by " + p.name) + '" loading="lazy" data-q="lb">';
     h += '<div class="ac"><button type="button" data-q="lk" class="' + (p.liked ? "lk" : "") + '">' + (p.liked ? "♥" : "♡") + " " + (p.likes || "") + '</button><button type="button" data-q="th">💬 ' + (p.replies ? p.replies + " " : "") + (p.replies ? l.replies : l.reply) + "</button>" +
       (p.snap ? '<button type="button" class="op" data-q="op">' + l.open + "</button>" : "") + (p.approved && ROLE ? '<span title="Approved">✅</span>' : "") + '<span class="sp"></span>' + (p.mine || ROLE ? '<button type="button" data-q="dl" title="' + l.del + '" aria-label="' + l.del + '">🗑</button>' : "") + '<button type="button" data-q="mn" aria-label="More">⋯</button></div>';
     if (o) h += '<div class="th">' + (o.loading ? '<p class="em" style="padding:8px">' + l.loading + "</p>" : (o.replies || []).map(replyHTML).join("")) +
@@ -111,7 +119,7 @@
     btn.disabled = true; btn.textContent = "…"; var sym = A.sym(), tf = A.tf(), withChart = S.attach;
     var snap = withChart ? { d: A.drawings(), v: A.view(), sym: sym, tf: tf } : null; if (snap && !snap.d.length) snap = null;
     var up = new Promise(function (res) { if (!withChart) return res(null); A.shot(function (b) { if (!b) return res(null); var path = ME.id + "/" + Date.now() + ".webp";
-      SB.storage.from("community").upload(path, b, { contentType: "image/webp", upsert: false, cacheControl: "31536000" }).then(function (r) { res(r.error ? null : path); }, function () { res(null); }); }); });
+      upPic(path, b).then(res, function () { res(null); }); }); });
     up.then(function (path) { return rpc("cm_post", { p_sym: sym, p_tf: tf, p_kind: S.dkind, p_body: t, p_img: path, p_snap: snap }); }).then(function (d) {
       S.draft = ""; if (ta) ta.value = ""; btn.disabled = false; btn.textContent = L().post; A.toast(d && d.held ? L().heldMsg : L().posted); if (S.scope === "sym" && sym !== A.sym()) S.scope = "all"; S.kind = ""; load(true); },
       function (e) { btn.disabled = false; btn.textContent = L().post; A.toast(errMsg(e)); }); }
@@ -130,7 +138,7 @@
     var after = function () { if (S.tab === "rv") review(); else if (kind === "r" && pid) thread(pid); else load(true); };
     if (a === "rep") { var why = prompt(ur() ? "رپورٹ کی وجہ (مثلاً سپیم، سگنل، بدتمیزی):" : "Why are you reporting this? (e.g. spam, signals, rude)", ""); if (why === null) return; rpc("cm_report", { p_kind: kind, p_id: id, p_reason: why }).then(function () { A.toast(l.reported); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
     if (a === "del") { if (!confirm(l.sure)) return; var dp = kind === "p" ? findP(id) : null;
-      rpc("cm_delete", { p_kind: kind, p_id: id }).then(function () { if (dp && dp.img && ME && dp.img.indexOf(ME.id + "/") === 0) SB.storage.from("community").remove([dp.img]).then(function () {}, function () {}); A.toast(ur() ? "ڈیلیٹ ہو گیا۔" : "Deleted."); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
+      rpc("cm_delete", { p_kind: kind, p_id: id }).then(function () { if (dp && dp.img) rmPic(dp.img); A.toast(ur() ? "ڈیلیٹ ہو گیا۔" : "Deleted."); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
     if (/^ban|unban/.test(a)) { var days = a === "ban7" ? 7 : a === "ban30" ? 30 : 0; rpc("cm_ban", { p_kind: kind, p_id: id, p_days: days, p_reason: "" }).then(function () { A.toast(days ? (ur() ? "بین کر دیا گیا۔" : "User banned.") : (ur() ? "بین ختم۔" : "Ban removed.")); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
     rpc("cm_mod", { p_kind: kind, p_id: id, p_act: a }).then(after, function (e) { A.toast(errMsg(e)); }); }
   function review() { S.rv = null; render(); rpc("cm_queue").then(function (d) { S.rv = d || { posts: [], replies: [] }; render(); }, function () { S.rv = { posts: [], replies: [] }; render(); }); }
