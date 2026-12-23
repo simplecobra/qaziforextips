@@ -1,0 +1,27 @@
+name: Stamp chart files
+# Puts the true hash of the chart files into chart.html / live-chart-embed.html (see .github/scripts/stamp-chart.py and sw.js).
+on:
+  push:
+    branches: [main]
+    paths: ["qft-live-chart.min.js", "lightweight-charts-5.3.0.js", "chart.html", "live-chart-embed.html", ".github/scripts/stamp-chart.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stamp-chart
+  cancel-in-progress: false
+jobs:
+  stamp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/stamp-chart.py
+      - name: Commit
+        run: |
+          git config user.name "qft-stamp-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add chart.html live-chart-embed.html
+          if git diff --cached --quiet; then echo "already right"; exit 0; fi
+          git commit -m "Stamp chart files"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
