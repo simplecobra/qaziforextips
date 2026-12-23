@@ -506,6 +506,14 @@ window.SITE = {
       text: "Irfan began his own trading education under Dr. Qazi Abdul Basit in June 2024 and now teaches as an instructor at Qazi Forex Tips. He helps students read market structure, liquidity, supply and demand zones and shifts in trend (BOS and CHoCH) across several timeframes, and plan every trade with a clear exit and a fixed risk.",
       quote: "",
       tags: ["Teaching", "Price Action", "Market Structure", "Risk Management"] },
+    { name: "Abdul Latif Malik", role: "Gold Expert Trader", photo: "team-latif.jpg",
+      text: "Latif specialises in Gold (XAUUSD). He reads Gold through price action and Smart Money Concepts: higher-timeframe structure first, then liquidity, key levels and the London and New York sessions where Gold moves most. Every trade he plans has a clear entry, a stop loss and a fixed risk, because Gold can move fast. At Qazi Forex Tips he shares his Gold analysis and helps students understand how this market behaves.",
+      quote: "Respect Gold's volatility: plan the level, fix the risk, then wait.",
+      tags: ["Gold (XAUUSD)", "Price Action", "SMC", "Risk Management"] },
+    { name: "Muhammad Fahad Bashir", role: "AI Expert & Lead Developer", photo: "team-fahad.jpg",
+      text: "Fahad leads the programming team of Qazi Forex Tips and has worked with Dr. Qazi Abdul Basit since early 2025. He built most of the tools on this website: the QFT AI chatbot, the AI chart analysis tools, the AI market scanner and stock scanner, the QFT Trade Assistant, the QFT Replay Simulator and the website itself. His focus is turning trading knowledge into practical, easy-to-use AI tools for traders.",
+      quote: "Good tools make good habits easier.",
+      tags: ["AI", "Programming", "MT5 Tools", "Web Apps"] },
     { name: "Anas Khalil", role: "SMC & ICT Trader", photo: "",
       text: "Anas trades with Smart Money Concepts (SMC) and ICT methods, reading market structure and liquidity to plan his entries. He believes good trading is not about predicting every move, but about following a clear plan, respecting risk and staying consistent. At Qazi Forex Tips he keeps building his skills and shares what he learns with our community.",
       quote: "Learn the market, respect risk, follow the strategy, and stay disciplined.",
@@ -526,7 +534,8 @@ window.SITE = {
   /* Team members ki feedback par saaf note (imaandari ke liye).
      Naam bilkul wahi likhein jo feedback mein hai. */
   feedbackNotes: {
-    "Faham Shabeer": "Batch 5 student · now part of the QFT team"
+    "Faham Shabeer": "Batch 5 student · now part of the QFT team",
+    "Abdul Latif Malik": "Now part of the QFT team"
   },
 
   feedbackSystem: {
