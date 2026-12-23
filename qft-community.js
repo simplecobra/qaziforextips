@@ -24,6 +24,17 @@
   function img0(path) { return A.sbUrl + "/storage/v1/object/public/community/" + path; }
   function media(method, path, blob) { return SB.auth.getSession().then(function (r) { var k = r && r.data && r.data.session && r.data.session.access_token; if (!k) throw 0; var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function () { c.abort(); }, 20000);
     return fetch(MW + path, { method: method, headers: blob ? { Authorization: "Bearer " + k, "Content-Type": "image/webp" } : { Authorization: "Bearer " + k }, body: blob || undefined, signal: c ? c.signal : undefined }).then(function (x) { clearTimeout(t); return x.status; }, function (e) { clearTimeout(t); throw e; }); }); }
+  /* a picture that did not arrive (weak internet, a blocked moment): old storage, then again after 1.5, 5 and 15 s, then a "tap to load" box; also when the internet comes back */
+  var RW = [0, 1500, 5000, 15000];
+  function picUrl(im) { return img(im.getAttribute("data-p")) + "?r=" + Date.now(); }
+  function picGo(im, src) { if (im.isConnected) { im.src = src; } }
+  window.__qcyImg = function (im) { var n = +im.getAttribute("data-r"); im.setAttribute("data-r", n + 1); im.classList.add("wt");
+    if (!im.onload) im.onload = function () { if (im.src.slice(0, 5) === "data:") return; im.classList.remove("wt", "bad"); im.setAttribute("data-r", 0); };
+    if (n === 0) { im.src = img0(im.getAttribute("data-p")); return; }
+    if (n < RW.length) { setTimeout(function () { picGo(im, picUrl(im)); }, RW[n]); return; }
+    im.classList.remove("wt"); im.classList.add("bad"); im.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><g fill="none" stroke="#c9a227" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M352 118a48 48 0 1 0 14 40"/><path d="M356 84v36h-36"/></g><text x="320" y="262" font-family="sans-serif" font-size="24" fill="#888" text-anchor="middle">' + (ur() ? "تصویر لوڈ نہیں ہوئی، دوبارہ لوڈ کرنے کے لیے دبائیں" : "Picture did not load. Tap to try again") + "</text></svg>"); };
+  function picAgain(im) { im.setAttribute("data-r", 1); im.classList.remove("bad"); im.classList.add("wt"); im.src = picUrl(im); }
+  window.addEventListener("online", function () { document.querySelectorAll(".qlc-qcy img.im.bad").forEach(picAgain); });
   function upPic(path, b) { function old() { return SB.storage.from("community").upload(path, b, { contentType: "image/webp", upsert: false, cacheControl: "31536000" }).then(function (r) { return r.error ? null : path; }, function () { return null; }); }
     return media("PUT", path, b).then(function (st) { return st === 200 ? path : st === 429 || st === 413 ? null : old(); }, old); }
   function rmPic(path) { media("DELETE", path).then(function () {}, function () {}); if (ME && path.indexOf(ME.id + "/") === 0) SB.storage.from("community").remove([path]).then(function () {}, function () {}); }
@@ -51,7 +62,7 @@
       "#qlc .qlc-qcy .av{position:relative;flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--gold) 30%,transparent);display:grid;place-items:center}#qlc .qlc-qcy .av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#qlc .qlc-qcy .av i{font-style:normal;font-weight:700;font-size:13px}" +
       "#qlc .qlc-qcy .b{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:1px}#qlc .qlc-qcy .b.o{background:#7a1426;color:#fff}#qlc .qlc-qcy .b.t{background:#089981;color:#fff}#qlc .qlc-qcy .b.m{background:#2962ff;color:#fff}" +
       "#qlc .qlc-qcy .kd{font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap}#qlc .qlc-qcy .kd.q{background:color-mix(in srgb,#2962ff 15%,transparent)}#qlc .qlc-qcy .kd.a{background:color-mix(in srgb,#089981 16%,transparent)}#qlc .qlc-qcy .kd.l{background:color-mix(in srgb,var(--gold) 22%,transparent)}" +
-      "#qlc .qlc-qcy .tx{margin:6px 0 0;font-size:13.5px;line-height:1.55;word-wrap:break-word;overflow-wrap:anywhere}#qlc .qlc-qcy .tx[dir=rtl]{font-size:15px;line-height:1.9}#qlc .qlc-qcy .tx a{color:var(--gold)}#qlc .qlc-qcy .im{display:block;margin-top:8px;width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:color-mix(in srgb,var(--ink) 5%,transparent);aspect-ratio:16/9;object-fit:cover}" +
+      "#qlc .qlc-qcy .tx{margin:6px 0 0;font-size:13.5px;line-height:1.55;word-wrap:break-word;overflow-wrap:anywhere}#qlc .qlc-qcy .tx[dir=rtl]{font-size:15px;line-height:1.9}#qlc .qlc-qcy .tx a{color:var(--gold)}#qlc .qlc-qcy .im{display:block;margin-top:8px;width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:color-mix(in srgb,var(--ink) 5%,transparent);aspect-ratio:16/9;object-fit:cover}#qlc .qlc-qcy .im.wt{color:transparent;cursor:default;animation:qcyw 1.2s ease-in-out infinite alternate}#qlc .qlc-qcy .im.bad{cursor:pointer}@keyframes qcyw{from{opacity:.45}to{opacity:.9}}" +
       "#qlc .qlc-qcy .ac{display:flex;align-items:center;gap:2px;margin-top:6px;flex-wrap:wrap}#qlc .qlc-qcy .ac button{border:0;background:none;color:var(--muted);cursor:pointer;border-radius:6px;padding:4px 7px;font:500 12px var(--f-body);display:inline-flex;align-items:center;gap:4px}#qlc .qlc-qcy .ac button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}#qlc .qlc-qcy .ac button.lk{color:#f23645}#qlc .qlc-qcy .ac button.op{color:var(--gold);font-weight:700}#qlc .qlc-qcy .ac .sp{flex:1}" +
       "#qlc .qlc-qcy .th{margin:8px 0 0 14px;padding-left:10px;border-left:2px solid var(--line)}#qlc .qlc-qcy .rp{padding:6px 0}#qlc .qlc-qcy .rp.vf{background:color-mix(in srgb,#089981 9%,transparent);border-radius:8px;padding:6px 8px;margin:2px 0}#qlc .qlc-qcy .rp .tx{margin-top:3px;font-size:13px}#qlc .qlc-qcy .vfl{display:inline-block;font-size:11px;font-weight:700;color:#089981;margin-bottom:2px}" +
       "#qlc .qlc-qcy .rb{display:flex;gap:6px;margin-top:6px}#qlc .qlc-qcy .rb textarea{min-height:36px;font-size:13px}#qlc .qlc-qcy .rb button{flex:none;align-self:flex-end}" +
@@ -81,7 +92,7 @@
     if (p.hidden) h += '<div class="hw">' + l.hidden + (p.why && l.why[p.why] ? " · " + l.why[p.why] : "") + (p.reports ? " · ⚑ " + p.reports : "") + "</div>";
     else if (ROLE && p.reports) h += '<div class="hw">⚑ ' + p.reports + "</div>";
     h += '<div class="tx" dir="' + (isRtl(p.body) ? "rtl" : "ltr") + '">' + body(p.body) + "</div>";
-    if (p.img) h += '<img class="im" src="' + E(img(p.img)) + '" data-o="' + E(img0(p.img)) + '" onerror="var o=this.getAttribute(\'data-o\');if(o){this.removeAttribute(\'data-o\');this.src=o}" alt="' + E(A.symLbl(p.sym) + " " + (p.tf || "") + " chart shared by " + p.name) + '" loading="lazy" data-q="lb">';
+    if (p.img) h += '<img class="im" src="' + E(img(p.img)) + '" data-p="' + E(p.img) + '" data-r="0" onerror="window.__qcyImg&&window.__qcyImg(this)" alt="' + E(A.symLbl(p.sym) + " " + (p.tf || "") + " chart shared by " + p.name) + '" loading="lazy" data-q="lb">';
     h += '<div class="ac"><button type="button" data-q="lk" class="' + (p.liked ? "lk" : "") + '">' + (p.liked ? "♥" : "♡") + " " + (p.likes || "") + '</button><button type="button" data-q="th">💬 ' + (p.replies ? p.replies + " " : "") + (p.replies ? l.replies : l.reply) + "</button>" +
       (p.snap ? '<button type="button" class="op" data-q="op">' + l.open + "</button>" : "") + (p.approved && ROLE ? '<span title="Approved">✅</span>' : "") + '<span class="sp"></span>' + (p.mine || ROLE ? '<button type="button" data-q="dl" title="' + l.del + '" aria-label="' + l.del + '">🗑</button>' : "") + '<button type="button" data-q="mn" aria-label="More">⋯</button></div>';
     if (o) h += '<div class="th">' + (o.loading ? '<p class="em" style="padding:8px">' + l.loading + "</p>" : (o.replies || []).map(replyHTML).join("")) +
@@ -157,6 +168,8 @@
     if (q === "at") { S.attach = b.checked; return; }
     if (q === "post") { doPost(b); return; }
     if (q === "more") { load(false); return; }
+    if (q === "lb" && b.classList.contains("bad")) { picAgain(b); return; }
+    if (q === "lb" && b.classList.contains("wt")) return;
     if (q === "lb") { var lb = document.createElement("div"); lb.className = "qcy-lb"; lb.innerHTML = '<img src="' + E(b.src) + '" alt="">'; lb.addEventListener("click", function () { lb.remove(); }); document.body.appendChild(lb); return; }
     if (q === "lk") { if (!ME) { location.href = "/academy.html?next=" + nxt(); return; } rpc("cm_like", { p_post: id }).then(function (d) { var p = findP(id); if (p) { p.liked = d.liked; p.likes = d.likes; } render(); }); return; }
     if (q === "th") { if (S.open[id]) { delete S.open[id]; render(); } else thread(id); return; }
