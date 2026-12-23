@@ -5346,19 +5346,28 @@
     var xhP = null; xhLegF = function () { xhLeg(); };
     /* movable crosshair (Qazi 23 Dec 2026, like TradingView mobile): put the finger near the crosshair line and drag — the crosshair follows the finger's movement
        (it moves by the same distance, so the finger never covers the candle); a drag anywhere else still scrolls the chart and hides the crosshair */
-    var xhD = null;
+    var xhD = null, xhDEnd = 0;
+    /* smooth cursor (Qazi 23 Dec 2026, "aik aik step move hoti hy"): the chart's own vertical line jumps from candle to candle, so while the tap-cursor is on
+       we hide it and draw our own thin line exactly under the finger's movement; the time label and the legend still show the candle under it */
+    var xhV = null;
+    function xhVL() { try { if (!xhP) { if (xhV) xhV.hidden = true; chart.applyOptions({ crosshair: { vertLine: { visible: true } } }); return; }
+      if (!xhV) { xhV = document.createElement("div"); xhV.className = "qlc-xhv"; xhV.style.cssText = "position:absolute;top:0;width:0;pointer-events:none;z-index:6"; box.appendChild(xhV); }
+      var vl = chart.options().crosshair.vertLine; xhV.style.borderLeft = "1px dashed " + (vl.color || "#758696"); xhV.hidden = false; xhV.style.left = Math.round(xhP.x) + "px"; xhV.style.height = paneH() + "px";
+      chart.applyOptions({ crosshair: { vertLine: { visible: false, labelVisible: true } } }); } catch (x) {} }
     box.addEventListener("pointerdown", function (e) { if (e.pointerType !== "touch" || !xhP || tool !== "cursor" || xhD) return; var q = pos(e);
       if (q.x < 0 || q.x >= paneW() || q.y < 0 || q.y >= paneH() || Math.abs(q.x - xhP.x) > 44) return;
       e.preventDefault(); e.stopImmediatePropagation(); xhD = { id: e.pointerId, fx: q.x, fy: q.y, cx: xhP.x, cy: xhP.y }; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} }, true);
     box.addEventListener("pointermove", function (e) { if (!xhD || e.pointerId !== xhD.id) return; e.preventDefault(); e.stopImmediatePropagation(); var q = pos(e);
       var nx = Math.max(0, Math.min(paneW() - 1, xhD.cx + q.x - xhD.fx)), ny = Math.max(0, Math.min(paneH() - 1, xhD.cy + q.y - xhD.fy));
-      try { var ct = chart.timeScale().coordinateToTime(nx), cp = y2p(ny); if (ct != null && cp != null) { chart.setCrosshairPosition(cp, ct, cs); xhP = { x: nx, y: ny }; xhLeg(); } } catch (x) {} }, true);
-    function xhUp(e) { if (!xhD || e.pointerId !== xhD.id) return; e.preventDefault(); e.stopImmediatePropagation(); xhD = null; lockChart(false); fingers = 0; dn = null; t0 = 0; }
+      try { var ct = chart.timeScale().coordinateToTime(nx), cp = y2p(ny); if (ct != null && cp != null) { chart.setCrosshairPosition(cp, ct, cs); xhP = { x: nx, y: ny }; xhLeg(); xhVL(); } } catch (x) {} }, true);
+    function xhUp(e) { if (!xhD || e.pointerId !== xhD.id) return; e.preventDefault(); e.stopImmediatePropagation(); xhD = null; xhDEnd = Date.now(); lockChart(false); fingers = 0; dn = null; t0 = 0; }
     box.addEventListener("pointerup", xhUp, true); box.addEventListener("pointercancel", xhUp, true);
-    function xhOff() { if (!xhP) return; xhP = null; try { chart.clearCrosshairPosition(); hover = false; showLegend(null); } catch (x) {} }
+    /* the chart library reads touch events too and would pull the crosshair to the finger: keep those away from it while the cursor is being dragged */
+    ["touchstart", "touchmove", "touchend"].forEach(function (ev) { box.addEventListener(ev, function (e) { if (xhD || (ev === "touchend" && xhDEnd > Date.now() - 80)) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } }, { capture: true, passive: false }); });
+    function xhOff() { if (!xhP) return; xhP = null; try { chart.clearCrosshairPosition(); hover = false; showLegend(null); } catch (x) {} xhVL(); }
     function xhTap(q) { if (q.x < 0 || q.y < 0 || q.x >= paneW() || q.y >= paneH() || hit(q.x, q.y)) return;
       if (xhP && Math.abs(q.x - xhP.x) < 36 && Math.abs(q.y - xhP.y) < 36) { xhOff(); return; }
-      try { var ct = chart.timeScale().coordinateToTime(q.x), cp = y2p(q.y); if (ct == null || cp == null) { xhOff(); return; } chart.setCrosshairPosition(cp, ct, cs); xhP = { x: q.x, y: q.y }; xhLeg(); } catch (x) {} }
+      try { var ct = chart.timeScale().coordinateToTime(q.x), cp = y2p(q.y); if (ct == null || cp == null) { xhOff(); return; } chart.setCrosshairPosition(cp, ct, cs); xhP = { x: q.x, y: q.y }; xhLeg(); xhVL(); } catch (x) {} }
     function xhLeg() { if (!xhP) return; try { var i = Math.round(chart.timeScale().coordinateToLogical(xhP.x)), b = i >= 0 && i < raw.length ? raw[i] : null; if (b) { hover = true; showLegend(disp(b), b); } } catch (x) {} }
     /* a pan / pinch moves the candles away from the fixed crosshair: hide it then, like TradingView */
     box.addEventListener("pointermove", function (e) { if (e.pointerType === "touch" && xhP && !xhD && dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 12) xhOff(); }, true); })();
