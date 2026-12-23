@@ -507,7 +507,7 @@
       ".qlc-navb button{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:6px;cursor:pointer;background:var(--surface,#fff);color:var(--ink,#131722);box-shadow:0 1px 4px rgba(0,0,0,.18)}.qlc-navb button:hover{background:var(--line,#f0f3fa)}.qlc-navb svg{width:16px;height:16px}@media (hover:none){.qlc-navb:not([data-m=always]){display:none}}" +
       ".qlc-brk{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:var(--surface)}.qlc-brk[hidden]{display:none}.qlc-brk .bh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font:400 12px var(--f-body);color:var(--ink)}" +
       ".qlc-brk .bh button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:3px 8px}.qlc-brk .bh button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.qlc-brk .bh .x{border-color:#f23645;color:#f23645}.qlc-brk .bh input{width:76px;font:inherit;padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink)}.qlc-brk .bh .mu{opacity:.7}.qlc-brk .bh .sp{flex:1}" +
-      ".qlc-brk .bh .sep{width:1px;height:18px;background:var(--line);margin:0 2px}.qlc-brk .bc{position:relative;flex:1;min-height:0}.qlc-brk .bc>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.qlc-ctsep{margin:6px 10px 2px;font:700 10px/1.4 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;opacity:.6}" +
+      ".qlc-brk .bh .sep{width:1px;height:18px;background:var(--line);margin:0 2px}.qlc-brk .bc{position:relative;flex:1;min-height:0}html.qft-app .qlc-brk>.bc{display:block!important}.qlc-brk .bc>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.qlc-ctsep{margin:6px 10px 2px;font:700 10px/1.4 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;opacity:.6}" +
       ".qlc-alog{max-height:220px;overflow:auto}.qlc-alog small{color:var(--muted,#787b86);margin-right:6px}.qlc-lclr{font:inherit;font-size:11px;padding:1px 8px;margin-left:8px;border:1px solid var(--line);border-radius:4px;background:transparent;color:inherit;cursor:pointer}.qlc-alf [hidden]{display:none!important}" +
       ".qlc-albox{width:min(640px,100%)}.qlc-alf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:end}.qlc-alf input,.qlc-alf select{min-width:0;width:100%;box-sizing:border-box}.qlc-alf>button{justify-self:start}.qlc-alf input[type=checkbox]{width:auto;margin-right:6px;vertical-align:middle}.qlc-alf>button{font:600 12.5px var(--f-body);padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.qlc-alf>button.ok{background:#2962ff;border-color:#2962ff;color:#fff}.qlc-alf label>span.ck{display:flex;align-items:center;font-weight:600;font-size:12.5px;padding-bottom:6px}.qlc-alf label{display:flex;flex-direction:column;gap:3px;font-size:12px}.qlc-alf .wd{grid-column:1/-1}.qlc-alf select,.qlc-alf input{font:inherit;font-size:12.5px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);min-width:0}" +
       ".qlc-alnote{font-size:11.5px;opacity:.75;margin:8px 0}.qlc-alr{display:flex;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}.qlc-alr span{flex:1}.qlc-alr.off span{opacity:.5}.qlc-alr small{opacity:.7}.qlc-alr button{font:inherit;font-size:11.5px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:6px;padding:2px 8px}" +
@@ -960,8 +960,8 @@
     legend.innerHTML = html; legend.hidden = !html; var li0 = rb ? raw.indexOf(rb) : raw.length - 1; ilegUpd(li0); stLeg(li0);
   }
 
-  var hover = false;
-  chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; });
+  var hover = false, xhLegF = null;
+  chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; if (!b && typeof xhLegF === "function") xhLegF(); });
   var curSt = "load";
   function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? t("closed") : s === "load" ? t("load") : t("recon"); }
 
@@ -5338,8 +5338,19 @@
       if (!clean) { t0 = 0; return; }
       if (t0 && now - t0 < 420 && Math.hypot(q.x - x0, q.y - y0) < 32) { t0 = 0; var h = hit(q.x, q.y);
         if (h) { radClose(); dblT = now; sel = h.i; dirty = true; dsOpen(h.i); return; }
-        dblT = now; try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {} radOpen(e.clientX, e.clientY); return; }
-      t0 = now; x0 = q.x; y0 = q.y; }, true); })();
+        xhOff(); dblT = now; try { if (navigator.vibrate) navigator.vibrate(8); } catch (er) {} radOpen(e.clientX, e.clientY); return; }
+      t0 = now; x0 = q.x; y0 = q.y;
+      /* single tap = crosshair (Qazi 23 Dec 2026): shows the cursor there with the candle's O/H/L/C in the legend; tap the same spot again to hide it,
+         tap another candle to move it. Not on a drawing (that tap selects it) and not on the price / time scale (that adds an alert) */
+      xhTap(q); }, true);
+    var xhP = null; xhLegF = function () { xhLeg(); };
+    function xhOff() { if (!xhP) return; xhP = null; try { chart.clearCrosshairPosition(); hover = false; showLegend(null); } catch (x) {} }
+    function xhTap(q) { if (q.x < 0 || q.y < 0 || q.x >= paneW() || q.y >= paneH() || hit(q.x, q.y)) return;
+      if (xhP && Math.abs(q.x - xhP.x) < 36 && Math.abs(q.y - xhP.y) < 36) { xhOff(); return; }
+      try { var ct = chart.timeScale().coordinateToTime(q.x), cp = y2p(q.y); if (ct == null || cp == null) { xhOff(); return; } chart.setCrosshairPosition(cp, ct, cs); xhP = { x: q.x, y: q.y }; xhLeg(); } catch (x) {} }
+    function xhLeg() { if (!xhP) return; try { var i = Math.round(chart.timeScale().coordinateToLogical(xhP.x)), b = i >= 0 && i < raw.length ? raw[i] : null; if (b) { hover = true; showLegend(disp(b), b); } } catch (x) {} }
+    /* a pan / pinch moves the candles away from the fixed crosshair: hide it then, like TradingView */
+    box.addEventListener("pointermove", function (e) { if (e.pointerType === "touch" && xhP && dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) > 12) xhOff(); }, true); })();
   /* MT5-style round menu: double tap on the chart (phones) */
   var radEl = null, RAD_TF = [["1m", "M1"], ["5m", "M5"], ["15m", "M15"], ["30m", "M30"], ["1h", "H1"], ["4h", "H4"], ["1d", "D1"], ["1w", "W1"], ["1M", "MN"]];
   function radClose() { if (radEl) radEl.hidden = true; }
