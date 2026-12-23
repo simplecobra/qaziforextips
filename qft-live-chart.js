@@ -1029,7 +1029,7 @@
   function load() { if (!sym.gold) note.hidden = true; if (SLOT) gsSend({ k: "st", sym: sym.id, tf: tf[0] });
     cSave(); cacheKey = null;
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
-    $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings();
+    $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings(); if (window.__qlcCmSym) window.__qlcCmSym();
     tabTitle(null);
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
     
@@ -1349,8 +1349,10 @@
     var r = {}; k.forEach(function (q) { r[q] = cpFix(o[q], st); }); return r;
   }
   function loadDrawings() { sel = -1; temp = null; drag = null; undoS = []; redoS = []; try { drawings = JSON.parse(store(dkey()) || "[]") || []; } catch (e) { drawings = []; }
-    var st = {}; drawings = cpFix(drawings, st); if (st.f) { try { store(dkey(), JSON.stringify(drawings)); } catch (e) {} } }
-  function saveDrawings() { store(dkey(), JSON.stringify(drawings)); if (SLOT) gsSend({ k: "dr", key: dkey() }); }
+    var st = {}; drawings = cpFix(drawings, st); if (st.f) { try { store(dkey(), JSON.stringify(drawings)); } catch (e) {} }
+    if (QCYV) { if (QCYV.sym === sym.id) { var st2 = {}; drawings = cpFix(JSON.parse(JSON.stringify(QCYV.d)), st2); } else qcyEnd(true); } }
+  function saveDrawings() { if (QCYV) { if (!saveDrawings.w) { saveDrawings.w = 1; toastMsg("You are viewing a member's chart. Changes here are not saved: tap \"Copy to my chart\" to keep these drawings."); setTimeout(function () { saveDrawings.w = 0; }, 8000); } return; }
+    store(dkey(), JSON.stringify(drawings)); if (SLOT) gsSend({ k: "dr", key: dkey() }); }
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
     if (tm <= raw[0].time) return (tm - raw[0].time) / tf[1];
@@ -1883,7 +1885,7 @@
   var dwOpen = store("qlc-dwopen") === "1", dwI = -1, dwRaf = 0;
   var dwp = document.createElement("aside"); dwp.className = "qlc-wl qlc-dw"; dwp.setAttribute("aria-label", "Data window"); dwp.hidden = true; $(".qlc-body").appendChild(dwp);
   (function () { var st = document.createElement("style"); st.textContent = "#qlc .qlc-dw .qlc-dwb{overflow:auto;padding:4px 0 10px}#qlc .qlc-dw h4{margin:10px 12px 4px;font:600 12px var(--f-body);color:var(--ink);display:flex;align-items:center;gap:6px}#qlc .qlc-dw h4 i{width:8px;height:8px;border-radius:50%;flex:none}#qlc .qlc-dw .rw{display:flex;justify-content:space-between;gap:10px;padding:2px 12px 2px 26px;font:400 12.5px var(--f-body);color:var(--muted,#787b86)}#qlc .qlc-dw .rw b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}#qlc .qlc-dw .rw b.up{color:#089981}#qlc .qlc-dw .rw b.dn{color:#f23645}#qlc .qlc-dw .qlc-dwt{padding:6px 12px;font:600 12px var(--f-body);color:var(--muted,#787b86);border-bottom:1px solid var(--line)}"; document.head.appendChild(st); })();
-  function dwToggle(on) { dwOpen = on === undefined ? !dwOpen : on; store("qlc-dwopen", dwOpen ? "1" : "0"); if (dwOpen && typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); dwp.hidden = !dwOpen; if (dwOpen) dwRender();
+  function dwToggle(on) { dwOpen = on === undefined ? !dwOpen : on; store("qlc-dwopen", dwOpen ? "1" : "0"); if (dwOpen && window.__qlcCmHide) window.__qlcCmHide(); if (dwOpen && typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); dwp.hidden = !dwOpen; if (dwOpen) dwRender();
     root.querySelectorAll('[data-rs="dw"]').forEach(function (b) { b.classList.toggle("on2", dwOpen); }); }
   function rawIdxAt(t) { var lo = 0, hi = raw.length - 1; if (hi < 0 || t < raw[0].time) return -1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (raw[m].time <= t) lo = m; else hi = m - 1; } return lo; }
   function dwRender() { if (!dwOpen || dwp.hidden) return; var n = raw.length; if (!n) { dwp.innerHTML = '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" aria-label="Close">×</button></span></div>'; return; }
@@ -5008,7 +5010,7 @@
     so.onclose = function () { if (wlWs === so && wlOpen) setTimeout(wlDeriv, 5000); }; }
   var wlDirty = false; setInterval(function () { if (wlDirty && wlOpen && !document.hidden) { wlDirty = false; wlRender(); } }, 1000);
   function wlStart() { clearInterval(wlTimer); if (!wlOpen) { if (wlWs) { var o = wlWs; wlWs = null; try { o.close(); } catch (e) {} } if (wlCt) { var o2 = wlCt; wlCt = null; try { o2.close(); } catch (e) {} } clearInterval(wlCtT); return; } wlCrypto(); wlTimer = setInterval(function () { if (!document.hidden) wlCrypto(); }, 8000); wlDeriv(); wlBroker(); }
-  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; if (wlOpen && dwOpen) dwToggle(false); store("qlc-wlopen", wlOpen ? "1" : "0"); if (wlOpen && window.__qlcAnHide) window.__qlcAnHide(); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
+  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; if (wlOpen && dwOpen) dwToggle(false); if (wlOpen && window.__qlcCmHide) window.__qlcCmHide(); store("qlc-wlopen", wlOpen ? "1" : "0"); if (wlOpen && window.__qlcAnHide) window.__qlcAnHide(); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
   /* full-page chart (chart.html): TradingView-style right icon strip; the watchlist panel opens / hides from it */
   if (root.getAttribute("data-home")) (function () { var rs = document.createElement("div"); rs.className = "qlc-rstrip"; rs.setAttribute("role", "toolbar"); rs.setAttribute("aria-label", "Panels");
     rs.innerHTML = '<button type="button" data-rs="wl" title="Watchlist (show / hide)" aria-label="Watchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>' +
@@ -6059,6 +6061,53 @@
     requestAnimationFrame(frame);
   })();
 
+  /* ---------- Community (23 Dec 2026): members share charts, ask and answer per symbol. The panel UI is /qft-community.js (loaded on first open);
+     this part gives it the chart: symbol, picture, drawings, and "open on my chart" (a read-only view of someone's drawings, never saved over the user's own). ---------- */
+  var QCYV = null; /* { sym, tf, d: [drawings], v: {f, t}, who } while viewing a member's chart */
+  function qcyEnd(keep) { if (!QCYV) return; QCYV = null; var b = $(".qlc-qcyv"); if (b) b.hidden = true; if (!keep) { loadDrawings(); dirty = true; } }
+  (function () {
+    if (SLOT) return;
+    var QO = false, bodyEl = $(".qlc-body"), cp = document.createElement("aside"); cp.className = "qlc-qcy"; cp.hidden = true; cp.setAttribute("aria-label", "Community");
+    bodyEl.insertBefore(cp, bodyEl.querySelector(".qlc-rstrip"));
+    var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg>';
+    var tb = document.createElement("button"); tb.type = "button"; tb.className = "qlc-qcyb"; tb.title = "Community: ask, share your chart, learn together"; tb.innerHTML = ICO + "<span>Community</span>";
+    var iw = $(".qlc-indw"); if (iw && iw.parentNode) iw.parentNode.insertBefore(tb, iw.nextSibling);
+    tb.addEventListener("click", function (e) { e.stopPropagation(); show(!QO); });
+    var rb = null, rs = bodyEl.querySelector(".qlc-rstrip");
+    if (rs) { rb = document.createElement("button"); rb.type = "button"; rb.setAttribute("data-rs", "qcy"); rb.title = "Community"; rb.setAttribute("aria-label", "Community"); rb.innerHTML = ICO; rs.insertBefore(rb, rs.children[2] || null); rb.addEventListener("click", function (e) { e.stopPropagation(); show(!QO); }); }
+    var vb = document.createElement("div"); vb.className = "qlc-qcyv"; vb.hidden = true; $(".qlc-chart").appendChild(vb);
+    vb.addEventListener("click", function (e) { var b = e.target.closest("[data-qv]"); if (!b) return; var a = b.getAttribute("data-qv");
+      if (a === "x") qcyEnd();
+      else if (a === "cp" && QCYV) { var mine = []; try { mine = JSON.parse(store(dkey()) || "[]") || []; } catch (x) {} var add = JSON.parse(JSON.stringify(QCYV.d)); qcyEnd(true); drawings = mine.concat(add); saveDrawings(); dirty = true; toastMsg(add.length + " drawing" + (add.length === 1 ? "" : "s") + " copied to your chart."); } });
+    var st = document.createElement("style");
+    st.textContent = "#qlc .qlc-qcy{width:340px;flex:none;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;min-height:0;font:400 13px/1.5 var(--f-body)}#qlc .qlc-qcy[hidden]{display:none}" +
+      "#qlc .qlc-qcyb{display:inline-flex;align-items:center;gap:5px}#qlc .qlc-qcyb svg{width:17px;height:17px}#qlc .qlc-qcyb.on2{color:var(--gold)}" +
+      "#qlc .qlc-qcyv{position:absolute;z-index:12;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 120px);padding:6px 8px 6px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--gold);box-shadow:0 6px 20px rgba(0,0,0,.18);font:500 12.5px/1.3 var(--f-body);color:var(--ink)}#qlc .qlc-qcyv[hidden]{display:none}#qlc .qlc-qcyv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qlc .qlc-qcyv button{flex:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:7px;padding:4px 9px;cursor:pointer;font:600 12px var(--f-body)}#qlc .qlc-qcyv button.p{background:var(--gold);border-color:var(--gold);color:#1a1214}" +
+      "@media (max-width:760px){#qlc .qlc-qcyb span{display:none}#qlc .qlc-body{position:relative}#qlc .qlc-qcy{position:absolute;left:0;right:0;bottom:0;top:28%;z-index:41;width:auto;border-left:0;border-top:2px solid var(--gold);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}#qlc .qlc-qcyv{max-width:calc(100% - 16px);top:6px}}";
+    document.head.appendChild(st);
+    function show(on) { QO = on; cp.hidden = !on; tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
+      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (typeof dwOpen !== "undefined" && dwOpen) dwToggle(false); if (window.__qlcAnHide) window.__qlcAnHide(); boot(); }
+      try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])cm=[^&]*&?/, "$1").replace(/[?&]$/, "") + (on ? "#community" : "")); } catch (e) {}
+      try { chart.resize(box.clientWidth, box.clientHeight); } catch (e) {} dirty = true; }
+    window.__qlcCmHide = function () { if (QO) show(false); };
+    var API = { el: cp, lang: function () { return lang; }, sym: function () { return sym.id; }, symLbl: symLbl, tf: function () { return tf[0]; }, tfLbl: function () { return tf[2]; }, sb: sbLoad, sbUrl: SB_URL, toast: toastMsg, close: function () { show(false); },
+      hasSym: function (id) { return !!findSym(id); },
+      drawings: function () { return JSON.parse(JSON.stringify(drawings.filter(function (d) { return !d.pn; }))); },
+      view: function () { try { var r = chart.timeScale().getVisibleRange(); return r ? { f: Math.floor(+r.from), t: Math.ceil(+r.to) } : null; } catch (e) { return null; } },
+      shot: function (cb) { var c; try { c = shotCanvas(); } catch (e) { cb(null); return; } var W = Math.min(1100, c.width), k = W / c.width, o = document.createElement("canvas"); o.width = W; o.height = Math.round(c.height * k); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height);
+        if (!o.toBlob) { cb(null); return; } o.toBlob(function (b) { cb(b && b.type === "image/webp" ? b : null); }, "image/webp", 0.8); },
+      open: function (p, snap) { var s2 = findSym(p.sym); if (!s2) { toastMsg("This symbol is not on our chart."); return; } if (!snap || !Array.isArray(snap.d)) { toastMsg("This post has no drawings."); return; }
+        QCYV = { sym: s2.id, tf: p.tf, d: snap.d.slice(0, 400), v: snap.v || null, who: p.name || "Member" };
+        vb.innerHTML = '<span>👁 ' + QE(QCYV.who) + "'s chart · " + QE(symLbl(s2.id)) + (p.tf ? " " + QE(p.tf) : "") + '</span><button type="button" class="p" data-qv="cp">Copy to my chart</button><button type="button" data-qv="x">Close</button>'; vb.hidden = false;
+        var nt = p.tf && findTf(p.tf);
+        if (s2.id !== sym.id || (nt && nt[0] !== tf[0])) { sym = s2; if (nt) { tf = nt; store("qlc-tf", tf[0]); } store("qlc-sym", sym.id); load(); } else { loadDrawings(); dirty = true; }
+        if (QCYV.v && QCYV.v.f && QCYV.v.t) { var tries = 0, want = QCYV.v; (function fit() { if (!QCYV || QCYV.v !== want) return; if (raw.length && raw[0].time <= want.t) { try { chart.timeScale().setVisibleRange({ from: want.f, to: want.t }); } catch (e) {} return; } if (++tries < 40) setTimeout(fit, 250); })(); }
+        if (window.matchMedia && matchMedia("(max-width:760px)").matches) show(false); } };
+    function boot() { if (window.QFTCM) { window.QFTCM.open(API); return; } if (boot.busy) return; boot.busy = 1; var sc = document.createElement("script"); sc.src = "/qft-community.js?v=1"; sc.async = true; sc.onload = function () { boot.busy = 0; if (window.QFTCM) window.QFTCM.open(API); }; sc.onerror = function () { boot.busy = 0; cp.innerHTML = '<p style="padding:16px">Community could not load. Check your internet and try again.</p>'; }; document.head.appendChild(sc); }
+    window.__qlcCmSym = function () { if (QO && window.QFTCM && window.QFTCM.sym) window.QFTCM.sym(); };
+    if (/^#community/.test(location.hash) || qs.get("cm")) setTimeout(function () { show(true); }, 600);
+  })();
+
   /* ---------- QFT Chart Analyst: rule-based, educational read of the open chart (no AI, no signals) ---------- */
   (function () {
     var AO = false, aLines = [], aCs = null, aKey = "", aLang = "", aRes = null, showLv = store("qlc-anl") !== "0";
@@ -6144,7 +6193,7 @@
     function show(on) {
       if (on && root.classList.contains("qlc-slot")) return;
       AO = on; ap.hidden = !on; root.classList.toggle("qlc-ano", on); tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
-      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); aKey = ""; tick(); } else clearLines();
+      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (window.__qlcCmHide) window.__qlcCmHide(); aKey = ""; tick(); } else clearLines();
       dirty = true;
     }
     function clearLines() { if (aCs) aLines.forEach(function (l) { try { aCs.removePriceLine(l); } catch (e) {} }); aLines = []; aCs = null; if (anZ) { anZ = null; dirty = true; } }
