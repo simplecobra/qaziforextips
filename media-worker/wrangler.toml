@@ -1,6 +1,6 @@
 # Community pictures (Cloudflare R2). Kept apart from qft-feed so the live chart prices are never touched.
-# Only uploads and deletes use this Worker. Pictures are READ straight from the bucket's own domain
-# (media.qaziforextips.com), so they do not use up the Workers request limit that the price feed shares.
+# Pictures are also read through this Worker: the domain's DNS is at Hostinger, not Cloudflare, so the bucket cannot have
+# its own media.qaziforextips.com address. Main live prices run on the Oracle server, not on Workers.
 name = "qft-media"
 main = "src/index.js"
 compatibility_date = "2025-07-18"
