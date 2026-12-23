@@ -144,6 +144,12 @@ Is mein: SBP circular 2022, RBI Alert List, FEMA penalty, App check karne ke 4 s
 - Video + mukammal notes: [Is forex legal in Pakistan and India?](https://qaziforextips.com/lesson-is-forex-legal-in-pakistan-and-india.html)
 - YouTube: https://youtu.be/CpLaq_TtwbQ
 
+Q: mt5 install video | mt5 kaise download karein | mt5 kaise install karein | how to download mt5 on pc | mt5 demo account kaise banayein | mt5 login nahi ho raha | invalid account mt5 | no connection mt5 | mt5 server konsa select karein | journal mt5
+A: Is par hamara free lesson hai: **How to Download & Install MT5 on PC + Create Demo Account & Login | Lesson 5.1**
+MT5 sirf apne broker ki website ya metatrader5.com se download karein. Login ke liye account number, password aur number samet sahi server chahiye. Login na ho to View > Toolbox > Journal ki aakhri line parhein: Invalid account = number/password/server ghalat, No connection = internet ya server.
+- Video + notes + login error finder: [Install MT5, demo and login](https://qaziforextips.com/lesson-how-to-install-mt5-demo-account-login.html)
+- YouTube: https://youtu.be/gaEPIiwQO1Q
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.
