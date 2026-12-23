@@ -5347,6 +5347,8 @@
     /* movable crosshair (Qazi 23 Dec 2026, like TradingView mobile): put the finger near the crosshair line and drag — the crosshair follows the finger's movement
        (it moves by the same distance, so the finger never covers the candle); a drag anywhere else still scrolls the chart and hides the crosshair */
     var xhD = null, xhDEnd = 0;
+    /* Qazi 23 Dec 2026: the cursor button at the top (or picking any drawing tool) also turns the tap-cursor off */
+    root.addEventListener("click", function (e) { if (xhP && e.target.closest && e.target.closest('[data-gb],[data-ga],[data-tool1],[data-tool]')) xhOff(); }, true);
     /* smooth cursor (Qazi 23 Dec 2026, "aik aik step move hoti hy"): the chart's own vertical line jumps from candle to candle, so while the tap-cursor is on
        we hide it and draw our own thin line exactly under the finger's movement; the time label and the legend still show the candle under it */
     var xhV = null;
