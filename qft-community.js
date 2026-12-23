@@ -75,13 +75,13 @@
     h += '<div class="tx" dir="' + (isRtl(p.body) ? "rtl" : "ltr") + '">' + body(p.body) + "</div>";
     if (p.img) h += '<img class="im" src="' + E(img(p.img)) + '" alt="' + E(A.symLbl(p.sym) + " " + (p.tf || "") + " chart shared by " + p.name) + '" loading="lazy" data-q="lb">';
     h += '<div class="ac"><button type="button" data-q="lk" class="' + (p.liked ? "lk" : "") + '">' + (p.liked ? "♥" : "♡") + " " + (p.likes || "") + '</button><button type="button" data-q="th">💬 ' + (p.replies ? p.replies + " " : "") + (p.replies ? l.replies : l.reply) + "</button>" +
-      (p.snap ? '<button type="button" class="op" data-q="op">' + l.open + "</button>" : "") + (p.approved && ROLE ? '<span title="Approved">✅</span>' : "") + '<span class="sp"></span><button type="button" data-q="mn" aria-label="More">⋯</button></div>';
+      (p.snap ? '<button type="button" class="op" data-q="op">' + l.open + "</button>" : "") + (p.approved && ROLE ? '<span title="Approved">✅</span>' : "") + '<span class="sp"></span>' + (p.mine || ROLE ? '<button type="button" data-q="dl" title="' + l.del + '" aria-label="' + l.del + '">🗑</button>' : "") + '<button type="button" data-q="mn" aria-label="More">⋯</button></div>';
     if (o) h += '<div class="th">' + (o.loading ? '<p class="em" style="padding:8px">' + l.loading + "</p>" : (o.replies || []).map(replyHTML).join("")) +
       (ME ? '<div class="rb"><textarea data-q="rta" maxlength="1500" placeholder="' + E(l.write) + '" dir="auto"></textarea><button type="button" class="pb" data-q="rs">' + l.send + "</button></div>" : '<p style="margin:6px 0"><a href="/academy.html?next=' + nxt() + '" data-auth="1">' + l.login + "</a></p>") + "</div>";
     return h + "</article>"; }
   function replyHTML(r) { var l = L();
     return '<div class="rp' + (r.verified ? " vf" : "") + (r.hidden ? " hd" : "") + '" data-rid="' + r.id + '">' + (r.verified ? '<span class="vfl">✅ ' + l.teacher + "</span>" : "") +
-      '<div class="pa">' + av(r.avatar, r.name) + '<div class="nm"><b>' + E(r.name) + "</b>" + badge(r.role) + "<small>" + ago(r.at) + "</small></div>" + '<button type="button" data-q="rmn" aria-label="More" style="border:0;background:none;color:var(--muted);cursor:pointer">⋯</button></div>' +
+      '<div class="pa">' + av(r.avatar, r.name) + '<div class="nm"><b>' + E(r.name) + "</b>" + badge(r.role) + "<small>" + ago(r.at) + "</small></div>" + (r.mine || ROLE ? '<button type="button" data-q="rdl" title="' + l.del + '" aria-label="' + l.del + '" style="border:0;background:none;color:var(--muted);cursor:pointer">🗑</button>' : "") + '<button type="button" data-q="rmn" aria-label="More" style="border:0;background:none;color:var(--muted);cursor:pointer">⋯</button></div>' +
       (r.hidden ? '<div class="hw">' + l.hidden + (r.why && l.why[r.why] ? " · " + l.why[r.why] : "") + (r.reports ? " · ⚑ " + r.reports : "") + "</div>" : "") +
       '<div class="tx" dir="' + (isRtl(r.body) ? "rtl" : "ltr") + '">' + body(r.body) + "</div></div>"; }
   function feedHTML() { var l = L(), h = composer();
@@ -129,7 +129,8 @@
   function runAct(a, kind, id, pid) { var l = L(); if (!a) return;
     var after = function () { if (S.tab === "rv") review(); else if (kind === "r" && pid) thread(pid); else load(true); };
     if (a === "rep") { var why = prompt(ur() ? "رپورٹ کی وجہ (مثلاً سپیم، سگنل، بدتمیزی):" : "Why are you reporting this? (e.g. spam, signals, rude)", ""); if (why === null) return; rpc("cm_report", { p_kind: kind, p_id: id, p_reason: why }).then(function () { A.toast(l.reported); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
-    if (a === "del") { if (!confirm(l.sure)) return; rpc("cm_delete", { p_kind: kind, p_id: id }).then(after, function (e) { A.toast(errMsg(e)); }); return; }
+    if (a === "del") { if (!confirm(l.sure)) return; var dp = kind === "p" ? findP(id) : null;
+      rpc("cm_delete", { p_kind: kind, p_id: id }).then(function () { if (dp && dp.img && ME && dp.img.indexOf(ME.id + "/") === 0) SB.storage.from("community").remove([dp.img]).then(function () {}, function () {}); A.toast(ur() ? "ڈیلیٹ ہو گیا۔" : "Deleted."); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
     if (/^ban|unban/.test(a)) { var days = a === "ban7" ? 7 : a === "ban30" ? 30 : 0; rpc("cm_ban", { p_kind: kind, p_id: id, p_days: days, p_reason: "" }).then(function () { A.toast(days ? (ur() ? "بین کر دیا گیا۔" : "User banned.") : (ur() ? "بین ختم۔" : "Ban removed.")); after(); }, function (e) { A.toast(errMsg(e)); }); return; }
     rpc("cm_mod", { p_kind: kind, p_id: id, p_act: a }).then(after, function (e) { A.toast(errMsg(e)); }); }
   function review() { S.rv = null; render(); rpc("cm_queue").then(function (d) { S.rv = d || { posts: [], replies: [] }; render(); }, function () { S.rv = { posts: [], replies: [] }; render(); }); }
@@ -153,6 +154,8 @@
     if (q === "th") { if (S.open[id]) { delete S.open[id]; render(); } else thread(id); return; }
     if (q === "rs") { doReply(art, b); return; }
     if (q === "op") { var p = findP(id); var o = S.open[id]; if (o && o.snap) { A.open(p, o.snap); return; } rpc("cm_thread", { p_id: id }).then(function (d) { if (d && d.snap) A.open(p || d.post, d.snap); else A.toast(ur() ? "اس پوسٹ میں ڈرائنگز نہیں ہیں۔" : "This post has no drawings."); }); return; }
+    if (q === "dl") { runAct("del", "p", id); return; }
+    if (q === "rdl") { var rp0 = b.closest("[data-rid]"); runAct("del", "r", +rp0.getAttribute("data-rid"), id || +rp0.getAttribute("data-rpost")); return; }
     if (q === "mn") { var p2 = findP(id); menu(b, act("p", id, p2 && p2.mine)).then(function (a) { runAct(a, "p", id); }); return; }
     if (q === "rmn") { var rp = b.closest("[data-rid]"), rid = +rp.getAttribute("data-rid"), pid = id || +rp.getAttribute("data-rpost"), mine = false; var o2 = S.open[pid]; if (o2 && o2.replies) o2.replies.forEach(function (r) { if (r.id === rid) mine = r.mine; });
       menu(b, act("r", rid, mine, pid)).then(function (a) { runAct(a, "r", rid, pid); }); return; }
