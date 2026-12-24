@@ -25,13 +25,13 @@
   "url": "https://www.sbp.org.pk/assets/document/open-market-closing-exchange-rates-23-December-2026.pdf"
  },
  "board": {
-  "date": "2026-12-23",
-  "time": "17:16",
-  "tola": 397000,
-  "g10": 340369,
+  "date": "2026-12-24",
+  "time": "11:47",
+  "tola": 396000,
+  "g10": 339512,
   "source": "Karachi Sarafa board",
   "url": "https://gold.pk/",
   "via": "gold.pk",
-  "chg": 700
+  "chg": -1000
  }
 }
