@@ -462,6 +462,61 @@ footer a:hover{color:var(--ink)}
 .lc-go .lc-live{background:rgba(34,197,94,.16)}
 :root[data-theme="light"] .panel{background:linear-gradient(180deg,#fffdf8,#fbf6ea)}
 </style>
+<style id="home-v3">
+/* one heading system */
+h2{text-transform:none;font-size:clamp(30px,3.4vw,46px);line-height:1.08;letter-spacing:-.2px}
+h3{text-transform:none}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 12.5px/1.3 var(--f-body);letter-spacing:1.6px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:currentColor;opacity:.8}
+.head p,.lx-head p{font-size:17px}
+/* buttons: gold = primary, neutral outline = secondary */
+.btn{border-radius:10px}
+.btn:not(.gold){background:var(--surface);border-color:var(--line)}
+.btn:not(.gold):hover{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}
+/* contrast in the community band */
+:root[data-theme="light"] .cta-band .eyebrow,:root[data-theme="light"] .cta-band code{color:#f6d58a}
+:root[data-theme="light"] .cta-band .btn:not(.gold){background:rgba(255,255,255,.08)}
+/* market strip (sessions + sarafa) */
+.mkt{border-bottom:1px solid var(--line);background:var(--surface)}
+.mkt-in{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:center;padding-block:14px}
+.mkt .ses-note{border:0;padding:0 0 6px;font:700 11.5px/1.3 var(--f-body);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.mkt .sessions{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.mkt-links{display:grid;gap:6px;font-size:14px}
+.mkt-sar{color:var(--ink);text-decoration:none;font-family:var(--f-ur,inherit);line-height:1.9}
+.mkt-sar b{color:var(--gold-t,var(--gold))}
+.mkt-en{display:flex;flex-wrap:wrap;gap:6px 16px}.mkt-en a{color:var(--gold-t,var(--gold));font-weight:600;text-decoration:none}.mkt-en a:hover{text-decoration:underline}
+@media (max-width:860px){.mkt-in{grid-template-columns:1fr}}
+/* pro tools: two cards */
+.pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.pro-card{display:grid;align-content:start;gap:12px;padding:22px;border-radius:18px;background:var(--surface);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.pro-card h3{font-size:clamp(24px,2.3vw,30px);line-height:1.1}
+.pro-card .shot,.pro-card #taHomeVisual .shot,.pro-card #taHomeVisual .panel{box-shadow:none;margin-bottom:6px}
+.pro-card .shot img{display:block;width:100%;height:240px;object-fit:cover;object-position:top left}
+.pro-card #taHomeVisual canvas{height:240px!important}
+.pro-card ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}
+.pro-card li span{display:block;font-size:15px;color:var(--muted)}.pro-card li b{display:block;color:var(--ink);font-size:15.5px}
+.pro-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+@media (max-width:900px){.pro-grid{grid-template-columns:1fr}.pro-card .shot img,.pro-card #taHomeVisual canvas{height:200px!important}}
+/* free tools swipe on phones */
+@media (max-width:700px){#path{display:grid!important;grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none!important;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;gap:14px}#path>*{scroll-snap-align:start}.path-line{display:none}.pro-card ul{display:none}
+ #tools-list{display:grid;grid-auto-flow:column;grid-auto-columns:84%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;gap:14px}#tools-list .tool{scroll-snap-align:start}
+ .vids,.lx-on .rl-grid{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.vids>*,.lx-on .rl-grid>*{scroll-snap-align:start}}
+/* learn tabs */
+.lx-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:26px}.lx-head .head{margin-bottom:0}
+.lx-tabs{display:flex;gap:6px;padding:5px;border-radius:12px;background:var(--surface);border:1px solid var(--line);max-width:100%;overflow-x:auto}
+.lx-tabs[hidden]{display:none}
+.lx-tabs button{border:0;background:none;color:var(--muted);font:700 14.5px var(--f-body);padding:10px 16px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.lx-tabs button.on{background:var(--gold);color:var(--gold-ink)}
+.lx-on #lessons .vhead .head,.lx-on .lx-moved .rl-head>div:first-child{display:none}
+.lx-on #lessons .vhead{justify-content:flex-end;margin-bottom:14px}
+.lx-on .lx-moved .rl-head{justify-content:flex-end;margin-bottom:14px}
+.lx-pane[hidden]{display:none}
+.lx-on #learn,.lx-on #guides{display:none}
+.lx-on #feedback{padding-top:72px!important}
+:root[data-theme="light"] .btn:not(.gold){border-color:var(--line);color:var(--ink)}
+:root[data-theme="light"] .btn:not(.gold):hover{border-color:#c9a24a}
+:root[data-theme="light"] .cta-band .btn:not(.gold){border-color:rgba(255,255,255,.7);color:#fff}
+</style>
 </head>
 <body>
 <div class="ann" id="ann"><div class="wrap"><span class="ann-k" data-ann="app-1214">New</span><span class="ann-t" id="annT">New: the free Qazi Forex Tips app – live chart on real broker prices (gold, forex, indices, DXY), gold rate in PKR and Urdu courses. Install in 2 taps.</span><a class="ann-s" id="annS" href="forex-app.html">New: free Qazi Forex Tips app</a><a class="ann-l" id="annL" href="forex-app.html">Get the app</a><a class="ann-all" href="updates.html">All updates</a><button class="ann-x" id="annX" type="button" aria-label="Close this message">×</button></div></div>
@@ -498,14 +553,14 @@ footer a:hover{color:var(--ink)}
     <a class="lc-wrap" href="chart.html?symbol=XAUUSD&amp;tf=15m" aria-label="Open the full live Gold chart"><canvas id="chart" aria-label="Gold (XAUUSD) 15-minute candlestick chart" role="img"></canvas><span class="lc-cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5a1.5 1.5 0 0 1 3 0V11l4.6.9a2 2 0 0 1 1.6 2.2l-.7 5A2.5 2.5 0 0 1 15 21h-4.3a2.5 2.5 0 0 1-2-1l-3.4-4.6a1.4 1.4 0 0 1 2-2L9 15V3.5Z"/></svg><span class="lc-d">Click</span><span class="lc-m">Tap</span> to open full live chart</span></a>
     <div class="lrates" id="rates"><!--R:home--><a class="lrate" href="gold-rate-pakistan.html"><i>Gold 24K / tola</i><b>Rs 376,335</b><span class="up">▲ 0.55%</span></a><a class="lrate" href="silver-rate-pakistan.html"><i>Silver / tola</i><b>Rs 4,373</b><span>$42.19/oz</span></a><a class="lrate" href="dollar-rate-pakistan.html"><i>USD / PKR</i><b>Rs 276.43</b><span class="down">▼ 0.14%</span></a><a class="lrate" href="bitcoin-price-pakistan.html"><i>Bitcoin (PKR)</i><b>Rs 1.30 Cr</b><span class="down">▼ 0.42%</span></a><!--/R:home--></div>
     <p class="lrates-src" id="ratesSrc">Prices updated <!--R:hometime2-->24 Dec 2026, 08:11 PKT<!--/R:hometime2--> · Sources: Twelve Data, Kitco, CoinGecko · For information only</p>
-    <a class="lrates-more lrates-sarafa" href="gold-rate-pakistan.html" lang="ur" dir="rtl"><!--R:homesarafa-->صرافہ ریٹ 24 قیراط (22 دسمبر 2026): <b>381,636 روپے</b> فی تولہ · <span class="down">▼ 5,900 روپے کمی (21 دسمبر سے)</span> ←<!--/R:homesarafa--></a>
-    <div class="lrates-more lrates-en"><a href="gold-rate-pakistan.html" title="Gold rate in Pakistan today: 24K, 22K &amp; 21K per tola">Gold rate in Pakistan today: 24K, 22K &amp; 21K →</a><a class="lr-hist" title="Gold rate in Pakistan: 1947 to today" href="gold-rate-history-pakistan.html">1947 to today →</a></div>
-    <div class="sessions" id="sessions"></div>
-    <div class="ses-note" id="sesNote">Market sessions in Pakistan time (PKT)</div>
   </div>
 </div></section>
 
 <div class="stats"><div class="wrap" id="stats"><div class="stat"><b>2013</b><span>Trading since</span></div><a class="stat" href="https://www.facebook.com/groups/qaziforextips" target="_blank" rel="noopener"><b>75K+</b><span>Facebook group members ↗</span></a><div class="stat"><b>66th</b><span>Student batch running</span></div><a class="stat" href="https://www.youtube.com/@QaziForexTips" target="_blank" rel="noopener"><b>16K+</b><span>YouTube subscribers ↗</span></a><div class="stat"><b>100+</b><span>Free video lessons</span></div></div></div>
+<div class="mkt" aria-label="Market today"><div class="wrap mkt-in">
+  <div class="mkt-ses"><div class="ses-note" id="sesNote">Market sessions in Pakistan time (PKT)</div><div class="sessions" id="sessions"></div></div>
+  <div class="mkt-links"><a class="mkt-sar" href="gold-rate-pakistan.html" lang="ur" dir="rtl"><!--R:homesarafa-->صرافہ ریٹ 24 قیراط (22 دسمبر 2026): <b>381,636 روپے</b> فی تولہ · <span class="down">▼ 5,900 روپے کمی (21 دسمبر سے)</span> ←<!--/R:homesarafa--></a><div class="mkt-en"><a href="gold-rate-pakistan.html" title="Gold rate in Pakistan today: 24K, 22K &amp; 21K per tola">Gold rate in Pakistan today: 24K, 22K &amp; 21K →</a><a class="lr-hist" title="Gold rate in Pakistan: 1947 to today" href="gold-rate-history-pakistan.html">1947 to today →</a></div></div>
+</div></div>
 
 <section id="start"><div class="wrap">
   <div class="head"><div class="eyebrow">Start here · your learning journey</div><h2>From zero to your first live trade in 6 steps</h2><p>The same 6 steps as our <a href="forex-roadmap.html">forex roadmap</a>, in the right order. Every lesson is free in Urdu &amp; Hindi; open the roadmap to tick off each step as you go.</p></div>
@@ -518,45 +573,43 @@ footer a:hover{color:var(--ink)}
   <div class="story" id="story"><div class="eyebrow">About your teacher</div><h2>Dr. Qazi Abdul Basit</h2><div class="role">Ph.D in Business Administration · Forex &amp; Gold trader since 2013 · Founder, Qazi Forex Tips</div><p>I have been trading forex and Gold since 2013. Like every trader I went through the ups and downs, and those years taught me what keeps an account alive: clear price action, a fixed risk on every trade, and the discipline to follow a plan.</p><p>I started Qazi Forex Tips so traders in Pakistan and India can learn this in their own language. The YouTube channel has complete free courses in Urdu and Hindi, and our 66th student batch is running now.</p><p>I also build MetaTrader 5 tools for my own trading and teaching, like the QFT Replay Simulator for honest backtesting and the QFT Trade Assistant for risk-based lot sizes.</p><div class="chips"><span class="chip">Price Action</span><span class="chip">Gold (XAUUSD)</span><span class="chip">Risk &amp; Money Management</span><span class="chip">Trading Psychology</span></div><div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="about.html">More about us &amp; our team →</a><a class="btn" href="best-forex-mentor-pakistan.html">How to choose a forex mentor →</a></div></div>
 </div></section>
 
-<section id="simulator"><div class="wrap sim">
-  <div>
-    <div class="eyebrow">QFT Replay Simulator · v3.07</div>
-    <h2 style="margin-top:12px">Practise on the past. Trade the future.</h2>
-    <p class="muted" style="margin-top:16px;font-size:18px">Market replay and manual backtesting inside MetaTrader 5 and MetaTrader 4, now with up to 4 pairs at once and crypto replay of 393 Binance coins. Build skill and a real track record before you put money at risk.</p>
-    <ul>
-      <li><span><b>Replay any day, candle by candle</b>Pause, speed up and trade it like the live market.</span></li>
-      <li><span><b>Backtest 4 pairs at once</b>Main pair + 3 extra pairs on the same second for SMT and DXY.</span></li>
-      <li><span><b>Prop Firm Challenge mode</b>Practise the daily and total loss rules before you pay for a challenge.</span></li>
-      <li><span><b>Risk in dollars</b>Set your SL and the lot size follows your risk.</span></li>
-      <li><span><b>Professional backtest report</b>Equity curve, streaks and a journal you can build a plan on.</span></li>
-    </ul>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn gold" href="simulator.html">See the simulator</a><a class="btn" id="waSim" href="#contact" target="_blank" rel="noopener">Ask for a demo</a></div>
-  </div>
-  <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="simulator.webp" alt="QFT Replay Simulator running inside MetaTrader 5" width="1574" height="744"></div>
-</div></section>
-
-<section id="assistant" style="padding-top:0"><div class="wrap sim">
-  <div id="taHomeVisual" style="order:0"></div>
-  <div>
-    <div class="eyebrow">QFT Trade Assistant · <span id="taVer">v3.13</span> · New</div>
-    <h2 style="margin-top:12px">Your risk fixed. Your lot calculated.</h2>
-    <p class="muted" style="margin-top:16px;font-size:18px">A risk-management trade panel for MetaTrader 5 and MetaTrader 4. Set your risk, drag Entry, SL and TP on the chart, and place the order with one click.</p>
-    <ul>
-      <li><span><b>Risk in $ or %</b>Balance, equity, free margin or a custom amount. You decide the risk.</span></li>
-      <li><span><b>Drag Entry, SL and TP</b>The lot size updates as you move the lines. Lock SL or TP, flip Buy and Sell.</span></li>
-      <li><span><b>One-click market &amp; pending orders</b>No popups in your way. Clear messages only on errors.</span></li>
-      <li><span><b>Manage, news, updates</b>Close tab, news on the panel, and online updates from inside MT5.</span></li>
-    </ul>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px"><a class="btn gold" href="trade-assistant.html">See all features</a><a class="btn" id="waTA" href="#contact" target="_blank" rel="noopener">Free 3-day demo</a></div>
+<section id="pro"><div class="wrap">
+  <div class="head"><div class="eyebrow">Our pro tools</div><h2>Built for our own trading. Try them free.</h2><p>Two professional tools for MetaTrader 5 and MetaTrader 4. Practise on past charts, then trade live with your risk fixed.</p></div>
+  <div class="pro-grid">
+    <article class="pro-card" id="simulator">
+      <div class="shot"><div class="bar"><i></i><i></i><i></i></div><img src="simulator.webp" alt="QFT Replay Simulator running inside MetaTrader 5" width="1574" height="744" loading="lazy"></div>
+      <div class="eyebrow">QFT Replay Simulator · v3.07</div>
+      <h3>Practise on the past. Trade the future.</h3>
+      <p class="muted">Market replay and manual backtesting inside MT5 and MT4, with up to 4 pairs at once and crypto replay of 393 Binance coins.</p>
+      <ul>
+        <li><span><b>Replay any day, candle by candle</b>Pause, speed up and trade it like the live market.</span></li>
+        <li><span><b>Prop Firm Challenge mode</b>Practise the loss rules before you pay for a challenge.</span></li>
+        <li><span><b>Professional backtest report</b>Equity curve, streaks and a journal.</span></li>
+      </ul>
+      <div class="pro-acts"><a class="btn gold" href="simulator.html">See the simulator</a><a class="btn" id="waSim" href="#contact" target="_blank" rel="noopener">Ask for a demo</a></div>
+    </article>
+    <article class="pro-card" id="assistant">
+      <div id="taHomeVisual"></div>
+      <div class="eyebrow">QFT Trade Assistant · <span id="taVer">v3.13</span> · New</div>
+      <h3>Your risk fixed. Your lot calculated.</h3>
+      <p class="muted">A risk-management trade panel for MT5 and MT4. Set your risk, drag Entry, SL and TP on the chart, and place the order with one click.</p>
+      <ul>
+        <li><span><b>Risk in $ or %</b>Balance, equity, free margin or a custom amount.</span></li>
+        <li><span><b>Drag Entry, SL and TP</b>The lot size updates as you move the lines.</span></li>
+        <li><span><b>One-click market &amp; pending orders</b>Clear messages only on errors.</span></li>
+      </ul>
+      <div class="pro-acts"><a class="btn gold" href="trade-assistant.html">See all features</a><a class="btn" id="waTA" href="#contact" target="_blank" rel="noopener">Free 3-day demo</a></div>
+    </article>
   </div>
 </div></section>
 
 <section id="tools" style="padding-top:0"><div class="wrap">
-  <div class="head"><div class="eyebrow">MT5 tools</div><h2>Free tools &amp; Expert Advisors</h2><p>Built for our own trading and teaching. Free indicators download directly; ask on WhatsApp about the EAs. <a href="free-mt5-tools.html" style="color:var(--gold-t,var(--gold))">All free tools →</a></p></div>
+  <div class="head"><div class="eyebrow">Free MT5 tools</div><h2>Free indicators &amp; Expert Advisors</h2><p>Built for our own trading and teaching. Free indicators download directly; ask on WhatsApp about the EAs. <a href="free-mt5-tools.html" style="color:var(--gold-t,var(--gold))">All free tools →</a></p></div>
   <div class="tools" id="tools-list"></div>
 </div></section>
 
 <section id="lessons" style="background:var(--bg2);border-block:1px solid var(--line)"><div class="wrap">
+  <div class="lx-head"><div class="head"><div class="eyebrow">Learn free</div><h2>Lessons, notes and guides</h2><p>Video lessons from our YouTube channel, written lesson notes and step-by-step guides, all free in Urdu &amp; Hindi.</p></div><div class="lx-tabs" id="lxTabs" role="tablist" aria-label="Choose what to learn" hidden><button type="button" role="tab" class="on" data-p="0">Video lessons</button><button type="button" role="tab" data-p="1">Lesson notes</button><button type="button" role="tab" data-p="2">Guides</button></div></div>
   <div class="vhead"><div class="head"><div class="eyebrow">YouTube</div><h2>Latest lessons</h2></div><a class="btn" href="youtube.html">All courses &amp; playlists</a></div>
   <div class="vids" id="vids"><a class="vid" href="https://youtu.be/lAOFQHaCszA" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/lAOFQHaCszA/hqdefault.jpg" alt="Trade Assistant MT5 Tutorial | Setup, Chart Patterns, Signals, Lot Calculator &amp; Prop Firm Guard – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>28:10</span></div><b>Trade Assistant MT5 Tutorial | Setup, Chart Patterns, Signals, Lot Calculator &amp; Prop Firm Guard</b></a><a class="vid" href="https://youtu.be/U1bCUislVJ4" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/U1bCUislVJ4/hqdefault.jpg" alt="Best MT5 Replay Tool for Backtesting | Prop Firm Challenge Mode | Practice Like Real Market – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>28:40</span></div><b>Best MT5 Replay Tool for Backtesting | Prop Firm Challenge Mode | Practice Like Real Market</b></a><a class="vid" href="https://youtu.be/Npav87jvsgE" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/Npav87jvsgE/hqdefault.jpg" alt="High Probability TREND REVERSAL Technique | Simplest and Easiest steps – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>55:21</span></div><b>High Probability TREND REVERSAL Technique | Simplest and Easiest steps</b></a><a class="vid" href="https://youtu.be/3bVuDuiWMvE" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/3bVuDuiWMvE/hqdefault.jpg" alt="Master the Fibonacci Retracement Technique: A Step-by-Step Guide. Expert Tips &amp; Strategies – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>26:18</span></div><b>Master the Fibonacci Retracement Technique: A Step-by-Step Guide. Expert Tips &amp; Strategies</b></a><a class="vid" href="https://youtu.be/uVsJgH40mz4" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/uVsJgH40mz4/hqdefault.jpg" alt="Rule-Based Multi-Timeframe Analysis for Forex &amp; Stocks – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>32:31</span></div><b>Rule-Based Multi-Timeframe Analysis for Forex &amp; Stocks</b></a><a class="vid" href="https://youtu.be/LXhMQmasz7Y" target="_blank" rel="noopener"><div class="th"><img src="https://i.ytimg.com/vi/LXhMQmasz7Y/hqdefault.jpg" alt="How to BACKTEST any Strategy like a PRO! (The main Reason behind Failure of a Trader) – video thumbnail" loading="lazy" width="480" height="360"><i></i><span>24:00</span></div><b>How to BACKTEST any Strategy like a PRO! (The main Reason behind Failure of a Trader)</b></a></div>
 </div></section>
@@ -899,5 +952,15 @@ footer.qf .legal{margin:5px 0 0!important;font-size:12px!important;line-height:1
 <script src="live-rates.js?v=20261202" defer></script>
 <!--WAM--><script src="wa-menu.js" defer></script><!--/WAM-->
 <script src="/app-shell.js?v=14" defer></script>
+<script>
+(function(){var L=document.getElementById("lessons"),R=document.getElementById("learn"),T=document.getElementById("lxTabs");if(!L||!R||!T)return;
+var W=L.querySelector(".wrap"),vh=L.querySelector(".vhead"),vids=document.getElementById("vids");if(!W||!vids)return;
+var p0=document.createElement("div");p0.className="lx-pane";p0.setAttribute("role","tabpanel");W.insertBefore(p0,vh);p0.appendChild(vh);p0.appendChild(vids);
+var Gd=document.getElementById("guides"),heads=[].slice.call(R.querySelectorAll(".rl-head")).concat(Gd?[].slice.call(Gd.querySelectorAll(".rl-head")):[]),panes=[p0];
+for(var i=0;i<heads.length&&i<2;i++){var pn=document.createElement("div");pn.className="lx-pane lx-moved";pn.setAttribute("role","tabpanel");var g=heads[i].nextElementSibling;pn.appendChild(heads[i]);if(g&&g.classList.contains("rl-grid"))pn.appendChild(g);W.appendChild(pn);panes.push(pn);}
+var bs=T.querySelectorAll("button");function show(n){for(var k=0;k<panes.length;k++){panes[k].hidden=k!==n;if(bs[k]){bs[k].classList.toggle("on",k===n);bs[k].setAttribute("aria-selected",k===n?"true":"false");}}}
+for(var j=0;j<bs.length;j++){if(j>=panes.length){bs[j].remove();continue;}bs[j].addEventListener("click",function(){show(+this.getAttribute("data-p"))});}
+document.documentElement.classList.add("lx-on");T.hidden=false;show(0);})();
+</script>
 </body>
 </html>
