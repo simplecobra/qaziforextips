@@ -150,6 +150,12 @@ MT5 sirf apne broker ki website ya metatrader5.com se download karein. Login ke 
 - Video + notes + login error finder: [Install MT5, demo and login](https://qaziforextips.com/lesson-how-to-install-mt5-demo-account-login.html)
 - YouTube: https://youtu.be/gaEPIiwQO1Q
 
+Q: mt5 kaise use karein | how to use mt5 | mt5 tutorial | mt5 mein gold kaise add karein | xauusd mt5 mein nahi mil raha | market watch ghaib ho gaya | mt5 chart setting | mt5 template kaise save karein | waiting for update mt5 | timeframe kya hota hai | mt5 profile
+A: Is par hamara free lesson hai: **How to Use MT5 for Beginners: Charts, Timeframes & Template Setup | Lesson 5.2**
+Gold add karne ke liye Market Watch ke neeche plus wali line par XAU likhein. Window ghaib ho to View menu ya Ctrl+M / Ctrl+N / Ctrl+T. Chart ki setting F8 se karein aur template ko default ke naam se save karein. Waiting for Update aaye to connection dekhein, Market Watch mein Show All karein aur chart dobara kholein.
+- Video + notes + MT5 problem finder: [How to use MT5](https://qaziforextips.com/lesson-how-to-use-mt5-for-beginners.html)
+- YouTube: https://youtu.be/rVxJ9Gfs3D4
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.
