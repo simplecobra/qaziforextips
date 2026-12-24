@@ -4,6 +4,8 @@ window.QA = (function () {
   var KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F"; /* publishable key: safe in the browser, tables are locked by RLS */
   /* came back from an email link or Google with an error? remember it before the client reads the address */
   var BACK = location.hash + "&" + location.search, linkErr = /[#?&]error(_code|_description)?=/.test(BACK) ? (/otp_expired|email.link|one.time/i.test(BACK) ? "email" : "google") : "";
+  /* the client logs a signed-in student out when it sees such an error in the address, so clean the address first */
+  if (linkErr) { try { var CL = new URLSearchParams(location.search); ["error", "error_code", "error_description", "sb"].forEach(function (k) { CL.delete(k); }); CL = CL.toString(); history.replaceState(history.state, "", location.pathname + (CL ? "?" + CL : "")); } catch (e) {} }
   var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
   /* language: Urdu by default, English when the student picks it (saved on this device) */

@@ -506,7 +506,7 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
 <link rel="manifest" href="academy.webmanifest">
 <link rel="apple-touch-icon" href="img/pwa-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="academy-core.js?v=7"></script>
+<script src="academy-core.js?v=8"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="academy-chart.js?v=7"></script>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
@@ -1446,7 +1446,7 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   function start(){ if (started) return; try { var nx = JSON.parse(localStorage.getItem("qa-next") || "null"); localStorage.removeItem("qa-next"); if (nx && nx.u && Date.now() - nx.t < 3600000 && /^\/[A-Za-z0-9._~\-\/?=&%]*$/.test(nx.u) && nx.u.indexOf("//") !== 0) { location.href = nx.u; return; } } catch (e) {} started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadBrief(); loadReport(); var t0 = "today"; try { t0 = sessionStorage.getItem("qa-tab") || "today"; } catch (e) {} if (/^#(rank|stats|prof)$/.test(location.hash)) t0 = location.hash.slice(1); showTab(t0); }
   sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
   sb.auth.getSession().then(function(r){
-    if (r.data && r.data.session) { start(); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
+    if (r.data && r.data.session) { start(); if (QA.linkErr) toast(T("That link is old or was already used, but you are already logged in.", "یہ لنک پرانا ہے یا پہلے استعمال ہو چکا ہے، لیکن آپ پہلے سے لاگ ان ہیں۔")); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
     else setTimeout(function(){ if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2>' + (QA.linkErr ? '<p class="ac-msg no">' + QA.linkErrText() + "</p>" : "") + '<p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html#join">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>"; }, 1200);
   });
 })();
