@@ -555,7 +555,7 @@ html{scroll-behavior:smooth}#challenge{scroll-margin-top:90px}
 <link rel="manifest" href="academy.webmanifest">
 <link rel="apple-touch-icon" href="img/pwa-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="academy-core.js?v=6"></script>
+<script src="academy-core.js?v=7"></script>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
 </head>
 <body>
@@ -832,6 +832,9 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
     sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "https://qaziforextips.com/" + DASH } })
     .then(function(r){ if (r.error) msg(QA.err(r.error)); });
   });
+  if (QA.linkErr) msg(QA.linkErrText());
+  /* after the link is sent the button rests for a minute: every new link cancels the one before */
+  function rest(f){ busy(f, true); setTimeout(function(){ busy(f, false); }, 60000); }
   $("fUp").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);
     sb.auth.signUp({ email: $("upEmail").value.trim(), password: $("upPass").value,
@@ -841,7 +844,7 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
       if (window.qftTrack) qftTrack("sign_up", { method: "email", place: "academy" });
       if (r.data && r.data.session) { location.href = NX || DASH; return; }
       if (r.data && r.data.user && Array.isArray(r.data.user.identities) && r.data.user.identities.length === 0) return msg(T("This email already has an account. Use Log in (or Continue with Google if you made it with Google).", "اس ای میل سے اکاؤنٹ پہلے سے بنا ہوا ہے۔ لاگ ان کریں (اگر گوگل سے بنایا تھا تو گوگل سے جاری رکھیں دبائیں)۔"));
-      msg(T("Almost done! We sent a confirmation link to your email. Open it to start (check Spam too).", "بس تھوڑا سا رہ گیا! آپ کی ای میل پر کنفرمیشن لنک بھیجا ہے، اسے کھول کر شروع کریں (سپیم فولڈر بھی دیکھیں)۔"), true); });
+      rest(f); msg(T("Almost done! We sent a confirmation link to your email. Open it to start (check Spam too). Got more than one email? Use the newest one.", "بس تھوڑا سا رہ گیا! آپ کی ای میل پر کنفرمیشن لنک بھیجا ہے، اسے کھول کر شروع کریں (سپیم فولڈر بھی دیکھیں)۔ ایک سے زیادہ ای میلز آئیں تو سب سے نئی والی کھولیں۔"), true); });
   });
   $("fIn").addEventListener("submit", function(e){
     e.preventDefault(); var f = this; busy(f, true);

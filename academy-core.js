@@ -2,6 +2,8 @@
 window.QA = (function () {
   var URL = "https://ndnusskcokveqemgtlml.supabase.co";
   var KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F"; /* publishable key: safe in the browser, tables are locked by RLS */
+  /* came back from an email link or Google with an error? remember it before the client reads the address */
+  var BACK = location.hash + "&" + location.search, linkErr = /[#?&]error(_code|_description)?=/.test(BACK) ? (/otp_expired|email.link|one.time/i.test(BACK) ? "email" : "google") : "";
   var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
   /* language: Urdu by default, English when the student picks it (saved on this device) */
@@ -40,6 +42,7 @@ window.QA = (function () {
       [/email not confirmed/i, "Please confirm your email first: open the link we sent you.", "پہلے اپنی ای میل میں آیا ہوا لنک کھول کر ای میل کنفرم کریں۔"],
       [/already registered|already been registered/i, "This email already has an account. Please log in.", "اس ای میل سے اکاؤنٹ پہلے سے موجود ہے، لاگ ان کریں۔"],
       [/password should be at least|weak password/i, "Password must be at least 8 characters.", "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔"],
+      [/only request this after (\d+) sec/i, "We have already sent the link to your email. Please check Inbox and Spam. If it has not arrived, try again after {1} seconds.", "لنک آپ کی ای میل پر بھیجا جا چکا ہے۔ اِن باکس اور سپیم دونوں دیکھیں۔ نہ ملے تو {1} سیکنڈ بعد دوبارہ کوشش کریں۔"],
       [/rate limit|too many/i, "Too many tries right now. Please wait a few minutes and try again.", "ابھی بہت زیادہ کوششیں ہو گئی ہیں، کچھ منٹ بعد دوبارہ کوشش کریں۔"],
       [/already answered/i, "You have already answered this chart.", "آپ یہ چارٹ پہلے ہی کر چکے ہیں۔"],
       [/not open today/i, "This chart is not open today.", "یہ چارٹ آج کھلا نہیں ہے۔"],
@@ -54,6 +57,11 @@ window.QA = (function () {
     ];
     for (var i = 0; i < map.length; i++) { var x = m.match(map[i][0]); if (x) return t(map[i][1], map[i][2]).replace("{1}", x[1] || "").replace("{2}", x[2] || ""); }
     return m.replace(/^.*?exception:\s*/i, "");
+  }
+
+  function linkErrText() {
+    return linkErr === "email" ? t("This email link has expired or was already used. If you asked for the link more than once, only the link in the newest email works. If you already opened it once, just log in.", "یہ ای میل لنک پرانا ہے یا پہلے استعمال ہو چکا ہے۔ اگر آپ نے ایک سے زیادہ بار لنک منگوایا تھا تو صرف سب سے نئی ای میل والا لنک چلے گا۔ اگر لنک ایک بار کھول چکے ہیں تو بس لاگ ان کریں۔")
+      : linkErr === "google" ? t("Google login did not finish. Please press Continue with Google again. If it repeats, open the website in Chrome instead of inside Facebook or WhatsApp.", "گوگل لاگ ان مکمل نہیں ہوا۔ دوبارہ گوگل سے جاری رکھیں دبائیں۔ پھر بھی نہ ہو تو ویب سائٹ فیس بک یا واٹس ایپ کے اندر نہیں، کروم میں کھولیں۔") : "";
   }
 
   /* leaderboard table: period = today | month | all */
@@ -74,5 +82,5 @@ window.QA = (function () {
     });
   }
 
-  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true };
+  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true, linkErr: linkErr, linkErrText: linkErrText };
 })();
