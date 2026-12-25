@@ -259,12 +259,12 @@ export class FeedV2 {
       const fx = /^(EUR|GBP|USD|AUD|NZD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|DKK|PLN|ZAR|MXN|TRY|CNH|HUF|CZK|THB)(EUR|GBP|USD|AUD|NZD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|DKK|PLN|ZAR|MXN|TRY|CNH|HUF|CZK|THB)$/.test(k), all = [];
       for (let w = -2; w <= 2; w++) y.iv.forEach((q) => all.push([wallTs(y.tz, sun + w * 7, q[0]), wallTs(y.tz, sun + w * 7, q[1])]));
       y.hd.forEach((q) => hol.push([q.d, q.n, 2, k]));
-      all.sort((p, q) => p[0] - q[0]); const offs = [], keep = all.filter((q) => { const day = Math.floor((q[1] - 3600 - (wallTs(NY, Math.floor(q[1] / D), 0) - Math.floor(q[1] / D) * D)) / D); /* New York date the session ends on */
-        const x = hol.find((z) => z[0] === day && (z[2] === 1 || (z[2] === 0 && !fx) || (z[2] === 2 && z[3] === k))); if (x) offs.push([q[0], q[1], x[1]]); return !x; }), o = [];
+      all.sort((p, q) => p[0] - q[0]); const offs = [], keep = all.filter((q) => { /* a holiday runs from 17:00 New York the evening before to 17:00 that day; a session mostly inside it is off */
+        const x = hol.find((z) => (z[2] === 1 || (z[2] === 0 && !fx) || (z[2] === 2 && z[3] === k)) && Math.min(q[1], wallTs(NY, z[0], 61200)) - Math.max(q[0], wallTs(NY, z[0] - 1, 61200)) > (q[1] - q[0]) / 2); if (x) offs.push([q[0], q[1], x[1]]); return !x; }), o = [];
       keep.forEach((q) => { const z = o[o.length - 1]; if (z && q[0] <= z[1] + 300) z[1] = Math.max(z[1], q[1]); else o.push(q); }); /* a pause of a few minutes (forex rollover) is not "closed" */
       const l = this.last[k] ? Math.floor(this.last[k].t / 1000) : 0; let cur = o.find((q) => q[0] <= now && q[1] > now), c = cur ? 0 : 1;
       if (cur && linkOk && l && now - Math.max(l, cur[0]) > (l > cur[0] ? 1800 : 600)) c = 1;
-      const from = c ? (l || now) : cur[1], nx = o.find((q) => q[0] >= (c ? now : cur[1]) && q !== cur), op = nx ? nx[0] : 0;
+      const from = c ? (l || now) : cur[1], nx = o.find((q) => q[0] >= (c ? now : cur[1]) && q !== cur && new Date(q[0] * 1000).getUTCDay() !== 6), op = nx ? nx[0] : 0;
       const hx = offs.find((q) => q[1] > (c ? now : cur[1]) - 1 && q[0] < (op || now + D)), ref = c ? now : cur[1], sat = ((g) => g === 6 || g === 0 || g === 5)(new Date(ref * 1000).getUTCDay());
       const r = hx ? hx[2] : c && cur ? "holiday" : op && op - ref < 5 * 3600 && op - from < 6 * 3600 ? "break" : sat && op - ref > 5 * 3600 || (op && op - ref < 5 * 3600 && new Date(op * 1000).getUTCDay() === 0) ? "weekend" : "hours";
       out[k] = { c, e: cur && !c ? cur[1] : 0, o: op, r, l }; });
