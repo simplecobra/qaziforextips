@@ -51,6 +51,8 @@ function dec(buf) { const f = {}; let i = 0;
   return f; }
 const N = (f, k, d) => (f[k] ? Number(BigInt.asIntN(64, f[k][0])) : d);
 const S = (f, k) => (f[k] ? td.decode(f[k][0]) : "");
+function easter(Y) { const a = Y % 19, b = Math.floor(Y / 100), c = Y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+  m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114; return Date.UTC(Y, Math.floor(n / 31) - 1, n % 31 + 1) / 864e5; } /* Easter Sunday, days since 1970 */
 const TZF = {};
 function wallTs(tz, day, sec) { /* wall-clock seconds of a day (days since 1970) in a time zone -> unix seconds, daylight saving included */
   const g = day * 86400 + sec; let f = TZF[tz];
@@ -130,7 +132,7 @@ export class FeedV2 {
           const last = this.last[k] ? this.last[k].b : b[n - 1][4], ref = n > 1 ? b[n - 2][4] : b[n - 1][1]; q[k] = { p: last, ref, d: this.map[k].d }; } catch (e) {} }
         return json({ ok: true, q }, 200, origin); }
       if (p === "/hours") { /* trading hours of every symbol for the next days (broker schedule minus broker holidays), for the "Market closed" strip */
-        const r = await this.hours(), res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=60"); return res; }
+        const q = url.searchParams.get("s"), r = await this.hours(q ? q.split(",").slice(0, 60) : null), res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=30"); return res; }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
       if (p === "/fp") { /* estimated volume footprint (gold/forex): see fpGet */
         const r = await this.fpGet(url.searchParams.get("s"), +url.searchParams.get("tf"), +url.searchParams.get("n") || 100, +url.searchParams.get("st"));
@@ -219,7 +221,7 @@ export class FeedV2 {
     this.ready = (async () => {
       await this.refresh(); await this.open();
       await this.req(PT.ACC_AUTH, enc([[2, this.tok.acct], [3, this.tok.access]]));
-      await this.loadMap(); this.err = ""; this.touch(); for (const sr of this.series.values()) sr.t = 0; this.resub();
+      await this.loadMap(); this.upAt = Math.floor(Date.now() / 1000); this.err = ""; this.touch(); for (const sr of this.series.values()) sr.t = 0; this.resub();
     })().catch((e) => { this.err = String(e.message || e); this.down("failed"); throw e; });
     return this.ready;
   }
@@ -237,7 +239,7 @@ export class FeedV2 {
     }
     this.byId = {}; Object.keys(this.map).forEach((k) => { this.byId[this.map[k].id] = k; });
   }
-  async hours() { /* {s: {SYM: {o: [[open, close] unix seconds], h: [[from, to, holiday name]], l: last price time}}}; schedules are read from the broker at most every 3 hours */
+  async hours(want) { /* is each market open, when it opens; schedules are read from the broker at most every 3 hours */
     await this.up(); const now = Math.floor(Date.now() / 1000);
     if (!this.hrs || now - this.hrs.t > 10800) { if (!this.hrsP) this.hrsP = (async () => {
         const ids = Object.values(this.map).map((m) => m.id), by = {};
@@ -246,16 +248,26 @@ export class FeedV2 {
             hd: M(x, 33).map((q) => ({ n: S(q, 2), tz: S(q, 4) || S(x, 26) || "UTC", d: N(q, 5, 0), rec: N(q, 6, 0), a: N(q, 7, 0), b: N(q, 8, 0) })) }; }); }
         this.hrs = { t: now, by }; })().finally(() => { this.hrsP = null; });
       try { await this.hrsP; } catch (e) { if (!this.hrs) throw e; } }
-    const out = {}, D = 86400;
-    Object.keys(this.map).forEach((k) => { const y = this.hrs.by[this.map[k].id]; if (!y || !y.iv.length) return;
-      const d0 = Math.floor(now / D), sun = d0 - (d0 + 4) % 7, o = [], h = [];
-      for (let w = -1; w <= 2; w++) y.iv.forEach((q) => { const a = wallTs(y.tz, sun + w * 7, q[0]), b = wallTs(y.tz, sun + w * 7, q[1]); if (b > now - 4 * D && a < now + 10 * D) o.push([a, b]); });
-      y.hd.forEach((q) => { const md = new Date(q.d * D * 1000), ys = q.rec ? [-1, 0, 1].map((i) => Date.UTC(new Date(now * 1000).getUTCFullYear() + i, md.getUTCMonth(), md.getUTCDate()) / 864e5) : [q.d];
-        ys.forEach((d) => { const a = wallTs(q.tz, d, q.a), b = wallTs(q.tz, d, q.b > q.a ? q.b : D); if (b > now - 4 * D && a < now + 10 * D) h.push([a, b, q.n]); }); });
-      o.sort((a, b) => a[0] - b[0]); h.sort((a, b) => a[0] - b[0]);
-      let r = []; o.forEach((q) => { const z = r[r.length - 1]; if (z && q[0] <= z[1]) z[1] = Math.max(z[1], q[1]); else r.push(q.slice()); }); /* join touching intervals */
-      h.forEach((q) => { const n = []; r.forEach((z) => { if (q[1] <= z[0] || q[0] >= z[1]) { n.push(z); return; } if (q[0] > z[0]) n.push([z[0], q[0]]); if (q[1] < z[1]) n.push([q[1], z[1]]); }); r = n; });
-      out[k] = { o: r, h, l: this.last[k] ? Math.floor(this.last[k].t / 1000) : 0 }; });
+    /* The broker sends no holiday list (checked 25 Dec 2026), so: Christmas and New Year close everything, Good Friday closes all but forex,
+       and any other holiday or early close is seen from the prices: the schedule says open but no price for 30 minutes (10 after an opening).
+       Answer per symbol: c closed now, e end of this session, o next opening, r why (weekend, break, holiday name), l last price time. */
+    const out = {}, D = 86400, d0 = Math.floor(now / D), sun = d0 - (d0 + 4) % 7, NY = "America/New_York", linkOk = !!this.sock && this.upAt && now - this.upAt > 60, hol = [];
+    [-1, 0, 1].forEach((i) => { const Y = new Date(now * 1000).getUTCFullYear() + i, U = (m, d) => Date.UTC(Y, m, d) / 864e5, ea = easter(Y);
+      hol.push([U(11, 25), "christmas", 1], [U(0, 1), "newyear", 1], [ea - 2, "goodfriday", 0]); });
+    const list = want ? want.filter((k) => this.map[k]) : Object.keys(this.map);
+    list.forEach((k) => { const y = this.hrs.by[this.map[k].id]; if (!y || !y.iv.length) return;
+      const fx = /^(EUR|GBP|USD|AUD|NZD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|DKK|PLN|ZAR|MXN|TRY|CNH|HUF|CZK|THB)(EUR|GBP|USD|AUD|NZD|CAD|CHF|JPY|SGD|HKD|NOK|SEK|DKK|PLN|ZAR|MXN|TRY|CNH|HUF|CZK|THB)$/.test(k), all = [];
+      for (let w = -2; w <= 2; w++) y.iv.forEach((q) => all.push([wallTs(y.tz, sun + w * 7, q[0]), wallTs(y.tz, sun + w * 7, q[1])]));
+      y.hd.forEach((q) => hol.push([q.d, q.n, 2, k]));
+      all.sort((p, q) => p[0] - q[0]); const offs = [], keep = all.filter((q) => { const day = Math.floor((q[1] - 3600 - (wallTs(NY, Math.floor(q[1] / D), 0) - Math.floor(q[1] / D) * D)) / D); /* New York date the session ends on */
+        const x = hol.find((z) => z[0] === day && (z[2] === 1 || (z[2] === 0 && !fx) || (z[2] === 2 && z[3] === k))); if (x) offs.push([q[0], q[1], x[1]]); return !x; }), o = [];
+      keep.forEach((q) => { const z = o[o.length - 1]; if (z && q[0] <= z[1] + 300) z[1] = Math.max(z[1], q[1]); else o.push(q); }); /* a pause of a few minutes (forex rollover) is not "closed" */
+      const l = this.last[k] ? Math.floor(this.last[k].t / 1000) : 0; let cur = o.find((q) => q[0] <= now && q[1] > now), c = cur ? 0 : 1;
+      if (cur && linkOk && l && now - Math.max(l, cur[0]) > (l > cur[0] ? 1800 : 600)) c = 1;
+      const from = c ? (l || now) : cur[1], nx = o.find((q) => q[0] >= (c ? now : cur[1]) && q !== cur), op = nx ? nx[0] : 0;
+      const hx = offs.find((q) => q[1] > (c ? now : cur[1]) - 1 && q[0] < (op || now + D)), ref = c ? now : cur[1], sat = ((g) => g === 6 || g === 0 || g === 5)(new Date(ref * 1000).getUTCDay());
+      const r = hx ? hx[2] : c && cur ? "holiday" : op && op - ref < 5 * 3600 && op - from < 6 * 3600 ? "break" : sat && op - ref > 5 * 3600 || (op && op - ref < 5 * 3600 && new Date(op * 1000).getUTCDay() === 0) ? "weekend" : "hours";
+      out[k] = { c, e: cur && !c ? cur[1] : 0, o: op, r, l }; });
     return { ok: true, now, s: out };
   }
   resub() { /* subscribe live prices for every symbol a chart is watching */

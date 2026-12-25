@@ -964,7 +964,60 @@
   var hover = false, xhLegF = null;
   chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; if (!b && typeof xhLegF === "function") xhLegF(); });
   var curSt = "load";
-  function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? t("closed") : s === "load" ? t("load") : t("recon"); }
+  function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? (sym.gold ? t("closed") : mcT("cl")) : s === "load" ? t("load") : t("recon"); }
+
+  /* ---------- market closed (Qazi 25 Dec 2026): badge, strip above the chart, moons in the watchlist ----------
+     The feed answers per symbol: c closed now, e end of this session, o next opening, r reason, l last price time (GET /hours). */
+  var HRS = {}, MCO = 0, mcLd = 0, mcAsk = {}, mcBusy = false, mcTick = {}, mcEl = null, mcPill = null, mcHtml = "";
+  var MCTX = {
+    en: { cl: "CLOSED", cl2: "Closed", pill: "Market closed", gold: "Gold market is closed", mk: " market is closed", last: "Last price", op: "Opens in", soon: "Opening soon", g: "Gold 24/7", c: "Crypto 24/7", x: "Hide this message",
+      r: { weekend: "Weekend", "break": "Daily break", christmas: "Christmas", newyear: "New Year", goodfriday: "Good Friday", holiday: "Holiday", hours: "Outside trading hours" } },
+    ur: { cl: "بند", cl2: "بند", pill: "مارکیٹ بند", gold: "گولڈ مارکیٹ بند ہے", mk: " مارکیٹ بند ہے", last: "آخری پرائس", op: "کھلنے میں", soon: "جلد کھل رہی ہے", g: "گولڈ 24/7", c: "کرپٹو 24/7", x: "یہ پیغام چھپائیں",
+      r: { weekend: "ویک اینڈ", "break": "روزانہ کا وقفہ", christmas: "کرسمس", newyear: "نیا سال", goodfriday: "گڈ فرائیڈے", holiday: "چھٹی", hours: "ٹریڈنگ کا وقت نہیں" } },
+    hi: { cl: "बंद", cl2: "बंद", pill: "मार्केट बंद", gold: "गोल्ड मार्केट बंद है", mk: " मार्केट बंद है", last: "आखिरी प्राइस", op: "खुलने में", soon: "जल्द खुलेगा", g: "गोल्ड 24/7", c: "क्रिप्टो 24/7", x: "यह संदेश छिपाएँ",
+      r: { weekend: "वीकेंड", "break": "रोज़ का ब्रेक", christmas: "क्रिसमस", newyear: "नया साल", goodfriday: "गुड फ्राइडे", holiday: "छुट्टी", hours: "ट्रेडिंग का समय नहीं" } } };
+  function mcT(k) { return (MCTX[lang] || MCTX.en)[k]; }
+  var MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a.7.7 0 0 0-.9-.9A10 10 0 1 0 21.4 15.5a.7.7 0 0 0-.9-.9Z"/></svg>';
+  function mcNow() { return Date.now() / 1000 + MCO; }
+  function mcIs(id) { var h = HRS[id], n = mcNow(); k = mcTick[id] || 0; if (!h) return false; if (h.c) return n - k > 600; return h.e > 0 && n >= h.e && k <= h.e && (!h.o || n < h.o); }
+  function mcSeen(id, ms) { /* a price came in: true when it is a fresh one (after connecting, the feed repeats the last price, which can be days old) */
+    var at = ms / 1000; if (mcNow() - at > 180) return !mcIs(id) && mcNow() - at < 1800; mcTick[id] = at; if (HRS[id] && HRS[id].c) { HRS[id].c = 0; HRS[id].e = 0; mcLd = 0; } return true; }
+  function mcLoad() {
+    if (!FEED || mcBusy || document.hidden) return; var ids = {}; if (ctOn(sym)) ids[sym.id] = 1;
+    try { if (wlOpen) WL.forEach(function (k) { var x = wlSym(k); if (ctOn(x)) ids[x.id] = 1; }); } catch (e) {}
+    ids = Object.keys(ids).slice(0, 60); if (!ids.length) return; mcBusy = true; mcLd = Date.now(); ids.forEach(function (k) { mcAsk[k] = mcLd; });
+    getJ(FEED + "/hours?s=" + encodeURIComponent(ids.join(","))).then(function (j) { mcBusy = false; if (!j || !j.s) return; if (j.now && Math.abs(j.now - Date.now() / 1000) > 90) MCO = j.now - Date.now() / 1000; else MCO = 0;
+      Object.keys(j.s).forEach(function (k) { HRS[k] = j.s[k]; }); mcDraw(); try { wlDirty = true; } catch (e) {} }).catch(function () { mcBusy = false; }); }
+  function mcDate(ts, day) { var L = lang === "ur" ? "ur-PK-u-nu-latn" : lang === "hi" ? "hi-IN-u-nu-latn" : "en-US", z = TZ(), d = new Date(ts * 1000), f = function (o) { o.timeZone = z; try { return d.toLocaleString(L, o); } catch (e) { return d.toLocaleString("en-US", o); } };
+    return f({ weekday: "short" }) + " " + (day ? f({ day: "numeric" }) + " " + f({ month: "short" }) + ", " : "") + f({ hour: "numeric", minute: "2-digit", hourCycle: SET.h12 === false ? "h23" : "h12" }); }
+  function mcLeft(sec) { var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60); return d ? d + "d " + h + "h " + m + "m" : h ? h + "h " + m + "m" : m + "m " + two(Math.floor(sec % 60)) + "s"; }
+  function mcDraw() {
+    var on = !sym.tv && !!(ctOn(sym) && mcIs(sym.id)), h = HRS[sym.id], n = mcNow();
+    if (on && curSt !== "closed" && curSt !== "load") status("closed"); else if (!on && curSt === "closed" && ctOn(sym) && mcTick[sym.id] && n - mcTick[sym.id] < 600) status("live");
+    if (!mcPill) { mcPill = document.createElement("span"); mcPill.className = "qlc-mcp"; mcPill.hidden = true; var c = $(".qlc-ch"); if (c) c.insertAdjacentElement("afterend", mcPill);
+      mcEl = document.createElement("div"); mcEl.className = "qlc-mc"; mcEl.hidden = true; mcEl.setAttribute("role", "status"); var bd = $(".qlc-body"); if (bd) bd.insertAdjacentElement("beforebegin", mcEl);
+      mcEl.addEventListener("click", function (e) { var b = e.target.closest("[data-mc]"); if (!b) return; var a = b.getAttribute("data-mc");
+        if (a === "x") { store("qlc-mcx", String((HRS[sym.id] && HRS[sym.id].o) || Math.floor(mcNow()) + 14400)); mcDraw(); } else { cmpAdd = wlAdd = false; choose(a); } }); }
+    if (mcPill.hidden === on) { mcPill.hidden = !on; mcPill.innerHTML = on ? MOON + "<span></span>" : ""; } if (on) mcPill.lastChild.textContent = mcT("pill");
+    var show = on && n >= (+store("qlc-mcx") || 0) && root.clientHeight > 330;
+    if (show) { var left = h.o - n, nm = sym.id === "XAUUSDSPOT" ? mcT("gold") : symLbl(sym.id) + mcT("mk"), b = raw[raw.length - 1], why = mcT("r")[h.r] || h.r || "",
+        lab = TZ() === "Asia/Karachi" ? " PKT" : "", ht = MOON + '<div class="tx"><b>' + QE(nm) + (why ? " · " + QE(why) : "") + "</b><small>" + (b ? QE(mcT("last")) + " <bdi>" + fmt(b.close + off) + "</bdi>" + (h.l ? ", " + QE(mcDate(h.l)) : "") : "") + "</small></div>" +
+        '<div class="op"><b>' + (left > 0 ? QE(mcT("op")) + " <bdi>" + mcLeft(left) + "</bdi>" : QE(mcT("soon"))) + "</b>" + (left > 0 ? "<small>" + QE(mcDate(h.o, 1)) + lab + "</small>" : "") + "</div>" +
+        '<div class="bt"><button type="button" data-mc="XAUUSD">' + QE(mcT("g")) + '</button><button type="button" data-mc="BTCUSD">' + QE(mcT("c")) + '</button></div><button type="button" class="x" data-mc="x" aria-label="' + QE(mcT("x")) + '">✕</button>';
+      if (ht !== mcHtml) { mcHtml = ht; mcEl.innerHTML = ht; mcEl.dir = lang === "ur" ? "rtl" : "ltr"; } }
+    if (mcEl.hidden === show) { mcEl.hidden = !show; dirty = true; }
+  }
+  setInterval(function () { if (document.hidden || !sym) return; var h = HRS[sym.id], n = mcNow(), a = Date.now() - mcLd;
+    if (ctOn(sym) && raw.length && (a > 300000 || (!h && Date.now() - (mcAsk[sym.id] || 0) > 20000) || (h && h.o && n >= h.o && !(mcTick[sym.id] && n - mcTick[sym.id] < 600) && a > 25000))) mcLoad(); mcDraw(); }, 1000);
+  (function () { var st = document.createElement("style"); st.textContent =
+    "#qlc .qlc-mcp{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.14);color:#9a5b00;font:700 12px/1 var(--f-body,system-ui);white-space:nowrap;align-self:center}#qlc.dark .qlc-mcp,[data-theme=dark] #qlc .qlc-mcp{color:#f5a524}#qlc .qlc-mcp[hidden],#qlc .qlc-mc[hidden]{display:none}#qlc .qlc-mcp svg{width:12px;height:12px;fill:currentColor}" +
+    "#qlc .qlc-st.closed{color:#c77700}#qlc .qlc-st.closed i{background:#f5a524;animation:none;box-shadow:none}" +
+    "#qlc .qlc-mc{flex:none;display:flex;align-items:center;gap:12px;min-height:42px;box-sizing:border-box;padding:5px 8px 5px 14px;background:linear-gradient(90deg,#3a2606,#22190c 55%,#1b1d29);border-block:1px solid rgba(245,158,11,.55);color:#f3e3c3;font:500 13px/1.35 var(--f-body,system-ui)}#qlc .qlc-mc>svg{width:18px;height:18px;fill:#f5a524;flex:none}#qlc .qlc-mc b{color:#fff;font-size:14px}#qlc .qlc-mc small{color:#cdbb98;font-size:12.5px;margin-inline-start:10px}#qlc .qlc-mc .tx{flex:1;min-width:0}#qlc .qlc-mc .op{white-space:nowrap}#qlc .qlc-mc .op b{color:#ffc65c}" +
+    "#qlc .qlc-mc .bt{display:flex;gap:8px;flex:none}#qlc .qlc-mc .bt button{height:30px;padding:0 13px;border-radius:7px;border:1px solid #f5b52e;background:#f5b52e;color:#1f1402;font:700 13px/1 var(--f-body,system-ui);white-space:nowrap;cursor:pointer}#qlc .qlc-mc .bt button+button{background:transparent;color:#ffc65c}#qlc .qlc-mc .bt button:hover{filter:brightness(1.12)}#qlc .qlc-mc .x{flex:none;width:32px;height:32px;border:0;background:none;color:#b9a988;font-size:14px;cursor:pointer}" +
+    "#qlc .qlc-wlr .mn{display:inline-block;width:10px;height:10px;margin-inline-start:5px;vertical-align:0}#qlc .qlc-wlr .mn svg{width:10px;height:10px;fill:#f5a524;display:block}" +
+    "@media (max-width:1100px){#qlc .qlc-mc .op small,#qlc .qlc-mc .tx small{display:block;margin:0}}" +
+    "@media (max-width:760px){#qlc .qlc-mc{display:grid;grid-template-columns:16px 1fr auto 30px;gap:3px 8px;align-items:center;padding:6px 4px 7px 10px}#qlc .qlc-mc>svg{width:15px;height:15px}#qlc .qlc-mc .tx{grid-column:2/4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qlc .qlc-mc .tx small{display:none}#qlc .qlc-mc b{font-size:13.5px}#qlc .qlc-mc .x{grid-column:4;grid-row:1;width:30px;height:24px}#qlc .qlc-mc .op{grid-column:1/3;grid-row:2;line-height:1.3}#qlc .qlc-mc .op b{font-size:12.5px}#qlc .qlc-mc .op small{font-size:11px}#qlc .qlc-mc .bt{grid-column:3/5;grid-row:2;gap:6px;padding-inline-end:6px}#qlc .qlc-mc .bt button{height:30px;padding:0 9px;font-size:12px}#qlc .qlc-mcp{height:20px;font-size:11px;padding:0 8px}}";
+    document.head.appendChild(st); })();
 
   /* ---------- gold helpers ---------- */
   function goldClosed() { /* COMEX/spot gold: Friday 17:00 to Sunday 18:00 New York time (handles US daylight saving) */
@@ -1238,7 +1291,7 @@
       else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > 6000) raw = raw.slice(-4000); }
       else return;
       if (FP.ct && FP.key) fpCtTick(k, p, +d.t);
-      if (curSt !== "live") status("live"); pending = true;
+      var stw = mcSeen(sym.id, +d.t) ? "live" : "closed"; if (curSt !== stw) status(stw); pending = true;
       if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(p); } }
     };
     /* closed candles: the relay re-reads every candle from the broker a few seconds after it closes and pushes any correction here ("fx" event);
@@ -2181,6 +2234,7 @@
     if (y === null || y < 0 || y > paneH() - 30) { cdHide(); return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
     var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
+    if (ctOn(sym) && mcIs(sym.id)) tt = mcT("cl2");
     var join = !!SET.lastLbl, fs = +SET.fs || 12, rh = Math.round(fs + 5);
     /* label colour like TradingView: candle colour, but if that is white/black (hollow templates) use the border colour, and pick black or white text for contrast */
     var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
@@ -5014,7 +5068,7 @@
       its.map(function (id, ix) { if (id.indexOf("##") === 0) { sec = id; var nm = id.slice(2), cl = WLCL[L.n + id]; return '<div class="qlc-wlsec' + (cl ? " cl" : "") + '" data-wlsec="' + QE(id) + '" data-ix="' + ix + '" draggable="true"><span aria-hidden="true">▾</span><b>' + QE(nm) + '</b><button type="button" data-wlsrm="' + ix + '" aria-label="Remove section ' + QE(nm) + '">×</button></div>'; }
         if (sec && WLCL[L.n + sec] && wlFlt < 0) return "";
         var x = WQ[id] || {}, s = wlSym(id), dp = s ? (s.dp || (s.der ? derDp(id) : 2)) : 2, up = x.ch >= 0, f = WLF[id];
-        return '<div class="qlc-wlr' + (id === cur.id ? " on" : "") + '" data-wls="' + id + '" data-ix="' + ix + '" role="button" tabindex="0" draggable="' + (wlFlt < 0) + '" title="' + QE(wlName(id)) + '"><i class="fl" data-wlfl="' + id + '" title="Flag" style="' + (f != null ? "background:" + WLFC[f] : "") + '"></i><span class="s">' + id.replace("SPOT", "") + (id === "XAUUSD" ? '<small>24/7</small>' : "") + '</span><span class="p">' + (x.p != null ? (+x.p).toFixed(dp) : (s && s.tv && !s.der ? "chart" : "…")) + "</span>" +
+        return '<div class="qlc-wlr' + (id === cur.id ? " on" : "") + '" data-wls="' + id + '" data-ix="' + ix + '" role="button" tabindex="0" draggable="' + (wlFlt < 0) + '" title="' + QE(wlName(id)) + '"><i class="fl" data-wlfl="' + id + '" title="Flag" style="' + (f != null ? "background:" + WLFC[f] : "") + '"></i><span class="s">' + id.replace("SPOT", "") + (id === "XAUUSD" ? '<small>24/7</small>' : "") + (s && ctOn(s) && mcIs(s.id) ? '<i class="mn" title="' + QE(mcT("pill")) + '">' + MOON + "</i>" : "") + '</span><span class="p">' + (x.p != null ? (+x.p).toFixed(dp) : (s && s.tv && !s.der ? "chart" : "…")) + "</span>" +
           (WLCOL.h ? '<span class="p">' + wlNum(x.h, dp) + "</span>" : "") + (WLCOL.l ? '<span class="p">' + wlNum(x.l, dp) + "</span>" : "") +
           '<span class="c ' + (x.ch == null ? "" : up ? "up" : "dn") + '">' + (x.ch == null ? "" : (up ? "+" : "") + x.ch.toFixed(2) + "%") + "</span>" + (WLCOL.v ? '<span class="p">' + wlVol(x.v) + "</span>" : "") + '<button type="button" data-wlrm="' + id + '" aria-label="Remove ' + id + '">×</button></div>'; }).join("") + "</div>" +
       '<div class="qlc-wld"><b>' + QE(symLbl(cur.id)) + '</b><small>' + QE(cur.name || "") + '</small><div class="big">' + ($(".qlc-px") ? $(".qlc-px").textContent : "") + '</div><div class="' + (ch24 == null ? "" : ch24 >= 0 ? "up" : "dn") + '">' + (ch24 == null ? "" : (ch24 >= 0 ? "+" : "") + (+ch24).toFixed(2) + "% (24h)") + '</div><span class="st">' + ($(".qlc-st em") ? $(".qlc-st em").textContent : "") + "</span></div>";
