@@ -51,6 +51,13 @@ function dec(buf) { const f = {}; let i = 0;
   return f; }
 const N = (f, k, d) => (f[k] ? Number(BigInt.asIntN(64, f[k][0])) : d);
 const S = (f, k) => (f[k] ? td.decode(f[k][0]) : "");
+const TZF = {};
+function wallTs(tz, day, sec) { /* wall-clock seconds of a day (days since 1970) in a time zone -> unix seconds, daylight saving included */
+  const g = day * 86400 + sec; let f = TZF[tz];
+  if (f === undefined) { try { f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }); } catch (e) { f = null; } TZF[tz] = f; }
+  if (!f) return g;
+  const off = (u) => { const o = {}; f.formatToParts(new Date(u * 1000)).forEach((x) => { o[x.type] = +x.value; }); return Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) / 1000 - u; };
+  return g - off(g - off(g)); }
 const M = (f, k) => (f[k] || []).map((b) => dec(b));
 
 function json(o, st, origin) { return new Response(JSON.stringify(o), { status: st || 200, headers: { "content-type": "application/json", "cache-control": "no-store", ...cors(origin) } }); }
@@ -122,6 +129,8 @@ export class FeedV2 {
         for (const k of ks) { try { const sr = await this.getSeries(k, 12, 10); const b = sr.bars, n = b.length; if (!n) continue;
           const last = this.last[k] ? this.last[k].b : b[n - 1][4], ref = n > 1 ? b[n - 2][4] : b[n - 1][1]; q[k] = { p: last, ref, d: this.map[k].d }; } catch (e) {} }
         return json({ ok: true, q }, 200, origin); }
+      if (p === "/hours") { /* trading hours of every symbol for the next days (broker schedule minus broker holidays), for the "Market closed" strip */
+        const r = await this.hours(), res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=60"); return res; }
       if (p === "/q") { await this.up(); return json({ ok: true, q: this.last }, 200, origin); }
       if (p === "/fp") { /* estimated volume footprint (gold/forex): see fpGet */
         const r = await this.fpGet(url.searchParams.get("s"), +url.searchParams.get("tf"), +url.searchParams.get("n") || 100, +url.searchParams.get("st"));
@@ -227,6 +236,27 @@ export class FeedV2 {
       this.map = map; await this.state.storage.put("map", { t: Date.now(), acct: this.tok.acct, w: Object.keys(WANT).length, map });
     }
     this.byId = {}; Object.keys(this.map).forEach((k) => { this.byId[this.map[k].id] = k; });
+  }
+  async hours() { /* {s: {SYM: {o: [[open, close] unix seconds], h: [[from, to, holiday name]], l: last price time}}}; schedules are read from the broker at most every 3 hours */
+    await this.up(); const now = Math.floor(Date.now() / 1000);
+    if (!this.hrs || now - this.hrs.t > 10800) { if (!this.hrsP) this.hrsP = (async () => {
+        const ids = Object.values(this.map).map((m) => m.id), by = {};
+        for (let i = 0; i < ids.length; i += 50) { const r = await this.req(PT.SYM_ID, enc([[2, this.tok.acct], [3, ids.slice(i, i + 50)]]));
+          M(r, 3).forEach((x) => { by[N(x, 1)] = { tz: S(x, 26) || "UTC", iv: M(x, 13).map((q) => [N(q, 3, 0), N(q, 4, 0)]),
+            hd: M(x, 33).map((q) => ({ n: S(q, 2), tz: S(q, 4) || S(x, 26) || "UTC", d: N(q, 5, 0), rec: N(q, 6, 0), a: N(q, 7, 0), b: N(q, 8, 0) })) }; }); }
+        this.hrs = { t: now, by }; })().finally(() => { this.hrsP = null; });
+      try { await this.hrsP; } catch (e) { if (!this.hrs) throw e; } }
+    const out = {}, D = 86400;
+    Object.keys(this.map).forEach((k) => { const y = this.hrs.by[this.map[k].id]; if (!y || !y.iv.length) return;
+      const d0 = Math.floor(now / D), sun = d0 - (d0 + 4) % 7, o = [], h = [];
+      for (let w = -1; w <= 2; w++) y.iv.forEach((q) => { const a = wallTs(y.tz, sun + w * 7, q[0]), b = wallTs(y.tz, sun + w * 7, q[1]); if (b > now - 4 * D && a < now + 10 * D) o.push([a, b]); });
+      y.hd.forEach((q) => { const md = new Date(q.d * D * 1000), ys = q.rec ? [-1, 0, 1].map((i) => Date.UTC(new Date(now * 1000).getUTCFullYear() + i, md.getUTCMonth(), md.getUTCDate()) / 864e5) : [q.d];
+        ys.forEach((d) => { const a = wallTs(q.tz, d, q.a), b = wallTs(q.tz, d, q.b > q.a ? q.b : D); if (b > now - 4 * D && a < now + 10 * D) h.push([a, b, q.n]); }); });
+      o.sort((a, b) => a[0] - b[0]); h.sort((a, b) => a[0] - b[0]);
+      let r = []; o.forEach((q) => { const z = r[r.length - 1]; if (z && q[0] <= z[1]) z[1] = Math.max(z[1], q[1]); else r.push(q.slice()); }); /* join touching intervals */
+      h.forEach((q) => { const n = []; r.forEach((z) => { if (q[1] <= z[0] || q[0] >= z[1]) { n.push(z); return; } if (q[0] > z[0]) n.push([z[0], q[0]]); if (q[1] < z[1]) n.push([q[1], z[1]]); }); r = n; });
+      out[k] = { o: r, h, l: this.last[k] ? Math.floor(this.last[k].t / 1000) : 0 }; });
+    return { ok: true, now, s: out };
   }
   resub() { /* subscribe live prices for every symbol a chart is watching */
     if (!this.sock || !this.map) return; const need = new Set(); for (const c of this.clients) c.subs.forEach((k) => { if (this.map[k] && !this.subbed.has(k)) need.add(k); });
