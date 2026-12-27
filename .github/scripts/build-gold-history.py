@@ -168,27 +168,31 @@ def main():
             mv, mb = ye[y]["tola"], iso(ye[y]["d"]).strftime("%-d %b")
         else:
             mv, mb = None, ""
-        if y > 1973 and y - 1 in Y:
-            ch = f"{(a['t24'] / Y[y - 1]['t24'] - 1) * 100:+.1f}%"
-        elif y in sbp and y - 1 in sbp:
-            ch = f"{(sbp[y] / sbp[y - 1] - 1) * 100:+.1f}%"
-        else:
-            ch = "–"
-        k22 = (a["t24"] if y >= SPLIT else mv or a["t24"]) * 22 / 24
+        # 22K and Change follow the world-price column in every row (State Bank does not give a purity, and bazaar rows mix averages with year-end rates)
+        ch = f"{(a['t24'] / Y[y - 1]['t24'] - 1) * 100:+.1f}%" if y - 1 in Y else "–"
+        k22 = round(a["t24"]) * 22 / 24
         note = " (Aug–Dec)" if y == 1947 else (f" (Jan–{MON[ld.month - 1][:3]})" if y == cy and ld.month < 12 else "")
         subs = []
         if y < SPLIT:
             subs.append(f'<tr><td colspan="5">Months below are the world gold price in rupees. The Karachi bazaar was much higher in these years'
                         + (f': <b>{rs(mv)}</b> a tola on average, {mb}.' if mv else '.') + '</td></tr>')
-        subs += [f'<tr><th scope="row">{MON[x["m"] - 1]} {y}</th><td>{rs(x["t24"])}</td><td>{rs(x["t24"] * 22 / 24)}</td>'
+        subs += [f'<tr><th scope="row">{MON[x["m"] - 1]} {y}</th><td>{rs(x["t24"])}</td><td>{rs(round(x["t24"]) * 22 / 24)}</td>'
                  f'<td>${x["usd"]:,.0f}</td><td>{x["pkr"]:,.2f}</td></tr>' for x in reversed(years[y])]
         rows.append((str(y), [f'<td><b>{rs(mv)}</b><small class="mb">{mb}</small></td>' if mv else '<td><small class="mb">no official figure</small></td>',
                               f'<td>{rs(a["t24"])}{note}</td>', f'<td>{rs(k22)}</td>', f'<td>{ch}</td>', f'<td>${a["usd"]:,.0f}</td>',
                               f'<td>{a["pkr"]:,.2f}</td>'], subs))
         basis = "" if not mv else ("average " + mb if y in sbp else mb + " " + str(iso(ye[y]["d"]).year if y in ye else y))
         csv.append(f'{y},{mv or ""},{basis},{a["t24"]:.0f},{a["usd"]:.2f},{a["pkr"]:.4f}')
-    yt = hx.year_table(["Year", "Bazaar rate", "World price", "22K", "Change", "Gold $/oz", "USD/PKR"], list(reversed(rows)),
+    yt = hx.year_table(["Year", 'Bazaar rate<small class="mb">1 tola</small>', 'World 24K<small class="mb">avg price</small>', 'World 22K<small class="mb">avg price</small>',
+                        'Change<small class="mb">world avg</small>', "Gold $/oz", "USD/PKR"], list(reversed(rows)),
                        ["Month", "24K tola", "22K tola", "Gold $/oz", "USD/PKR"])
+    # the current year can rise on average while the bazaar rate is below the last year-end: say why
+    ynote, _pe = "", ye.get(cy - 1)
+    if _pe and sar_d.year == cy and cy - 1 in Y:
+        _a, _b = Y[cy]["t24"] / Y[cy - 1]["t24"] - 1, sar / _pe["tola"] - 1
+        if _a * _b < 0:
+            ynote = (f'<p><b>Why {cy} shows {_a * 100:+.1f}%:</b> that compares the average of {cy} so far with the average of {cy - 1}. The sarafa rate itself went from {rs(_pe["tola"])} '
+                     f'on {iso(_pe["d"]).strftime("%-d %B %Y")} to {rs(sar)} on {sar_d.strftime("%-d %B %Y")}, which is {abs(_b) * 100:.1f}% {"lower" if _b < 0 else "higher"}.</p>\n')
     _cp, _ct = os.path.join(ROOT, "data", "gold-rate-history-pakistan.csv"), "\n".join(csv) + "\n"
     if not os.path.exists(_cp) or open(_cp, encoding="utf-8").read() != _ct:
         open(_cp, "w", encoding="utf-8").write(_ct)
@@ -302,7 +306,7 @@ def main():
         ("What was the gold rate in Pakistan in 2024 and 2025?",
          f"The sarafa rate closed 2024 at {rs(ye[2024]['tola'])} per tola and 2025 at {rs(ye[2025]['tola'])}. The average for the whole year, worked out from the world price, was about {rs(t24y)} in 2024 and {rs(t25y)} in 2025."),
         ("What is the highest gold rate in Pakistan's history?",
-         f"{rs(rec['tola'])} per tola for 24K gold, on {recd}. On {sard} the sarafa rate was {rs(sar)} per tola, {drop:.0f}% below that record."),
+         f"The record sarafa rate is {rs(rec['tola'])} per tola for 24K gold, on {recd}. On {sard} the sarafa rate was {rs(sar)} per tola, {drop:.0f}% below that record."),
         ("What was the gold rate 10 and 20 years ago in Pakistan?",
          f"In {MON[ld.month - 1]} {ld.year - 10} one tola of 24K gold was about {rs(mk[f'{ld.year - 10}-{ld.month:02d}']['t24'])}, and in {MON[ld.month - 1]} {ld.year - 20} about {rs(mk[f'{ld.year - 20}-{ld.month:02d}']['t24'])} (monthly averages from the world price and the dollar rate)."),
         ("Why do websites show different old gold rates for the same year?",
@@ -316,7 +320,7 @@ def main():
         ("2020 mein sone ka rate kya tha?",
          f"2020 ke aakhir mein sarafa rate {rs(ye[2020]['tola'])} fi tola tha. Poore saal ka average (international qeemat se) taqreeban {rs(t20)} tha."),
         ("Pakistan mein sone ka sab se zyada rate kab tha?",
-         f"{recd} ko 24K sona {rs(rec['tola'])} fi tola tak gaya. Yeh ab tak ka record hai."),
+         f"{recd} ko 24K sone ka sarafa rate {rs(rec['tola'])} fi tola tak gaya. Yeh ab tak ka record hai."),
     ]
     faq_h = "".join(f"<details><summary>{E(q)}</summary><p>{E(a)}</p></details>" for q, a in faq)
     kj = json.dumps({**{str(y): [v, "Karachi market average, July " + str(y - 1) + " to June " + str(y)] for y, v in sbp.items()},
@@ -344,15 +348,15 @@ def main():
 <div class="gy-grid">{chips}</div>
 <script>(function(){{function go(){{var m=/^#y(\\d{{4}})$/.exec(location.hash);if(!m)return;var b=document.querySelector('button[aria-controls="yr-'+m[1]+'"]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()}}window.addEventListener('hashchange',go);window.addEventListener('load',go)}})();</script>
 <h2 id="years">Gold rate in Pakistan year-wise (1947–{cy})</h2>
-<p><b>Bazaar rate</b> is what gold sold for here: the State Bank's Karachi market average for the year to June up to 2020, and the sarafa rate on the last trading day from 2021. <b>World price</b> is the international gold price turned into rupees, averaged from January to December. All prices are for 1 tola; the world price is 24K.</p>
-<p class="yr-hint"><b>Click any year</b> to open its month-by-month rates right below it; click again to close.</p>
+<p><b>Bazaar rate</b> is what gold sold for here: the State Bank's Karachi market average for the year to June up to 2020, and the sarafa rate on the last trading day from 2021. <b>World 24K</b> is the world price: the international gold price turned into rupees, averaged from January to December. <b>World 22K</b> and <b>Change</b> follow that same yearly average in every row, not the bazaar rate. All prices are for 1 tola.</p>
+{ynote}<p class="yr-hint"><b>Click any year</b> to open its month-by-month rates right below it; click again to close.</p>
 {yt}
 <div class="gdl"><a class="btn gold" href="downloads/gold-rate-history-pakistan-1947-2025.pdf" target="_blank" rel="noopener">Download the table (PDF)</a><a class="btn" href="data/gold-rate-history-pakistan.csv" download>Excel / CSV file</a></div>
 <h2 id="years-ago">Gold rate 5, 10, 20 and 25 years ago</h2>
 <p>What 1 tola cost in the same month of an earlier year, and how many times more it costs now ({rs(cur)} by the world price on {fd(ld)}).</p>
 <div class="tbl nw"><table><thead><tr><th>How long ago</th><th>Month</th><th>24K tola</th><th>22K tola</th><th>Now</th></tr></thead><tbody>{ago}</tbody></table></div>
 <h2 id="highest">Highest gold rate in Pakistan, and year-end sarafa rates</h2>
-<p>The record is <b>{rs(rec["tola"])}</b> per tola, set on {recd} (<a href="{E(rec["url"])}" rel="nofollow noopener" target="_blank">{E(rec["source"])}</a>).{fell} On {sard} it was {rs(sar)}, {drop:.0f}% below the record.</p>
+<p>The record sarafa rate is <b>{rs(rec["tola"])}</b> per tola for 24K, set on {recd} (<a href="{E(rec["url"])}" rel="nofollow noopener" target="_blank">{E(rec["source"])}</a>).{fell} On {sard} it was {rs(sar)}, {drop:.0f}% below the record. The world price in rupees had its own highest day on {fd(iso(top["d"]))}, at {rs(top["t24"])}; that is a calculated figure and not a bazaar rate.</p>
 <div class="tbl nw"><table><thead><tr><th>Year</th><th>Date</th><th>Sarafa rate, 1 tola 24K</th><th>Change</th><th>Reported by</th></tr></thead><tbody>{yet}</tbody></table></div>
 <h2 id="price-chart">Gold price graph: Pakistan 1947 to {cy}</h2>
 <p>Two lines, because they were not always the same. In the 1950s and 1960s the Karachi bazaar paid about double the world price. From 1973 the two lines run close together.</p>
@@ -376,14 +380,15 @@ def main():
 <li><b>{fm(m01)}:</b> the lowest world price in about 20 years, near <b>${m01['usd']:,.0f}</b> an ounce, about {rs(m01['t24'])} a tola.</li>
 <li><b>{fm(m11)}:</b> a new high near <b>${m11['usd']:,.0f}</b> after the 2008 crisis, about {rs(m11['t24'])} a tola.</li>
 <li><b>{fm(m20)}:</b> the COVID-19 high near <b>${m20['usd']:,.0f}</b>. With the dollar above Rs 160, a tola went past Rs 1 lakh.</li>
-<li><b>2022–2023:</b> the dollar crossed Rs 300 and the tola jumped with it, from {rs(ye[2021]["tola"])} at the end of 2021 to {rs(ye[2023]["tola"])} at the end of 2023.</li>
+<li><b>2022–2023:</b> the interbank dollar closed above Rs 300 for the first time on 24 August 2023 (<a href="https://www.dawn.com/news/1772097" rel="nofollow noopener" target="_blank">Dawn</a>) and stayed there for about two weeks, so the September average is just under Rs 300. The sarafa rate rose with it, from {rs(ye[2021]["tola"])} at the end of 2021 to {rs(ye[2023]["tola"])} at the end of 2023.</li>
 <li><b>2025:</b> the sarafa rate rose {rs(ye[2025]["tola"] - ye[2024]["tola"])} a tola in one year.</li>
-<li><b>January 2026:</b> the record of {rs(rec["tola"])} on {recd}, followed by a sharp fall.</li></ul>
+<li><b>January 2026:</b> the record sarafa rate of {rs(rec["tola"])} on {recd}, followed by a sharp fall.</li></ul>
 <h2 id="growth">What Rs 1 lakh of gold bought in 2000 is worth now</h2>
 <p>At the 1999–2000 Karachi average of {rs(sbp[2000])} a tola, Rs 100,000 (1 lakh) bought about <b>{100000 / sbp[2000]:.1f} tola</b>. At the sarafa rate of {sard} that gold is worth about <b>{rs(lakh00)}</b>. The same Rs 1 lakh kept in dollars would be worth about {rs(100000 * d_mult)}. This is a look back and not a forecast: gold also had long flat and falling periods (1980–2001, 2012–2018).</p>
 <h2 id="daily">Daily gold rate in Pakistan: last 7, 10 and 30 days</h2>
-<div class="tbl nw"><table><thead><tr><th>Period</th><th>Then</th><th>{ld.strftime("%-d %b %Y")}</th><th>Change</th><th>Highest</th><th>Lowest</th></tr></thead><tbody>{chg}</tbody></table></div>
-<p>24K per tola by the world price. Every weekday from {fd(first_d)} is below: pick a month, or use ‹ ›. For the live rate and the sarafa rate, see <a href="gold-rate-pakistan.html">gold rate in Pakistan today</a>.</p>
+<p>These are daily world prices in rupees, 24K per tola, and not sarafa rates. So the highest figure here can differ from the <a href="#highest">sarafa record</a> of {rs(rec["tola"])}.</p>
+<div class="tbl nw"><table><thead><tr><th>Period</th><th>Then</th><th>{ld.strftime("%-d %b %Y")}</th><th>Change</th><th>Highest<small class="mb">world price</small></th><th>Lowest<small class="mb">world price</small></th></tr></thead><tbody>{chg}</tbody></table></div>
+<p>Every weekday from {fd(first_d)} is below: pick a month, or use ‹ ›. For the live rate and the sarafa rate, see <a href="gold-rate-pakistan.html">gold rate in Pakistan today</a>.</p>
 {svg2}
 {dd}
 <h2 id="why">Why gold keeps rising in rupees</h2>
@@ -396,10 +401,10 @@ def main():
 <li><b>2010 mein sone ka rate:</b> taqreeban {rs(Y[2010]["t24"])} fi tola</li>
 <li><b>2020 ke aakhir mein:</b> {rs(ye[2020]["tola"])} fi tola</li>
 <li><b>25 saal pehle:</b> {MON[ld.month - 1]} {ld.year - 25} mein taqreeban {rs(mk[f"{ld.year - 25}-{ld.month:02d}"]["t24"])} fi tola</li>
-<li><b>Sab se zyada rate:</b> {rs(rec["tola"])} fi tola, {recd}</li>
+<li><b>Sab se zyada sarafa rate:</b> {rs(rec["tola"])} fi tola, {recd}</li>
 <li><b>Sarafa rate {sard}:</b> {rs(sar)} fi tola</li>
 <li>Kisi aur saal ka rate chahiye to upar wale box mein saal aur mahina chunein.</li></ul></div>
-<section class="gr-ur" id="urdu" lang="ur" dir="rtl" style="font-family:var(--f-ur);line-height:2.1;margin:18px 0"><h2>پاکستان میں سونے کے پرانے ریٹ</h2><p>سٹیٹ بینک آف پاکستان کے مطابق کراچی مارکیٹ میں ایک تولہ سونے کا اوسط ریٹ 1952 میں {sbp[1952]:,} روپے، 1980 میں {sbp[1980]:,} روپے، 2000 میں {sbp[2000]:,} روپے، 2010 میں {sbp[2010]:,} روپے اور 2020 میں {sbp[2020]:,} روپے تھا (ہر سال جولائی سے جون تک کا اوسط)۔ سب سے زیادہ ریٹ {iso(rec["d"]).day} {UR_MON[iso(rec["d"]).month - 1]} {iso(rec["d"]).year} کو {rec["tola"]:,} روپے فی تولہ رہا۔ {sar_d.day} {UR_MON[sar_d.month - 1]} {sar_d.year} کو صرافہ ریٹ {sar:,} روپے فی تولہ تھا۔</p><p>قیامِ پاکستان کے سال 1947 کا کوئی سرکاری مارکیٹ ریٹ ہمیں نہیں ملا۔ سوشل میڈیا پر 57 روپے لکھا جاتا ہے، لیکن اس کا سرکاری حوالہ موجود نہیں۔ کسی بھی سال یا مہینے کا ریٹ دیکھنے کے لیے اوپر والے باکس میں سال چنیں۔</p></section>
+<section class="gr-ur" id="urdu" lang="ur" dir="rtl" style="font-family:var(--f-ur);line-height:2.1;margin:18px 0"><h2>پاکستان میں سونے کے پرانے ریٹ</h2><p>سٹیٹ بینک آف پاکستان کے مطابق کراچی مارکیٹ میں ایک تولہ سونے کا اوسط ریٹ 1952 میں {sbp[1952]:,} روپے، 1980 میں {sbp[1980]:,} روپے، 2000 میں {sbp[2000]:,} روپے، 2010 میں {sbp[2010]:,} روپے اور 2020 میں {sbp[2020]:,} روپے تھا (ہر سال جولائی سے جون تک کا اوسط)۔ سب سے زیادہ صرافہ ریٹ {iso(rec["d"]).day} {UR_MON[iso(rec["d"]).month - 1]} {iso(rec["d"]).year} کو {rec["tola"]:,} روپے فی تولہ رہا۔ {sar_d.day} {UR_MON[sar_d.month - 1]} {sar_d.year} کو صرافہ ریٹ {sar:,} روپے فی تولہ تھا۔</p><p>قیامِ پاکستان کے سال 1947 کا کوئی سرکاری مارکیٹ ریٹ ہمیں نہیں ملا۔ سوشل میڈیا پر 57 روپے لکھا جاتا ہے، لیکن اس کا سرکاری حوالہ موجود نہیں۔ کسی بھی سال یا مہینے کا ریٹ دیکھنے کے لیے اوپر والے باکس میں سال چنیں۔</p></section>
 <div class="ls-faq" id="faq"><h2>Questions</h2>{faq_h}</div>
 <h2 id="sources">Sources and method</h2>
 <ul style="font-size:14.5px"><li><b>Bazaar rate 1952–2020:</b> State Bank of Pakistan, <a href="https://www.sbp.org.pk/departments/stats/PakEconomy_HandBook/Chap-2.9.pdf" rel="noopener" target="_blank">Handbook of Statistics on Pakistan Economy, Table 2.9</a>, yearly averages for Karachi (July to June). The table is per tola up to 1970 and per 10 grams after that; we converted 10 grams to a tola with 11.6638 grams. It does not state the purity.</li>
@@ -417,7 +422,7 @@ function f(n){return 'Rs '+Math.round(n).toLocaleString('en-US')}
 function kz(y,m){y=+y;if(!m)return D.k[y];m=+m;var q=m>6?y+1:y;return q<=2020?D.k[q]:(m===12&&y>2020?D.k[y]:0)}
 function out(t,v,b,y,m){var k=y?kz(y,m):0,old=y&&+y<1973,h='<p>'+t+'<span class="big">'+f(old&&k?k[0]:v)+'</span>per tola, '+(old&&k?'bazaar rate ('+k[1]+')':'24K, '+b)+'</p>';
 if(old&&k)h+='<p>World price in rupees: <b>'+f(v)+'</b> ('+b+')</p>';else if(old)h+='<p>No official bazaar figure for this time.</p>';else if(k)h+='<p>Bazaar: <b>'+f(k[0])+'</b> ('+k[1]+')</p>';
-var c=old&&k?k[0]:v;h+='<p>22K: <b>'+f(c*22/24)+'</b> · 10 grams: <b>'+f(c/11.6638*10)+'</b></p>';o.innerHTML=h}
+var c=old&&k?k[0]:v;h+='<p>'+(old&&k?'':'22K: <b>'+f(c*22/24)+'</b> · ')+'10 grams: <b>'+f(c/11.6638*10)+'</b></p>';o.innerHTML=h}
 function ym(){I.value='';var y=Y.value,m=M.value;if(m){var v=D.m[y+'-'+m];if(!v){o.innerHTML='<p>No data for '+N[m-1]+' '+y+'.</p>';return}out(N[m-1]+' '+y,v,'average of the month (world price × dollar rate)',y,m);return}
 var n=0;for(var i=1;i<13;i++)if(D.m[y+'-'+('0'+i).slice(-2)])n++;out('Year '+y,D.y[y],'average of '+(n<12?n+' months':'the year')+' (world price × dollar rate)',y)}
 function dt(){var v=I.value;if(!v||v.length!==10)return;var d=new Date(v+'T00:00:00Z'),y=v.slice(0,4),t=d.getUTCDate()+' '+N[d.getUTCMonth()]+' '+y,k=v;for(var j=0;j<6&&!days[k];j++){d.setUTCDate(d.getUTCDate()-1);k=d.toISOString().slice(0,10)}
