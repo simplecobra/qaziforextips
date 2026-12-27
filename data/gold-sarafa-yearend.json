@@ -1,0 +1,88 @@
+{
+ "note": "Sarafa (bazaar) gold rate per tola near the end of each year, as reported by the press. Rupees per tola.",
+ "rows": [
+  {
+   "y": 2017,
+   "d": "2017-12-30",
+   "tola": 56200,
+   "source": "Dawn",
+   "url": "https://www.dawn.com/news/1454781"
+  },
+  {
+   "y": 2018,
+   "d": "2019-01-01",
+   "tola": 67800,
+   "source": "Dawn",
+   "url": "https://www.dawn.com/news/1525580"
+  },
+  {
+   "y": 2019,
+   "d": "2019-12-31",
+   "tola": 88400,
+   "source": "Dawn",
+   "url": "https://www.dawn.com/news/1525580"
+  },
+  {
+   "y": 2020,
+   "d": "2020-12-31",
+   "tola": 114000,
+   "source": "Dunya News",
+   "url": "https://dunyanews.tv/amp/english/580877.php"
+  },
+  {
+   "y": 2021,
+   "d": "2021-12-31",
+   "tola": 126000,
+   "source": "Geo News",
+   "url": "https://www.geo.tv/latest/390824-how-did-pakistans-gold-perform-on-the-last-day-of-2021"
+  },
+  {
+   "y": 2022,
+   "d": "2022-12-31",
+   "tola": 183900,
+   "source": "Geo News",
+   "url": "https://www.geo.tv/amp/462092-gold-price-in-2022-how-much-did-bullion-gain-in-outgoing-year"
+  },
+  {
+   "y": 2023,
+   "d": "2023-12-30",
+   "tola": 220000,
+   "source": "Profit",
+   "url": "https://profit.pakistantoday.com.pk/2025/01/01/gold-prices-in-pakistan-jump-23-9-in-2024-amid-global-volatility"
+  },
+  {
+   "y": 2024,
+   "d": "2024-12-31",
+   "tola": 272600,
+   "source": "The Express Tribune",
+   "url": "https://tribune.com.pk/story/2584899/gold-soars-rs184000tola-in-2025"
+  },
+  {
+   "y": 2025,
+   "d": "2025-12-31",
+   "tola": 456962,
+   "source": "The Express Tribune",
+   "url": "https://tribune.com.pk/story/2584899/gold-soars-rs184000tola-in-2025"
+  },
+  {
+   "y": 2026,
+   "d": "2026-12-24",
+   "tola": 387136,
+   "source": "UrduPoint",
+   "url": "https://www.urdupoint.com/business/gold-rates.html"
+  }
+ ],
+ "record": {
+  "d": "2026-01-29",
+  "tola": 572862,
+  "g10": 491136,
+  "source": "The Express Tribune",
+  "url": "https://tribune.com.pk/story/2589689/gold-prices-hit-historic-high-for-second-consecutive-day"
+ },
+ "after": {
+  "d": "2026-01-30",
+  "tola": 537362,
+  "source": "Business Recorder",
+  "url": "https://www.brecorder.com/news/40404887"
+ }
+}
