@@ -1,7 +1,7 @@
 /* Qazi Forex Tips service worker (whole site, scope "/").
    - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
-   Pages are loaded fresh from the network, so site updates show at once (app tabs and the chart: last good copy after 3 seconds without an answer). The two heavy chart files are kept on the device, checked by hash (see BIG below). */
+   Pages are loaded fresh from the network, so site updates show at once (app tabs and the chart: last good copy after 3 seconds without an answer). The heavy chart files (library, chart part 1 and part 2) are kept on the device, checked by hash (see BIG below). */
 var CACHE = "qft-shell-v16", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
@@ -17,7 +17,7 @@ var KEEP = /^\/(qft-app(-news|-learn|-portal|-markets|-alerts|-setups)?\.html|qf
    Safe by design: the page's address carries the file's SHA-256 (?h=, written by .github/scripts/stamp-chart.py) and a copy is kept
    only when its content really matches. New version = new hash = new address, so it loads at once. Any problem = normal download.
    To switch this off: set BIG_ON to false. */
-var BIG_ON = true, BIGC = "qft-big-v1", BIG = /^\/(qft-live-chart\.min|lightweight-charts-[0-9.]+)\.js$/;
+var BIG_ON = true, BIGC = "qft-big-v1", BIG = /^\/(qft-live-chart(-2-[0-9a-f]{16})?\.min|lightweight-charts-[0-9.]+)\.js$/, FAM = function (p) { return p.replace(/-2-[0-9a-f]{16}/, "-2"); }; /* chart part 2 has its hash in its name; FAM = same file, any version */
 function big(e, u) {
   if (!BIG_ON) { e.waitUntil(caches.delete(BIGC).catch(function () {})); return fetch(e.request); }
   return caches.open(BIGC).then(function (c) { return c.match(e.request.url); }).catch(function () {}).then(function (m) {
@@ -34,7 +34,7 @@ function keepBig(r, u, url) {
     if (h !== u.searchParams.get("h")) return; /* not the file this page asked for: never keep it */
     return caches.open(BIGC).then(function (c) {
       return c.put(url, new Response(b, { headers: { "content-type": "application/javascript; charset=utf-8" } })).then(function () { return c.keys(); }).then(function (ks) {
-        return Promise.all(ks.filter(function (q) { return new URL(q.url).pathname === u.pathname && q.url !== url; }).map(function (q) { return c.delete(q); })); });
+        return Promise.all(ks.filter(function (q) { return FAM(new URL(q.url).pathname) === FAM(u.pathname) && q.url !== url; }).map(function (q) { return c.delete(q); })); });
     });
   }); });
 }

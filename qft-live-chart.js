@@ -1,7 +1,8 @@
 /* QFT Live Market chart (qaziforextips.com)
    Charts: TradingView Lightweight Charts(TM) v5 (Apache-2.0, attribution logo kept on the chart).
    Data: Binance public market data (no key). History = REST klines, live = aggTrade WebSocket (every trade, real time).
-   Gold: PAXG/USDT candles aligned to the Kitco XAU spot price (same method as the home page chart). */
+   Gold: PAXG/USDT candles aligned to the Kitco XAU spot price (same method as the home page chart).
+   Build (since v226): node .github/scripts/build-chart.mjs -> .min.js + a second part loaded after the chart (see that file), then bump ?v= and run stamp-chart.py. */
 (function () {
   "use strict";
   var LC = window.LightweightCharts, root = document.getElementById("qlc");
@@ -1056,9 +1057,9 @@
     return page(end0 || 0, pages || 1); }
 
   /* ---------- older candles (27 Dec 2026): the chart opens with ~1500 bars as before; scrolling back loads the ones before them, a page at a time ----------
-     HX.old = open time (feed seconds) of the oldest loaded base candle. Limits: computer 15,000 bars; phones, tablets and multi-chart cells 5,000 (measured: more makes them stutter). */
+     HX.old = open time (feed seconds) of the oldest loaded base candle. Limits: computer 20,000 bars; phones and tablets 10,000; multi-chart cells 5,000 (measured: more makes them stutter). */
   var HX = null, hxPill = null;
-  function hxMax() { var c = false; try { c = matchMedia("(pointer:coarse)").matches; } catch (e) {} return SLOT || c ? 5000 : 15000; }
+  function hxMax() { var c = false; try { c = matchMedia("(pointer:coarse)").matches; } catch (e) {} var tm = STD.some(function (x) { return x.t === "smc_tm" && !x.hid; }); /* Teacher Mode studies every loaded candle, so it gets fewer */ return SLOT ? 5000 : c ? (tm ? 5000 : 10000) : tm ? 10000 : 20000; }
   function hxSet(old) { HX = { old: old, n: 0, end: tf[1] < 60, busy: false, bad: 0, t0: Date.now() + 1500 }; } /* t0: the jump to the newest candle is animated, wait for it */
   function hxKeep(was) { /* a reconnect reloads the newest bars only: put the older pages back in front of them */
     if (!HX || !HX.n || !was.length || !raw.length || was[was.length - 1].time < raw[0].time || was[0].time >= raw[0].time) return false;
@@ -4338,8 +4339,8 @@
     SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], h = o.h && o.h[pl[0]]; if (!ser) return;
       ser.setData(raw.map(function (b, i) { var v = nz(a[i]); return v === null ? { time: b.time } : h ? { time: b.time, value: v, color: h === 2 ? hcol(s, pl[0], a, i) : plCol(s.pl[pl[0]]) } : { time: b.time, value: v }; })); }); }
   function stData() { if (!raw.length || sym.tv) return; var D = stData0(); D_last = D; stOrder().forEach(function (s) { stSet(s, D); }); stLegRender(); stLeg(-1); }
-  var stCost = 0;
-  function stTick() { var now = Date.now(); if (!STD.length || now - stLast < Math.max(300, stCost * 6) || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
+  var stCost = 0, vkT = 0;
+  function stTick() { var now = Date.now(); if (!STD.length || now - vkT < 220 /* the chart is being moved: recalculate right after */ || now - stLast < Math.max(300, stCost * 6) || !raw.length) return; stLast = now; var D = stData0(), i = raw.length - 1, b = raw[i]; D_last = D;
     stOrder().forEach(function (s) { var o = STSER[s.u]; if (!o) return; var r = stCalc(s, D); stRes[s.u] = r; SDEF[s.t].o.forEach(function (pl) { var ser = o.p[pl[0]], a = r[pl[0]] || [], v = nz(a[i]); if (!ser || v === null) return; var hh = o.h && o.h[pl[0]]; try { ser.update(hh ? { time: b.time, value: v, color: hh === 2 ? hcol(s, pl[0], a, i) : plCol(s.pl[pl[0]]) } : { time: b.time, value: v }); } catch (e) {} }); }); stLeg(-1); }
   var _stT = stTick; stTick = function () { var t0 = performance.now(), was = stLast; _stT(); if (stLast !== was) stCost = stCost * 0.6 + (performance.now() - t0) * 0.4; };
   function stCloud() { STD.forEach(function (s) { if (s.t !== "ichi" || !stShow(s) || !stRes[s.u] || s.cloud === false) return; var r = stRes[s.u], A = r.a, B = r.b2, vr = chart.timeScale().getVisibleLogicalRange(); if (!A || !B || !vr) return;
@@ -6216,10 +6217,12 @@
   /* deep link: chart.html?ind=smc_tm opens the chart with that indicator added (used by the SMC pages) */
   (function () { var k = qs.get("ind"); if (!k || !SDEF[k]) return; setTimeout(function () { if (!STD.some(function (s) { return s.t === k; })) { STD.push(stNew(k)); stRebuild(); } }, 900); })();
   setInterval(hxWatch, 200);
+  var vkL = "";
   (function frame() {
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
     var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
     if (!dirty && (drawings.length || temp || shapesOn())) { var vk = viewKey(); if (vk !== lastVk) dirty = true; }
+    var vk1 = ""; try { var vr1 = chart.timeScale().getVisibleLogicalRange(); if (vr1) vk1 = vr1.from.toFixed(2) + "," + vr1.to.toFixed(2); } catch (e) {} if (vk1 !== vkL) { vkL = vk1; vkT = Date.now(); }
     if (dirty || temp) { dirty = false; lastVk = viewKey(); render(); if (magOn) { if (tcS && TP) magDraw(TP, true); else if (lastQ) magDraw(lastQ); } }
     ftbSync(); if (raw.length && !sym.tv) setHiLo(); if (BRKON) brkTick();
     var lwl = (XO() + 10) + "px"; if (lw.style.left !== lwl) lw.style.left = lwl;
