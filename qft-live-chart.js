@@ -455,6 +455,7 @@
       ".qlc-alc .m{flex:1;min-width:0;padding-right:14px}.qlc-alc .h{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8b90a0;margin-bottom:3px}.qlc-alc .h i{width:4px;height:4px;border-radius:50%;background:#555b6b}.qlc-alc .tt{display:block;font-weight:700;font-size:14.5px;color:#fff;line-height:1.3}.qlc-alc .bd{display:block;font-size:13px;color:#b5bac7;margin-top:3px;line-height:1.4;overflow-wrap:anywhere}" +
       ".qlc-alc .bt{display:flex;gap:8px;margin-top:10px}.qlc-alc .bt button{border:0;cursor:pointer;padding:7px 13px;border-radius:8px;font:700 12.5px var(--f-body)}.qlc-alc .bt .g{background:#f5b72a;color:#1a1200}.qlc-alc .bt .l{background:rgba(255,255,255,.08);color:#d1d4dc}.qlc-alc .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#8b90a0;font-size:19px;line-height:1;cursor:pointer;padding:4px}.qlc-alc .x:hover{color:#fff}" +
       ".qlc-alc .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#f5b72a,#ffd76a);transform-origin:left;animation:qlcAlBar 15s linear forwards}.qlc-alc:hover .bar{animation-play-state:paused}@keyframes qlcAlBar{to{transform:scaleX(0)}}" +
+      ".qlc-hxp{position:absolute;z-index:12;left:12px;top:50%;transform:translateY(-50%);background:rgba(19,23,34,.86);color:#fff;font:400 12px var(--f-body);padding:7px 11px;border-radius:16px;pointer-events:none}.qlc-hxp[hidden]{display:none}" +
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:400 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
       ".qlc-edlg textarea{width:100%;box-sizing:border-box;margin-top:10px;font:400 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}" +
       "#qlc .qlc-tfb{padding:4px 6px!important;min-width:30px}#qlc .qlc-tfb[aria-expanded=true] svg{transform:rotate(180deg)}#qlc .qlc-tfh{margin:2px 0 4px;font:600 15px var(--f-body);color:var(--ink)}#qlc .qlc-tfm{width:290px!important}#qlc .qlc-tfm div button{position:relative;border:1px solid var(--line)!important;border-radius:8px!important;font-weight:400!important}#qlc .qlc-tfm div button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#qlc .qlc-tst{position:absolute;top:0;right:2px;font-size:10px;line-height:1.2;color:var(--muted);opacity:0;cursor:pointer;padding:1px}#qlc .qlc-tfm button:hover .qlc-tst{opacity:.7}#qlc .qlc-tst.on{opacity:1!important;color:#f5a623}@media (hover:none){#qlc .qlc-tst{opacity:.45}}#qlc{position:relative;--f-body:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:500 12.5px/1 var(--f-body);white-space:nowrap}" +
@@ -1049,9 +1050,43 @@
     try { if (rs) rs.priceScale().applyOptions({ autoScale: true }); } catch (e) {}
     try { chart.priceScale("vol").applyOptions({ autoScale: true }); } catch (e) {}
   }
-  function klinesN(bin, iv, pages) { var all = [];
+  function klinesN(bin, iv, pages, end0) { var all = [];
     function page(end, left) { return rest("/api/v3/klines?symbol=" + bin + "&interval=" + iv + "&limit=1000" + (end ? "&endTime=" + end : "")).then(function (rows) { all = rows.concat(all); if (left > 1 && rows.length === 1000) return page(rows[0][0] - 1, left - 1); return all; }); }
-    return page(0, pages || 1); }
+    return page(end0 || 0, pages || 1); }
+
+  /* ---------- older candles (27 Dec 2026): the chart opens with ~1500 bars as before; scrolling back loads the ones before them, a page at a time ----------
+     HX.old = open time (feed seconds) of the oldest loaded base candle. Limits: computer 15,000 bars; phones, tablets and multi-chart cells 5,000 (measured: more makes them stutter). */
+  var HX = null, hxPill = null;
+  function hxMax() { var c = false; try { c = matchMedia("(pointer:coarse)").matches; } catch (e) {} return SLOT || c ? 5000 : 15000; }
+  function hxSet(old) { HX = { old: old, n: 0, end: tf[1] < 60, busy: false, bad: 0, t0: Date.now() + 1500 }; } /* t0: the jump to the newest candle is animated, wait for it */
+  function hxKeep(was) { /* a reconnect reloads the newest bars only: put the older pages back in front of them */
+    if (!HX || !HX.n || !was.length || !raw.length || was[was.length - 1].time < raw[0].time || was[0].time >= raw[0].time) return false;
+    var t0 = raw[0].time; raw = was.filter(function (b) { return b.time < t0; }).concat(raw); return true; }
+  function hxShow(on) { if (on && !hxPill) { hxPill = document.createElement("div"); hxPill.className = "qlc-hxp"; hxPill.setAttribute("role", "status"); box.appendChild(hxPill); }
+    if (hxPill) { hxPill.textContent = lang === "ur" ? "پرانی کینڈلز لوڈ ہو رہی ہیں…" : "Loading older candles…"; hxPill.hidden = !on; } }
+  function hxFetch() { /* -> older bars for the current timeframe, oldest first; HX.nold = the new oldest base time */
+    var h = HX, left = hxMax() - raw.length;
+    if (ctAct()) { var B = ctBase(), ex = B[2], k = ex ? 1 : tf[4] ? tf[4] : tf[1] / B[1], g = B[1] * 500, to = Math.ceil(h.old / g) * g, /* rounded, so visitors ask for the same pages and the relay answers from memory */
+        n = Math.min(5000, Math.ceil(Math.min(left + 50, h.n ? 2500 : 1500) * k) + 500);
+      return getJ(FEED + "/h?s=" + encodeURIComponent(sym.id) + "&p=" + B[0] + "&n=" + n + "&to=" + to * 1000).then(function (j) { if (!j || !j.bars) throw 0;
+        var o = j.bars.filter(function (b) { return b[0] < h.old; }); if (!o.length) return []; h.nold = o[0][0]; return ctBuild({ bars: o }, B, ex).bars; }); }
+    if (sym.der || sym.calc || !sym.bin) return Promise.resolve([]);
+    var bs = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1], pg = tf[7] ? Math.min(6, Math.ceil(tf[1] / bs * 1000 / 1000)) : h.n ? 2 : 1;
+    return klinesN(sym.bin, tf[3], pg, h.old * 1000 - 1).then(function (rows) { rows = (rows || []).filter(function (x) { return x[0] / 1000 < h.old; }); if (!rows.length) return []; h.nold = rows[0][0] / 1000; return rowsToBars(rows); }); }
+  function hxMore() { var h = HX, my = gen; if (!h || h.busy || h.end || !raw.length || sym.tv || Date.now() < h.bad) return Promise.resolve(false);
+    if (raw.length >= hxMax()) { h.end = true; return Promise.resolve(false); }
+    h.busy = true; h.nold = 0; var sh = setTimeout(function () { if (HX === h && h.busy) hxShow(true); }, 250), fin = function () { clearTimeout(sh); h.busy = false; if (HX === h || !HX) hxShow(false); };
+    return hxFetch().then(function (o) { fin(); if (my !== gen || HX !== h || !raw.length) return false; h.err = 0;
+      if (!o.length || !h.nold) { h.end = true; return false; }
+      var f = raw[0], l = o[o.length - 1]; /* a joined candle can be cut by the page edge: put its two parts together */
+      if (l.time === f.time) { f.open = l.open; f.high = Math.max(f.high, l.high); f.low = Math.min(f.low, l.low); f.vol = (f.vol || 0) + (l.vol || 0); o.pop(); }
+      o = o.filter(function (b) { return b.time < f.time; }); h.old = h.nold; if (!o.length) return true;
+      var room = hxMax() - raw.length; if (o.length >= room) { o = o.slice(-room); h.end = true; }
+      h.n += o.length; var t0 = performance.now(); raw = o.concat(raw); fullData(); dirty = true;
+      if (performance.now() - t0 > 1200) h.end = true; /* a very slow device: stop here */
+      return true;
+    }, function () { fin(); h.err = (h.err || 0) + 1; h.bad = Date.now() + Math.min(30000, 2000 * h.err); return false; }); }
+  function hxWatch() { if (!HX || HX.end || HX.busy || document.hidden || drag || Date.now() < HX.t0) return; var v = null; try { v = chart.timeScale().getVisibleLogicalRange(); } catch (e) {} if (v && v.from < 100) hxMore(); }
   function getJ(u) { var pre = window.__qftPre; if (pre && pre.u === u) { window.__qftPre = null; if (Date.now() - pre.t < 15000) return pre.p; } /* history started early by the page head */
     return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { var m = path.match(/symbol=([A-Z0-9]+)/); if (m && FUTB[m[1]]) return getJ("https://fapi.binance.com" + path.replace("/api/v3/", "/fapi/v1/"));
@@ -1082,7 +1117,7 @@
   window.addEventListener("pagehide", cSave); document.addEventListener("visibilitychange", function () { if (document.hidden) cSave(); });
   function load() { if (!sym.gold) note.hidden = true; if (SLOT) gsSend({ k: "st", sym: sym.id, tf: tf[0] });
     cSave(); cacheKey = null;
-    var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null;
+    var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null; HX = null; hxShow(false);
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings(); if (window.__qlcCmSym) window.__qlcCmSym();
     tabTitle(null);
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
@@ -1106,7 +1141,7 @@
     var bsec = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1];
     return klinesN(sym.bin, tf[3], tf[1] < 60 ? ({ 1: 3, 5: 4, 15: 6, 30: 6 }[tf[1]] || 4) : tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
       if (my !== gen) return;
-      raw = rowsToBars(rows);
+      raw = rowsToBars(rows); hxSet(rows.length ? rows[0][0] / 1000 : 0);
       resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff });
       chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); quote();
       return align();
@@ -1259,13 +1294,14 @@
       getJ(FEEDB + path).then(function (j) { clearTimeout(hd); if (!cur()) return; if (!j || !j.bars || !j.bars.length) throw 0; onBackup(); show(j); }).catch(function () { clearTimeout(hd); if (hs === 1) { hs = 2; over(); } }); };
     var fail = function () { if (!cur() || dead) return; dead = true; if (!hs) hedge(); else over(); };
     var guard = setTimeout(fail, 9000); if (!hs) ht = setTimeout(hedge, first ? 4000 : 7000);
-    var show = function (j) { drawn = true; clearTimeout(guard); clearTimeout(ht); sym._ctre = 0;
+    var show = function (j) { var was = raw; drawn = true; clearTimeout(guard); clearTimeout(ht); sym._ctre = 0;
       var big = B[1] >= 86400; if (big) { var lt = j.bars[j.bars.length - 1][0]; ctShift = ctDayLbl(lt) - lt; }
       dBase = j.bars.map(function (b) { return { time: big ? ctDayLbl(b[0]) : b[0], open: b[1], high: b[2], low: b[3], close: b[4], vol: b[5] }; });
       if (exact) raw = dBase.map(function (b) { return { time: b.time, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }; });
       else { raw = []; dBase.forEach(function (b) { var k = bucket(b.time), o = raw[raw.length - 1];
         if (o && o.time === k) { o.high = Math.max(o.high, b.high); o.low = Math.min(o.low, b.low); o.close = b.close; o.vol += b.vol; }
         else raw.push({ time: k, open: b.open, high: b.high, low: b.low, close: b.close, vol: b.vol }); }); }
+      if (!had || !hxKeep(was)) hxSet(j.bars[0][0]);
       if (!had) { resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); }
       else fullData();
       quote(); status(Date.now() / 1000 - j.bars[j.bars.length - 1][0] < 1800 + Math.min(B[1], 86400) ? "live" : "closed");
@@ -1288,7 +1324,7 @@
       else if (exact) k = t >= last.time ? last.time + Math.floor((t - last.time) / B[1]) * B[1] : last.time - 1;
       else k = bucket(t);
       if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 1; }
-      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > 6000) raw = raw.slice(-4000); }
+      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > hxMax() + 2000) { raw = raw.slice(-hxMax()); if (HX) HX.end = true; } }
       else return;
       if (FP.ct && FP.key) fpCtTick(k, p, +d.t);
       var stw = mcSeen(sym.id, +d.t) ? "live" : "closed"; if (curSt !== stw) status(stw); pending = true;
@@ -1358,9 +1394,9 @@
     return rest("/api/v3/klines?symbol=" + sym.bin + "&interval=" + tf[3] + "&limit=1000" + start).then(function (rows) {
       if (my !== gen || ftf !== tf) return;
       var bars = rowsToBars(rows);
-      if (!start) raw = bars;
+      if (!start) { raw = bars; hxSet(rows.length ? rows[0][0] / 1000 : 0); }
       else bars.forEach(function (b) { var last = raw[raw.length - 1]; if (b.time === last.time) raw[raw.length - 1] = b; else if (b.time > last.time) raw.push(b); });
-      if (raw.length > 1500) raw = raw.slice(-1200);
+      if (raw.length > hxMax() + 1500) { raw = raw.slice(-hxMax()); if (HX) HX.end = true; }
       fullData(); quote();
     });
   }
@@ -4977,7 +5013,8 @@
   function gotoOpen(btn) { var today = new Date().toISOString().slice(0, 10);
     gotoPop.innerHTML = '<b>Go to</b><label>Date <input type="date" data-gd max="' + today + '" value="' + today + '"></label><label>Time <input type="time" data-gt value="12:00"></label><div class="btns"><button type="button" data-gx="cancel">Cancel</button><button type="button" class="ok" data-gx="go">Go to</button></div>';
     var r = btn.getBoundingClientRect(), rr = root.getBoundingClientRect(); gotoPop.hidden = false; gotoPop.style.left = (r.left - rr.left) + "px"; gotoPop.style.top = (r.top - rr.top - gotoPop.offsetHeight - 6) + "px"; }
-  function gotoTime(ts) { if (!raw.length) return; if (ts < raw[0].time) { toastMsg("That date is older than the history loaded on this timeframe. Pick a higher timeframe (for example 1D) and try again."); return; }
+  function gotoTime(ts) { if (!raw.length) return; if (ts < raw[0].time) { var g0 = gen, no = function () { if (g0 === gen) toastMsg("That date is older than the history available on this timeframe. Pick a higher timeframe (for example 1D) and try again."); };
+      if (!HX || HX.end) return no(); if (HX.busy) { setTimeout(function () { if (g0 === gen) gotoTime(ts); }, 300); return; } hxMore().then(function (ok) { if (g0 !== gen) return; if (ok) gotoTime(ts); else no(); }); return; }
     var lo = 0, hi = raw.length - 1; while (lo < hi) { var m = (lo + hi) >> 1; if (raw[m].time < ts) lo = m + 1; else hi = m; } var vr = chart.timeScale().getVisibleLogicalRange(), w = vr ? vr.to - vr.from : 120;
     chart.timeScale().setVisibleLogicalRange({ from: lo - w / 2, to: lo + w / 2 }); }
   gotoPop.addEventListener("click", function (e) { var b = e.target.closest("[data-gx]"); if (!b) return; if (b.getAttribute("data-gx") === "go") { var d = gotoPop.querySelector("[data-gd]").value, t2 = gotoPop.querySelector("[data-gt]").value || "00:00"; if (d) { var ts = Date.parse(d + "T" + t2 + ":00Z") / 1000; if (!isNaN(ts)) gotoTime(ts); } } gotoPop.hidden = true; });
@@ -6154,6 +6191,7 @@
   navb.addEventListener("focusin", function () { nvPos(); navb.classList.add("on"); });
   /* deep link: chart.html?ind=smc_tm opens the chart with that indicator added (used by the SMC pages) */
   (function () { var k = qs.get("ind"); if (!k || !SDEF[k]) return; setTimeout(function () { if (!STD.some(function (s) { return s.t === k; })) { STD.push(stNew(k)); stRebuild(); } }, 900); })();
+  setInterval(hxWatch, 200);
   (function frame() {
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
     var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
