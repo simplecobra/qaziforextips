@@ -1,11 +1,13 @@
 name: Search index
-# Rebuilds the site search index (/pagefind) with Pagefind whenever pages change, and once a day.
+# Rebuilds the site search index (/pagefind) with Pagefind once a day (27 Dec 2026).
+# It used to run after every page change: ~100 rebuilds a week, each adding ~1.2 MB to the repo history for ever.
+# A new page is needed in the site search at once? Actions > Search index > Run workflow.
 on:
   push:
     branches: [main]
-    paths: ["**.html", ".github/scripts/build-search.mjs"]
+    paths: [".github/scripts/build-search.mjs"]
   schedule:
-    - cron: "40 21 * * *"   # 02:40 PKT, picks up pages changed by the rates bot
+    - cron: "40 21 * * *"   # 02:40 PKT, picks up every page changed that day
   workflow_dispatch:
 permissions:
   contents: write
