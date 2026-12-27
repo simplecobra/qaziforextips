@@ -90,7 +90,7 @@ export default {
 export class FeedV2 {
   constructor(state, env) {
     this.state = state; this.env = env; this.sock = null; this.ready = null; this.pend = new Map(); this.seq = 0;
-    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.bq = Promise.resolve(); this.slotP = Promise.resolve(); this.uBusy = 0; this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
+    this.clients = new Set(); this.last = {}; this.subbed = new Set(); this.cache = new Map(); this.hq = Promise.resolve(); this.bq = Promise.resolve(); this.slotP = Promise.resolve(); this.uBusy = 0; this.pq = [Promise.resolve(), Promise.resolve()]; this.pi = 0; this.fly = new Map(); this.hb = null; this.series = new Map(); this.boot = new Date().toISOString(); this.lastH = 0; this.warmT = 0; this.idleT = 0; this.err = "";
     this.slot = ""; state.blockConcurrencyWhile(async () => { this.slot = (await state.storage.get("slot")) || ""; });
   }
   host() { return { hostname: this.env.CT_HOST || (this.tok && this.tok.live === false ? "demo.ctraderapi.com" : "live.ctraderapi.com"), port: +(this.env.CT_PORT || 5035) }; }
@@ -137,7 +137,8 @@ export class FeedV2 {
       if (p === "/fp") { /* estimated volume footprint (gold/forex): see fpGet */
         const r = await this.fpGet(url.searchParams.get("s"), +url.searchParams.get("tf"), +url.searchParams.get("n") || 100, +url.searchParams.get("st"));
         const res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=5"); return res; }
-      if (p === "/h") return json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, +url.searchParams.get("to") || 0), 200, origin);
+      if (p === "/h") { const to = +url.searchParams.get("to") || 0, res = json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, to), 200, origin);
+        if (to && to < Date.now()) res.headers.set("cache-control", "private, max-age=" + (to < Date.now() - 2 * 86400000 ? 86400 : 600)); return res; } /* closed candles do not change: the browser keeps the page */
       return json({ err: "not_found" }, 404, origin);
     } catch (e) { return json({ err: String((e && e.message) || e) }, 502, origin); }
   }
@@ -353,19 +354,27 @@ export class FeedV2 {
   }
   async hist(k, p, n, to) {
     if (!PSEC[p]) throw new Error("bad period"); n = Math.max(10, Math.min(5000, n | 0));
-    this.userT = Date.now(); await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    if (!to) this.userT = Date.now(); await this.up(); this.touch(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
     if (!to) { const sr = await this.getSeries(k, p, n); return { s: sym.id, p, d: sym.d, bars: sr.bars.slice(-n) }; }
-    const key = k + "|" + p + "|" + n + "|" + (to || ""), hit = this.cache.get(key), ttl = to ? 3600000 : p >= 12 ? 60000 : 8000;
-    if (hit && Date.now() - hit.t < ttl) return hit.v;
-    this.uBusy++; const job = this.hq.then(() => this.pull(sym, p, n, to)); this.hq = job.catch(() => {}); const dn = () => { this.uBusy--; }; job.then(dn, dn);
-    const v = await job; this.cache.set(key, { t: Date.now(), v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); return v;
+    /* older pages (scrolling back): memory, then the server's disk (Oracle only), then the broker in two lanes of their own, so opening a chart never waits behind them */
+    const key = k + "|" + p + "|" + n + "|" + to, hit = this.cache.get(key); if (hit && Date.now() - hit.t < 3600000) return hit.v;
+    if (this.fly.has(key)) return this.fly.get(key);
+    const job = this.older(sym, p, n, to); this.fly.set(key, job);
+    try { const v = await job; this.cache.set(key, { t: Date.now(), v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value); return v; } finally { this.fly.delete(key); }
+  }
+  async older(sym, p, n, to) {
+    const st = p <= 12 ? this.env.HSTORE : null, rd = async (any) => { try { const b = st && await st.read(sym.id, p, sym.d, PSEC[p], n, to, any); return b ? { s: sym.id, p, d: sym.d, bars: b } : null; } catch (e) { return null; } };
+    const v0 = await rd(false); if (v0) return v0;
+    const q = this.pi++ % this.pq.length, job = this.pq[q].then(() => this.pull(sym, p, n, to, "h")); this.pq[q] = job.catch(() => {});
+    try { const v = await job; if (st && !v.cut) st.save(sym.id, p, sym.d, PSEC[p], v.bars, to, v.begin).catch((e) => console.warn("hstore", String(e && e.message || e))); return { s: v.s, p, d: v.d, bars: v.bars }; }
+    catch (e) { const old = await rd(true); if (old) return old; throw e; }
   }
   /* cTrader sends only CLOSED bars, and "count" is not reliable for paging, so: ask for time windows (no count), walk backwards,
      then build the still-open bar from smaller bars (M1, or H1 for week/month) so the chart opens with the right open/high/low. */
-  async bars(sym, p, from, to, bg) { /* bg = background job (warming / checks): it waits while a visitor's chart is loading */
+  async bars(sym, p, from, to, bg) { /* bg = background job (warming / checks) or "h" (older pages): it waits while a visitor's chart is opening */
     const d = sym.d; let tries = 0;
     for (;;) {
-      if (bg) while (this.uBusy > 0) await new Promise((r) => setTimeout(r, 150));
+      const w0 = Date.now(); if (bg) while (this.uBusy > 0 && (bg !== "h" || Date.now() - w0 < 6000)) await new Promise((r) => setTimeout(r, 150));
       const sl = this.slotP.then(() => { const w = 210 - (Date.now() - this.lastH); return w > 0 ? new Promise((r) => setTimeout(r, w)) : 0; }).then(() => { this.lastH = Date.now(); });
       this.slotP = sl; await sl; /* one shared 210 ms gap for everyone: stays under cTrader's 5 requests a second */
       try { const res = await this.req(PT.BARS, enc([[2, this.tok.acct], [3, Math.max(0, Math.floor(from))], [4, Math.floor(to)], [5, p], [6, sym.id]]), 20000);
@@ -421,19 +430,20 @@ export class FeedV2 {
       return [anc, sub[0][1], Math.max(...sub.map((b) => b[2])), Math.min(...sub.map((b) => b[3])), sub[sub.length - 1][4], sub.reduce((a, b) => a + b[5], 0)]; } catch (e) { return null; }
   }
   async pull(sym, p, n, to, bg) {
-    const sec = PSEC[p], now = Date.now(); let end = to || now + 60000, bars = [], pages = 0, empty = 0;
+    const sec = PSEC[p], now = Date.now(); let end = to || now + 60000, bars = [], pages = 0, empty = 0, begin = false, cut = false;
     let span = Math.min(Math.min(n, 1500) * sec * 1000 * 1.5 + 3 * 86400000, p <= 5 ? 5 * 86400000 : p <= 9 ? 150 * 86400000 : 7300 * 86400000);
     while (bars.length < n && pages < 14) {
       let r; try { r = await this.bars(sym, p, end - span, end, bg); } catch (e) { if (span <= sec * 4000) throw e; span = Math.floor(span / 2); pages++; continue; }
       pages++;
       if (r.more && span > sec * 20000) { span = Math.floor(span / 2); continue; } /* answer was cut: smaller window */
+      if (r.more) cut = true;
       const got = r.bars.filter((b) => b[0] * 1000 < end && (!bars.length || b[0] < bars[0][0]));
-      if (!got.length) { if (++empty > 3 || end - span < Date.UTC(2004, 0, 1)) break; end -= span; span *= 2; continue; }
+      if (!got.length) { if (++empty > 3 || end - span < Date.UTC(2004, 0, 1)) { begin = true; break; } end -= span; span *= 2; continue; }
       empty = 0; bars = got.concat(bars); end = got[0][0] * 1000;
     }
-    bars = bars.slice(-n);
+    if (bars.length > n) begin = false; bars = bars.slice(-n);
     if (!to && bars.length) { const ob = await this.openBar(sym, p, bars[bars.length - 1], now, bg); if (ob) bars.push(ob); }
-    return { s: sym.id, p, d: sym.d, bars };
+    return { s: sym.id, p, d: sym.d, bars, begin, cut };
   }
 
   /* ---------- live prices over Server-Sent Events (plain HTTPS stream; works where WebSockets get blocked) ---------- */

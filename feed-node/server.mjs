@@ -5,6 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { WebSocketServer } from "ws";
 import zlib from "node:zlib";
+import os from "node:os";
+import { HStore } from "./hstore.mjs";
 
 const DIR = process.env.QFT_STATE || "/var/lib/qft-feed", ENVF = process.env.QFT_ENV || "/etc/qft-feed/env.json";
 const PUBLIC_CB = "https://qft-feed.qazi-basit1.workers.dev"; /* cTrader only knows this callback; the Worker forwards "o-" callbacks here */
@@ -39,8 +41,9 @@ function getObj(name) {
   o = { name }; o.obj = new Klass(state, ENV); o.ready = Promise.all(init).catch(() => {}); storage.owner = o; objs.set(name, o);
   return o;
 }
+const HS = new HStore(path.join(DIR, "hist")); /* old candles on disk, at most 2 GB */
 function makeEnv() {
-  return { ...SECRETS, IS_NODE: true, VER: { id: BUILD },
+  return { ...SECRETS, IS_NODE: true, HSTORE: HS, VER: { id: BUILD },
     FEED: { idFromName: (n) => n, get: (id) => ({ fetch: async (input, init) => { const r = input instanceof Request ? input : new Request(input, init); const o = getObj(id); await o.ready; return o.obj.fetch(r); } }) } };
 }
 
@@ -70,7 +73,8 @@ function trafficJson() {
   const first = Object.keys(TR.days).sort()[0] || today;
   let up = 0; try { up = +fs.readFileSync("/proc/uptime", "utf8").split(" ")[0]; } catch (e) {}
   const boot = TR.last && up > 3600 ? { tx: TR.last.tx, rx: TR.last.rx, days: up / 86400, perMonth: TR.last.tx / (up / 86400) * 30.4 } : null; /* kernel totals since the VM started: a fair rate from day one */
-  return { ok: true, boot, nic: TR.nic, since: first, now, month: m, monthTx: mon, estMonthTx: est, limit: 10e12, cap: 9e12, today: TR.days[today] || null, clients: liveClients(), days };
+  return { ok: true, boot, nic: TR.nic, since: first, now, month: m, monthTx: mon, estMonthTx: est, limit: 10e12, cap: 9e12, today: TR.days[today] || null, clients: liveClients(), days,
+    hist: HS.info(), vm: { cpus: os.cpus().length, mem: os.totalmem(), freeMem: os.freemem(), rss: process.memoryUsage().rss, load: os.loadavg() } };
 }
 const relay = await import("./relay.mjs");
 Klass = relay.FeedV2; ENV = makeEnv();
