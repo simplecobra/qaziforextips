@@ -1462,11 +1462,17 @@
     var r = {}; k.forEach(function (q) { r[q] = cpFix(o[q], st); }); return r;
   }
   var REM = { n: 0, hit: 0 }; /* login reminder: did this visitor add a drawing? (see remStart) */
+  /* multi-chart: a drawing made in a cell carries its cell number (gs; 0 or none = shared). With "Drawings" or "Buy/Sell" sync off it shows only in that cell */
+  function gsIsPos(d) { return d.type === "long" || d.type === "short"; }
+  function gsVis(d) { return !SLOT || !d || !d.gs || d.gs === +SLOT || !!gsOpt()[gsIsPos(d) ? "pos" : "dr"]; }
   function loadDrawings() { sel = -1; temp = null; drag = null; undoS = []; redoS = []; try { drawings = JSON.parse(store(dkey()) || "[]") || []; } catch (e) { drawings = []; }
     var st = {}; drawings = cpFix(drawings, st); if (st.f) { try { store(dkey(), JSON.stringify(drawings)); } catch (e) {} }
+    if (SLOT) { drawings.forEach(function (d) { if (d && d.gs === undefined) d.gs = 0; }); drawings = drawings.filter(gsVis); }
     if (QCYV) { if (QCYV.sym === sym.id) { var st2 = {}; drawings = cpFix(JSON.parse(JSON.stringify(QCYV.d)), st2); } else qcyEnd(true); } REM.n = drawings.length; }
   function saveDrawings() { if (QCYV) { if (!saveDrawings.w) { saveDrawings.w = 1; toastMsg("You are viewing a member's chart. Changes here are not saved: tap \"Copy to my chart\" to keep these drawings."); setTimeout(function () { saveDrawings.w = 0; }, 8000); } return; }
-    store(dkey(), JSON.stringify(drawings)); if (drawings.length > REM.n && !REM.hit) REM.hit = Date.now(); REM.n = drawings.length; if (SLOT) gsSend({ k: "dr", key: dkey() }); }
+    var all = drawings; if (SLOT) { drawings.forEach(function (d) { if (d.gs === undefined) d.gs = +SLOT; }); /* drawings that belong to the other cells are kept as they are */
+      var oth = []; try { oth = (JSON.parse(store(dkey()) || "[]") || []).filter(function (d) { return !gsVis(d); }); } catch (e) {} all = drawings.filter(gsVis).concat(oth); }
+    store(dkey(), JSON.stringify(all)); if (drawings.length > REM.n && !REM.hit) REM.hit = Date.now(); REM.n = drawings.length; if (SLOT) gsSend({ k: "dr", key: dkey() }); }
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
     if (tm <= raw[0].time) return (tm - raw[0].time) / tf[1];
@@ -2071,8 +2077,8 @@
   box.addEventListener("pointerleave", function () { if (evTip) evTip.hidden = true; });
 
   /* ---------- Multi-chart sync (TradingView): symbol, interval, crosshair, time, drawings between the charts on screen ---------- */
-  var GSN = [["sym", "Symbol", "Change the symbol on one chart and all charts follow"], ["tf", "Interval", "Change the timeframe on one chart and all charts follow"], ["xh", "Crosshair", "The crosshair moves on all charts together"], ["tm", "Time", "Scrolling / zooming one chart moves the others to the same dates"], ["dr", "Drawings", "Drawings on the same symbol show on every chart at once"]];
-  function gsOpt() { var o = { xh: 1, dr: 1 }; try { var j = JSON.parse(localStorage.getItem("qlc-gsync") || "null"); if (j) o = j; } catch (e) {} return o; }
+  var GSN = [["sym", "Symbol", "Change the symbol on one chart and all charts follow"], ["tf", "Interval", "Change the timeframe on one chart and all charts follow"], ["xh", "Crosshair", "The crosshair moves on all charts together"], ["tm", "Time", "Scrolling / zooming one chart moves the others to the same dates"], ["dr", "Drawings", "On: drawings show on every chart of the same symbol. Off: each new drawing stays on the chart where you draw it"], ["pos", "Buy/Sell", "Long / Short position tool. On: shows on every chart of the same symbol. Off: stays only on the chart where you draw it"]];
+  function gsOpt() { var o = { xh: 1, dr: 1 }; try { var j = JSON.parse(localStorage.getItem("qlc-gsync") || "null"); if (j) o = j; } catch (e) {} if (o.pos === undefined) o.pos = o.dr; return o; }
   var gbc = null, gApply = 0, gUser = 0;
   if (SLOT && window.BroadcastChannel) { try { gbc = new BroadcastChannel("qlc-gsync"); } catch (e) { gbc = null; } }
   function gsSend(m) { if (!gbc || gApply) return; if (m.k !== "dr" && Date.now() - gUser > 2500) return; m.from = +SLOT; try { gbc.postMessage(m); } catch (e) {} }
@@ -2085,7 +2091,7 @@
         else if (m.k === "xh" && o.xh && raw.length && cs) { var i = rawIdxAt(m.t); if (i < 0) chart.clearCrosshairPosition(); else chart.setCrosshairPosition(raw[i].close + off, raw[i].time, cs); }
         else if (m.k === "xh0" && o.xh) chart.clearCrosshairPosition();
         else if (m.k === "tm" && o.tm && m.from !== undefined) { try { chart.timeScale().setVisibleRange({ from: m.from, to: m.to }); } catch (e) {} }
-        else if (m.k === "dr" && o.dr && m.key === dkey()) { var keep = sel; loadDrawings(); sel = keep < drawings.length ? keep : -1; dirty = true; }
+        else if (m.k === "dr" && (o.dr || o.pos) && m.key === dkey()) { var keep = sel; loadDrawings(); sel = keep < drawings.length ? keep : -1; dirty = true; }
       } catch (e) {} setTimeout(function () { gApply = Math.max(0, gApply - 1); }, 400); }; }
   (function () { var st = document.createElement("style"); st.textContent = ".qlc-gsync{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 12px var(--f-body,Arial)}.qlc-gsync b{font-weight:600}.qlc-gsync label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}"; document.head.appendChild(st); })();
   /* ---------- toolbar ---------- */
@@ -5293,6 +5299,9 @@
     var act = $(".qlc-act"); if (!act) return; var lb = document.createElement("button"); lb.type = "button"; lb.setAttribute("data-act", "lay"); lb.title = "Layouts and multi-chart"; lb.setAttribute("aria-label", "Layouts and multi-chart"); lb.innerHTML = gridIcon(store("qlc-grid") || "1");
     act.insertBefore(lb, act.firstChild); lb.addEventListener("click", function (e) { e.stopPropagation(); layMenu(lb); }); })();
   /* multi-chart grid: each cell is a full chart (own symbol, timeframe, drawings, indicators) */
+  /* sync switched off: drawings that belong to no cell yet go to the first chart that shows their symbol */
+  function gsOwn(gk, n) { var seen = {}; for (var i = 1; i <= n; i++) { var id = null; try { id = localStorage.getItem("qlc-sym-s" + i); } catch (e) {} id = id || sym.id; if (seen[id]) continue; seen[id] = 1;
+      try { var k = "qlc-draw-" + id, a = JSON.parse(localStorage.getItem(k) || "[]") || [], ch = 0; a.forEach(function (d) { if (d && !d.gs && gsIsPos(d) === (gk === "pos")) { d.gs = i; ch = 1; } }); if (ch) store(k, JSON.stringify(a)); } catch (e) {} } }
   var gridEl = null, gridAct = 1; if (SLOT) root.classList.add("qlc-slot");
   function gridSet(g) { if (SLOT) return; if (!LAYM[g]) g = "1"; store("qlc-grid", g); var lb = root.querySelector("[data-act=lay]"); if (lb) lb.innerHTML = gridIcon(g); if (gridEl) { if (gridEl._ro) gridEl._ro.disconnect(); gridEl.remove(); gridEl = null; } root.hidden = false;
     if (g === "1") { try { chart.timeScale().scrollToRealTime(); } catch (e) {} if (!ws && !sym.tv) load(); return; }
@@ -5329,7 +5338,7 @@
     cells.addEventListener("dblclick", function (e) { var h = e.target.closest(".qlc-gsp"); if (!h) return; var P = h.classList.contains("v") ? F : RR, j = +h.getAttribute("data-j"), m = (P[j - 1] + P[j]) / 2; P[j - 1] = P[j] = m; applySz(); saveSz(); splits(); });
     if (window.ResizeObserver) { gridEl._ro = new ResizeObserver(function () { if (!drg) splits(); }); gridEl._ro.observe(cells); }
     Array.prototype.forEach.call(gridEl.querySelectorAll("iframe"), function (f) { f.addEventListener("load", gridTell); }); gridTell();
-    gridEl.addEventListener("change", function (e) { var c = e.target.closest("[data-gs]"); if (!c) return; var o = gsOpt(); o[c.getAttribute("data-gs")] = c.checked ? 1 : 0; try { localStorage.setItem("qlc-gsync", JSON.stringify(o)); } catch (x) {} toastMsg(c.parentNode.textContent.trim() + " sync " + (c.checked ? "on" : "off")); });
+    gridEl.addEventListener("change", function (e) { var c = e.target.closest("[data-gs]"); if (!c) return; var o = gsOpt(), gk = c.getAttribute("data-gs"); o[gk] = c.checked ? 1 : 0; if ((gk === "dr" || gk === "pos") && !c.checked) gsOwn(gk, n); try { localStorage.setItem("qlc-gsync", JSON.stringify(o)); } catch (x) {} toastMsg(gk === "pos" ? (c.checked ? "Buy/Sell positions now show on all charts of the same symbol." : "Buy/Sell positions now stay on the chart where you draw them.") : c.parentNode.textContent.trim() + " sync " + (c.checked ? "on" : "off")); });
     var glay = gridEl.querySelector(".qlc-glay");
     document.addEventListener("pointerdown", function (e) { if (glay && !glay.hidden && !glay.contains(e.target) && !e.target.closest("[data-glb]")) glay.hidden = true; }, true);
     gridEl.addEventListener("click", function (e) { if (e.target.closest("[data-glb]")) { glay.hidden = !glay.hidden; return; } var b = e.target.closest("[data-gg]"); if (b) { gridSet(b.getAttribute("data-gg")); return; } if (e.target.closest("[data-gfs]")) { if (document.fullscreenElement) document.exitFullscreen(); else if (gridEl.requestFullscreen) gridEl.requestFullscreen(); } }); }
@@ -6000,6 +6009,7 @@
   window.addEventListener("storage", function (e) { if (!e.key) return; try {
     if (e.key === "qlc-ial") { var old = {}; IAL.forEach(function (a) { old[a.id] = a; }); IAL = (JSON.parse(e.newValue || "[]") || []).map(function (a) { var o = old[a.id]; if (o) for (var k in o) if (k.charAt(0) === "_") a[k] = o[k]; return a; }); if (!aldlg.hidden) alRender(); }
     else if (e.key === "qlc-alog") { ALOG = JSON.parse(e.newValue || "[]") || []; }
+    else if (SLOT && e.key === "qlc-gsync") { if (!QCYV) { loadDrawings(); dirty = true; ftbFor = -2; } }
     else if (e.key === dkey()) { loadDrawings(); dirty = true; ftbFor = -2; } } catch (x) {} });
   function ialCheck() { alSrvRe(); if (!IAL.length || !raw.length) return; var bt = raw[raw.length - 1].time, ch = false, now = Date.now();
     IAL.forEach(function (a) { if (!a.on || a.sym !== sym.id || ((a.src !== "price" || a.bc) && a.tf !== tf[0])) return;
@@ -6237,7 +6247,7 @@
     if (window.MutationObserver) { var vbO = new MutationObserver(vbPos); vbO.observe(ftb, { attributes: true, attributeFilter: ["hidden", "style"], childList: true }); vbO.observe(vb, { attributes: true, attributeFilter: ["hidden"] }); }
     vb.addEventListener("click", function (e) { var b = e.target.closest("[data-qv]"); if (!b) return; var a = b.getAttribute("data-qv");
       if (a === "x") qcyEnd();
-      else if (a === "cp" && QCYV) { var mine = []; try { mine = JSON.parse(store(dkey()) || "[]") || []; } catch (x) {} var add = JSON.parse(JSON.stringify(QCYV.d)); qcyEnd(true); drawings = mine.concat(add); saveDrawings(); dirty = true; toastMsg(add.length + " drawing" + (add.length === 1 ? "" : "s") + " copied to your chart."); } });
+      else if (a === "cp" && QCYV) { var mine = []; try { mine = (JSON.parse(store(dkey()) || "[]") || []).filter(gsVis); } catch (x) {} var add = JSON.parse(JSON.stringify(QCYV.d)); add.forEach(function (d) { delete d.gs; }); qcyEnd(true); drawings = mine.concat(add); saveDrawings(); dirty = true; toastMsg(add.length + " drawing" + (add.length === 1 ? "" : "s") + " copied to your chart."); } });
     var st = document.createElement("style");
     st.textContent = "#qlc .qlc-qcy{width:340px;flex:none;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;min-height:0;font:400 13px/1.5 var(--f-body)}#qlc .qlc-qcy[hidden]{display:none}" +
       "#qlc .qlc-qcyb{display:inline-flex;align-items:center;gap:5px}#qlc .qlc-qcyb svg{width:17px;height:17px}#qlc .qlc-qcyb.on2{color:var(--gold)}" +
