@@ -456,6 +456,7 @@
       ".qlc-alc .bt{display:flex;gap:8px;margin-top:10px}.qlc-alc .bt button{border:0;cursor:pointer;padding:7px 13px;border-radius:8px;font:700 12.5px var(--f-body)}.qlc-alc .bt .g{background:#f5b72a;color:#1a1200}.qlc-alc .bt .l{background:rgba(255,255,255,.08);color:#d1d4dc}.qlc-alc .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#8b90a0;font-size:19px;line-height:1;cursor:pointer;padding:4px}.qlc-alc .x:hover{color:#fff}" +
       ".qlc-alc .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#f5b72a,#ffd76a);transform-origin:left;animation:qlcAlBar 15s linear forwards}.qlc-alc:hover .bar{animation-play-state:paused}@keyframes qlcAlBar{to{transform:scaleX(0)}}" +
       ".qlc-hxp{position:absolute;z-index:12;left:12px;top:50%;transform:translateY(-50%);background:rgba(19,23,34,.86);color:#fff;font:400 12px var(--f-body);padding:7px 11px;border-radius:16px;pointer-events:none}.qlc-hxp[hidden]{display:none}" +
+      ".qlc-hxe{position:absolute;z-index:11;top:42%;transform:translateY(-50%);width:248px;max-width:calc(100% - 90px);box-sizing:border-box;background:rgba(19,23,34,.92);color:#fff;border-left:3px solid #d4a017;border-radius:8px;padding:11px 14px;font:400 12.5px/1.5 var(--f-body);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .4s}.qlc-hxe b{display:block;font-size:13.5px;margin-bottom:3px}.qlc-hxe span{color:#d5d9e3}.qlc-hxe[dir=rtl]{border-left:0;border-right:3px solid #d4a017;line-height:1.9}.qlc-hxe.off{opacity:0}.qlc-hxe[hidden]{display:none}@media(max-width:560px){.qlc-hxe{width:212px;font-size:12px;padding:9px 12px}.qlc-hxe b{font-size:13px}}" +
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:400 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
       ".qlc-edlg textarea{width:100%;box-sizing:border-box;margin-top:10px;font:400 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px}" +
       "#qlc .qlc-tfb{padding:4px 6px!important;min-width:30px}#qlc .qlc-tfb[aria-expanded=true] svg{transform:rotate(180deg)}#qlc .qlc-tfh{margin:2px 0 4px;font:600 15px var(--f-body);color:var(--ink)}#qlc .qlc-tfm{width:290px!important}#qlc .qlc-tfm div button{position:relative;border:1px solid var(--line)!important;border-radius:8px!important;font-weight:400!important}#qlc .qlc-tfm div button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}#qlc .qlc-tst{position:absolute;top:0;right:2px;font-size:10px;line-height:1.2;color:var(--muted);opacity:0;cursor:pointer;padding:1px}#qlc .qlc-tfm button:hover .qlc-tst{opacity:.7}#qlc .qlc-tst.on{opacity:1!important;color:#f5a623}@media (hover:none){#qlc .qlc-tst{opacity:.45}}#qlc{position:relative;--f-body:-apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif}#qlc .qlc-favb{z-index:20}#qlc .qlc-act .qlc-fsb{width:auto!important;padding:0 10px!important;font:500 12.5px/1 var(--f-body);white-space:nowrap}" +
@@ -1074,19 +1075,32 @@
     var bs = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1], pg = tf[7] ? Math.min(6, Math.ceil(tf[1] / bs * 1000 / 1000)) : h.n ? 2 : 1;
     return klinesN(sym.bin, tf[3], pg, h.old * 1000 - 1).then(function (rows) { rows = (rows || []).filter(function (x) { return x[0] / 1000 < h.old; }); if (!rows.length) return []; h.nold = rows[0][0] / 1000; return rowsToBars(rows); }); }
   function hxMore() { var h = HX, my = gen; if (!h || h.busy || h.end || !raw.length || sym.tv || Date.now() < h.bad) return Promise.resolve(false);
-    if (raw.length >= hxMax()) { h.end = true; return Promise.resolve(false); }
+    if (raw.length >= hxMax()) { h.end = true; h.cap = 1; return Promise.resolve(false); }
     h.busy = true; h.nold = 0; var sh = setTimeout(function () { if (HX === h && h.busy) hxShow(true); }, 250), fin = function () { clearTimeout(sh); h.busy = false; if (HX === h || !HX) hxShow(false); };
     return hxFetch().then(function (o) { fin(); if (my !== gen || HX !== h || !raw.length) return false; h.err = 0;
       if (!o.length || !h.nold) { h.end = true; return false; }
       var f = raw[0], l = o[o.length - 1]; /* a joined candle can be cut by the page edge: put its two parts together */
       if (l.time === f.time) { f.open = l.open; f.high = Math.max(f.high, l.high); f.low = Math.min(f.low, l.low); f.vol = (f.vol || 0) + (l.vol || 0); o.pop(); }
       o = o.filter(function (b) { return b.time < f.time; }); h.old = h.nold; if (!o.length) return true;
-      var room = hxMax() - raw.length; if (o.length >= room) { o = o.slice(-room); h.end = true; }
+      var room = hxMax() - raw.length; if (o.length >= room) { o = o.slice(-room); h.end = true; h.cap = 1; }
       h.n += o.length; var t0 = performance.now(); raw = o.concat(raw); fullData(); dirty = true;
-      if (performance.now() - t0 > 1200) h.end = true; /* a very slow device: stop here */
+      if (performance.now() - t0 > 1200) { h.end = true; h.cap = 1; } /* a very slow device: stop here */
       return true;
     }, function () { fin(); h.err = (h.err || 0) + 1; h.bad = Date.now() + Math.min(30000, 2000 * h.err); return false; }); }
-  function hxWatch() { if (!HX || HX.end || HX.busy || document.hidden || drag || Date.now() < HX.t0) return; var v = null; try { v = chart.timeScale().getVisibleLogicalRange(); } catch (e) {} if (v && v.from < 100) hxMore(); }
+  /* the first candle is in view and nothing older can load: say so, with the start date (cap = our own limit, otherwise the price feed has no more) */
+  var hxCard = null, hxCk = "", hxCt = 0;
+  function hxEnd() { var h = HX, x = null, W, ur = lang === "ur";
+    if (h && h.end && raw.length && !sym.tv && !BRKON) { try { x = chart.timeScale().logicalToCoordinate(0); } catch (e) {} if (x === null || x < 0) x = null; }
+    if (x === null) { if (hxCard && !hxCard.hidden) hxCard.hidden = true; hxCk = ""; return; }
+    if (!hxCard) { hxCard = document.createElement("div"); hxCard.className = "qlc-hxe"; hxCard.setAttribute("role", "status"); box.appendChild(hxCard); }
+    var k = sym.id + tf[0] + raw[0].time + lang + (h.cap || 0);
+    if (k !== hxCk) { hxCk = k; hxCt = Date.now(); var d = new Date(raw[0].time * 1000), ds = d.getUTCDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()] + " " + d.getUTCFullYear(), hi = tf[1] < 86400;
+      hxCard.dir = ur ? "rtl" : "ltr";
+      hxCard.innerHTML = ur ? "<b>یہاں تک کا ڈیٹا موجود ہے</b><span>اس ٹائم فریم کا چارٹ <bdi>" + ds + "</bdi> سے شروع ہوتا ہے۔ " + (h.cap ? "مزید پرانا ڈیٹا جلد شامل کیا جائے گا۔" : "پرائس فیڈ میں اس سے پرانا ڈیٹا نہیں ہے۔") + (hi ? " اس سے پہلے کی تاریخ کے لیے بڑا ٹائم فریم لگائیں۔" : "") + "</span>"
+        : "<b>You\u2019ve reached the first candle</b><span>" + symLbl(sym.id) + " " + tf[2] + " data begins on " + ds + ". " + (h.cap ? "More history is coming soon." : "This is the oldest data our price feed has.") + (hi ? " For earlier dates, try a higher timeframe." : "") + "</span>"; }
+    hxCard.hidden = false; W = hxCard.offsetWidth; var room = x >= W + 26;
+    hxCard.style.left = Math.round(room ? x - W - 14 : 12) + "px"; hxCard.classList.toggle("off", !room && Date.now() - hxCt > 8000); } /* over the candles it fades after 8 s; in the empty space it stays */
+  function hxWatch() { if (!document.hidden) hxEnd(); if (!HX || HX.end || HX.busy || document.hidden || drag || Date.now() < HX.t0) return; var v = null; try { v = chart.timeScale().getVisibleLogicalRange(); } catch (e) {} if (v && v.from < 100) hxMore(); }
   function getJ(u) { var pre = window.__qftPre; if (pre && pre.u === u) { window.__qftPre = null; if (Date.now() - pre.t < 15000) return pre.p; } /* history started early by the page head */
     return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function rest(path) { var m = path.match(/symbol=([A-Z0-9]+)/); if (m && FUTB[m[1]]) return getJ("https://fapi.binance.com" + path.replace("/api/v3/", "/fapi/v1/"));
@@ -1324,7 +1338,7 @@
       else if (exact) k = t >= last.time ? last.time + Math.floor((t - last.time) / B[1]) * B[1] : last.time - 1;
       else k = bucket(t);
       if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 1; }
-      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > hxMax() + 2000) { raw = raw.slice(-hxMax()); if (HX) HX.end = true; } }
+      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > hxMax() + 2000) { raw = raw.slice(-hxMax()); if (HX) { HX.end = true; HX.cap = 1; } } }
       else return;
       if (FP.ct && FP.key) fpCtTick(k, p, +d.t);
       var stw = mcSeen(sym.id, +d.t) ? "live" : "closed"; if (curSt !== stw) status(stw); pending = true;
@@ -1396,7 +1410,7 @@
       var bars = rowsToBars(rows);
       if (!start) { raw = bars; hxSet(rows.length ? rows[0][0] / 1000 : 0); }
       else bars.forEach(function (b) { var last = raw[raw.length - 1]; if (b.time === last.time) raw[raw.length - 1] = b; else if (b.time > last.time) raw.push(b); });
-      if (raw.length > hxMax() + 1500) { raw = raw.slice(-hxMax()); if (HX) HX.end = true; }
+      if (raw.length > hxMax() + 1500) { raw = raw.slice(-hxMax()); if (HX) { HX.end = true; HX.cap = 1; } }
       fullData(); quote();
     });
   }
