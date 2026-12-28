@@ -2826,7 +2826,7 @@
     ["Asia/Tokyo", "Japan (Tokyo)"], ["Asia/Seoul", "South Korea (Seoul)"], ["Australia/Sydney", "Australia (Sydney)"], ["Pacific/Auckland", "New Zealand (Auckland)"],
     ["America/Toronto", "Canada (Toronto)"], ["America/New_York", "USA (New York)"], ["America/Chicago", "USA (Chicago)"], ["America/Los_Angeles", "USA (Los Angeles)"], ["America/Mexico_City", "Mexico (Mexico City)"], ["America/Sao_Paulo", "Brazil (São Paulo)"]];
   function tzLbl(z) { var o = 0; try { o = tzOff(z, Math.floor(Date.now() / 1000)) / 60; } catch (e) {} var h = Math.floor(Math.abs(o) / 60), m = Math.abs(o) % 60; return "(UTC" + (o < 0 ? "−" : "+") + h + (m ? ":" + two(m) : "") + ")"; }
-  var TZOFF = []; for (var tzq = -12; tzq <= 14; tzq++) TZOFF.push([tzq === 0 ? "Etc/GMT" : "Etc/GMT" + (tzq > 0 ? "-" : "+") + Math.abs(tzq), "GMT" + (tzq === 0 ? " 0" : (tzq > 0 ? "+" : "−") + tzq) + " (fixed, no summer time)"]);
+  var TZOFF = []; for (var tzq = -12; tzq <= 14; tzq++) TZOFF.push([tzq === 0 ? "Etc/GMT" : "Etc/GMT" + (tzq > 0 ? "-" : "+") + Math.abs(tzq), "GMT" + (tzq === 0 ? " 0" : (tzq > 0 ? "+" : "−") + Math.abs(tzq)) + " (fixed, no summer time)"]);
   function tzList() { return [["local", "Your device time"], ["UTC", "UTC"]].concat(TZC0.map(function (z) { return [z[0], tzLbl(z[0]) + " " + z[1]]; }), TZOFF); }
   var TZS = tzList();
   function tzMenu() { var L = tzList(), out = ["Time zone"]; L.forEach(function (z, i) { if (i === 2) out.push("Countries (summer / winter time automatic)"); if (z[0].indexOf("Etc/GMT") === 0 && (i === 0 || L[i - 1][0].indexOf("Etc/GMT") !== 0)) out.push("Fixed GMT offset"); out.push(["tz:" + z[0], z[1], "", SET.tz === z[0]]); }); return out; }
@@ -3112,7 +3112,7 @@
   var TZC = {}, TZF = {};
   function tzOff(zone, t) { var k = zone + Math.floor(t / 10800); if (TZC[k] !== undefined) return TZC[k];
     var o = 0; try { var fm = TZF[zone] || (TZF[zone] = new Intl.DateTimeFormat("en-US", { timeZone: zone, hour12: false, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })), p = fm.formatToParts(new Date(t * 1000)), g = {};
-      p.forEach(function (x) { g[x.type] = +x.value; }); o = Math.round((Date.UTC(g.year, g.month - 1, g.day, g.hour % 24, g.minute) / 1000 - t) / 60) * 60; } catch (e) {}
+      p.forEach(function (x) { g[x.type] = +x.value; }); o = Math.round((Date.UTC(g.year, g.month - 1, g.day, g.hour % 24, g.minute) / 1000 - (t - t % 60)) / 60) * 60; } catch (e) {}
     TZC[k] = o; return o; }
   function nyT(t) { return t + tzOff("America/New_York", t); }
   function fxDay(t) { return Math.floor((nyT(t) + 7 * 3600) / 86400); } /* forex day starts 17:00 New York */
