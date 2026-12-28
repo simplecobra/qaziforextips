@@ -1473,9 +1473,25 @@
     var st = {}; drawings = cpFix(drawings, st); if (st.f) { try { store(dkey(), JSON.stringify(drawings)); } catch (e) {} }
     if (SLOT) { drawings.forEach(function (d) { if (d && d.gs === undefined) d.gs = 0; }); drawings = drawings.filter(gsVis); }
     if (QCYV) { if (QCYV.sym === sym.id) { var st2 = {}; drawings = cpFix(JSON.parse(JSON.stringify(QCYV.d)), st2); } else qcyEnd(true); } REM.n = drawings.length; }
+  /* 28 Dec 2026: removed drawings are kept on this device (last 60 per symbol), so they can be brought back: Undo in the message, or Remove menu > Recover removed drawings */
+  var DHK = "qlc-dhist", dhQ = 0;
+  function dhSig(d) { return JSON.stringify([d.type, d.t1, d.p1, d.t2, d.p2, d.t3, d.p3, d.pts, d.text]); }
+  function dhGet() { try { return JSON.parse(localStorage.getItem(DHK) || "{}") || {}; } catch (e) { return {}; } }
+  function dhPut(id, was, now) { var o = [], h, l, have = {}, gone; try { o = JSON.parse(was || "[]") || []; } catch (e) {} if (!Array.isArray(o) || !o.length) return 0;
+    (Array.isArray(now) ? now : []).forEach(function (d) { if (d) have[dhSig(d)] = 1; }); gone = o.filter(function (d) { return d && d.type && !have[dhSig(d)]; }); if (!gone.length) return 0;
+    h = dhGet(); l = h[id] || []; var t = Date.now(), k = {}; gone.forEach(function (d) { k[dhSig(d)] = 1; }); l = l.filter(function (x) { return !k[dhSig(x.d)]; }); gone.forEach(function (d) { var c = JSON.parse(JSON.stringify(d)); delete c.sid; delete c._side; l.push({ t: t, d: c }); }); h[id] = l.slice(-60);
+    for (var i = 0; i < 12; i++) { var j = JSON.stringify(h); if (j.length < 400000) { try { localStorage.setItem(DHK, j); break; } catch (e) {} }
+      var ok = Object.keys(h).sort(function (a, b) { return h[a][h[a].length - 1].t - h[b][h[b].length - 1].t; }); if (ok.length > 1) delete h[ok[0]]; else h[ok[0]] = h[ok[0]].slice(-Math.ceil(h[ok[0]].length / 2)); }
+    return gone.length; }
+  function dhList() { var have = {}, by = {}, out = []; drawings.forEach(function (d) { have[dhSig(d)] = 1; }); (dhGet()[sym.id] || []).forEach(function (x) { if (have[dhSig(x.d)]) return; if (!by[x.t]) { by[x.t] = { t: x.t, d: [] }; out.push(by[x.t]); } by[x.t].d.push(x.d); }); return out.reverse(); }
+  function dhBack(t) { var g = dhList().filter(function (x) { return x.t === t; })[0]; if (!g) return; snap(); drawings = drawings.concat(JSON.parse(JSON.stringify(g.d))); if (SLOT) drawings.forEach(function (d) { if (d.gs && d.gs !== +SLOT && !gsVis(d)) d.gs = +SLOT; }); sel = -1; hideAll = false; saveDrawings(); toggles(); dirty = true; toastMsg(g.d.length + " drawing" + (g.d.length === 1 ? "" : "s") + " brought back."); }
+  function dhToast(n) { toastMsg((n === 1 ? "Drawing" : n + " drawings") + " removed."); var b = document.createElement("button"); b.type = "button"; b.textContent = "Undo"; b.style.cssText = "margin-left:12px;padding:4px 10px;border:0;border-radius:6px;background:#fff;color:#131722;font:600 13px var(--f-body);cursor:pointer";
+    b.addEventListener("click", function (e) { e.stopPropagation(); toast.hidden = true; undo(); }); toast.appendChild(b); toast._u = 1; }
   function saveDrawings() { if (QCYV) { if (!saveDrawings.w) { saveDrawings.w = 1; toastMsg("You are viewing a member's chart. Changes here are not saved: tap \"Copy to my chart\" to keep these drawings."); setTimeout(function () { saveDrawings.w = 0; }, 8000); } return; }
     var all = drawings; if (SLOT) { drawings.forEach(function (d) { if (d.gs === undefined) d.gs = +SLOT; }); /* drawings that belong to the other cells are kept as they are */
       var oth = []; try { oth = (JSON.parse(store(dkey()) || "[]") || []).filter(function (d) { return !gsVis(d); }); } catch (e) {} all = drawings.filter(gsVis).concat(oth); }
+    var dwas = store(dkey()), dn0 = 0; try { dn0 = (JSON.parse(dwas || "[]") || []).length; } catch (e) {} if (toast._u) { toast._u = 0; toast.hidden = true; }
+    if (all.length < dn0) { var dn = dhPut(sym.id, dwas, all); if (dn && !dhQ) dhToast(dn); }
     store(dkey(), JSON.stringify(all)); if (drawings.length > REM.n && !REM.hit) REM.hit = Date.now(); REM.n = drawings.length; if (SLOT) gsSend({ k: "dr", key: dkey() }); }
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
@@ -2355,8 +2371,8 @@
 
   /* ---------- TradingView-style extras: undo / redo, magnet, chart type, floating drawing bar, right-click menu, settings ---------- */
   function snap() { undoS.push(JSON.stringify(drawings)); if (undoS.length > 80) undoS.shift(); redoS = []; }
-  function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(drawings)); drawings = JSON.parse(undoS.pop()); sel = -1; temp = null; saveDrawings(); dirty = true; }
-  function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(drawings)); drawings = JSON.parse(redoS.pop()); sel = -1; temp = null; saveDrawings(); dirty = true; }
+  function undo() { if (!undoS.length) return; redoS.push(JSON.stringify(drawings)); drawings = JSON.parse(undoS.pop()); sel = -1; temp = null; dhQ = 1; try { saveDrawings(); } finally { dhQ = 0; } dirty = true; }
+  function redo() { if (!redoS.length) return; undoS.push(JSON.stringify(drawings)); drawings = JSON.parse(redoS.pop()); sel = -1; temp = null; dhQ = 1; try { saveDrawings(); } finally { dhQ = 0; } dirty = true; }
   /* Magnet like TradingView: the point jumps to the candle under the mouse (its time) and to its nearest Open / High / Low / Close.
      Weak magnet = only when the mouse is close to one of those prices; strong magnet = always. Hold Ctrl to switch it on/off for a moment.
      It reads the candles exactly as drawn (Heikin Ashi, Renko, line charts …), so the point sits on what you see. */
@@ -2414,7 +2430,7 @@
   function applyDef(d) { if (PC && d.pn === undefined) d.pn = PC.id; var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
   var ftp = document.createElement("div"); ftp.className = "qlc-ftp"; ftp.hidden = true; box.appendChild(ftp);
   var toast = document.createElement("div"); toast.className = "qlc-toast"; toast.hidden = true; box.appendChild(toast);
-  function toastMsg(t) { toast.textContent = t; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.hidden = true; }, 6000); }
+  function toastMsg(t) { toast.textContent = t; toast._u = 0; toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.hidden = true; }, 6000); }
   function ftpClose() { ftp.hidden = true; ftp._for = null; }
   function bar(icon, col, title, act) { return '<button type="button" class="qlc-fb" data-fp="' + act + '" title="' + title + '" aria-label="' + title + '">' + svg(icon) + '<u style="background:' + col + '"></u></button>'; }
   function lineSvg(st, w) { return '<svg viewBox="0 0 24 24" class="ln"><path d="M3 12h18" stroke="currentColor" stroke-width="' + Math.max(1, w) + '"' + (st === 1 ? ' stroke-dasharray="5 3"' : st === 2 ? ' stroke-dasharray="1.5 2.5"' : "") + "/></svg>"; }
@@ -2809,13 +2825,14 @@
   function treeRender() {
     var dr = drawings.map(function (d, i) { return '<div class="qlc-row"><span>' + QE(d.nm || TNAME[d.type] || d.type) + (d.text ? ": " + QE(d.text) : "") + '</span><span class="c2"><button type="button" data-ot="h' + i + '" title="Hide / show">' + (d.hid ? "Show" : "Hide") + '</button><button type="button" data-ot="l' + i + '">' + (d.lock ? "Unlock" : "Lock") + '</button><button type="button" data-ot="x' + i + '" title="Remove">✕</button></span></div>'; }).join("") || '<p class="qlc-none">No drawings on this chart.</p>';
     var ir = IORDER.filter(function (k) { return ind[k]; }).map(function (k) { return '<div class="qlc-row"><span>' + iname(k) + '</span><span class="c2"><button type="button" data-oi="h' + k + '">' + (IS[k].hid ? "Show" : "Hide") + '</button><button type="button" data-oi="s' + k + '">Settings</button><button type="button" data-oi="x' + k + '" title="Remove">✕</button></span></div>'; }).join("") || '<p class="qlc-none">No indicators.</p>';
-    odlg.innerHTML = '<div class="qlc-dbox"><div class="qlc-dhd"><span>Object tree</span><button type="button" data-ox="close" aria-label="Close">×</button></div><div class="qlc-dpane"><h4>Drawings (' + drawings.length + ")</h4>" + dr + "<h4>Indicators</h4>" + ir + '</div><div class="qlc-dft"><span style="display:flex;gap:8px"><button type="button" data-ox="rmd">Remove all drawings</button><button type="button" data-ox="rmi">Remove all indicators</button></span><button type="button" class="ok" data-ox="close">Close</button></div></div>';
+    odlg.innerHTML = '<div class="qlc-dbox"><div class="qlc-dhd"><span>Object tree</span><button type="button" data-ox="close" aria-label="Close">×</button></div><div class="qlc-dpane"><h4>Drawings (' + drawings.length + ")</h4>" + dr + '<h4 class="qlc-rch">Recently removed drawings</h4>' + (dhList().slice(0, 20).map(function (g) { var nm = {}; g.d.forEach(function (d) { var k = d.nm || TNAME[d.type] || d.type; nm[k] = (nm[k] || 0) + 1; }); return '<div class="qlc-row"><span>' + QE(Object.keys(nm).map(function (k) { return k + (nm[k] > 1 ? " ×" + nm[k] : ""); }).join(", ")) + '<br><small>' + QE(new Date(g.t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + '</small></span><span class="c2"><button type="button" data-odh="' + g.t + '">Bring back</button></span></div>'; }).join("") || '<p class="qlc-none">Nothing removed on ' + QE(symLbl(sym.id)) + " on this device yet.</p>") + "<h4>Indicators</h4>" + ir + '</div><div class="qlc-dft"><span style="display:flex;gap:8px"><button type="button" data-ox="rmd">Remove all drawings</button><button type="button" data-ox="rmi">Remove all indicators</button></span><button type="button" class="ok" data-ox="close">Close</button></div></div>';
   }
   function QE(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-  function treeOpen() { treeRender(); odlg.hidden = false; }
+  function treeOpen(rc) { treeRender(); odlg.hidden = false; if (rc === 1) { var h = odlg.querySelector(".qlc-rch"); if (h) h.scrollIntoView({ block: "start" }); } }
   odlg.addEventListener("click", function (e) {
     if (e.target === odlg) { odlg.hidden = true; return; } var b = e.target.closest("button"); if (!b) return;
     var ot = b.getAttribute("data-ot"), oi = b.getAttribute("data-oi"), ox = b.getAttribute("data-ox");
+    if (b.hasAttribute("data-odh")) { dhBack(+b.getAttribute("data-odh")); treeRender(); return; }
     if (ox === "close") { odlg.hidden = true; return; } if (ox === "rmd") rmDrawings(); if (ox === "rmi") rmIndicators();
     if (ot) { var i = +ot.slice(1), d = drawings[i]; if (d) { snap(); if (ot[0] === "h") d.hid = !d.hid; else if (ot[0] === "l") d.lock = !d.lock; else { drawings.splice(i, 1); sel = -1; } saveDrawings(); dirty = true; } }
     if (oi) { var k = oi.slice(1); if (oi[0] === "h") { IS[k].hid = !IS[k].hid; saveIS(); applyInd(); } else if (oi[0] === "s") { odlg.hidden = true; iOpen(k); return; } else { ind[k] = false; store("qlc-ind", JSON.stringify(ind)); var cb = root.querySelector('[data-ind="' + k + '"]'); if (cb) cb.checked = false; fullData(); } }
@@ -4873,9 +4890,16 @@
   try { SYNC.LT = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; } catch (e) { SYNC.LT = {}; }
   function syncKey(k) { if (/^qlc-draw-/.test(k)) return "d:" + k.slice(9); return { "qlc-std": "std", "qlc-ind": "ind", "qlc-fav": "fav", "qlc-ifav": "ifav", "qlc-dsty": "dsty", "qlc-wl": "wl", "qlc-ctf": "ctf", "qlc-lay": "lay", "qlc-itpl": "itpl" }[k] || null; }
   function lsKey(sk) { return sk.indexOf("d:") === 0 ? "qlc-draw-" + sk.slice(2) : { std: "qlc-std", ind: "qlc-ind", fav: "qlc-fav", ifav: "qlc-ifav", dsty: "qlc-dsty", wl: "qlc-wl", ctf: "qlc-ctf", lay: "qlc-lay", itpl: "qlc-itpl" }[sk]; }
-  function ltSave() { try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
+  /* another tab may have saved later: keep the latest time of each item */
+  function ltRead() { try { var o = JSON.parse(localStorage.getItem("qlc-synct") || "{}") || {}; Object.keys(o).forEach(function (k) { if (o[k] > (SYNC.LT[k] || 0)) SYNC.LT[k] = o[k]; }); } catch (e) {} }
+  /* a device with a fast clock must not win over a newer change made here */
+  function ltNow(sk) { ltRead(); return SYNC.LT[sk] = Math.max(Date.now(), (SYNC.LT[sk] || 0) + 1); }
+  function ltSave() { ltRead(); try { localStorage.setItem("qlc-synct", JSON.stringify(SYNC.LT)); } catch (e) {} }
   var store0 = store;
-  store = function (k, v) { var sk = v !== undefined && !SLOT ? syncKey(k) : null, was = sk ? store0(k) : null, r = store0(k, v); if (sk) { if (String(was) !== String(v)) { /* same value again = nothing to send */ SYNC.LT[sk] = Date.now(); ltSave(); syncPush(sk); } } return r; };
+  store = function (k, v) { var sk = v !== undefined && !SLOT ? syncKey(k) : null, was = sk ? store0(k) : null, r = store0(k, v); if (sk) { if (String(was) !== String(v)) { /* same value again = nothing to send */ ltNow(sk); ltSave(); syncPush(sk); } }
+    /* multi-chart cells: the main page sends their drawings to the account */
+    else if (v !== undefined && SLOT && /^qlc-draw-/.test(k)) { try { if (window.parent !== window && window.parent.__qlcSP) window.parent.__qlcSP(syncKey(k)); } catch (e) {} } return r; };
+  if (!SLOT) window.__qlcSP = function (sk) { if (!sk) return; ltNow(sk); ltSave(); syncPush(sk); };
   var sybadge = document.createElement("p"); sybadge.className = "qlc-sync"; root.appendChild(sybadge);
   var SYT = { en: { out: "☁ Log in or create a free account to save your drawings and indicators on every device", on: "☁ Drawings and indicators are saved to your account", saving: "☁ Saving…", err: "☁ Could not save to your account right now (saved on this device)" },
     ur: { out: "☁ اپنی ڈرائنگز اور انڈیکیٹرز ہر ڈیوائس پر محفوظ رکھنے کے لیے لاگ اِن کریں یا فری اکاؤنٹ بنائیں", on: "☁ ڈرائنگز اور انڈیکیٹرز آپ کے اکاؤنٹ میں محفوظ ہیں", saving: "☁ محفوظ ہو رہا ہے…", err: "☁ ابھی اکاؤنٹ میں محفوظ نہیں ہو سکا (اس ڈیوائس پر محفوظ ہے)" },
@@ -4888,8 +4912,8 @@
   function syncFlush() { Object.keys(SYNC.go).forEach(function (sk) { if (SYNC.go[sk]) syncSend(sk); }); }
   function syncSend(sk) { clearTimeout(SYNC.timers[sk]); SYNC.go[sk] = 0; var v = lsVal(sk), t2 = SYNC.LT[sk] || Date.now(); SYNC.busy++; syBadge("saving");
       SYNC.sb.rpc("save_chart_state", { p_key: sk, p_val: v, p_t: t2 }).then(function (r) { SYNC.busy--; if (r.error) { syBadge("err"); return; } if (r.data && r.data.ok === false && r.data.newer) syncApply({ [sk]: r.data.newer }); if (!SYNC.busy) syBadge("on"); }, function () { SYNC.busy--; syBadge("err"); }); }
-  function syncApply(srv) { var changed = false;
-    Object.keys(srv || {}).forEach(function (sk) { var it = srv[sk]; if (!it || typeof it.t !== "number" || !lsKey(sk)) return; if (it.t > (SYNC.LT[sk] || 0)) { store0(lsKey(sk), JSON.stringify(it.v)); SYNC.LT[sk] = it.t; changed = true; } });
+  function syncApply(srv) { var changed = false; ltRead();
+    Object.keys(srv || {}).forEach(function (sk) { var it = srv[sk]; if (!it || typeof it.t !== "number" || !lsKey(sk)) return; if (it.t > (SYNC.LT[sk] || 0)) { if (sk.indexOf("d:") === 0) dhPut(sk.slice(2), store0(lsKey(sk)), it.v); store0(lsKey(sk), JSON.stringify(it.v)); SYNC.LT[sk] = it.t; changed = true; } });
     if (!changed) return; ltSave();
     loadDrawings();
     try { FAV = JSON.parse(store0("qlc-fav") || "[]") || []; } catch (e) {} try { IFAV = JSON.parse(store0("qlc-ifav") || "[]") || []; } catch (e) {} try { DSTY = JSON.parse(store0("qlc-dsty") || "{}") || {}; var st9 = {}; DSTY = cpFix(DSTY, st9); if (st9.f) store("qlc-dsty", JSON.stringify(DSTY)); } catch (e) {}
@@ -5938,7 +5962,7 @@
     if (flyFor === g) return flyClose(); flyFor = g; var html = "";
     if (g === "magnet") html = '<button type="button" data-fm="1"' + (magnet === 1 ? ' class="on"' : "") + ">" + svg("magnet") + "<span>Weak magnet</span></button>" + '<button type="button" data-fm="2"' + (magnet === 2 ? ' class="on"' : "") + ">" + svg("magnet2") + "<span>Strong magnet</span></button>";
     else if (g === "hide") html = '<button type="button" data-fx="hd">' + svg("eye") + "<span>" + (hideAll ? "Show" : "Hide") + " drawings</span></button>" + '<button type="button" data-fx="hi">' + svg("eye") + "<span>Hide / show indicators</span></button>" + '<button type="button" data-fx="ha">' + svg("eye") + "<span>Hide / show all</span></button>";
-    else if (g === "rm") html = '<button type="button" data-fx="rd">' + svg("del") + "<span>Remove all drawings (" + drawings.length + ")</span></button>" + '<button type="button" data-fx="ri">' + svg("del") + "<span>Remove all indicators (" + nInd() + ")</span></button>" + '<button type="button" data-fx="ra">' + svg("del") + "<span>Remove drawings and indicators</span></button>";
+    else if (g === "rm") html = '<button type="button" data-fx="rd">' + svg("del") + "<span>Remove all drawings (" + drawings.length + ")</span></button>" + '<button type="button" data-fx="ri">' + svg("del") + "<span>Remove all indicators (" + nInd() + ")</span></button>" + '<button type="button" data-fx="ra">' + svg("del") + "<span>Remove drawings and indicators</span></button>" + '<button type="button" data-fx="rcv">' + svg("undo") + "<span>Recover removed drawings</span></button>";
     else if (g === "icons") html = '<p>Qazi Forex Tips</p><div class="qlc-icg qlc-stg">' + QS.map(function (q, i) { return '<button type="button" data-ft="qs' + i + '" title="' + q[1] + '">' + qsHTML(i) + "</button>"; }).join("") + "</div>" +
       '<p>Emojis</p><div class="qlc-icg">' + ICH.map(function (c, i) { return '<button type="button" data-ft="ic' + i + '" title="' + c + '">' + c + "</button>"; }).join("") + "</div>";
     else { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], cur = grpTool(g);
@@ -6010,6 +6034,7 @@
     var b = e.target.closest("button"); if (!b) return; e.stopPropagation();
     if (b.hasAttribute("data-ft")) setTool(b.getAttribute("data-ft"));
     else if (b.hasAttribute("data-fm")) { magnet = magLast = +b.getAttribute("data-fm"); store("qlc-mag", magnet); toggles(); }
+    else if (b.getAttribute("data-fx") === "rcv") treeOpen(1);
     else { var x = b.getAttribute("data-fx");
       if (x === "hd" || x === "ha") { hideAll = !hideAll; if (hideAll) sel = -1; }
       if (x === "hi" || x === "ha") { var anyOn = IORDER.some(function (k) { return ind[k] && !IS[k].hid; }) || STD.some(function (s) { return !s.hid; }); STD.forEach(function (s) { s.hid = anyOn; }); stRebuild(); IORDER.forEach(function (k) { IS[k].hid = anyOn; }); saveIS(); applyInd(); }

@@ -149,7 +149,7 @@ onPh:"فون پر",fired:"بجا",once:"صرف ایک بار",perBar:"ہر کی�
     function go(){try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});}catch(e){return;}cb(sb);}
     if(window.supabase&&window.supabase.createClient)return go();var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";s.async=true;s.onload=go;document.head.appendChild(s);}
   function rpc(n,p){loadSb(function(c){c.rpc(n,p).then(function(){},function(){});});}
-  function drawSave(key,ds){W(key,ds);var sk="d:"+key.slice(9),lt=J("qlc-synct",{}),t=Date.now();lt[sk]=t;W("qlc-synct",lt);rpc("save_chart_state",{p_key:sk,p_val:ds,p_t:t});}
+  function drawSave(key,ds){W(key,ds);var sk="d:"+key.slice(9),lt=J("qlc-synct",{}),t=Math.max(Date.now(),(lt[sk]||0)+1);lt[sk]=t;W("qlc-synct",lt);rpc("save_chart_state",{p_key:sk,p_val:ds,p_t:t});}
 
   /* ---- actions ---- */
   function haptic(){if(navigator.vibrate)try{navigator.vibrate(8);}catch(x){}}
