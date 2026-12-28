@@ -17,8 +17,11 @@
     { id: "XRPUSD", name: "XRP · XRP/USD", bin: "XRPUSDT", dp: 4 },
     { id: "DOGEUSD", name: "Dogecoin · DOGE/USD", bin: "DOGEUSDT", dp: 5 }
   ];
-  var NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", LINK: "Chainlink", AVAX: "Avalanche", DOT: "Polkadot", LTC: "Litecoin", BCH: "Bitcoin Cash", SHIB: "Shiba Inu", PEPE: "Pepe", TON: "Toncoin", SUI: "Sui", NEAR: "NEAR", UNI: "Uniswap", XLM: "Stellar", ATOM: "Cosmos", APT: "Aptos", ARB: "Arbitrum", OP: "Optimism", FIL: "Filecoin", ICP: "Internet Computer", ETC: "Ethereum Classic", HBAR: "Hedera", AAVE: "Aave", INJ: "Injective", TAO: "Bittensor", WLD: "Worldcoin", FET: "Fetch.ai", RENDER: "Render", HYPE: "Hyperliquid", ZEC: "Zcash", TRUMP: "Official Trump", ENA: "Ethena", SEI: "Sei", TIA: "Celestia", BONK: "Bonk", FLOKI: "Floki", WIF: "dogwifhat", ALGO: "Algorand", VET: "VeChain", SAND: "The Sandbox", MANA: "Decentraland", AXS: "Axie Infinity", GALA: "Gala", DASH: "Dash", NEO: "NEO", XTZ: "Tezos", EGLD: "MultiversX", KSM: "Kusama", QNT: "Quant", CAKE: "PancakeSwap", CRV: "Curve", LDO: "Lido DAO", MKR: "Maker", ONDO: "Ondo", JUP: "Jupiter", PENDLE: "Pendle", STX: "Stacks", IMX: "Immutable", GRT: "The Graph", RUNE: "THORChain", POL: "Polygon", CHZ: "Chiliz", ENS: "ENS", COMP: "Compound", SNX: "Synthetix", YFI: "yearn.finance", "1INCH": "1inch", LUNC: "Terra Classic", LUNA: "Terra" };
+  var NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", TRX: "TRON", LINK: "Chainlink", AVAX: "Avalanche", DOT: "Polkadot", LTC: "Litecoin", BCH: "Bitcoin Cash", SHIB: "Shiba Inu", PEPE: "Pepe", TON: "Toncoin", SUI: "Sui", NEAR: "NEAR", UNI: "Uniswap", XLM: "Stellar", ATOM: "Cosmos", APT: "Aptos", ARB: "Arbitrum", OP: "Optimism", FIL: "Filecoin", ICP: "Internet Computer", ETC: "Ethereum Classic", HBAR: "Hedera", AAVE: "Aave", INJ: "Injective", TAO: "Bittensor", WLD: "Worldcoin", FET: "Fetch.ai", RENDER: "Render", HYPE: "Hyperliquid", ZEC: "Zcash", TRUMP: "Official Trump", ENA: "Ethena", SEI: "Sei", TIA: "Celestia", BONK: "Bonk", FLOKI: "Floki", WIF: "dogwifhat", ALGO: "Algorand", VET: "VeChain", SAND: "The Sandbox", MANA: "Decentraland", AXS: "Axie Infinity", GALA: "Gala", DASH: "Dash", NEO: "NEO", XTZ: "Tezos", EGLD: "MultiversX", KSM: "Kusama", QNT: "Quant", CAKE: "PancakeSwap", CRV: "Curve", LDO: "Lido DAO", MKR: "Maker", ONDO: "Ondo", JUP: "Jupiter", PENDLE: "Pendle", STX: "Stacks", IMX: "Immutable", GRT: "The Graph", RUNE: "THORChain", POL: "Polygon", CHZ: "Chiliz", ENS: "ENS", COMP: "Compound", SNX: "Synthetix", YFI: "yearn.finance", "1INCH": "1inch", LUNC: "Terra Classic", LUNA: "Terra", XMR: "Monero", KAS: "Kaspa", VVV: "Venice Token", FARTCOIN: "Fartcoin", SPX: "SPX6900", TRB: "Tellor", ZETA: "ZetaChain", GRASS: "Grass" };
   function mk(b, dp) { return { id: b + "USD", name: (NAMES[b] || b) + " · " + b + "/USD", bin: b + "USDT", dp: dp == null ? 4 : dp, base: b }; }
+  /* coins Binance has only as a USDT perpetual (perp) and big coins priced in Bitcoin (qb); lists come from data/crypto-pairs.json */
+  function mkPerp(b, dp) { var m = b.match(/^(1000000|1000|1M)([A-Z].*)$/), n = m ? (NAMES[m[2]] || m[2]) + " x" + (m[1] === "1M" ? "1M" : m[1]) : NAMES[b] || b; return { id: b + "USD", name: n + " (Perp) · " + b + "/USD perpetual", bin: b + "USDT", fut: true, perp: true, dp: dp, base: b }; }
+  function mkBtc(b, dp) { return { id: b + "BTC", name: (NAMES[b] || b) + " / Bitcoin · " + b + "/BTC", bin: b + "BTC", dp: dp, base: b, qb: true }; }
   var listLoaded = false;
   /* Forex, metals, indices and energy: shown with TradingView's free licensed Advanced Chart widget
      (free crypto/gold data sources cannot be shown publicly for these markets). [id, TradingView symbol, name, group] */
@@ -1152,7 +1155,7 @@
     if (sym.calc) { dxyLoad(my); return Promise.resolve(); }
     /* gold: intraday on Binance XAUUSDT perpetual (about 40 trades a second, so the price moves like TradingView); daily and up on PAXG (longer history) */
     if (sym.gold && !sym.der) { var gfut = tf[1] < 86400; sym.bin = gfut ? "XAUUSDT" : "PAXGUSDT"; sym.fut = gfut; }
-    if (sym.fut && !sym.gold && !FUTN) { FUTN = 1; toastMsg(sym.id + ": live price from the Binance " + (sym.id === "UKOIL" ? "Brent" : "WTI") + " perpetual. It can differ a little from your broker's oil price."); }
+    if (sym.fut && !sym.gold && !sym.perp && !FUTN) { FUTN = 1; toastMsg(sym.id + ": live price from the Binance " + (sym.id === "UKOIL" ? "Brent" : "WTI") + " perpetual. It can differ a little from your broker's oil price."); }
     var bsec = (BIV.filter(function (b) { return b[0] === tf[3]; })[0] || [0, tf[1]])[1];
     return klinesN(sym.bin, tf[3], tf[1] < 60 ? ({ 1: 3, 5: 4, 15: 6, 30: 6 }[tf[1]] || 4) : tf[7] ? Math.min(6, Math.ceil(tf[1] / bsec * 600 / 1000)) : 1).then(function (rows) {
       if (my !== gen) return;
@@ -2161,10 +2164,12 @@
     function ok(s) { return !t || s.id.indexOf(t) >= 0 || s.name.toUpperCase().indexOf(t) >= 0; }
     var gold = TVSYMS.filter(function (s) { return s.id === "XAUUSDSPOT" && ok(s); }).concat(SYMS.filter(function (s) { return s.gold && ok(s); })).map(function (s) { return row(s, "Live"); }).join("");
     var tvh = TVSYMS.filter(function (s) { return s.id !== "XAUUSDSPOT" && ok(s); }).map(function (s) { return row(s, { fx: "Forex", metal: "Metal", energy: "Energy", index: "Index", agri: "Agri", bond: "Bond" }[s.grp]); }).join("");
-    var cr = SYMS.map(function (s, i) { if (s.gold || !ok(s) || n++ > 400) return ""; return row(s, "#" + i); }).join("");
+    var cr = SYMS.map(function (s, i) { if (s.gold || s.perp || s.qb || !ok(s) || n++ > 500) return ""; return row(s, "#" + i); }).join("");
+    var bt = SYMS.filter(function (s) { return s.qb && ok(s); }).map(function (s) { return row(s, "BTC"); }).join(""), pp = SYMS.filter(function (s) { return s.perp && ok(s); }), pph = pp.map(function (s) { return row(s, "Perp"); }).join("");
     var html = (gold ? '<p class="qlc-sec">Gold · live chart with our tools</p>' + gold : "") +
       (tvh ? '<p class="qlc-sec">Forex · Metals · Indices · Energy · Agri · Bonds</p>' + tvh : "") +
-      (cr ? '<p class="qlc-sec">Crypto · ' + (SYMS.length - 1) + " coins</p>" + cr : "");
+      (cr ? '<p class="qlc-sec">Crypto · ' + SYMS.filter(function (s) { return !s.gold && !s.perp && !s.qb; }).length + " coins</p>" + cr : "") +
+      (bt ? '<p class="qlc-sec">Coins priced in Bitcoin</p>' + bt : "") + (pph ? '<p class="qlc-sec">Crypto perpetuals (Binance futures) · ' + pp.length + " coins</p>" + pph : "");
     list.innerHTML = html || '<p class="qlc-none">No match</p>';
   }
   function openPick(o) { pm.hidden = !o; symb.setAttribute("aria-expanded", o); if (o) { q.value = ""; renderList(); setTimeout(function () { q.focus(); }, 0); } }
@@ -2180,6 +2185,8 @@
       var top = [SYMS[0]], seen = {};
       j.pairs.forEach(function (p) { var s2 = findSym(p[0] + "USD") || mk(p[0], p[1]); if (have[s2.id]) s2.dp = p[1]; if (!seen[s2.id]) { seen[s2.id] = 1; top.push(s2); } });
       SYMS.forEach(function (s2) { if (!seen[s2.id] && !s2.gold) top.push(s2); });
+      (j.btc || []).forEach(function (p) { if (!findSym(p[0] + "BTC")) top.push(mkBtc(p[0], p[1])); });
+      (j.fut || []).forEach(function (p) { if (findSym(p[0] + "USD") || seen[p[0] + "USD"]) return; seen[p[0] + "USD"] = 1; FUTB[p[0] + "USDT"] = 1; top.push(mkPerp(p[0], p[1])); });
       SYMS = top; listLoaded = true; if (!pm.hidden) renderList();
     }).catch(function () {});
   }
@@ -3487,7 +3494,7 @@
       i: [["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of chart)", 25, [5, 60, 1]], ["side", "Placement", "Right", ["Right", "Left"]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "yes", YN], ["xp", "Extend POC across chart", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
       f: function (I, D) { return { _z: [{ k: "vpvr", rows: I.rows, va: I.va, w: I.w, side: I.side, vm: I.vm, lbl: I.lbl !== "no", xp: I.xp === "yes" }] }; } },
-    vol_fp: { n: "Volume Footprint (sell x buy per price)", sh: "Footprint", c: "vp", p: 0, ds: "Order-flow footprint: every candle split into price rows showing sell x buy volume, with the POC row, delta and 300% buy/sell imbalances. Crypto (390+ Binance pairs) uses real exchange trades; gold and forex use ESTIMATED tick volume, because spot gold and forex have no central exchange (TradingView's gold/forex volume is estimated too). Zoom in to read the numbers. Works on 1m to 4H.",
+    vol_fp: { n: "Volume Footprint (sell x buy per price)", sh: "Footprint", c: "vp", p: 0, ds: "Order-flow footprint: every candle split into price rows showing sell x buy volume, with the POC row, delta and 300% buy/sell imbalances. Crypto (500+ Binance pairs) uses real exchange trades; gold and forex use ESTIMATED tick volume, because spot gold and forex have no central exchange (TradingView's gold/forex volume is estimated too). Zoom in to read the numbers. Works on 1m to 4H.",
       i: [["ty", "Display", "Sell x Buy", ["Sell x Buy", "Delta", "Total"]], ["rs", "Row size (price, 0 = auto)", 0, [0, 1000000, 0.00000001]], ["imb", "Imbalance %", 300, [110, 1000, 10]], ["sum", "Delta & volume under candles", "yes", YN]],
       o: [["buy", "Buy volume", "#26a69a", 1, "z"], ["sell", "Sell volume", "#ef5350", 1, "z"], ["poc", "POC (most traded row)", "#ff9800", 1, "z"], ["imb", "Imbalance highlight", "#ffd600", 1, "z"]],
       f: function (I) { return { _z: [{ k: "fp", ty: I.ty, rs: +I.rs || 0, imb: +I.imb || 300, sum: I.sum }] }; } },

@@ -43,7 +43,7 @@ old = {}
 try: old = json.load(open("data/crypto-pairs.json"))
 except Exception: pass
 
-BTCQ = ["ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "TRX", "LTC"]
+BTCQ = ["ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "TRX", "LTC", "SUI", "ZEC"]
 bq = {s["baseAsset"]: dec(s) for s in ex["symbols"] if s["quoteAsset"] == "BTC" and s["status"] == "TRADING"}
 btc = [[b, bq[b]] for b in BTCQ if b in bq]
 
