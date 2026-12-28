@@ -38,7 +38,7 @@
   function join(a, b) { if (!a) return b ? { o: b.o, h: b.h, l: b.l, c: b.c, v: b.v } : null; if (!b) return a; return { o: a.o, h: Math.max(a.h, b.h), l: Math.min(a.l, b.l), c: b.c, v: a.v + b.v }; }
   function bar(k, x) { return { time: k, open: x.o, high: x.h, low: x.l, close: x.c, vol: x.v }; }
   function show() { var x = join(S.cur, S.part); if (!x) return false; var raw = A.raw, l = raw[raw.length - 1], b = bar(S.ck, x); if (l && l.time === b.time) { l.open = b.open; l.high = b.high; l.low = b.low; l.close = b.close; l.vol = b.vol; return false; } if (l && b.time < l.time) return false; raw.push(b); return true; }
-  function draw(full) { if (full) A.fullData(); else A.lastUpdate(); A.quote(); A.legend(); A.dirty(); bar2(); }
+  function draw(full) { if (full) { var was = S.vis !== false; A.fullData(); if (was) A.keepEnd(); } else A.lastUpdate(); A.quote(); A.legend(); A.dirty(); bar2(); }
 
   function busy(m) { S.busy = m || ""; bar2(); }
   function fail(m) { busy(""); stopPlay(); A.toast(m); }
@@ -226,7 +226,7 @@
   function exit() { if (!S) return; stopPlay(); if (S.tr.done.length) keep(); clearTimeout(svT); try { if (S.T && (S.tr.pos.length || S.tr.ord.length)) localStorage.setItem("qrp-last", JSON.stringify({ sym: A.sym.id, tf: A.tf[0], T: S.T, tr: S.tr, at: now() })); else localStorage.removeItem("qrp-last"); } catch (e) {} closeD(); if (S.off) S.off(); if (UI.s) UI.s.remove(); [UI.b, UI.t].forEach(function (x) { if (x) x.remove(); }); Object.keys(LN).forEach(function (k) { LN[k].remove(); }); LN = {}; var c = document.getElementById("qrp-css"); if (c) c.remove(); UI = {}; S = null; document.removeEventListener("keydown", keys, true); window.removeEventListener("pagehide", gone); svT = 0; A.stop(); }
   var RPO = { load: function () { /* the chart was asked to load (new timeframe or symbol) */ if (!S) return false; if (!S.T) { S.sel0 = 1; return false; } if (S.symId && S.symId !== A.sym.id) { S.tr.pos = []; S.tr.ord = []; S.dr = null; S.dk = ""; } S.symId = A.sym.id; loadAt(S.T, { snap: 0 }).then(function (ok) { if (!ok && S && S.err) { S.err = 0; } }); return true; },
     hold: function (cmp) { if (cmp) { A.toast("Compare is not available in replay."); return true; } if (S && (S.tr.pos.length || S.tr.ord.length)) { A.toast("Close your open trades and orders before you change the symbol."); return true; } return false; },
-    frame: function () { if (S && (S.dr || S.tr.pos.length || S.tr.ord.length || Object.keys(LN).length)) draw2(); }, exit: exit };
+    frame: function () { if (S && S.T) S.vis = A.atEnd(); if (S && (S.dr || S.tr.pos.length || S.tr.ord.length || Object.keys(LN).length)) draw2(); }, exit: exit };
   window.QFTRP = { open: function (api) { A = api; S = { sel: false, T: 0, tr: null, base: [], sub: [], bi: 0, si: 0 }; S.tr = newTr(); S.kind = kind(); if (!S.kind) { S = null; A.toast("Replay is not available for " + A.lbl() + " yet. Try gold, a forex pair or a coin."); return; }
     try { var r = JSON.parse(localStorage.getItem("qrp-last") || "null"); if (r && r.T && r.tr && r.tr.eq && now() - r.at < 30 * 86400) S.rs = r; } catch (e) {} S.symId = A.sym.id; build(); A.start(RPO); document.addEventListener("keydown", keys, true); window.addEventListener("pagehide", gone); sel(true); },
     /* test hook: the state of the running replay */ _s: function () { return S; }, _a: function () { return A; } };
