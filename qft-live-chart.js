@@ -3487,8 +3487,8 @@
       i: [["rows", "Rows", 30, [6, 120, 1]], ["va", "Value area %", 70, [30, 95, 1]], ["w", "Width (% of chart)", 25, [5, 60, 1]], ["side", "Placement", "Right", ["Right", "Left"]], ["vm", "Volume", "Up / Down", ["Up / Down", "Total", "Delta"]], ["lbl", "POC / VAH / VAL labels", "yes", YN], ["xp", "Extend POC across chart", "no", YN]],
       o: [["up", "Up volume", "#26a69a", 1, "z"], ["dn", "Down volume", "#ef5350", 1, "z"], ["poc", "POC", "#ff9800", 1, "z"], ["va", "Value area high / low", "#2962ff", 1, "z"]],
       f: function (I, D) { return { _z: [{ k: "vpvr", rows: I.rows, va: I.va, w: I.w, side: I.side, vm: I.vm, lbl: I.lbl !== "no", xp: I.xp === "yes" }] }; } },
-    vol_fp: { n: "Volume Footprint (buy x sell per price)", sh: "Footprint", c: "vp", p: 0, ds: "Order-flow footprint: every candle split into price rows showing sell x buy volume, with the POC row, delta and 300% buy/sell imbalances. Crypto (390+ Binance pairs) uses real exchange trades; gold and forex use ESTIMATED tick volume, because spot gold and forex have no central exchange (TradingView's gold/forex volume is estimated too). Zoom in to read the numbers. Works on 1m to 4H.",
-      i: [["ty", "Display", "Buy x Sell", ["Buy x Sell", "Delta", "Total"]], ["rs", "Row size (price, 0 = auto)", 0, [0, 1000000, 0.00000001]], ["imb", "Imbalance %", 300, [110, 1000, 10]], ["sum", "Delta & volume under candles", "yes", YN]],
+    vol_fp: { n: "Volume Footprint (sell x buy per price)", sh: "Footprint", c: "vp", p: 0, ds: "Order-flow footprint: every candle split into price rows showing sell x buy volume, with the POC row, delta and 300% buy/sell imbalances. Crypto (390+ Binance pairs) uses real exchange trades; gold and forex use ESTIMATED tick volume, because spot gold and forex have no central exchange (TradingView's gold/forex volume is estimated too). Zoom in to read the numbers. Works on 1m to 4H.",
+      i: [["ty", "Display", "Sell x Buy", ["Sell x Buy", "Delta", "Total"]], ["rs", "Row size (price, 0 = auto)", 0, [0, 1000000, 0.00000001]], ["imb", "Imbalance %", 300, [110, 1000, 10]], ["sum", "Delta & volume under candles", "yes", YN]],
       o: [["buy", "Buy volume", "#26a69a", 1, "z"], ["sell", "Sell volume", "#ef5350", 1, "z"], ["poc", "POC (most traded row)", "#ff9800", 1, "z"], ["imb", "Imbalance highlight", "#ffd600", 1, "z"]],
       f: function (I) { return { _z: [{ k: "fp", ty: I.ty, rs: +I.rs || 0, imb: +I.imb || 300, sum: I.sum }] }; } },
     vp_ses: { n: "Volume Profile Session (every day)", sh: "Session VP", c: "vp", p: 0, ds: "One volume profile for every trading day (17:00 New York rollover) with POC and value area. Use it to see where each day traded most.",
@@ -4514,7 +4514,7 @@
     if (FP.err) fpNote("Volume Footprint: " + FP.err + ". Live " + (FP.ct ? "prices" : "trades") + " still build new candles.", W);
     else if (FP.ct && FP.done && Date.now() < FP.noteT) fpNote("Gold/forex footprint is ESTIMATED: tick volume, side from price direction (forex has no exchange volume).", W, "Estimated (tick volume)");
     else if (FP.busy) fpNote("Volume Footprint: loading recent " + (FP.ct ? "ticks" : "trades") + "…", W, "Footprint: loading…");
-    else if (cw < 40 && cw >= 2) fpNote("Row size " + fpVol(FP.rowNow) + " (auto). Zoom in for finer price levels and the buy × sell numbers.", W, "Row " + fpVol(FP.rowNow) + " · zoom in for more levels");
+    else if (cw < 40 && cw >= 2) fpNote("Row size " + fpVol(FP.rowNow) + " (auto). Zoom in for finer price levels and the sell × buy numbers.", W, "Row " + fpVol(FP.rowNow) + " · zoom in for more levels");
   }
   function pfDraw(z, s, col, W, tmin, tmax) { var D = D_last; if (!D) return; cx.save();
     if (z.k === "fp") { try { fpPaint(z, col, W); } catch (e) {} cx.restore(); return; }
