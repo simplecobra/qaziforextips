@@ -1663,9 +1663,19 @@
   function nfmt(v, dp) { return (+v).toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
   function tagBox(lines, cxm, y, bg, up) { cx.font = "400 10px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; var w = 0; lines.forEach(function (t) { w = Math.max(w, cx.measureText(t).width); }); w += 10; var h = lines.length * 12 + 5, x = Math.max(2, Math.min(cxm - w / 2, paneW() - w - 2)), top = up === 1 ? y - h - 4 : up === -1 ? y + 4 : y - h / 2;
     cx.fillStyle = bg; rrect(x, top, w, h, 4); cx.fill(); cx.fillStyle = "#fff"; cx.textAlign = "center"; cx.textBaseline = "middle"; lines.forEach(function (t, k) { cx.fillText(t, x + w / 2, top + 8.5 + k * 12); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
-  function posStats(d) { var lg = d.type === "long", risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), tick = Math.pow(10, -DP()), ac = d.ac || 1000, rk = d.rk === undefined ? 1 : d.rk, ls = d.ls || 1,
-      qty = risk ? (ac * rk / 100) / (risk * ls) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls;
-    return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls }; }
+  /* contract size of one standard lot (28 Dec 2026): gold 100 oz, silver 5,000 oz, forex pairs 100,000, so "Qty" is the lot a trader types in MT4/MT5. Everything else stays 1. */
+  var lotAsk = {};
+  function lotFx() { return /^(AUD|BRL|CAD|CHF|CNH|CZK|DKK|EUR|GBP|HKD|HUF|INR|JPY|MXN|NOK|NZD|PKR|PLN|SEK|SGD|THB|TRY|USD|ZAR)(AUD|BRL|CAD|CHF|CNH|CZK|DKK|EUR|GBP|HKD|HUF|INR|JPY|MXN|NOK|NZD|PKR|PLN|SEK|SGD|THB|TRY|USD|ZAR)$/.test(sym.id); }
+  function lotDef() { return /^XAU/.test(sym.id) ? 100 : sym.id === "XAGUSD" ? 5000 : lotFx() ? 100000 : 1; }
+  function lotTxt(S) { return nfmt(S.qty, S.qty >= 100 ? 0 : S.lot && S.qty < 0.01 ? 4 : 2) + (S.lot ? " lot" : ""); }
+  function lotUsd(px) { /* value of 1 unit of the quote currency in USD: account and risk are in dollars */
+    var id = sym.id.replace(/SPOT$/, ""), q = id.slice(-3); if (lotDef() === 1 || q === "USD") return 1; if (id.slice(0, 3) === "USD") return px > 0 ? 1 / px : 1;
+    var a = WQ[q + "USD"], b = WQ["USD" + q]; if (a && a.p > 0) return +a.p; if (b && b.p > 0) return 1 / b.p;
+    if (!lotAsk[q]) { lotAsk[q] = 1; getJ(FEED + "/wq?s=" + q + "USD,USD" + q).then(function (j) { var m = (j && j.q) || {}, x = m[q + "USD"], y = m["USD" + q]; if (x && x.p > 0) lotAsk[q] = +x.p; else if (y && y.p > 0) lotAsk[q] = 1 / y.p; dirty = true; }).catch(function () {}); }
+    return lotAsk[q]; }
+  function posStats(d) { var lg = d.type === "long", risk = Math.abs(d.p1 - d.sl), rew = Math.abs(d.tp - d.p1), tick = Math.pow(10, -DP()), ac = d.ac || 1000, rk = d.rk === undefined ? 1 : d.rk, ls = d.ls || lotDef(), ux = lotUsd(d.p1),
+      qty = risk ? (ac * rk / 100) / (risk * ls * ux) : 0, last = raw.length ? raw[raw.length - 1].close : d.p1, pnl = (lg ? last - d.p1 : d.p1 - last) * qty * ls * ux;
+    return { risk: risk, rew: rew, rr: risk ? rew / risk : 0, tick: tick, qty: qty, pnl: pnl, last: last, ls: ls, ux: ux, lot: lotDef() > 1 && ls === lotDef() }; }
   /* mouse cursor like TradingView: hand on the body, double arrows on the resize points */
   function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "esz") return "nwse-resize"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
     var d = drawings[h.i]; if (d && d.type === "rect" && (p === "p1" || p === "p2" || p === "c12" || p === "c21")) { var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = p2y(d.p2), px = p === "p1" || p === "c12" ? x1 : x2, py = p === "p1" || p === "c21" ? y1 : y2, ox = px === x1 ? x2 : x1, oy = py === y1 ? y2 : y1; return (px < ox) === (py < oy) ? "nwse-resize" : "nesw-resize"; }
@@ -1680,10 +1690,10 @@
     if (raw.length && raw[raw.length - 1].time >= d.t1) { var xl = t2x(raw[raw.length - 1].time); if (xl !== null) { var xr = Math.min(Math.max(xl, lx), lx + w), lim = Math.max(Math.min(S.last, Math.max(d.tp, d.sl)), Math.min(d.tp, d.sl)), yl = p2y(lim), good = d.type === "long" ? lim >= d.p1 : lim <= d.p1;
       if (yl !== null && xr > lx) { cx.fillStyle = hexA(good ? GC : RC, 0.3); cx.fillRect(lx, Math.min(ye, yl), xr - lx, Math.abs(yl - ye)); } } }
     cx.strokeStyle = d.color ? d.color : "rgba(120,123,134,.55)"; cx.lineWidth = d.color ? (d.w || 1) : 1; cx.beginPath(); cx.moveTo(lx, ye); cx.lineTo(lx + w, ye); cx.stroke();
-    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls; if (!on && !d.as && drawings[HOV] !== d) return; /* stats labels only on mouse-over or while selected (clean chart otherwise) */ cx.save();
+    var mid = lx + w / 2, tUp = yt < ys, q = S.qty * S.ls * S.ux; if (!on && !d.as && drawings[HOV] !== d) return; /* stats labels only on mouse-over or while selected (clean chart otherwise) */ cx.save();
     tagBox([d.cmp ? nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(2) + "%)" : "Target: " + nfmt(S.rew, dp) + " (" + (S.rew / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.rew / S.tick), 0) + ", Amount: " + nfmt(S.rew * q, 2)], mid, yt, GC, tUp ? 1 : -1);
     tagBox([d.cmp ? nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(2) + "%)" : "Stop: " + nfmt(S.risk, dp) + " (" + (S.risk / d.p1 * 100).toFixed(3) + "%) " + nfmt(Math.round(S.risk / S.tick), 0) + ", Amount: " + nfmt(S.risk * q, 2)], mid, ys, RC, tUp ? -1 : 1);
-    tagBox(d.cmp ? ["R:R " + S.rr.toFixed(2)] : ["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + nfmt(S.qty, S.qty >= 100 ? 0 : 2), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? GC : RC, tUp ? 1 : -1); cx.restore();
+    tagBox(d.cmp ? ["R:R " + S.rr.toFixed(2)] : ["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + lotTxt(S), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? GC : RC, tUp ? 1 : -1); cx.restore();
     if (on) { sqHandle(lx, yt); sqHandle(lx, ys); handle(lx, ye); sqHandle(lx + w, ye); }
   }
   function paint(d, on) {
@@ -2590,8 +2600,8 @@
       (LBLT[d.type] ? dRow("Text alignment", dSel("tv", d.tv || (d.type === "rect" ? "m" : "t"), [["t", "Top"], ["m", "Middle"], ["b", "Bottom"]], "Vertical") + dSel("th", d.th || "c", [["l", "Left"], ["c", "Center"], ["r", "Right"]], "Horizontal")) : "");
     else if (dsTab === "inp" && VPDT[d.type]) h = [["vr", "Rows", d.vr || 24, 4, 200, 1], ["vva", "Value area %", d.vva || 70, 30, 95, 1], ["vw", "Width (% of the range)", d.vw || 35, 5, 100, 1]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="' + r[3] + '" max="' + r[4] + '" step="' + r[5] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
       dRow("Volume", dSel("vm", d.vm || 0, [[0, "Up / Down"], [1, "Total"], [2, "Delta"]], "Volume")) + '<p class="qlc-snone">On forex and gold this feed has no real volume, so the profile counts time at price (like most retail charts).</p>';
-    else if (dsTab === "inp") { var PS = posStats(d); h = [["ac", "Account size", d.ac || 1000, "1"], ["ls", "Lot size (contract)", d.ls || 1, "any"], ["rk", "Risk %", d.rk === undefined ? 1 : d.rk, "0.1"]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="0" step="' + r[3] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
-      '<p class="qlc-snone">Risk amount: ' + nfmt((d.ac || 1000) * (d.rk === undefined ? 1 : d.rk) / 100, 2) + " · Qty: " + nfmt(PS.qty, 2) + " · R:R " + PS.rr.toFixed(2) + "</p>"; }
+    else if (dsTab === "inp") { var PS = posStats(d); h = [["ac", "Account size", d.ac || 1000, "1"], ["ls", "Lot size (contract)", d.ls || lotDef(), "any"], ["rk", "Risk %", d.rk === undefined ? 1 : d.rk, "0.1"]].map(function (r) { return '<div class="qlc-row"><span>' + r[1] + '</span><input type="number" min="0" step="' + r[3] + '" data-dn="' + r[0] + '" value="' + r[2] + '"></div>'; }).join("") +
+      '<p class="qlc-snone">Risk amount: ' + nfmt((d.ac || 1000) * (d.rk === undefined ? 1 : d.rk) / 100, 2) + " · Qty: " + lotTxt(PS) + " · R:R " + PS.rr.toFixed(2) + "</p>"; }
     else if (dsTab === "coord") h = dsPts(d).map(function (r) { var lab = r[1] + (r[2] !== null && r[3] ? " (price, bar)" : r[2] !== null ? " (price)" : " (bar)"), bi = r[3] ? Math.round(t2l(tv2(r[3]))) : null;
         return '<div class="qlc-row qlc-crow"><span>' + lab + '</span><span class="c2">' + (r[2] !== null ? '<input type="number" step="any" data-dp="' + r[0] + '" value="' + (+r[2]).toFixed(Math.max(2, DP())) + '" aria-label="Price">' : "") + (r[3] ? '<input type="number" step="1" data-db="' + r[3] + '" value="' + bi + '" aria-label="Bar">' : "") + "</span></div>"; }).join("");
     else h = visHTML(d, "d");
