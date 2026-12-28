@@ -1,6 +1,6 @@
 /* Qazi Forex Tips certificate (Heritage design, chosen 9 Dec 2026). Draws on a 2000 x 1414 canvas (A4 landscape), English only.
    Needs qrcode.js (MIT, Kazuhiko Arase). Used by the SMC course certificate and the QFT Academy certificate.
-   Designs: heritage (default: SMC course, PAM) and journey (D.design = "journey": Gold Chart Challenge). */
+   Designs: heritage (default: SMC course, PAM), journey (D.design = "journey": Gold Chart Challenge) and zonemap (D.design = "zonemap": Supply & Demand course). */
 window.QCERT = (function () {
   var W = 2000, H = 1414;
   /* ---------- helpers ---------- */
@@ -144,10 +144,64 @@ window.QCERT = (function () {
     txt(x, D.note, W / 2, 1310, "italic 500 22px 'Cormorant Garamond'", "#777");
   }
 
+
+  /* ---------- 3. Zone Map: navy + gold, supply/demand zones and candles behind (S&D course, chosen 28 Dec 2026). Drawn in 1400 x 990 units, scaled. ---------- */
+  function zonemap(x, D, A) {
+    var k = W / 1400; x.save(); x.scale(k, k);
+    var NV = "#0B1630", GD = "#D9B25A", GL = "#F1D48A", DG = "#1F9D6B", RD = "#E0465A";
+    x.fillStyle = NV; x.fillRect(0, 0, 1400, 990);
+    function band(y, h, c, a, la) { x.save(); x.globalAlpha = a; x.fillStyle = c; x.fillRect(0, y, 1400, h); x.restore(); x.save(); x.globalAlpha = la; x.strokeStyle = c; x.lineWidth = 1; x.setLineDash([6, 8]); [y, y + h].forEach(function (yy) { x.beginPath(); x.moveTo(0, yy + .5); x.lineTo(1400, yy + .5); x.stroke(); }); x.restore(); }
+    band(560, 120, DG, .10, .35); band(150, 90, RD, .08, .30);
+    var C = [[60,560,700,590,80,DG],[110,500,620,520,80,DG],[160,430,540,450,70,DG],[210,360,470,380,70,DG],[260,300,400,320,60,RD],
+             [1140,180,300,200,80,RD],[1190,260,380,280,80,RD],[1240,340,470,360,90,RD],[1290,430,560,450,90,RD],[1340,540,660,570,70,DG]];
+    x.save(); x.globalAlpha = .16; C.forEach(function (c) { x.strokeStyle = c[5]; x.fillStyle = c[5]; x.lineWidth = 2; x.beginPath(); x.moveTo(c[0], c[1]); x.lineTo(c[0], c[2]); x.stroke(); x.fillRect(c[0] - 10, c[3], 20, c[4]); }); x.restore();
+    function rr(X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+    x.strokeStyle = "rgba(217,178,90,.55)"; x.lineWidth = 1.5; rr(28, 28, 1344, 934, 6); x.stroke();
+    x.strokeStyle = "rgba(217,178,90,.22)"; x.lineWidth = 1; rr(40, 40, 1320, 910, 4); x.stroke();
+    /* header: logo + brand */
+    x.font = "600 17px Inter"; sp(x, 5.4); var bw = x.measureText("QAZI FOREX TIPS").width; sp(x, 0);
+    var hx = 700 - (64 + 14 + bw) / 2;
+    if (A.logo.naturalWidth) { x.save(); x.beginPath(); x.arc(hx + 32, 110, 32, 0, Math.PI * 2); x.clip(); x.drawImage(A.logo, hx, 78, 64, 64); x.restore(); }
+    txt(x, "QAZI FOREX TIPS", hx + 78, 116, "600 17px Inter", GD, "left", 5.4);
+    txt(x, "CERTIFICATE OF COMPLETION", 700, 190, "500 14px Inter", "#9FB0CC", "center", 5.6);
+    x.save(); fit(x, D.program || "Supply & Demand Trading", "700 {s}px 'Playfair Display'", 62, 1150); x.fillStyle = "#FFFFFF"; x.textAlign = "center"; x.fillText(D.program || "Supply & Demand Trading", 700, 262); x.restore();
+    txt(x, "This certifies that", 700, 318, "400 17px Inter", "#B8C4D9");
+    x.save(); fit(x, D.name, "{s}px 'Great Vibes'", 96, 1100); x.fillStyle = GL; x.textAlign = "center"; x.fillText(D.name, 700, 412); x.restore();
+    var lg = x.createLinearGradient(440, 0, 960, 0); lg.addColorStop(0, "rgba(217,178,90,0)"); lg.addColorStop(.5, GD); lg.addColorStop(1, "rgba(217,178,90,0)"); x.fillStyle = lg; x.fillRect(440, 438, 520, 1);
+    /* body text with the score in gold */
+    var pre = D.text || "has completed all 59 lessons and 13 phases of practice on real Gold (XAUUSD) charts, and passed the final examination with a score of";
+    var words = (pre + " " + D.score + "%.").split(" "), lines = [], line = ""; x.font = "400 18px Inter";
+    words.forEach(function (w) { var t = line ? line + " " + w : w; if (x.measureText(t).width > 820 && line) { lines.push(line); line = w; } else line = t; }); if (line) lines.push(line);
+    lines.forEach(function (l, i) {
+      var y = 488 + i * 29, sc = D.score + "%.", j = l.lastIndexOf(sc);
+      if (j < 0 || i < lines.length - 1) { txt(x, l, 700, y, "400 18px Inter", "#C9D3E4"); return; }
+      var a = l.slice(0, j); x.font = "400 18px Inter"; var aw = x.measureText(a).width; x.font = "700 18px Inter"; var bw2 = x.measureText(D.score + "%").width; x.font = "400 18px Inter"; var cw = x.measureText(".").width;
+      var X0 = 700 - (aw + bw2 + cw) / 2; txt(x, a, X0, y, "400 18px Inter", "#C9D3E4", "left"); txt(x, D.score + "%", X0 + aw, y, "700 18px Inter", GL, "left"); txt(x, ".", X0 + aw + bw2, y, "400 18px Inter", "#C9D3E4", "left");
+    });
+    /* signature, left */
+    txt(x, "Qazi Abdul Basit", 110, 828, "40px 'Great Vibes'", "#E9EEF7", "left");
+    x.fillStyle = "rgba(217,178,90,.6)"; x.fillRect(110, 842, 330, 1);
+    txt(x, "Dr. Qazi Abdul Basit", 110, 872, "600 15px Inter", "#E9EEF7", "left");
+    txt(x, "Ph.D in Business Administration · Founder & Lead Instructor", 110, 892, "400 13px Inter", "#9FB0CC", "left");
+    /* verified seal, centre */
+    var sg = x.createRadialGradient(700, 820, 0, 700, 820, 58); sg.addColorStop(0, "#1A2950"); sg.addColorStop(1, NV);
+    x.beginPath(); x.arc(700, 820, 58, 0, Math.PI * 2); x.fillStyle = sg; x.fill(); x.strokeStyle = GD; x.lineWidth = 2; x.stroke();
+    txt(x, "VERIFIED", 700, 795, "700 11px Inter", GD, "center", 2); txt(x, "S&D", 700, 831, "700 30px Inter", GD); txt(x, "GRADUATE", 700, 852, "700 11px Inter", GD, "center", 2);
+    /* date, id and QR, right */
+    qr(x, D.url, 1196, 798, 104, "#0B1630", "#FFFFFF");
+    txt(x, "DATE OF ISSUE", 1176, 818, "400 12px Inter", "#9FB0CC", "right", 2.4);
+    txt(x, fmtDate(D.date), 1176, 846, "600 17px Inter", "#E9EEF7", "right");
+    x.save(); fit(x, D.id, "500 {s}px 'JetBrains Mono'", 11, 260); x.fillStyle = "#9FB0CC"; x.textAlign = "right"; x.fillText(D.id, 1176, 878); x.restore();
+    if (D.note) txt(x, D.note, 700, 936, "400 11px Inter", "rgba(159,176,204,.7)");
+    x.restore();
+  }
+
   var FONTS = [["Cinzel", "cinzel-latin-700-normal", "700", "normal"], ["Cormorant Garamond", "cormorant-garamond-latin-500-normal", "500", "normal"],
     ["Cormorant Garamond", "cormorant-garamond-latin-500-italic", "500", "italic"], ["Cormorant Garamond", "cormorant-garamond-latin-600-normal", "600", "normal"],
     ["Cormorant Garamond", "cormorant-garamond-latin-700-normal", "700", "normal"], ["Great Vibes", "great-vibes-latin-400-normal", "400", "normal"],
-    ["Montserrat", "montserrat-latin-500-normal", "500", "normal"], ["Montserrat", "montserrat-latin-600-normal", "600", "normal"], ["Montserrat", "montserrat-latin-700-normal", "700", "normal"]];
+    ["Montserrat", "montserrat-latin-500-normal", "500", "normal"], ["Montserrat", "montserrat-latin-600-normal", "600", "normal"], ["Montserrat", "montserrat-latin-700-normal", "700", "normal"],
+    ["Playfair Display", "playfair-display-latin-700-normal", "700", "normal"], ["Inter", "inter-latin-400-normal", "400", "normal"], ["Inter", "inter-latin-500-normal", "500", "normal"],
+    ["Inter", "inter-latin-600-normal", "600", "normal"], ["Inter", "inter-latin-700-normal", "700", "normal"], ["JetBrains Mono", "jetbrains-mono-latin-500-normal", "500", "normal"]];
   var READY = null;
   function ready() {
     if (READY) return READY;
@@ -160,7 +214,7 @@ window.QCERT = (function () {
   /* D: {title, name, text, program, detail, date (YYYY-MM-DD), id, url, note} */
   function render(canvas, D, sample) {
     return ready().then(function (A) {
-      canvas.width = W; canvas.height = H; canvas.setAttribute("dir", "ltr"); var x = canvas.getContext("2d"); try { x.direction = "ltr"; } catch (e) {} x.clearRect(0, 0, W, H); (D.design === "journey" ? journey : heritage)(x, D, A);
+      canvas.width = W; canvas.height = H; canvas.setAttribute("dir", "ltr"); var x = canvas.getContext("2d"); try { x.direction = "ltr"; } catch (e) {} x.clearRect(0, 0, W, H); (D.design === "zonemap" ? zonemap : D.design === "journey" ? journey : heritage)(x, D, A);
       if (sample) { x.save(); x.translate(W / 2, H / 2); x.rotate(-0.35); x.fillStyle = "rgba(229,83,95,.25)"; x.font = "700 220px Cinzel, serif"; x.textAlign = "center"; x.fillText("SAMPLE", 0, 60); x.restore(); }
       return canvas;
     });
