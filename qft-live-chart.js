@@ -1145,7 +1145,7 @@
   function load() { if (BXS) { setTimeout(load, 0); return; } if (!sym.gold) note.hidden = true; if (SLOT) gsSend({ k: "st", sym: sym.id, tf: tf[0] });
     cSave(); cacheKey = null;
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null; HX = null; hxShow(false);
-    $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings(); if (window.__qlcCmSym) window.__qlcCmSym();
+    $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings(); if (window.__qlcCmSym) window.__qlcCmSym(); if (window.__qlcNwSym) window.__qlcNwSym();
     tabTitle(null);
     if (QUICK.indexOf(tf[0]) < 0) quickAdd(tf[0], true); else renderQuick();
     
@@ -2048,7 +2048,7 @@
   var dwOpen = store("qlc-dwopen") === "1", dwI = -1, dwRaf = 0;
   var dwp = document.createElement("aside"); dwp.className = "qlc-wl qlc-dw"; dwp.setAttribute("aria-label", "Data window"); dwp.hidden = true; $(".qlc-body").appendChild(dwp);
   (function () { var st = document.createElement("style"); st.textContent = "#qlc .qlc-dw .qlc-dwb{overflow:auto;padding:4px 0 10px}#qlc .qlc-dw h4{margin:10px 12px 4px;font:600 12px var(--f-body);color:var(--ink);display:flex;align-items:center;gap:6px}#qlc .qlc-dw h4 i{width:8px;height:8px;border-radius:50%;flex:none}#qlc .qlc-dw .rw{display:flex;justify-content:space-between;gap:10px;padding:2px 12px 2px 26px;font:400 12.5px var(--f-body);color:var(--muted,#787b86)}#qlc .qlc-dw .rw b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}#qlc .qlc-dw .rw b.up{color:#089981}#qlc .qlc-dw .rw b.dn{color:#f23645}#qlc .qlc-dw .qlc-dwt{padding:6px 12px;font:600 12px var(--f-body);color:var(--muted,#787b86);border-bottom:1px solid var(--line)}"; document.head.appendChild(st); })();
-  function dwToggle(on) { dwOpen = on === undefined ? !dwOpen : on; store("qlc-dwopen", dwOpen ? "1" : "0"); if (dwOpen && window.__qlcCmHide) window.__qlcCmHide(); if (dwOpen && typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); dwp.hidden = !dwOpen; if (dwOpen) dwRender();
+  function dwToggle(on) { dwOpen = on === undefined ? !dwOpen : on; store("qlc-dwopen", dwOpen ? "1" : "0"); if (dwOpen && window.__qlcCmHide) window.__qlcCmHide(); if (dwOpen && window.__qlcNwHide) window.__qlcNwHide(); if (dwOpen && typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); dwp.hidden = !dwOpen; if (dwOpen) dwRender();
     root.querySelectorAll('[data-rs="dw"]').forEach(function (b) { b.classList.toggle("on2", dwOpen); }); }
   function rawIdxAt(t) { var lo = 0, hi = raw.length - 1; if (hi < 0 || t < raw[0].time) return -1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (raw[m].time <= t) lo = m; else hi = m - 1; } return lo; }
   function dwRender() { if (!dwOpen || dwp.hidden) return; var n = raw.length; if (!n) { dwp.innerHTML = '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" aria-label="Close">×</button></span></div>'; return; }
@@ -5274,7 +5274,7 @@
     so.onclose = function () { if (wlWs === so && wlOpen) setTimeout(wlDeriv, 5000); }; }
   var wlDirty = false; setInterval(function () { if (wlDirty && wlOpen && !document.hidden) { wlDirty = false; wlRender(); } }, 1000);
   function wlStart() { clearInterval(wlTimer); if (!wlOpen) { if (wlWs) { var o = wlWs; wlWs = null; try { o.close(); } catch (e) {} } if (wlCt) { var o2 = wlCt; wlCt = null; try { o2.close(); } catch (e) {} } clearInterval(wlCtT); return; } wlCrypto(); wlTimer = setInterval(function () { if (!document.hidden) wlCrypto(); }, 8000); wlDeriv(); wlBroker(); }
-  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; if (wlOpen && dwOpen) dwToggle(false); if (wlOpen && window.__qlcCmHide) window.__qlcCmHide(); store("qlc-wlopen", wlOpen ? "1" : "0"); if (wlOpen && window.__qlcAnHide) window.__qlcAnHide(); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
+  function wlToggle(on) { wlOpen = on === undefined ? !wlOpen : on; if (wlOpen && dwOpen) dwToggle(false); if (wlOpen && window.__qlcCmHide) window.__qlcCmHide(); if (wlOpen && window.__qlcNwHide) window.__qlcNwHide(); store("qlc-wlopen", wlOpen ? "1" : "0"); if (wlOpen && window.__qlcAnHide) window.__qlcAnHide(); wlRender(); wlStart(); root.querySelectorAll('[data-act="wl"],[data-rs="wl"]').forEach(function (b) { b.classList.toggle("on2", wlOpen); }); }
   /* full-page chart (chart.html): TradingView-style right icon strip; the watchlist panel opens / hides from it */
   if (root.getAttribute("data-home")) (function () { var rs = document.createElement("div"); rs.className = "qlc-rstrip"; rs.setAttribute("role", "toolbar"); rs.setAttribute("aria-label", "Panels");
     rs.innerHTML = '<button type="button" data-rs="wl" title="Watchlist (show / hide)" aria-label="Watchlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>' +
@@ -6428,7 +6428,7 @@
       "@media (max-width:760px){#qlc .qlc-qcyb span{display:none}#qlc .qlc-body{position:relative}#qlc .qlc-qcy{position:absolute;left:0;right:0;bottom:0;top:28%;z-index:41;width:auto;border-left:0;border-top:2px solid var(--gold);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}#qlc .qlc-qcyv{max-width:calc(100% - 16px);top:6px}}";
     document.head.appendChild(st);
     function show(on) { QO = on; cp.hidden = !on; tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
-      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (typeof dwOpen !== "undefined" && dwOpen) dwToggle(false); if (window.__qlcAnHide) window.__qlcAnHide(); boot(); }
+      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (typeof dwOpen !== "undefined" && dwOpen) dwToggle(false); if (window.__qlcAnHide) window.__qlcAnHide(); if (window.__qlcNwHide) window.__qlcNwHide(); boot(); }
       try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&])cm=[^&]*&?/, "$1").replace(/[?&]$/, "") + (on ? "#community" : "")); } catch (e) {}
       try { chart.resize(box.clientWidth, box.clientHeight); } catch (e) {} dirty = true; }
     window.__qlcCmHide = function () { if (QO) show(false); };
@@ -6448,6 +6448,27 @@
     function boot() { if (window.QFTCM) { window.QFTCM.open(API); return; } if (boot.busy) return; boot.busy = 1; var sc = document.createElement("script"); sc.src = "/qft-community.js?v=5"; sc.async = true; sc.onload = function () { boot.busy = 0; if (window.QFTCM) window.QFTCM.open(API); }; sc.onerror = function () { boot.busy = 0; cp.innerHTML = '<p style="padding:16px">Community could not load. Check your internet and try again.</p>'; }; document.head.appendChild(sc); }
     window.__qlcCmSym = function () { if (QO && window.QFTCM && window.QFTCM.sym) window.QFTCM.sym(); };
     if (/^#community/.test(location.hash) || qs.get("cm")) setTimeout(function () { show(true); }, 600);
+  })();
+
+  /* ---------- Market news (29 Dec 2026): right-bar panel. The list itself is /qft-news.js (loaded on first open), so prices and candles carry none of it ---------- */
+  (function () {
+    if (SLOT || !root.getAttribute("data-home")) return;
+    var NO = false, bodyEl = $(".qlc-body"), rs = bodyEl.querySelector(".qlc-rstrip"), np = document.createElement("aside"); np.className = "qlc-nw"; np.hidden = true; np.setAttribute("aria-label", "Market news"); bodyEl.insertBefore(np, rs);
+    var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v9a2 2 0 0 1-2 2M7.5 9h6M7.5 12.5h6M7.5 16h4"/></svg>';
+    function mk(c) { var b = document.createElement("button"); b.type = "button"; b.title = "Market news"; b.setAttribute("aria-label", "Market news"); b.setAttribute("aria-pressed", "false"); b.innerHTML = ICO; b.addEventListener("click", function (e) { e.stopPropagation(); show(!NO); }); if (c) b.className = c; return b; }
+    var rb = null, tb = mk("qlc-nwb"), iw = $(".qlc-indw"); if (iw && iw.parentNode) iw.parentNode.insertBefore(tb, iw.nextSibling); /* phones only: the right bar is hidden there */
+    if (rs) { rb = mk(); rb.setAttribute("data-rs", "nw"); rs.insertBefore(rb, rs.children[1] || null); }
+    var st = document.createElement("style");
+    st.textContent = "#qlc .qlc-nw{width:320px;flex:none;border-left:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;flex-direction:column;min-height:0;font:400 13px/1.5 var(--f-body)}#qlc .qlc-nw[hidden],#qlc .qlc-nwb{display:none}html.qlc-off .qlc-nw{display:none}" +
+      "@media (max-width:760px){#qlc .qlc-nwb{display:inline-flex;align-items:center}#qlc .qlc-nwb svg{width:17px;height:17px}#qlc .qlc-nwb.on2{color:var(--gold)}#qlc .qlc-body{position:relative}#qlc .qlc-nw{position:absolute;left:0;right:0;bottom:0;top:28%;z-index:41;width:auto;border-left:0;border-top:2px solid var(--gold);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35)}}";
+    document.head.appendChild(st);
+    var API = { el: np, lang: function () { return lang; }, sym: function () { return sym.id; }, lbl: function () { return symLbl(sym.id); }, grp: function () { return sym.gold ? "metal" : sym.grp || (sym.bin ? "crypto" : ""); }, close: function () { show(false); } };
+    function show(on) { if (on === NO) return; NO = on; np.hidden = !on; [tb, rb].forEach(function (b) { if (b) { b.classList.toggle("on2", on); b.setAttribute("aria-pressed", String(on)); } });
+      if (on) { if (wlOpen) wlToggle(false); if (dwOpen) dwToggle(false); if (window.__qlcCmHide) window.__qlcCmHide(); if (window.__qlcAnHide) window.__qlcAnHide(); boot(); }
+      try { chart.resize(box.clientWidth, box.clientHeight); } catch (e) {} dirty = true; }
+    window.__qlcNwHide = function () { if (NO) show(false); };
+    window.__qlcNwSym = function () { if (NO && window.QFTNW) window.QFTNW.sym(); };
+    function boot() { if (window.QFTNW) { window.QFTNW.open(API); return; } if (boot.busy) return; boot.busy = 1; var sc = document.createElement("script"); sc.src = "/qft-news.min.js?v=1"; sc.async = true; sc.onload = function () { boot.busy = 0; if (window.QFTNW) window.QFTNW.open(API); }; sc.onerror = function () { boot.busy = 0; np.innerHTML = '<p style="padding:16px">News could not load. Check your internet and open it again.</p>'; }; document.head.appendChild(sc); }
   })();
 
   /* ---------- QFT Chart Analyst: rule-based, educational read of the open chart (no AI, no signals) ---------- */
@@ -6535,7 +6556,7 @@
     function show(on) {
       if (on && root.classList.contains("qlc-slot")) return;
       AO = on; ap.hidden = !on; root.classList.toggle("qlc-ano", on); tb.classList.toggle("on2", on); if (rb) rb.classList.toggle("on2", on);
-      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (window.__qlcCmHide) window.__qlcCmHide(); aKey = ""; tick(); } else clearLines();
+      if (on) { if (typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); if (window.__qlcCmHide) window.__qlcCmHide(); if (window.__qlcNwHide) window.__qlcNwHide(); aKey = ""; tick(); } else clearLines();
       dirty = true;
     }
     function clearLines() { if (aCs) aLines.forEach(function (l) { try { aCs.removePriceLine(l); } catch (e) {} }); aLines = []; aCs = null; if (anZ) { anZ = null; dirty = true; } }
