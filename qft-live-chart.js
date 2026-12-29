@@ -499,6 +499,7 @@
       /* Qazi 16 Dec 2026: in the app the chart screen does not scroll, so on phones every chart of the grid fits on the screen (MT5 / TradingView app style) */
       "body.qft-chart .qlc-grid{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:0;box-shadow:none}body.qft-chart .qlc-grid .qlc-gcells{flex:1;height:auto;min-height:0}" +
       "#qlc.qlc-slot .qlc-lang,#qlc.qlc-slot [data-act=wl],#qlc.qlc-slot .qlc-tip,#qlc.qlc-slot .qlc-sync,#qlc.qlc-slot .qlc-wl{display:none!important}#qlc.qlc-slot .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;gap:4px;padding:4px 6px}#qlc.qlc-slot .qlc-top>*{flex:none}" +
+      "#qlc .qlc-mst{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;margin:4px 0 8px}#qlc .qlc-mst label{display:flex;gap:7px;align-items:center;font-size:13px;line-height:1.25;cursor:pointer}#qlc .qlc-mst input{flex:none;margin:0}#qlc .qlc-mbt{display:flex;gap:6px;margin:0 0 8px}#qlc .qlc-mbt button{padding:4px 12px;font-size:12px;border:1px solid var(--line,#d1d4dc);border-radius:6px;background:none;color:inherit;cursor:pointer}" +
       "#qlc .qlc-pc{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:5px 0 3px;position:relative;flex:none}#qlc .qlc-pc::-webkit-scrollbar{display:none}#qlc .qlc-pc button,#qlc .qlc-top .qlc-pc button{flex:none;width:auto;margin:0;border:0!important;border-radius:16px!important;background:rgba(120,123,134,.14)!important;color:inherit;font-size:12px!important;font-weight:500!important;padding:0 10px!important;height:28px!important;min-height:0!important;line-height:28px;white-space:nowrap;cursor:pointer}#qlc .qlc-pc button:hover{background:rgba(120,123,134,.28)!important}#qlc .qlc-top .qlc-pc button[aria-pressed=true]{background:#131722!important;color:#fff!important}html[data-theme=dark] #qlc .qlc-top .qlc-pc button[aria-pressed=true]{background:#f0f3fa!important;color:#131722!important}@media (min-width:761px){#qlc:not(.qlc-slot) .qlc-pm{width:min(440px,92vw)!important;max-width:none!important;padding:8px!important}#qlc .qlc-top .qlc-pc button{font-size:11px!important;padding:0 6px!important;height:22px!important;line-height:22px}#qlc .qlc-pc{gap:3px}#qlc .qlc-pm .qlc-q{height:32px!important;min-height:0!important;padding:0 10px!important;font-size:13px!important}#qlc .qlc-top .qlc-pm .qlc-list button{padding:3px 8px!important;min-height:26px!important;font-size:12px!important}#qlc .qlc-pm .qlc-list{scrollbar-width:thin}#qlc .qlc-pm .qlc-sec{margin:6px 0 2px!important;padding-top:0!important;padding-bottom:0!important}}" +
       "#qlc.qlc-slot .qlc-pm:not([hidden]){position:fixed!important;top:6px!important;left:6px!important;right:6px!important;bottom:6px!important;width:auto!important;z-index:99999!important;display:flex!important;flex-direction:column;gap:6px}#qlc.qlc-slot .qlc-pm .qlc-list{flex:1;min-height:0;max-height:none!important;overflow:auto}#qlc.qlc-slot .qlc-top:has(.qlc-pm:not([hidden])){position:relative;z-index:99999!important;overflow:visible!important}" + "#qlc.qlc-slot .qlc-body{flex-direction:row!important;flex:1;min-height:0}#qlc.qlc-slot .qlc-tools{flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--line)!important;border-bottom:0!important;padding:2px!important}#qlc.qlc-slot .qlc-tools button{width:30px!important;height:30px!important}#qlc.qlc-slot .qlc-tools svg{width:21px!important;height:21px!important}#qlc.qlc-slot .qlc-bbar{padding:1px 4px}#qlc.qlc-slot .qlc-bbar button{padding:3px 5px}" +
       "#qlc .qlc-pick{display:flex;align-items:center;gap:3px}#qlc .qlc-pick>.qlc-symb{flex:1;min-width:0}" +
@@ -1616,9 +1617,40 @@
   function durTxt(sec) { var dd = Math.floor(sec / 86400), hh = Math.floor(sec % 86400 / 3600), mm = Math.round(sec % 3600 / 60); return ((dd ? dd + "d " : "") + (hh ? hh + "h " : "") + (mm || (!dd && !hh) ? mm + "m" : "")).trim(); }
   /* stats as TradingView's check boxes: 1 price range, 2 percent, 4 pips, 8 bars, 16 date/time, 32 distance, 64 angle (older drawings kept 0-2 in stt) */
   var STB = [[1, "Price range"], [2, "Percent change"], [4, "Change in pips"], [8, "Bars range"], [16, "Date/time range"], [32, "Distance"], [64, "Angle"]];
-  function stM(d) { return d.sts !== undefined ? +d.sts || 0 : d.stt === 1 ? 11 : d.stt ? 95 : 0; }
-  function stTxt(d) { var m = stM(d), a = STB.filter(function (b) { return m & b[0]; }); return !a.length ? "Hidden" : a.length === STB.length ? "All" : a.map(function (b) { return b[1]; }).join(", "); }
+  /* measuring tools (date and price range, price range, date range), 29 Dec 2026: what the label shows. Default = what TradingView shows; the rest is one tick away in Settings */
+  var MST = { measure: 159, pricerange: 7, daterange: 152 }, STR = [[1, "Price change"], [2, "Percent change"], [4, "Pips"], [256, "Ticks (points)"], [8, "Bars"], [16, "Date/time range"], [128, "Volume"], [512, "High / low"], [1024, "Up / down candles"], [2048, "Profit for my lot"], [4096, "Average per bar"], [8192, "Size vs ATR 14"], [16384, "Start and end price"], [64, "Angle"], [32, "Distance"]];
+  function stB(d) { return MST[d.type] ? STR : STB; }
+  function stM(d) { return MST[d.type] && d.sts === undefined ? MST[d.type] : d.sts !== undefined ? +d.sts || 0 : d.stt === 1 ? 11 : d.stt ? 95 : 0; }
+  function stTxt(d) { var B = stB(d), m = stM(d), a = B.filter(function (b) { return m & b[0]; }); return !a.length ? "Hidden" : a.length === B.length ? "All" : a.map(function (b) { return b[1]; }).join(", "); }
   function pipZ() { var id = String(sym.id); if (sym.gold || /^(XAU|PAXG)/.test(id)) return 0.1; if (/^XAG/.test(id)) return 0.01; if (!sym.bin && /^[A-Z]{6}$/.test(id) && sym.dp >= 2 && sym.dp <= 5 && !/^(BTC|ETH|XPT|XPD|USO|UKO)/.test(id)) return /JPY$/.test(id) ? 0.01 : 0.0001; return 0; }
+  /* volume, high / low and candle counts of the measured candles (both end candles included); kept until the range or the running candle changes */
+  var RGC = {};
+  function rgSum(d) { var n = raw.length; if (!n) return null; var A = t2l(d.t1), B = t2l(d.t2); if (A === null || B === null) return null; var a = Math.max(0, Math.round(Math.min(A, B))), b = Math.min(n - 1, Math.round(Math.max(A, B))); if (a > b) return null;
+    var L = raw[b], k = [sym.id, tf[0], n, raw[0].time, a, b, L.close, L.high, L.low, L.vol, off].join("|"); if (RGC.k === k) return RGC; var o = RGC[k]; if (o) return o; if (Object.keys(RGC).length > 24) RGC = {}; o = { v: 0, hi: -Infinity, lo: Infinity, up: 0, dn: 0, atr: 0 };
+    for (var i = a; i <= b; i++) { var c = raw[i]; o.v += c.vol || 0; if (c.high > o.hi) o.hi = c.high; if (c.low < o.lo) o.lo = c.low; if (c.close > c.open) o.up++; else if (c.close < c.open) o.dn++; } o.hi += off; o.lo += off;
+    var s0 = Math.max(1, b - 13), m = 0; for (i = s0; i <= b; i++) { o.atr += Math.max(raw[i].high, raw[i - 1].close) - Math.min(raw[i].low, raw[i - 1].close); m++; } o.atr = m ? o.atr / m : 0; RGC[k] = o; return o; }
+  function rgLines(d, x1, y1, x2, y2) { var m = stM(d), dp = d.p2 - d.p1, ap = Math.abs(dp), sg = dp < 0 ? "−" : "+", bars = Math.round(t2l(d.t2) - t2l(d.t1)), ab = Math.abs(bars), pz = PC ? 0 : pipZ(), pipy = function (v) { return pz ? nfmt(v / pz, 1) + " pips" : nfmt(Math.round(v * Math.pow(10, DP())), 0) + " ticks"; }, L = [], a = [], S = m & 9856 ? rgSum(d) : null, add = function () { if (a.length) L.push(a.join("  ")); a = []; };
+    if (m & 1) a.push(sg + nfmt(ap, DP())); if (m & 2 && d.p1) a.push((m & 1 ? "(" : "") + sg + (ap / Math.abs(d.p1) * 100).toFixed(2) + "%" + (m & 1 ? ")" : "")); if (m & 4 && !PC) a.push(sg + pipy(ap)); add();
+    if (m & 256 && !PC && (pz || !(m & 4))) { a.push(sg + nfmt(Math.round(ap * Math.pow(10, DP())), 0) + " ticks"); add(); }
+    if (m & 8) a.push(bars + (ab === 1 ? " bar" : " bars")); if (m & 16) a.push(durTxt(Math.abs(d.t2 - d.t1))); if (a.length) a = [a.join(", ")]; add();
+    if (m & 128 && S) L.push("Vol " + (S.v ? fpVol(S.v) : "n/a"));
+    if (m & 2048 && !PC) { var lq = +d.lq || 1, k = lotDef(), un = /^(US30|NAS100|SPX500|GER40|UK100|JPN225|AUS200|HK50|CHINA50|EURO50|FRA40|SPA35|DXY|VIX)$/.test(sym.id); L.push(lq + (k > 1 ? " lot: " : un ? " contract: " : " unit: ") + (lotUsd(d.p1) && k > 1 ? "$" + nfmt(ap * lq * k * lotUsd(d.p1), 2) : nfmt(ap * lq * k, 2))); }
+    if (m & 512 && S) L.push("High " + fmt(S.hi) + "  Low " + fmt(S.lo)); if (m & 1024 && S) L.push("▲ " + S.up + "  ▼ " + S.dn + " candles");
+    if (m & 4096 && ab) L.push(pipy(ap / ab) + " per bar"); if (m & 8192 && S && S.atr) L.push((ap / S.atr).toFixed(1) + " × ATR"); if (m & 16384) L.push(fmt(d.p1) + " → " + fmt(d.p2));
+    if (m & 64) a.push((Math.round(Math.atan2(y1 - y2, x2 - x1) * 18000 / Math.PI) / 100) + "°"); if (m & 32) a.push(Math.round(Math.hypot(x2 - x1, y2 - y1)) + " px"); add();
+    if (d.text) String(d.text).split("\n").forEach(function (t) { L.push(t); }); return L; }
+  function rgDraw(d, x1, y1, x2, y2, on, col) { var T = d.type, up = d.p2 >= d.p1, c = T === "measure" && !d.color ? (up ? "#2962ff" : "#f23645") : col, pw = paneW(), ph = paneH(), X0 = Math.min(x1, x2), X1 = Math.max(x1, x2), Y0 = Math.min(y1, y2), Y1 = Math.max(y1, y2), tx = X0, ty = Y1;
+    if (T === "daterange") { if (d.xl) Y0 = 0; if (d.xr) Y1 = ph; } else { if (d.xl) X0 = 0; if (d.xr) X1 = pw; } var w = d.w || 1, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    cx.save(); cx.fillStyle = fillA(c, 0.16); cx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); cx.strokeStyle = c; cx.lineWidth = w; cx.setLineDash(dashOf(d.st)); cx.beginPath();
+    if (T !== "daterange") { cx.moveTo(mx, y1); cx.lineTo(mx, y2); } if (T !== "pricerange") { cx.moveTo(x1, my); cx.lineTo(x2, my); }
+    if (T === "pricerange" || d.bd) { cx.moveTo(X0, y1); cx.lineTo(X1, y1); cx.moveTo(X0, y2); cx.lineTo(X1, y2); } if (T === "daterange" || d.bd) { cx.moveTo(x1, Y0); cx.lineTo(x1, Y1); cx.moveTo(x2, Y0); cx.lineTo(x2, Y1); } cx.stroke();
+    if (T !== "daterange" && Math.abs(y2 - y1) > 10) arrowHead(mx, y1, mx, y2, w * 0.4); if (T !== "pricerange" && Math.abs(x2 - x1) > 10) arrowHead(x1, my, x2, my, w * 0.4); cx.restore();
+    if (d.pl) { var fg = lum(c) > 0.55 ? "#131722" : "#fff"; if (T !== "daterange") { lbl(fmt(d.p1), X1 + 4, y1, c, fg); lbl(fmt(d.p2), X1 + 4, y2, c, fg); } }
+    if (X1 < 0 || X0 > pw || Y1 < 0 || Y0 > ph) { if (on) { handle(x1, y1); handle(x2, y2); } return; }
+    var L = rgLines(d, x1, y1, x2, y2); if (L.length) { var fs = +d.lfs || (pw < 520 ? 11 : 12), lh = Math.round(fs * 1.45), bw = 0; cx.font = "500 " + fs + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; L.forEach(function (t) { bw = Math.max(bw, cx.measureText(t).width); }); bw += 18; var bh = L.length * lh + 8,
+        bx = Math.max(3, Math.min(pw - bw - 3, (Math.max(0, X0) + Math.min(pw, X1)) / 2 - bw / 2)), top = T !== "daterange" && y2 <= y1, by = top ? Y0 - bh - 9 : Y1 + 9; if (by < 3) by = Math.max(3, Y0) + 6; if (by + bh > ph - 3) by = Math.min(ph - 3, Y1) - bh - 6; by = Math.max(3, by);
+      var bg = d.lbc || c; cx.save(); cx.shadowColor = "rgba(0,0,0,.18)"; cx.shadowBlur = 4; cx.shadowOffsetY = 1; cx.fillStyle = hexA(bg, 0.96); rrect(bx, by, bw, bh, 4); cx.fill(); cx.restore(); cx.fillStyle = d.ltc || (lum(bg) > 0.6 ? "#131722" : "#ffffff"); cx.textAlign = "center"; cx.textBaseline = "middle"; L.forEach(function (t, k) { cx.fillText(t, bx + bw / 2, by + 4 + lh * (k + 0.5)); }); cx.textAlign = "left"; cx.textBaseline = "alphabetic"; }
+    if (on) { handle(x1, y1); handle(x2, y2); } }
   /* trend line extras like TradingView: arrows, middle point, price labels, stats */
   function lineEnds(d, x1, y1, x2, y2) { if (d.la) arrowHead(x2, y2, x1, y1, d.w || 1.5); if (d.ra) arrowHead(x1, y1, x2, y2, d.w || 1.5); }
   function lineDeco(d, x1, y1, x2, y2, col, on) {
@@ -1801,11 +1833,7 @@
     if (y2 === null && d.type !== "long" && d.type !== "short") return;
     if (d.type === "trend" || d.type === "ray") { var ea = d.xl ? rayEnd(x2, y2, x1, y1) : [x1, y1], eb = d.type === "ray" || d.xr ? rayEnd(x1, y1, x2, y2) : [x2, y2]; cx.globalAlpha = (d.lo || 100) / 100; cx.beginPath(); cx.moveTo(ea[0], ea[1]); cx.lineTo(eb[0], eb[1]); cx.stroke(); lineEnds(d, x1, y1, x2, y2); cx.globalAlpha = 1; lineDeco(d, x1, y1, x2, y2, col, on); dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "measure") {
-      var upm = d.p2 >= d.p1, cm = upm ? "rgba(41,98,255," : "rgba(242,54,69,", bars = Math.round(Math.abs(t2l(d.t2) - t2l(d.t1))), dpm = d.p2 - d.p1;
-      cx.fillStyle = cm + ".16)"; cx.fillRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
-      cx.strokeStyle = cm + ".9)"; cx.beginPath(); var mx = (x1 + x2) / 2; cx.moveTo(mx, y1); cx.lineTo(mx, y2); cx.moveTo(x1, (y1 + y2) / 2); cx.lineTo(x2, (y1 + y2) / 2); cx.stroke();
-      lbl((dpm >= 0 ? "+" : "") + fmt(dpm) + "  (" + (dpm / d.p1 * 100).toFixed(2) + "%)  " + bars + " bars", Math.min(x1, x2), upm ? Math.min(y1, y2) - 14 : Math.max(y1, y2) + 14, cm + ".95)", "#fff");
-      if (on) { handle(x1, y1); handle(x2, y2); } return;
+      rgDraw(d, x1, y1, x2, y2, on, col); return;
     }
     if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); cx.strokeRect(rl, rt, rr - rl, rh); if (d.mdl) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; if (d.mdc) cx.strokeStyle = d.mdc; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
     if (d.type === "fib") { fibDraw(d, Math.min(x1, x2), Math.max(x1, x2), function (f) { return fibP(d, d.p1, d.p2, f); }, col); fibTrend(d, [{ x: x1, y: y1 }, { x: x2, y: y2 }]); if (on) { handle(x1, y1); handle(x2, y2); } return; }
@@ -2517,7 +2545,7 @@
   function cloneD(i) { var d = drawings[i]; if (!d) return; snap(); var c2 = JSON.parse(JSON.stringify(d)), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); delete c2.lock; drawings.push(c2); sel = drawings.length - 1; saveDrawings(); ftbFor = -2; dirty = true; }
   function dcol(d) { return d.color || (dark() ? "#e7b94f" : "#2962ff"); }
   /* floating drawing toolbar like TradingView: grip, templates, line colour, fill, text colour, width, style, settings, alert, lock, delete, more */
-  var FILLT = { rect: 1, circle: 1, ellipse: 1, triangle: 1, channel: 1, flattop: 1, disjoint: 1, regression: 1, rotrect: 1, polyline: 1, arc: 1, gannbox: 1, gannsq: 1, gannsqfixed: 1, xabcd: 1, cypher: 1, pitchfork: 1, schiff: 1, mschiff: 1, inside: 1, pricerange: 1, daterange: 1, projection: 1, arrowmarker: 1, callout: 1, comment: 1, signpost: 1, note: 1 };
+  var FILLT = { measure: 1, rect: 1, circle: 1, ellipse: 1, triangle: 1, channel: 1, flattop: 1, disjoint: 1, regression: 1, rotrect: 1, polyline: 1, arc: 1, gannbox: 1, gannsq: 1, gannsqfixed: 1, xabcd: 1, cypher: 1, pitchfork: 1, schiff: 1, mschiff: 1, inside: 1, pricerange: 1, daterange: 1, projection: 1, arrowmarker: 1, callout: 1, comment: 1, signpost: 1, note: 1 };
   var LBLT = { trend: 1, ray: 1, hline: 1, hray: 1, rect: 1 };
   var TXTT = { text: 1, anchoredtext: 1, note: 1, pin: 1, table: 1, comment: 1, signpost: 1, callout: 1 };
   var ALT = { hline: 1, hray: 1, trend: 1, ray: 1, extline: 1, crossline: 1, info: 1 };
@@ -2526,7 +2554,7 @@
     var rows = [g, h]; [[1, 0.8], [1, 0.6], [1, 0.4], [1, 0.2], [0, 0.25], [0, 0.45]].forEach(function (m) { rows.push(h.map(function (c) { return mix(c, m[0], m[1]); })); }); return rows; })();
   var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; } (function () { var st = {}; DSTY = cpFix(DSTY, st); if (st.f) store("qlc-dsty", JSON.stringify(DSTY)); })();
   /* remember the user's last style per tool automatically (colour, width, line style, fill, text) */
-  var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sts", "spo", "lo", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp"];
+  var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sts", "spo", "lo", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp", "bd", "lbc", "ltc", "lfs", "lq"];
   function cp(v) { return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v; }
   function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; SK.forEach(function (q) { if (d[q] !== undefined && JSON.stringify(s[q]) !== JSON.stringify(d[q])) { s[q] = cp(d[q]); ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
   function applyDef(d) { if (PC && d.pn === undefined) d.pn = PC.id; var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
@@ -2690,7 +2718,7 @@
   function dSw(k, v) { return '<input type="color" data-dk="' + k + '" value="' + (/^#[0-9a-f]{6}$/i.test(v || "") ? v : "#2962ff") + '" aria-label="Colour">'; }
   function dSel(k, cur, opts, lab) { return '<select data-ds="' + k + '" aria-label="' + (lab || k) + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(cur) === String(o[0]) ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
   function dChk(k, on, lab) { return '<label><input type="checkbox" data-dc="' + k + '"' + (on ? " checked" : "") + "> " + lab + "</label>"; }
-  function xLab(d) { return d.xl && d.xr ? "Extend left and right" : d.xl ? "Extend left" : d.xr ? "Extend right" : "Don't extend"; }
+  function xLab(d) { if (d.type === "daterange") return d.xl && d.xr ? "Extend top and bottom" : d.xl ? "Extend top" : d.xr ? "Extend bottom" : "Don't extend"; return d.xl && d.xr ? "Extend left and right" : d.xl ? "Extend left" : d.xr ? "Extend right" : "Don't extend"; }
   function dExt(d, lL, lR) { return dRow("Extend", '<div class="qlc-xdd"><button type="button" class="qlc-xbt" data-xdd aria-haspopup="true" aria-expanded="false"><span data-xlab>' + xLab(d) + '</span><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="qlc-xpop" hidden>' + dChk("xl", !!d.xl, lL || "Extend left") + dChk("xr", !!d.xr, lR || "Extend right") + "</div></div>"); }
   function dRow(a, b) { return '<div class="qlc-row">' + (a.charAt(0) === "<" ? a : "<span>" + a + "</span>") + '<span class="c2">' + (b || "") + "</span></div>"; }
   function dW(d, def) { var cur = String(d.w || def); return '<select data-dn="w" aria-label="Width">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
@@ -2717,6 +2745,11 @@
       
       '<p class="qlc-dsec">Info</p>' + dRow("Stats", '<div class="qlc-xdd"><button type="button" class="qlc-xbt" data-xdd aria-haspopup="true" aria-expanded="false"><span data-xlab>' + stTxt(d) + '</span><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="qlc-xpop" hidden>' + STB.map(function (b) { return '<label><input type="checkbox" data-dsb="' + b[0] + '"' + (stM(d) & b[0] ? " checked" : "") + "> " + b[1] + "</label>"; }).join("") + "</div></div>") +
       dRow("Stats position", dSel("spo", d.spo || "r", [["l", "Left"], ["c", "Center"], ["r", "Right"], ["a", "Auto"]], "Stats position")) + dRow(dChk("sa", !!d.sa, "Always show stats"));
+    if (MST[T]) { var rc = d.color || (T === "measure" ? (d.p2 >= d.p1 ? "#2962ff" : "#f23645") : c); return '<p class="qlc-dsec">Label shows</p><div class="qlc-mst">' + STR.map(function (b) { return '<label><input type="checkbox" data-dsb="' + b[0] + '"' + (stM(d) & b[0] ? " checked" : "") + "> " + b[1] + "</label>"; }).join("") + '</div><div class="qlc-mbt"><button type="button" data-mst="' + MST[T] + '">Standard</button><button type="button" data-mst="32767">All</button><button type="button" data-mst="0">None</button></div>' +
+      dRow("Lot / quantity", '<input type="number" min="0" step="0.01" data-dn="lq" value="' + (+d.lq || 1) + '" aria-label="Lot size for profit / loss">') + dRow("Note", '<input type="text" data-dtext maxlength="80" value="' + QE(d.text || "") + '" placeholder="Shown in the label" aria-label="Note">') +
+      '<p class="qlc-dsec">Style</p>' + dRow("Line", dSw("color", rc) + dW(d, 1) + dSel("st", d.st || 0, STY3, "Line style")) + dRow(dChk("bgf", d.fo !== 0, "Background"), dSw("fill", d.fill || rc) + '<input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.16 : d.fo) * 100) + '" aria-label="Background opacity">') +
+      (T === "measure" ? dRow(dChk("bd", !!d.bd, "Border")) : "") + (T === "daterange" ? dExt(d, "Extend top", "Extend bottom") : dExt(d) + dRow(dChk("pl", !!d.pl, "Price labels"))) +
+      dRow("Label", dSw("lbc", d.lbc || rc) + dSw("ltc", d.ltc || "#ffffff") + dSel("lfs", d.lfs || 12, [10, 11, 12, 13, 14, 16, 18, 20].map(function (z) { return [z, z]; }), "Label font size")); }
     if (T === "hline" || T === "hray") return line + dRow(dChk("plbl", d.plbl !== false, "Price label"));
     if (T === "rect") return dExt(d) + line + dRow(dChk("mdl", !!d.mdl, "Middle line"), dSw("mdc", d.mdc || c)) + bgr;
     return line + bgr; }
@@ -2745,7 +2778,8 @@
   ddlg.addEventListener("click", function (e) { if (e.target === ddlg) return dsClose(false); var xo = e.target.closest(".qlc-xdd"); ddlg.querySelectorAll(".qlc-xdd").forEach(function (x) { if (x !== xo) { x.querySelector(".qlc-xpop").hidden = true; x.querySelector("[data-xdd]").setAttribute("aria-expanded", "false"); } });
     var b = e.target.closest("button"); if (b && b.hasAttribute("data-xdd")) { var xp = b.nextElementSibling; xp.hidden = !xp.hidden; b.setAttribute("aria-expanded", String(!xp.hidden)); if (!xp.hidden && xp.scrollIntoView) xp.scrollIntoView({ block: "nearest" }); return; } if (!b) return;
     if (b.hasAttribute("data-dtab")) { dsTab = b.getAttribute("data-dtab"); dsRen = false; dsRender(); return; }
-    var d = drawings[dsI]; if (b.hasAttribute("data-dtg") && d) { var k = b.getAttribute("data-dtg"); d[k] = !d[k]; b.classList.toggle("on", !!d[k]); rememberStyle(d); saveDrawings(); dirty = true; return; }
+    var d = drawings[dsI]; if (b.hasAttribute("data-mst") && d) { d.sts = +b.getAttribute("data-mst"); rememberStyle(d); saveDrawings(); dirty = true; ddlg.querySelectorAll("[data-dsb]").forEach(function (q) { q.checked = !!(d.sts & +q.getAttribute("data-dsb")); }); return; }
+    if (b.hasAttribute("data-dtg") && d) { var k = b.getAttribute("data-dtg"); d[k] = !d[k]; b.classList.toggle("on", !!d[k]); rememberStyle(d); saveDrawings(); dirty = true; return; }
     var a = b.getAttribute("data-dx"), mn = ddlg.querySelector(".qlc-tplm"); if (a !== "tplm" && mn) mn.hidden = true;
     if (a === "ok") dsClose(true); else if (a === "cancel" || a === "close") dsClose(false);
     else if (a === "ren") { dsRen = true; dsRender(); }
@@ -2761,7 +2795,7 @@
     else if (el.hasAttribute("data-dn")) d[el.getAttribute("data-dn")] = +el.value;
     else if (el.hasAttribute("data-dfo")) { d.fo = +el.value / 100; if (!d.fill) d.fill = dcol(d); }
     else if (el.getAttribute("data-dc") === "bgf") { d.fo = el.checked ? (d.fo || 0.2) : 0; if (!d.fill) d.fill = dcol(d); }
-    else if (el.hasAttribute("data-dsb")) { var sb = +el.getAttribute("data-dsb"), sm = stM(d); d.sts = el.checked ? sm | sb : sm & ~sb; el.closest(".qlc-xdd").querySelector("[data-xlab]").textContent = stTxt(d); }
+    else if (el.hasAttribute("data-dsb")) { var sb = +el.getAttribute("data-dsb"), sm = stM(d); d.sts = el.checked ? sm | sb : sm & ~sb; var xd = el.closest(".qlc-xdd"); if (xd) xd.querySelector("[data-xlab]").textContent = stTxt(d); }
     else if (el.hasAttribute("data-dc")) { d[el.getAttribute("data-dc")] = el.checked; var xl = el.closest(".qlc-xdd"); if (xl) xl.querySelector("[data-xlab]").textContent = xLab(d); }
     else if (el.hasAttribute("data-ds")) { var sv = el.value; d[el.getAttribute("data-ds")] = sv !== "" && !isNaN(+sv) ? +sv : sv; }
     else if (el.hasAttribute("data-flo") || el.hasAttribute("data-flv") || el.hasAttribute("data-flc")) { if (!d.lv) d.lv = JSON.parse(JSON.stringify(FIBD)); var fj, fl;
@@ -6047,16 +6081,10 @@
     else if (T === "fibtz") {
       var l1 = t2l(d.t1), unit = (t2l(d.t2) || l1) - l1; if (Math.abs(unit) < 0.5) unit = unit < 0 ? -1 : 1;
       [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144].forEach(function (k) { var x = chart.timeScale().logicalToCoordinate(l1 + k * unit); if (x === null || x < -2 || x > pw + 2) return; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, ph); cx.stroke(); cx.font = "600 11px 'IBM Plex Mono',monospace"; cx.fillText(String(k), x + 3, 14); });
-    } else if (T === "pricerange" || T === "daterange" || T === "zoom") {
+    } else if (T === "pricerange" || T === "daterange") { rgDraw(d, a.x, a.y, b.x, b.y, on, col); return;
+    } else if (T === "zoom") {
       var X0 = Math.min(a.x, b.x), Y0 = Math.min(a.y, b.y), Wd = Math.abs(b.x - a.x), Ht = Math.abs(b.y - a.y);
       if (T === "zoom") { cx.setLineDash([4, 3]); cx.lineWidth = 1; cx.strokeStyle = P.text; cx.fillStyle = hexA("#2962ff", 0.08); cx.fillRect(X0, Y0, Wd, Ht); cx.strokeRect(X0, Y0, Wd, Ht); cx.setLineDash([]); return; }
-      cx.fillStyle = fillA(col, 0.12); cx.fillRect(X0, Y0, Wd, Ht);
-      cx.beginPath();
-      if (T === "pricerange") { cx.moveTo(X0, a.y); cx.lineTo(X0 + Wd, a.y); cx.moveTo(X0, b.y); cx.lineTo(X0 + Wd, b.y); cx.moveTo(X0 + Wd / 2, a.y); cx.lineTo(X0 + Wd / 2, b.y); }
-      else { cx.moveTo(a.x, Y0); cx.lineTo(a.x, Y0 + Ht); cx.moveTo(b.x, Y0); cx.lineTo(b.x, Y0 + Ht); cx.moveTo(a.x, Y0 + Ht / 2); cx.lineTo(b.x, Y0 + Ht / 2); }
-      cx.stroke();
-      if (T === "pricerange") { var dv2 = d.p2 - d.p1; lbl((dv2 >= 0 ? "+" : "") + fmt(dv2) + "  (" + (dv2 / d.p1 * 100).toFixed(2) + "%)", X0 + Wd / 2 - 40, b.y + (b.y < a.y ? -14 : 14), hexA(col, 0.92), "#fff"); }
-      else { var nb2 = Math.round((t2l(d.t2) || 0) - (t2l(d.t1) || 0)), secs = Math.abs(d.t2 - d.t1), hrs = Math.floor(secs / 3600), dys = Math.floor(hrs / 24); lbl(nb2 + " bars, " + (dys ? dys + "d " + (hrs % 24) + "h" : hrs + "h " + Math.round(secs % 3600 / 60) + "m"), X0 + Wd / 2 - 50, Y0 + Ht + 14, hexA(col, 0.92), "#fff"); }
     }
     if (on) { handle(a.x, a.y); handle(b.x, b.y); }
   }
