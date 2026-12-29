@@ -26,6 +26,8 @@ const TAGS = [
   ["STOCKS", /\b(s&p ?500|nasdaq|dow( jones)?|wall street|stock markets?|equities|ftse|dax|nikkei)\b/i]
 ];
 const PROMO = /\b(prop firm|sponsored|promo(tion)?|discount|coupon|giveaway|webinar|partner(s|ship)? with|best brokers?|broker review|sign up|price prediction|horoscope|gold medals?|gold cup|olympic\w*|golden globe)\b/i;
+/* local shop rates, Indian market and company items: not what moves a forex, gold or crypto chart */
+const LOCAL = /\b(gold rates?|gold,? silver (prices?|rates?) today|2[24]k|999 silver|paise|rupees?|sensex|nifty|fpis?|indian (equit\w+|stocks?|shares)|govt bonds|vedanta|tanishq|jewell?ers|cfo|chief financial officer|year in review|stories of 20\d\d|crude-looking|market tax)\b|\bRs ?\d/i;
 /* GDELT covers every kind of site: only these, all plain news publishers */
 export const DOM = { "cnbc.com": "CNBC", "marketwatch.com": "MarketWatch", "finance.yahoo.com": "Yahoo Finance", "theguardian.com": "The Guardian", "bbc.com": "BBC", "bbc.co.uk": "BBC", "aljazeera.com": "Al Jazeera", "apnews.com": "AP News", "foxbusiness.com": "Fox Business", "cnn.com": "CNN", "dw.com": "DW", "france24.com": "France 24", "npr.org": "NPR", "fortune.com": "Fortune", "businessinsider.com": "Business Insider", "dawn.com": "Dawn", "tribune.com.pk": "Express Tribune", "brecorder.com": "Business Recorder", "economictimes.indiatimes.com": "Economic Times", "livemint.com": "Mint", "business-standard.com": "Business Standard", "thehindubusinessline.com": "BusinessLine", "japantimes.co.jp": "Japan Times", "scmp.com": "SCMP", "straitstimes.com": "Straits Times", "channelnewsasia.com": "CNA", "arabnews.com": "Arab News", "gulfnews.com": "Gulf News", "thenationalnews.com": "The National", "independent.co.uk": "The Independent", "abc.net.au": "ABC Australia" };
 
@@ -55,7 +57,7 @@ const SRC = [
 
 export class News {
   constructor(dir, cfg) { this.f = path.join(dir, "news.json"); this.cfg = cfg || {}; this.m = new Map(); this.st = {}; this.body = null;
-    try { for (const x of JSON.parse(fs.readFileSync(this.f, "utf8"))) if (this.on(x.k) && !/ remarks\W*$/i.test(x.h)) this.m.set(x.u, x.o ? x : { ...x, h: bare(x.h, x.s) }); } catch (e) {} this.pack(); }
+    try { for (const x of JSON.parse(fs.readFileSync(this.f, "utf8"))) if (this.on(x.k) && !/ remarks\W*$/i.test(x.h) && (x.o || !LOCAL.test(x.h))) this.m.set(x.u, x.o ? x : { ...x, h: bare(x.h, x.s) }); } catch (e) {} this.pack(); }
   on(id) { const s = SRC.find((x) => x.id === id); return !!s && (!s.sw || this.cfg[s.sw] === true); }
   start() { SRC.filter((s) => this.on(s.id)).forEach((s, i) => { const go = () => this.pull(s).catch(() => {}); setTimeout(() => { go(); setInterval(go, s.every * 60e3); }, 4000 + i * 8000); }); setTimeout(() => this.back().catch(() => {}), 60000); }
   /* after a start with few headlines: the last 24 hours of GDELT, one file every 6 s */
@@ -64,7 +66,7 @@ export class News {
     this.pack(); this.save(); this.st.back = { ...(this.st.back || {}), done: n }; }
   add(s, list) { let n = 0; const now = Date.now();
     for (const x0 of list) { const x = s.off ? x0 : { ...x0, h: bare(x0.h || "", x0.s || s.s || "") }; if (!x.h || x.h.length < 12 || !/^https:\/\//.test(x.u) || !(x.t > 0) || x.t > now + 10 * 60e3 || x.t < now - (s.off ? KEEP_OFF : KEEP) || this.m.has(x.u)) continue;
-      if (s.off ? /\b(opening|introductory|welcoming|welcome|closing|brief) remarks\W*$/i.test(x.h) : PROMO.test(x.h)) continue; let g = tags(x.h); if (s.only && !g.includes(s.only)) continue; for (const k of s.g || []) if (!g.includes(k)) g.push(k); if (!g.length) continue;
+      if (s.off ? /\b(opening|introductory|welcoming|welcome|closing|brief) remarks\W*$/i.test(x.h) : PROMO.test(x.h) || LOCAL.test(x.h)) continue; let g = tags(x.h); if (s.only && !g.includes(s.only)) continue; for (const k of s.g || []) if (!g.includes(k)) g.push(k); if (!g.length) continue;
       const key = x.h.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().slice(0, 70); if ([...this.m.values()].some((o) => o.q === key)) continue;
       this.m.set(x.u, { k: s.id, s: x.s || s.s, h: x.h, u: x.u, t: x.t, g, q: key, ...(s.off ? { o: 1 } : {}) }); n++; }
     return n; }
