@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+<script id="qf-lang">/* remembers the reader's course language: qft-course-lang = ur | en */
+!function(){try{var K="qft-course-lang",L=location,P=L.pathname,me=/-en(\.html)?$/.test(P)?"en":"ur",to=P.replace(/(-en)?(\.html)?$/,(me==="en"?"":"-en")+"$2");
+function go(){var s=localStorage.getItem(K);if((s==="ur"||s==="en")&&s!==me)L.replace(to+L.search+L.hash)}
+if(document.referrer.split(/[?#]/)[0]===L.origin+to)localStorage.setItem(K,me);else go();
+addEventListener("pageshow",function(e){if(e.persisted)try{go()}catch(x){}});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".lang-sw a[hreflang]");if(!a)return;try{localStorage.setItem(K,a.hreflang)}catch(x){return}if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(a.hreflang!==me)L.replace(a.href)},true)}catch(e){}}()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Market Structure in Urdu: HH, HL, LH, LL Explained</title>
 <meta name="description" content="Market structure Urdu mein: swing high, swing low aur HH HL LH LL ki pehchan. Gold charts par khud mark karein, system aap ki ghalti batata hai.">
