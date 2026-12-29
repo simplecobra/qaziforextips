@@ -137,6 +137,7 @@ export class FeedV2 {
       if (p === "/fp") { /* estimated volume footprint (gold/forex): see fpGet */
         const r = await this.fpGet(url.searchParams.get("s"), +url.searchParams.get("tf"), +url.searchParams.get("n") || 100, +url.searchParams.get("st"));
         const res = json(r, 200, origin); res.headers.set("cache-control", "public, max-age=5"); return res; }
+      if (p === "/sec") { const res = json(await this.secGet(url.searchParams.get("s"), +url.searchParams.get("p")), 200, origin); res.headers.set("cache-control", "no-store"); return res; } /* seconds candles: see secGet */
       if (p === "/h") { const to = +url.searchParams.get("to") || 0, res = json(await this.hist(url.searchParams.get("s"), +url.searchParams.get("p"), +url.searchParams.get("n") || 1000, to), 200, origin);
         if (to && to < Date.now()) res.headers.set("cache-control", "private, max-age=" + (to < Date.now() - 2 * 86400000 ? 86400 : 600)); return res; } /* closed candles do not change: the browser keeps the page */
       return json({ err: "not_found" }, 404, origin);
@@ -215,6 +216,7 @@ export class FeedV2 {
   send(type, payload, id) { if (!this.w) return; const m = enc([[1, type], [2, payload], [3, id]]), h = new Uint8Array(4), l = m.length; h[0] = l >>> 24; h[1] = (l >> 16) & 255; h[2] = (l >> 8) & 255; h[3] = l & 255; this.w.write(cat([h, m])).catch(() => {}); }
   req(type, payload, ms) { const id = "q" + ++this.seq; return new Promise((res, rej) => { const to = setTimeout(() => { this.pend.delete(id); rej(new Error("timeout")); }, ms || 15000); this.pend.set(id, { res, rej, to }); this.send(type, payload, id); }); }
   down(why) { if (this.hb) clearInterval(this.hb); this.hb = null; const s = this.sock; this.sock = null; this.w = null; this.ready = null; this.subbed = new Set();
+    if (this.fps) this.fps.clear(); /* ticks are missing from here on: the next request reads them again */
     for (const [, p] of this.pend) { clearTimeout(p.to); p.rej(new Error("connection " + why)); } this.pend.clear(); if (s) { try { s.close(); } catch (e) {} }
     if (why !== "re-auth" && why !== "listed" && why !== "retired" && why !== "idle" && this.tok && !this.retired) this.state.storage.setAlarm(Date.now() + 5000); }
   up() {
@@ -320,7 +322,7 @@ export class FeedV2 {
     if (f.lo > need && !f.full && !f.busy) f.busy = this.fpFill(sym, f, need).catch((e) => { f.err = String(e.code || e.message || e); }).finally(() => { f.busy = null; });
     if (f.busy) await Promise.race([f.busy, new Promise((r) => setTimeout(r, 20000))]);
     const ck = "fp|" + k + "|" + tfs + "|" + n + "|" + st + "|" + Math.floor(now / 3000), hit = this.cache.get(ck); if (hit && now - hit.t < 4000) return hit.v;
-    /* trim to 26 hours */ let cut = 0; const old = anc - 26 * 3600000; while (cut < f.t.length && f.t[cut] < old) cut++; if (cut > 5000) { f.t = f.t.slice(cut); f.b = f.b.slice(cut); f.lo = Math.max(f.lo, old); }
+    this.fpTrim(f, anc);
     const T = f.t, Bp = f.b, bars = new Map(); let lp = 0, dir = 1, i = 0; while (i < T.length && T[i] < need) { if (lp) dir = Bp[i] > lp ? 1 : Bp[i] < lp ? -1 : dir; lp = Bp[i]; i++; }
     for (; i < T.length; i++) { const b = Bp[i]; if (lp) dir = b > lp ? 1 : b < lp ? -1 : dir; lp = b;
       const bt = Math.floor(T[i] / tfm) * tfs, r = Math.floor(b / st + 1e-9); let m = bars.get(bt); if (!m) { m = new Map(); bars.set(bt, m); }
@@ -330,10 +332,36 @@ export class FeedV2 {
     this.cache.set(ck, { t: now, v }); if (this.cache.size > 400) this.cache.delete(this.cache.keys().next().value);
     return v;
   }
-  async fpFill(sym, f, need) { /* older ticks, newest first, until "need" is covered (max 30 pages) */
+  fpTrim(f, anc) { /* keep 26 hours */ let cut = 0; const old = anc - 26 * 3600000; while (cut < f.t.length && f.t[cut] < old) cut++; if (cut > 5000) { f.t = f.t.slice(cut); f.b = f.b.slice(cut); f.lo = Math.max(f.lo, old); f.sec = null; } }
+  /* ---------- seconds candles (1s-30s) from the same ticks, 29 Dec 2026 ----------
+     The broker has no candles below 1 minute, so they are built here once for everybody and only new ticks are added after that.
+     Volume: the broker's own 1m volume counts bid and ask changes = exactly 2 x bid ticks (checked on gold and EURUSD), so v = 2 a tick. The first answer
+     carries the newest 400 candles (at most 2 hours) (one or two broker requests); the rest is pulled in small steps behind the charts and "part" tells the chart to ask again. */
+  async secGet(k, p) {
+    if (!(p >= 1 && p < 60 && 60 % p === 0)) throw new Error("bad period"); await this.up(); const sym = this.map[k]; if (!sym) throw new Error("unknown symbol");
+    if (!this.fps) { this.fps = new Map(); setInterval(() => { for (const [kk, f] of this.fps) if (Date.now() - f.used > 1800000 && !f.busy) this.fps.delete(kk); }, 300000); }
+    let f = this.fps.get(k); if (!f) { const t0 = Date.now(); f = { t: [], b: [], lo: t0, hi: 0, used: t0, busy: null, full: false }; this.fps.set(k, f); if (!this.subbed.has(k)) this.resub(); }
+    for (let i = 0; i < 20 && !this.last[k]; i++) await new Promise((r) => setTimeout(r, 150)); /* the last price tells where a closed market stopped */
+    const now = Date.now(); f.used = now; const anc = Math.min(now, (this.last[k] && this.last[k].t) || now), n = Math.min(3600, Math.floor(60000 / p)), full = anc - n * p * 1000, quick = Math.max(full, anc - Math.min(400 * p, 7200) * 1000);
+    if (f.lo > quick && f.busy) await Promise.race([f.busy, new Promise((r) => setTimeout(r, 8000))]);
+    if (f.lo > quick && !f.busy) { f.busy = this.fpFill(sym, f, quick, true).catch(() => {}).finally(() => { f.busy = null; }); await Promise.race([f.busy, new Promise((r) => setTimeout(r, 8000))]); }
+    if (f.lo > full) this.secFill(sym, k, f, full);
+    this.fpTrim(f, anc); if (!f.sec) f.sec = {}; const S = f.sec[p] || (f.sec[p] = { i: 0, bars: [], v: null, vt: 0 }), T = f.t, B = f.b;
+    for (; S.i < T.length; S.i++) { const t = Math.floor(T[S.i] / 1000 / p) * p, b = B[S.i], o = S.bars[S.bars.length - 1];
+      if (o && o[0] === t) { if (b > o[2]) o[2] = b; if (b < o[3]) o[3] = b; o[4] = b; o[5] += 2; } else S.bars.push([t, b, b, b, b, 2]); }
+    if (S.bars.length > n * 2 + 500) S.bars = S.bars.slice(-n - 200);
+    const from = Math.floor(full / 1000), a = S.bars.slice(-n).filter((x) => x[0] >= from); if (!a.length) throw new Error("no ticks");
+    return { ok: true, s: k, p, part: f.lo > full + p * 1000 ? 1 : undefined, bars: a };
+  }
+  async secFill(sym, k, f, need) { /* older ticks in 15 minute steps, so no step keeps the server busy for long */
+    f.want = Math.min(f.want || need, need); if (f.filling) return; f.filling = true;
+    try { let bad = 0; while (f.lo > f.want && this.fps.get(k) === f && !this.retired && bad < 3) { if (f.busy) { await f.busy; continue; } const was = f.lo;
+        f.busy = this.fpFill(sym, f, Math.max(f.want, f.lo - 900000)).catch(() => { bad++; }).finally(() => { f.busy = null; }); await f.busy; if (f.lo >= was) bad++; } } finally { f.filling = false; f.want = 0; }
+  }
+  async fpFill(sym, f, need, first) { /* older ticks, newest first, until "need" is covered (max 30 pages) */
     let to = f.t.length ? f.t[0] - 1 : Date.now(), pages = 0; const d = sym.d, add = [];
     while (to > need && pages < 30) { pages++;
-      while (this.uBusy > 0 || Date.now() - (this.userT || 0) < 1500) await new Promise((r) => setTimeout(r, 200)); /* a chart is loading: it goes first */
+      const w0 = Date.now(); while (!first && Date.now() - w0 < 1500 && (this.uBusy > 0 || Date.now() - (this.userT || 0) < 1500)) await new Promise((r) => setTimeout(r, 200)); /* a chart is loading: it goes first, but on a busy day this still gets one request every 1.5 s */
       const sl = this.slotP.then(() => { const w = 210 - (Date.now() - this.lastH); return w > 0 ? new Promise((r) => setTimeout(r, w)) : 0; }).then(() => { this.lastH = Date.now(); });
       this.slotP = sl; await sl;
       const from = Math.max(need, to - 6 * 86400000);
@@ -349,7 +377,7 @@ export class FeedV2 {
     }
     add.sort((a, b) => a[0] - b[0]); const lo = add.length ? add[0][0] : to;
     const nt = [], nb = []; for (const [t, b] of add) if (!f.t.length || t < f.t[0]) { nt.push(t); nb.push(b); }
-    f.t = nt.concat(f.t); f.b = nb.concat(f.b); f.lo = Math.min(f.lo, to <= need ? need : lo); if (!f.hi && f.t.length) f.hi = f.t[f.t.length - 1];
+    f.sec = null; f.t = nt.concat(f.t); f.b = nb.concat(f.b); f.lo = Math.min(f.lo, to <= need ? need : lo); if (!f.hi && f.t.length) f.hi = f.t[f.t.length - 1];
     if (pages >= 30 || to > need) f.full = true; /* budget used: keep what we have */
   }
   async hist(k, p, n, to) {
@@ -412,8 +440,8 @@ export class FeedV2 {
     const t = Math.floor(tms / 1000);
     for (const sr of this.series.values()) { if (sr.k !== k || !sr.bars.length || sr.loading) continue; const last = sr.bars[sr.bars.length - 1];
       if (t < last[0]) continue;
-      if (sr.p === 14 || t < last[0] + sr.sec) { if (sr.p === 14 && t - last[0] > 32 * 86400) continue; last[2] = Math.max(last[2], b); last[3] = Math.min(last[3], b); last[4] = b; last[5] += 1; }
-      else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 1]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n);
+      if (sr.p === 14 || t < last[0] + sr.sec) { if (sr.p === 14 && t - last[0] > 32 * 86400) continue; last[2] = Math.max(last[2], b); last[3] = Math.min(last[3], b); last[4] = b; last[5] += 2; }
+      else { sr.bars.push([last[0] + Math.floor((t - last[0]) / sr.sec) * sr.sec, b, b, b, b, 2]); if (sr.bars.length > sr.n + 300) sr.bars.splice(0, sr.bars.length - sr.n);
         if (sr.p <= 11 && Date.now() - sr.used < 900000 && !sr.fixT) sr.fixT = setTimeout(() => { sr.fixT = 0; this.fixNow(sr); }, 4000); } }
   }
   fixNow(sr) { /* a candle just closed: read it from the broker a few seconds later, so every closed candle matches the broker exactly */
