@@ -88,7 +88,8 @@
     if (bkMap) go(); else getJ(FEEDB + "/sym").then(function (j) { bkMap = j && j.map; go(); }).catch(function () { cb(false); }); }
   function ctApply(map) { if (!map) return; TVSYMS.forEach(function (s) { var m = map[s.id];
       if (m && !s._ctfail) { if (!s._orig) s._orig = { tv: s.tv, calc: s.calc, fut: s.fut, bin: s.bin, dp: s.dp, name: s.name }; s.ct = m.id; s.ct0 = m.id; s.ctd = m.d; s.name = s._orig.name.replace(" (calculated)", ""); s.dp = m.d; s.tv = null; s.calc = null; s.fut = false; } }); }
-  function ctAct() { return !!(sym && sym.ct && !sym._ctfail && tf[1] >= 60); }
+  function ctAct() { return !!(sym && sym.ct && !sym._ctfail && (tf[1] >= 60 || secOn())); }
+  function secOn() { return !!(sym && sym.ct && !sym._ctfail && !sym._secf && FEED && FEED !== FEEDB && tf[1] < 60); } /* seconds charts from the broker's own ticks (with tick volume); _secf = that failed, use the old source for a while */
   var CTMAP0 = {"XAUUSDSPOT":{"id":41,"d":2},"XAGUSD":{"id":42,"d":3},"XPTUSD":{"id":97,"d":2},"US30":{"id":978,"d":2},"NAS100":{"id":977,"d":2},"SPX500":{"id":979,"d":2},"GER40":{"id":552,"d":2},"UK100":{"id":965,"d":2},"JPN225":{"id":653,"d":2},"USOIL":{"id":1059,"d":3},"UKOIL":{"id":100,"d":3},"DXY":{"id":981,"d":3},"AUDCAD":{"id":18,"d":5},"AUDCHF":{"id":23,"d":5},"AUDJPY":{"id":11,"d":3},"AUDNZD":{"id":20,"d":5},"AUDUSD":{"id":5,"d":5},"CADCHF":{"id":27,"d":5},"CADJPY":{"id":15,"d":3},"CHFJPY":{"id":13,"d":3},"EURAUD":{"id":14,"d":5},"EURCAD":{"id":17,"d":5},"EURCHF":{"id":10,"d":5},"EURGBP":{"id":9,"d":5},"EURJPY":{"id":3,"d":3},"EURNZD":{"id":26,"d":5},"EURUSD":{"id":1,"d":5},"GBPAUD":{"id":16,"d":5},"GBPCAD":{"id":19,"d":5},"GBPCHF":{"id":40,"d":5},"GBPJPY":{"id":7,"d":3},"GBPNZD":{"id":25,"d":5},"GBPUSD":{"id":2,"d":5},"NZDJPY":{"id":21,"d":3},"NZDUSD":{"id":12,"d":5},"USDCAD":{"id":8,"d":5},"USDCHF":{"id":6,"d":5},"USDJPY":{"id":4,"d":3},"USDNOK":{"id":22,"d":5},"USDMXN":{"id":24,"d":5},"USDSGD":{"id":28,"d":5},"USDSEK":{"id":29,"d":5},"NZDCAD":{"id":30,"d":5},"EURSEK":{"id":31,"d":5},"GBPSGD":{"id":32,"d":5},"EURNOK":{"id":33,"d":5},"EURHUF":{"id":34,"d":3},"USDPLN":{"id":35,"d":5},"USDDKK":{"id":36,"d":5},"GBPNOK":{"id":37,"d":5},"NZDCHF":{"id":39,"d":5},"EURZAR":{"id":46,"d":5},"USDZAR":{"id":49,"d":5},"EURMXN":{"id":50,"d":5},"EURPLN":{"id":51,"d":5},"NZDSGD":{"id":53,"d":5},"USDHUF":{"id":54,"d":3},"EURCZK":{"id":55,"d":5},"USDCZK":{"id":56,"d":5},"EURDKK":{"id":57,"d":5},"USDCNH":{"id":60,"d":4},"GBPSEK":{"id":61,"d":5},"GBPPLN":{"id":62,"d":5},"AUDSGD":{"id":64,"d":5},"CHFSGD":{"id":75,"d":5},"EURSGD":{"id":82,"d":5},"GBPDKK":{"id":83,"d":5},"USDTHB":{"id":91,"d":5},"XAUEUR":{"id":93,"d":2},"XAUGBP":{"id":1176,"d":2},"XAUAUD":{"id":1184,"d":2},"XAUSGD":{"id":1177,"d":2},"XAUCNH":{"id":1183,"d":2},"XAGEUR":{"id":92,"d":3},"XAGAUD":{"id":1185,"d":3},"XAGSGD":{"id":1178,"d":3},"XPDUSD":{"id":95,"d":2},"XCUUSD":{"id":1175,"d":2},"XALUSD":{"id":1174,"d":2},"XNIUSD":{"id":1173,"d":2},"XZNUSD":{"id":1172,"d":2},"XPBUSD":{"id":1171,"d":2},"AUS200":{"id":292,"d":2},"HK50":{"id":590,"d":2},"CHINA50":{"id":373,"d":2},"EURO50":{"id":510,"d":2},"FRA40":{"id":538,"d":2},"SPA35":{"id":896,"d":2},"VIX":{"id":1000,"d":2},"COFFEE":{"id":1163,"d":2},"COCOA":{"id":1166,"d":2},"SUGAR":{"id":1170,"d":2},"COTTON":{"id":1169,"d":2},"WHEAT":{"id":1164,"d":2},"CORN":{"id":1167,"d":2},"NATGAS":{"id":1160,"d":3},"US10YR":{"id":1162,"d":2}}; /* FP Markets symbols at build time, so the very first visit needs no extra round trip */
   try { var ctc = JSON.parse(localStorage.getItem("qlc-ctmap") || "null"); if (FEED) { ctApply(CTMAP0); if (ctc && Date.now() - ctc.t < 7 * 86400000) ctApply(ctc.map); } } catch (e) { if (FEED) ctApply(CTMAP0); }
   if (FEED) setTimeout(function () { getJ(FEED + "/sym").then(function (j) { if (!j || !j.map) return; var had = sym && sym.ct; try { localStorage.setItem("qlc-ctmap", JSON.stringify({ t: Date.now(), map: j.map })); } catch (e) {}
@@ -1153,7 +1154,7 @@
     try { var u = new URL(location.href); if (sym.id === "XAUUSDSPOT") u.searchParams.delete("symbol"); else u.searchParams.set("symbol", sym.id); u.searchParams.delete("tf"); u.searchParams.delete("replay"); history.replaceState(null, "", u); } catch (e) {}
     if (RP && tf[1] < 60) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Replay works from 1 minute up, so 1 minute is shown."); return load(); }
     if (tf[1] < 60 && sym.gold && !sym.der) { var sp = findSym("XAUUSDSPOT"); if (sp && sp.der) { sym = sp; store("qlc-sym", sym.id); toastMsg("Gold seconds charts use the XAUUSD spot feed (the PAXG gold feed has too few trades per second)."); return load(); } }
-    if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc || (sym.ct && !sym.der && !sym._ctfail))) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
+    if (tf[1] < 60 && (sym.tv || sym.fut || sym.calc || (sym.ct && !sym.der && !sym._ctfail && !secOn()))) { tf = findTf("1m"); store("qlc-tf", "1m"); toastMsg("Seconds charts are not available for this symbol, so 1 minute is shown."); return load(); }
     try { chart.timeScale().applyOptions({ secondsVisible: tf[1] < 60 }); } catch (e) {}
     root.classList.toggle("tvmode", !!sym.tv);
     if (RP && RP.load()) { tvBox.hidden = true; tvBox.innerHTML = ""; box.hidden = false; return Promise.resolve(); }
@@ -1307,7 +1308,44 @@
     ctFail0(my); }
   function ctFail0(my) { if (my !== gen || !sym.ct) return; closeWs(); var o = sym._orig || {}, fs = sym; sym._ctfail = 1;
     setTimeout(function () { /* try the broker feed again later; switch back quietly if this symbol is still open */ fs._ctfail = 0; fs._ctre = 0; var m = {}; m[fs.id] = { id: fs.ct0, d: fs.ctd }; if (fs.ct0) { ctApply(m); if (sym === fs) load(); } }, 120000); sym.ct = null; sym.tv = o.tv; sym.calc = o.calc; sym.fut = o.fut; sym.bin = o.bin; if (o.dp) sym.dp = o.dp; if (o.name) sym.name = o.name; load(); }
+  /* ---------- seconds charts on the broker feed (29 Dec 2026): /sec gives candles built from the broker's ticks, live ticks continue them.
+     Quiet seconds get a flat bar with no volume, as before, so drawings keep their spacing. ---------- */
+  function secFill(b) { var p = tf[1], o = []; b.forEach(function (x) { var l = o[o.length - 1]; if (l && x[0] - l.time > p && x[0] - l.time <= p * 120) for (var g = l.time + p; g < x[0]; g += p) o.push({ time: g, open: l.close, high: l.close, low: l.close, close: l.close, vol: 0 });
+      o.push({ time: x[0], open: x[1], high: x[2], low: x[3], close: x[4], vol: x[5] }); }); return o; }
+  function secLoad(my) {
+    closeWs(); dBase = []; var key = sym.id + "|" + tf[0], had = raw.length > 0 && shownKey === key, me = secLoad.id = (secLoad.id || 0) + 1, done = false, es, sock, tl = 0, more = [2500, 5000, 8000, 12000, 20000, 30000, 45000], path = "/sec?s=" + encodeURIComponent(sym.id) + "&p=" + tf[1], busy = false;
+    var cur = function () { return my === gen && me === secLoad.id; };
+    var get = function () { return getJ(FEED + path).then(function (j) { if (!j || !j.bars || !j.bars.length) throw 0; return j; }); };
+    var bad = function () { if (!cur() || done) return; done = true;
+      if (had && wsTry < 3) { status("recon"); wsTry++; setTimeout(function () { if (my === gen) secLoad(my); }, 2000 * wsTry); return; }
+      var fs = sym; fs._secf = 1; wsTry = 0; setTimeout(function () { fs._secf = 0; }, 120000); load(); };
+    var guard = setTimeout(bad, 12000);
+    var ask = function () { if (more.length) setTimeout(function () { sync(); }, more.shift()); };
+    /* the server's candles replace ours up to the running one; older ones that were still being read are added in front */
+    var sync = function () { if (!cur() || busy || !raw.length) return; busy = true;
+      get().then(function (j) { busy = false; if (!cur() || !raw.length) return; var f = secFill(j.bars), l = raw[raw.length - 1], a = f[0].time, z = f[f.length - 1];
+        var out = raw.filter(function (b) { return b.time < a; }).concat(f.filter(function (b) { return b.time < l.time; }));
+        if (z.time === l.time) { l.open = z.open; l.high = Math.max(l.high, z.high); l.low = Math.min(l.low, z.low); l.vol = Math.max(l.vol, z.vol); }
+        if (z.time > l.time) out = out.concat(f.filter(function (b) { return b.time >= l.time; })); else out.push(l);
+        raw = out; fullData(); dirty = true; quote(); if (j.part) ask(); }, function () { busy = false; if (cur()) ask(); }); };
+    get().then(function (j) { if (!cur() || done) return; done = true; clearTimeout(guard); var was = raw; raw = secFill(j.bars);
+      if (had && was.length) { var t0 = raw[0].time; raw = was.filter(function (b) { return b.time < t0; }).concat(raw); }
+      HX = null; hxSet(raw[0].time); if (had) fullData(); else { resetScales(); fullData(); chart.timeScale().applyOptions({ rightOffset: +SET.rOff }); chart.timeScale().applyOptions({ barSpacing: BS0() }); chart.timeScale().scrollToRealTime(); }
+      quote(); status(Date.now() / 1000 - raw[raw.length - 1].time < 600 ? "live" : "closed"); ctDay(my); live(); if (j.part) ask(); }).catch(bad);
+    function live() { sock = { readyState: 0, onclose: null, onmessage: null, close: function () { sock.readyState = 3; try { es.close(); } catch (x) {} } };
+      try { es = new EventSource(FEED + "/sse?s=" + encodeURIComponent(sym.id)); } catch (e) { return retry(my); } ws = sock;
+      es.onopen = function () { if (!cur()) return; sock.readyState = 1; wsTry = 0; lastMsg = Date.now(); setTimeout(function () { if (ws === sock) sync(); }, 1200); }; /* ticks between the two requests, or lost in a reconnect */
+      es.onerror = function () { if (!cur() || ws !== sock) { try { es.close(); } catch (x) {} return; } if (es.readyState === 2) { sock.close(); retry(my); } };
+      es.onmessage = function (e) { if (!cur() || ws !== sock) return; var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.s !== sym.id || !raw.length) return; lastMsg = Date.now(); if (+d.t < tl) return;
+        var first = !tl, b = +d.b, k = bucket(Math.floor(d.t / 1000)), l = raw[raw.length - 1], v = first || +d.t === tl ? 0 : 2; tl = +d.t; /* the first message repeats the last price */
+        if (k === l.time) { l.high = Math.max(l.high, b); l.low = Math.min(l.low, b); l.close = b; l.vol += v; }
+        else if (k > l.time) { if (k - l.time <= tf[1] * 120) for (var g = l.time + tf[1]; g < k; g += tf[1]) raw.push({ time: g, open: l.close, high: l.close, low: l.close, close: l.close, vol: 0 }); raw.push({ time: k, open: b, high: b, low: b, close: b, vol: 2 }); fullNeeded = true; if (raw.length > 9000) raw = raw.slice(-6500); }
+        else return;
+        var stw = mcSeen(sym.id, +d.t) ? "live" : "closed"; if (curSt !== stw) status(stw); pending = true;
+        if (document.hidden) { var nw = Date.now(); if (nw - bgT > 1000) { bgT = nw; tabTitle(b); } } }; }
+  }
   function ctLoad(my) {
+    if (tf[1] < 60) return secLoad(my);
     closeWs(); dBase = []; var B = ctBase(), exact = B[2], n = exact ? 1500 : Math.min(5000, Math.ceil(1200 * (tf[4] ? tf[4] : tf[1] / B[1]))), had = raw.length > 0 && shownKey === sym.id + "|" + tf[0];
     /* Fast and safe opening (Qazi 23 Dec 2026: "app live chart slow / open nahi ho raha"): some mobile networks cannot reach the main feed or it answers very late.
        Before, the chart asked it four times (about a minute of empty chart) before trying the backup. Now the backup is asked when the main feed fails, or has not
@@ -1352,8 +1390,8 @@
       if (B[1] >= 86400) { var dl = Math.floor((t + ctShift) / 86400) * 86400; k = exact && !tf[4] ? dl : bucket(dl); }
       else if (exact) k = t >= last.time ? last.time + Math.floor((t - last.time) / B[1]) * B[1] : last.time - 1;
       else k = bucket(t);
-      if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 1; }
-      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 1 }); fullNeeded = true; if (raw.length > hxMax() + 2000) { raw = raw.slice(-hxMax()); if (HX) { HX.end = true; HX.cap = 1; } } }
+      if (k === last.time) { last.high = Math.max(last.high, p); last.low = Math.min(last.low, p); last.close = p; last.vol += 2; }
+      else if (k > last.time) { raw.push({ time: k, open: p, high: p, low: p, close: p, vol: 2 }); fullNeeded = true; if (raw.length > hxMax() + 2000) { raw = raw.slice(-hxMax()); if (HX) { HX.end = true; HX.cap = 1; } } }
       else return;
       if (FP.ct && FP.key) fpCtTick(k, p, +d.t);
       var stw = mcSeen(sym.id, +d.t) ? "live" : "closed"; if (curSt !== stw) status(stw); pending = true;
@@ -2994,6 +3032,7 @@
       else if (k === "bb") { var bv = bbAt(i); if (bv) v = c(IS.bb.up, fmt(bv[0])) + c(IS.bb.mid, fmt(bv[1])) + c(IS.bb.lo, fmt(bv[2])); }
       else if (k === "vwap") v = c(IS.vwap.color, vwArr[i] !== undefined ? fmt(vwArr[i]) : null);
       else if (k === "pdhl") v = pdhl ? c(IS.pdhl.hi, fmt(pdhl[0] + off)) + c(IS.pdhl.lo, fmt(pdhl[1] + off)) : "";
+      else if (k === "vol" && tf[1] < 60 && sym.der && !ctAct()) v = c("var(--ink)", lang === "ur" ? "یہاں والیوم دستیاب نہیں" : "not available here");
       else if (k === "vol") v = raw[i] ? c(raw[i].close >= raw[i].open ? IS.vol.up : IS.vol.dn, fmtV(raw[i].vol || 0)) : "";
       else if (k === "rsi") v = c(IS.rsi.color, rsiArr[i] !== null && rsiArr[i] !== undefined ? rsiArr[i].toFixed(2) : null);
       else if (k === "macd" && mdArr[i]) { var dd = Math.max(2, DP()); v = c(IS.macd.hup, mdArr[i][2].toFixed(dd)) + c(IS.macd.mcol, mdArr[i][0].toFixed(dd)) + c(IS.macd.scol, mdArr[i][1].toFixed(dd)); }
@@ -4465,7 +4504,7 @@
      History: recent Binance aggTrades fetched backwards by id; live: the chart's own aggTrade stream (fpAdd). */
   var FP = { key: "", step: 0, bars: {}, est: {}, hi: 0, lo: 0, busy: false, done: false, err: "", from: 0, n: 0 };
   function fpBin() { return !!(sym && sym.bin && !ctAct() && !sym.der && !sym.calc && !sym.tv); }
-  function fpOk() { return fpBin() || ctAct(); } /* crypto: real trades from Binance; gold/forex/indices (cTrader): estimated from price ticks */
+  function fpOk() { return fpBin() || (ctAct() && tf[1] >= 60); } /* crypto: real trades from Binance; gold/forex/indices (cTrader): estimated from price ticks */
   function fpOn() { return STD.some(function (s) { return s.t === "vol_fp" && stShow(s); }); }
   function fpNice(x) { if (!(x > 0)) return 0; var e = Math.pow(10, Math.floor(Math.log10(x))), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; }
   function fpAutoStep() { var n = Math.min(100, raw.length), s = 0, c = 0; for (var i = raw.length - n; i < raw.length; i++) { if (i < 0) continue; s += raw[i].high - raw[i].low; c++; } var p = raw.length ? raw[raw.length - 1].close : 1;
