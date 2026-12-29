@@ -2311,14 +2311,15 @@
   /* TradingView style: last price and the time left on the candle share one label on the price scale
      (price on top, countdown below in a lighter colour). Our label replaces the library's own last-value label while it shows. */
   function lastLbl(on) { if (!cs) return; try { if (cs.options().lastValueVisible !== on) cs.applyOptions({ lastValueVisible: on }); } catch (e) {} }
-  function cdHide() { cd.hidden = true; lastLbl(!!SET.lastLbl); }
+  function cdHide() { cd.hidden = true; CDM = 0; lastLbl(!!SET.lastLbl); }
+  var CDM = 0, CDPX = null, CDY = null, CDW = 0, CDT = 0, CDH = 18; /* label state: 0 = not in use, 1 = shown, 2 = its price is outside the view */
   /* the crosshair's price label must sit on top of our last-price/countdown label (like TradingView): our label is drawn over the chart,
      so it steps aside while the crosshair price is on it */
   var XY = null;
   var xp = $(".qlc-xp");
   /* our last-price/countdown label stays visible; when the crosshair is on it, the crosshair price is drawn on top of it (TradingView behaviour) */
   function cdVis() { if (!xp) return; cd.style.visibility = "";
-    var t = cd.offsetTop, h = cd.offsetHeight || 18, on = !cd.hidden && XY !== null && XY > t - 11 && XY < t + h + 11;
+    var t = CDT, h = CDH, on = !cd.hidden && XY !== null && XY > t - 11 && XY < t + h + 11;
     if (!on) { xp.hidden = true; return; }
     var pr = null; try { pr = cs.coordinateToPrice(XY); } catch (e) {} if (pr === null || pr === undefined) { xp.hidden = true; return; }
     var ps; try { ps = cs.priceFormatter().format(pr); } catch (e) { ps = (+pr).toFixed(2); }
@@ -2335,7 +2336,7 @@
     var b = raw[raw.length - 1]; plFix(b);
     if (RP || sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
     var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), px = b.close + off, y = p2y(px), pw = paneW();
-    if (y === null || y < 0 || y > paneH() - 30) { cdHide(); return; }
+    CDPX = px; CDW = pw; if (y === null || y < 0 || y > paneH() - 30) { cdHide(); CDM = 2; return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
     var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
     if (ctOn(sym) && mcIs(sym.id)) tt = mcT("cl2");
@@ -2349,14 +2350,20 @@
       var ps = px; try { ps = cs.priceFormatter().format(px); } catch (e) { ps = px.toFixed(2); }
       cd.className = "qlc-cd jn"; cd.style.fontSize = fs + "px";
       cd.innerHTML = '<b style="line-height:' + rh + 'px">' + ps + '</b><i style="line-height:' + (rh - 3) + "px;font-size:" + (fs - 1) + 'px">' + tt + "</i>";
-      cd.style.top = Math.round(y - rh / 2) + "px";
     } else {
-      cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt; cd.style.top = (y + 11) + "px";
+      cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt;
     }
-    var cb = join ? [y - rh / 2, y - rh / 2 + 2 * rh - 2] : [y - rh / 2, y + 11 + 18]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; dirty = true; }
     lastLbl(!join);
-    cd.hidden = false; cdVis();
+    cd.hidden = false; CDM = 1; cdTop(y, join, rh); cdVis();
   }
+  function cdTop(y, join, rh) { /* height of the label on the price scale, on whole screen pixels like the price line */
+    var q = window.devicePixelRatio || 1; CDY = y; CDT = Math.round((join ? y - rh / 2 : y + 11) * q) / q; CDH = join ? 2 * rh - 3 : 17; cd.style.top = CDT + "px";
+    var cb = join ? [y - rh / 2, y - rh / 2 + 2 * rh - 2] : [y - rh / 2, y + 11 + 18]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; if (AXL.length) dirty = true; } }
+  /* every frame: the label stays glued to the price line while the chart is dragged or zoomed, and shows a new price at once (before: 4 times a second, so it jumped) */
+  function cdPos() {
+    if (!CDM || BRKON) return; var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, y = p2y(px), out = y === null || y < 0 || y > paneH() - 30;
+    if (px !== CDPX || out !== (CDM === 2) || paneW() !== CDW) { countdown(); return; }
+    if (!out && y !== CDY) { cdTop(y, !!SET.lastLbl, Math.round((+SET.fs || 12) + 5)); if (XY !== null) cdVis(); } }
   setInterval(function () { if (!document.hidden) countdown(); }, 1000);
 
   /* ---------- magnifier for touch drawing (zoomed view of the area under the finger) ---------- */
@@ -6382,6 +6389,7 @@
   (function frame() {
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
     var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
+    if (!pending && raw.length) cdPos();
     if (!dirty && (drawings.length || temp || shapesOn())) { var vk = BX(viewKey); if (vk !== lastVk) dirty = true; }
     var vk1 = ""; try { var vr1 = chart.timeScale().getVisibleLogicalRange(); if (vr1) vk1 = vr1.from.toFixed(2) + "," + vr1.to.toFixed(2); } catch (e) {} if (vk1 !== vkL) { vkL = vk1; vkT = Date.now(); }
     if (dirty || temp) { dirty = false; lastVk = BX(viewKey); render(); if (magOn) BX(function () { if (tcS && TP) magDraw(TP, true); else if (lastQ) magDraw(lastQ); }); }
