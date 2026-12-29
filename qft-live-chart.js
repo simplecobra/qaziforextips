@@ -400,7 +400,7 @@
   function svg(n) { if (/^ic\d+$/.test(n)) return '<span class="qlc-emo">' + ICH[+n.slice(2)] + "</span>"; if (/^qs\d+$/.test(n)) return qsHTML(+n.slice(2)); return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>"; }
   root.innerHTML =
     '<div class="qlc-top">' + (root.getAttribute("data-home") ? '<a class="qlc-home" href="' + root.getAttribute("data-home") + '" title="Qazi Forex Tips home" aria-label="Qazi Forex Tips home"><img src="/logo-128.webp" alt="Qazi Forex Tips" width="30" height="30"></a>' : "") +
-      '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-list" role="listbox"></div></div></div>' +
+      '<div class="qlc-pick"><button type="button" class="qlc-symb" aria-haspopup="listbox" aria-expanded="false"><b></b> ▾</button><div class="qlc-pm" hidden><input type="search" class="qlc-q" placeholder="Search: BTC, PEPE, Gold…" aria-label="Search symbol" autocomplete="off"><div class="qlc-pc" role="group" aria-label="Market type"></div><div class="qlc-list" role="listbox"></div></div></div>' +
       '<div class="qlc-tfs" role="group" aria-label="Timeframe">' + quickHTML() +
         '<div class="qlc-tfw"><button type="button" class="qlc-tfb" aria-expanded="false" title="Chart interval" aria-label="Chart interval"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="qlc-tfm" hidden><h4 class="qlc-tfh">Chart interval</h4>' +
         [["sec", "Seconds"], ["min", "Minutes"], ["hr", "Hours"], ["day", "Days & weeks"], ["mon", "Months & years"]].map(function (g) {
@@ -499,6 +499,7 @@
       /* Qazi 16 Dec 2026: in the app the chart screen does not scroll, so on phones every chart of the grid fits on the screen (MT5 / TradingView app style) */
       "body.qft-chart .qlc-grid{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(64px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:0;box-shadow:none}body.qft-chart .qlc-grid .qlc-gcells{flex:1;height:auto;min-height:0}" +
       "#qlc.qlc-slot .qlc-lang,#qlc.qlc-slot [data-act=wl],#qlc.qlc-slot .qlc-tip,#qlc.qlc-slot .qlc-sync,#qlc.qlc-slot .qlc-wl{display:none!important}#qlc.qlc-slot .qlc-top{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;gap:4px;padding:4px 6px}#qlc.qlc-slot .qlc-top>*{flex:none}" +
+      "#qlc .qlc-pc{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:6px 0;position:relative;flex:none}#qlc .qlc-pc::-webkit-scrollbar{display:none}#qlc .qlc-pc button,#qlc .qlc-top .qlc-pc button{flex:none;width:auto;margin:0;border:0!important;border-radius:16px!important;background:rgba(120,123,134,.14)!important;color:inherit;font-size:12.5px!important;font-weight:500!important;padding:0 11px!important;height:30px!important;min-height:0!important;line-height:30px;white-space:nowrap;cursor:pointer}#qlc .qlc-pc button:hover{background:rgba(120,123,134,.28)!important}#qlc .qlc-top .qlc-pc button[aria-pressed=true]{background:#131722!important;color:#fff!important}html[data-theme=dark] #qlc .qlc-top .qlc-pc button[aria-pressed=true]{background:#f0f3fa!important;color:#131722!important}@media (min-width:761px){#qlc:not(.qlc-slot) .qlc-pm{width:min(690px,92vw)!important;max-width:none!important}#qlc:not(.qlc-slot) .qlc-pc{flex-wrap:wrap}}" +
       "#qlc.qlc-slot .qlc-pm:not([hidden]){position:fixed!important;top:6px!important;left:6px!important;right:6px!important;bottom:6px!important;width:auto!important;z-index:99999!important;display:flex!important;flex-direction:column;gap:6px}#qlc.qlc-slot .qlc-pm .qlc-list{flex:1;min-height:0;max-height:none!important;overflow:auto}#qlc.qlc-slot .qlc-top:has(.qlc-pm:not([hidden])){position:relative;z-index:99999!important;overflow:visible!important}" + "#qlc.qlc-slot .qlc-body{flex-direction:row!important;flex:1;min-height:0}#qlc.qlc-slot .qlc-tools{flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--line)!important;border-bottom:0!important;padding:2px!important}#qlc.qlc-slot .qlc-tools button{width:30px!important;height:30px!important}#qlc.qlc-slot .qlc-tools svg{width:21px!important;height:21px!important}#qlc.qlc-slot .qlc-bbar{padding:1px 4px}#qlc.qlc-slot .qlc-bbar button{padding:3px 5px}" +
       "#qlc .qlc-pick{display:flex;align-items:center;gap:3px}#qlc .qlc-pick>.qlc-symb{flex:1;min-width:0}" +
       "@media (min-width:761px){#qlc .qlc-pick{flex:none}#qlc .qlc-pick>.qlc-symb{flex:none;width:auto}#qlc .qlc-top{flex-wrap:nowrap;gap:3px;padding:4px 6px}#qlc .qlc-top>*{flex:none}#qlc .qlc-top button{border-color:transparent;background:none}#qlc .qlc-top button:hover,#qlc .qlc-top button.on,#qlc .qlc-top button[aria-pressed=true]{border-color:var(--line)}#qlc .qlc-symb{min-width:0;border-color:var(--line)!important}}" +
@@ -2257,20 +2258,32 @@
   var symb = $(".qlc-symb"), pm = $(".qlc-pm"), q = $(".qlc-q"), list = $(".qlc-list");
   function fmtVolRank(i) { return "#" + i; }
   function row(s, tag) { return '<button type="button" role="option" data-s="' + s.id + '"' + (s.id === sym.id ? ' class="on" aria-selected="true"' : "") + "><b>" + symLbl(s.id) + "</b><span>" + s.name.split(" · ")[0] + "</span><i>" + tag + "</i></button>"; }
+  /* market tabs above the list, like TradingView's symbol search (29 Dec 2026); only markets we really have */
+  var PCAT = [["all", "All"], ["metal", "Gold & Metals"], ["fx", "Forex"], ["crypto", "Crypto"], ["perp", "Crypto Futures"], ["index", "Indices"], ["comm", "Commodities"], ["bond", "Bonds"]], pcat = "all", pcEl = $(".qlc-pc");
+  pcEl.innerHTML = PCAT.map(function (c) { return '<button type="button" data-pcat="' + c[0] + '" aria-pressed="' + (c[0] === "all") + '">' + c[1].replace("&", "&amp;") + "</button>"; }).join("");
+  function pcSet(k) { pcat = k; pcEl.querySelectorAll("button").forEach(function (b) { var on = b.getAttribute("data-pcat") === k; b.setAttribute("aria-pressed", on); if (on) { if (b.offsetLeft < pcEl.scrollLeft) pcEl.scrollLeft = b.offsetLeft - 8; else if (b.offsetLeft + b.offsetWidth > pcEl.scrollLeft + pcEl.clientWidth) pcEl.scrollLeft = b.offsetLeft + b.offsetWidth - pcEl.clientWidth + 8; } }); renderList(); list.scrollTop = 0; }
+  pcEl.addEventListener("click", function (e) { var b = e.target.closest("[data-pcat]"); if (b) pcSet(b.getAttribute("data-pcat")); });
   function renderList() {
-    var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, ""), n = 0;
+    var t = q.value.trim().toUpperCase().replace(/[^A-Z0-9 ]/g, "");
     function ok(s) { return !t || s.id.indexOf(t) >= 0 || s.name.toUpperCase().indexOf(t) >= 0; }
-    var gold = TVSYMS.filter(function (s) { return s.id === "XAUUSDSPOT" && ok(s); }).concat(SYMS.filter(function (s) { return s.gold && ok(s); })).map(function (s) { return row(s, "Live"); }).join("");
-    var tvh = TVSYMS.filter(function (s) { return s.id !== "XAUUSDSPOT" && ok(s); }).map(function (s) { return row(s, { fx: "Forex", metal: "Metal", energy: "Energy", index: "Index", agri: "Agri", bond: "Bond" }[s.grp]); }).join("");
-    var cr = SYMS.map(function (s, i) { if (s.gold || s.perp || s.qb || !ok(s) || n++ > 500) return ""; return row(s, "#" + i); }).join("");
-    var bt = SYMS.filter(function (s) { return s.qb && ok(s); }).map(function (s) { return row(s, "BTC"); }).join(""), pp = SYMS.filter(function (s) { return s.perp && ok(s); }), pph = pp.map(function (s) { return row(s, "Perp"); }).join("");
-    var html = (gold ? '<p class="qlc-sec">Gold · live chart with our tools</p>' + gold : "") +
-      (tvh ? '<p class="qlc-sec">Forex · Metals · Indices · Energy · Agri · Bonds</p>' + tvh : "") +
-      (cr ? '<p class="qlc-sec">Crypto · ' + SYMS.filter(function (s) { return !s.gold && !s.perp && !s.qb; }).length + " coins</p>" + cr : "") +
-      (bt ? '<p class="qlc-sec">Coins priced in Bitcoin</p>' + bt : "") + (pph ? '<p class="qlc-sec">Crypto perpetuals (Binance futures) · ' + pp.length + " coins</p>" + pph : "");
+    function sec(h, L, tag) { return L.length ? '<p class="qlc-sec">' + h + "</p>" + L.map(function (s) { return row(s, typeof tag === "string" ? tag : tag(s)); }).join("") : ""; }
+    function tv(g) { return TVSYMS.filter(function (s) { return s.grp === g && s.id !== "XAUUSDSPOT" && ok(s); }); }
+    function build(c) { var on = function (k) { return c === "all" || c === k; }, h = "";
+      if (on("metal")) h += sec("Gold · live chart with our tools", TVSYMS.filter(function (s) { return s.id === "XAUUSDSPOT" && ok(s); }).concat(SYMS.filter(function (s) { return s.gold && ok(s); })), "Live");
+      if (c === "metal") h += sec("Metals", tv("metal"), "Metal");
+      if (on("fx")) h += sec("Forex", tv("fx"), "Forex");
+      if (c === "all") h += sec("Metals", tv("metal"), "Metal");
+      if (on("index")) h += sec("Indices", tv("index"), "Index");
+      if (on("comm")) h += sec("Energy", tv("energy"), "Energy") + sec("Agriculture", tv("agri"), "Agri");
+      if (on("bond")) h += sec("Bonds", tv("bond"), "Bond");
+      if (on("crypto")) { var rk = {}, spot = SYMS.filter(function (s, i) { rk[s.id] = i; return !s.gold && !s.perp && !s.qb; }); h += sec("Crypto · " + spot.length + " coins", spot.filter(ok).slice(0, 500), function (s) { return "#" + rk[s.id]; }) + sec("Coins priced in Bitcoin", SYMS.filter(function (s) { return s.qb && ok(s); }), "BTC"); }
+      if (on("perp")) { var pp = SYMS.filter(function (s) { return s.perp && ok(s); }); h += sec("Crypto perpetuals (Binance futures) · " + pp.length + " coins", pp, "Perp"); }
+      return h; }
+    var html = build(pcat);
+    if (!html && pcat !== "all" && t) { html = build("all"); if (html) html = '<p class="qlc-none">Not in ' + PCAT.filter(function (c) { return c[0] === pcat; })[0][1].replace("&", "&amp;") + ". Found in other markets:</p>" + html; }
     list.innerHTML = html || '<p class="qlc-none">No match</p>';
   }
-  function openPick(o) { pm.hidden = !o; symb.setAttribute("aria-expanded", o); if (o) { q.value = ""; renderList(); setTimeout(function () { q.focus(); }, 0); } }
+  function openPick(o) { pm.hidden = !o; symb.setAttribute("aria-expanded", o); if (o) { q.value = ""; pcSet(pcat); setTimeout(function () { q.focus(); }, 0); } }
   function choose(id) { var s2 = findSym(id); if (!s2) return; if (RP && !wlAdd && RP.hold(cmpAdd)) { cmpAdd = false; openPick(false); return; } if (cmpAdd) { cmpAdd = false; openPick(false); if (id === sym.id) { toastMsg("That is already the main symbol."); return; } if (CMP.indexOf(id) < 0) { if (CMP.length >= 5) { toastMsg("Up to 5 symbols can be compared."); return; } CMP.push(id); cmpSave(); cmpLoad(); } return; } if (wlAdd) { wlAdd = false; openPick(false); if (WL.indexOf(id) < 0) { WL.push(id); wlSave(); } return; } sym = s2; store("qlc-sym", sym.id); openPick(false); load(); }
   symb.addEventListener("click", function (e) { e.stopPropagation(); openPick(pm.hidden); });
   q.addEventListener("input", renderList);
