@@ -6,6 +6,7 @@ import path from "node:path";
 import { WebSocketServer } from "ws";
 import os from "node:os";
 import { HStore } from "./hstore.mjs";
+import { News } from "./news.mjs";
 
 const DIR = process.env.QFT_STATE || "/var/lib/qft-feed", ENVF = process.env.QFT_ENV || "/etc/qft-feed/env.json";
 const PUBLIC_CB = "https://qft-feed.qazi-basit1.workers.dev"; /* cTrader only knows this callback; the Worker forwards "o-" callbacks here */
@@ -41,6 +42,8 @@ function getObj(name) {
   return o;
 }
 const HS = new HStore(path.join(DIR, "hist")); /* old candles on disk, at most 2 GB */
+let NCFG = {}; try { NCFG = JSON.parse(fs.readFileSync(new URL("./news-config.json", import.meta.url), "utf8")); } catch (e) {}
+const NEWS = new News(DIR, NCFG); /* headlines for the chart's News panel, see news.mjs */
 function makeEnv() {
   return { ...SECRETS, IS_NODE: true, HSTORE: HS, VER: { id: BUILD },
     FEED: { idFromName: (n) => n, get: (id) => ({ fetch: async (input, init) => { const r = input instanceof Request ? input : new Request(input, init); const o = getObj(id); await o.ready; return o.obj.fetch(r); } }) } };
@@ -112,6 +115,8 @@ async function handle(req, body) {
     return new Response(SETUP_HTML(true, "Saved. The feed restarts now; next step: connect the cTrader account."), { headers: { "content-type": "text/html; charset=utf-8" } }); }
   if (u.pathname === "/__traffic") { const o = req.headers.origin || ""; const ok = /^https:\/\/(www\.)?qaziforextips\.com$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
     return new Response(JSON.stringify(trafficJson()), { headers: { "content-type": "application/json", "cache-control": "no-store", ...(ok ? { "access-control-allow-origin": o, vary: "Origin" } : {}) } }); }
+  if (u.pathname === "/news" && req.method === "GET") { const gz = /\bgzip\b/.test(String(req.headers["accept-encoding"] || "")); /* public headlines + links, same for everybody */
+    return new Response(u.searchParams.has("st") ? JSON.stringify(NEWS.status()) : gz ? NEWS.gz : NEWS.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "access-control-allow-origin": "*", vary: "Accept-Encoding", ...(gz && !u.searchParams.has("st") ? { "content-encoding": "gzip" } : {}) } }); }
   if (u.pathname === "/__ver") return new Response(JSON.stringify({ build: BUILD, setup: !!SECRETS.CT_CLIENT_ID, up: Math.round(process.uptime()) }), { headers: { "content-type": "application/json" } });
   if (u.pathname === "/__log") return adminOk(u) ? new Response(LOG.join("\n")) : new Response("no", { status: 403 });
   if (u.pathname === "/b" || u.pathname.startsWith("/b/")) return new Response(JSON.stringify({ err: "backup lives on Cloudflare" }), { status: 404, headers: { "content-type": "application/json" } });
@@ -144,6 +149,7 @@ srv.on("upgrade", async (req, socket, head) => {
   catch (e) { socket.destroy(); }
 });
 srv.listen(+(process.env.PORT || 8787), process.env.HOST || "127.0.0.1", () => console.log("qft-feed node up", BUILD, "setup:", !!SECRETS.CT_CLIENT_ID));
+NEWS.start();
 /* warm start: like Cloudflare, the main object wakes itself on its alarm loop */
 setTimeout(() => { if (!SECRETS.CT_CLIENT_ID) return; const ac = new AbortController(); /* a short visit starts the keep-alive loop (connect + warm charts) */
   fetch("http://127.0.0.1:" + (process.env.PORT || 8787) + "/sse?s=XAUUSDSPOT", { headers: { origin: "https://qaziforextips.com" }, signal: ac.signal }).catch(() => {}); setTimeout(() => ac.abort(), 3000); }, 1500);
