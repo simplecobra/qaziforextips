@@ -6376,7 +6376,7 @@
     API.logicalAt = function (x) { var l = la0(x); if (!BRKON || !brkRaw.length || l === null) return l; return Math.max(0, bIdx(API.raw, brkRaw[Math.max(0, Math.min(brkRaw.length - 1, Math.round(l)))].time + 1)); };
     API.t2x = function (t) { if (!BRKON || !brkRaw.length) return tx0(t); return brk2.timeScale().logicalToCoordinate(Math.max(0, bIdx(brkRaw, t + tf[1]))); };
     function alertDlgHid() { return !aldlg || aldlg.hidden; }
-    function go(cb) { if (window.QFTRP) { cb(window.QFTRP); return; } if (go.b) return; go.b = 1; var sc = document.createElement("script"); sc.src = "/qft-replay.min.js?v=10"; sc.async = true; sc.onload = function () { go.b = 0; if (window.QFTRP) cb(window.QFTRP); }; sc.onerror = function () { go.b = 0; toastMsg("Replay could not load. Check your internet and try again."); }; document.head.appendChild(sc); }
+    function go(cb) { if (window.QFTRP) { cb(window.QFTRP); return; } if (go.b) return; go.b = 1; var sc = document.createElement("script"); sc.src = "/qft-replay.min.js?v=11"; sc.async = true; sc.onload = function () { go.b = 0; if (window.QFTRP) cb(window.QFTRP); }; sc.onerror = function () { go.b = 0; toastMsg("Replay could not load. Check your internet and try again."); }; document.head.appendChild(sc); }
     if (SLOT) { window.__qlcAPI = API; return; }
     /* multi-chart: 2 to 4 charts replay together, on one clock and one account */
     gridRp = function () { if (window.QFTRP && window.QFTRP.on()) { window.QFTRP.exit(); return; } var fr = gridEl ? Array.prototype.slice.call(gridEl.querySelectorAll("iframe")) : []; if (!fr.length) return; if (fr.length > 4) { toastG("Replay works on up to 4 charts. Choose a layout with 4 or fewer."); return; }
