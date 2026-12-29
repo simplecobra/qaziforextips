@@ -4,7 +4,6 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { WebSocketServer } from "ws";
-import zlib from "node:zlib";
 import os from "node:os";
 import { HStore } from "./hstore.mjs";
 
@@ -121,22 +120,16 @@ async function handle(req, body) {
     if (r.status === 302 && loc) return Response.redirect(loc.replace(/([?&]state=)/, "$1o-"), 302); return r; }
   if (req.headers.origin === "null" && req.method === "GET" && /^\/(h|sym|wq|q|status|sse)$/.test(u.pathname)) { /* old cached chart pages: the Cloudflare redirect turns Origin into "null" (public price data only) */
     req.headers.origin = "https://qaziforextips.com"; const r = await worker.fetch(toRequest(req), ENV);
-    const h = new Headers(r.headers); h.set("access-control-allow-origin", "null"); return new Response(r.body, { status: r.status, headers: h }); }
+    const h = new Headers(r.headers); h.set("access-control-allow-origin", "null"); const r2 = new Response(r.body, { status: r.status, headers: h }); if (r.sse) r2.sse = r.sse; return r2; }
   return worker.fetch(toRequest(req, body), ENV);
 }
 async function send(res, r, req) {
   const h = {}; r.headers.forEach((v, k) => { h[k] = v; });
-  const sse = (h["content-type"] || "").includes("event-stream");
-  /* live ticks: gzip with a flush after every event (same instant delivery, ~60-70% less data) */
-  const gz = sse && r.body && /\bgzip\b/.test(String((req && req.headers["accept-encoding"]) || "")) ? zlib.createGzip({ level: 6 }) : null;
-  if (sse) { h["x-accel-buffering"] = "no"; }
-  if (gz) { h["content-encoding"] = "gzip"; h["vary"] = h["vary"] ? h["vary"] + ", Accept-Encoding" : "Accept-Encoding"; delete h["content-length"]; }
+  if (r.sse) return r.sse.bind(res, r.status, h, /\bgzip\b/.test(String((req && req.headers["accept-encoding"]) || ""))); /* live ticks: see SseStream in cfshim.mjs */
   res.writeHead(r.status, h);
   if (!r.body) return res.end();
-  const rd = r.body.getReader(); res.on("close", () => { rd.cancel().catch(() => {}); if (gz) gz.destroy(); });
-  if (gz) gz.on("data", (c) => res.write(c));
-  try { for (;;) { const { value, done } = await rd.read(); if (done) break; if (gz) { gz.write(value); gz.flush(zlib.constants.Z_SYNC_FLUSH); } else res.write(value); } } catch (e) {}
-  if (gz) { gz.end(); await new Promise((ok) => gz.once("end", ok).once("error", ok).once("close", ok)); }
+  const rd = r.body.getReader(); res.on("close", () => { rd.cancel().catch(() => {}); });
+  try { for (;;) { const { value, done } = await rd.read(); if (done) break; res.write(value); } } catch (e) {}
   res.end();
 }
 const srv = http.createServer((req, res) => {
