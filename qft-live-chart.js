@@ -179,7 +179,10 @@
   var DEF = { tcur: true, dwI: true, dwX: true, dwV: true, evs: "H", evH: true, evM: false, evL: false, evC: "sym", ctype: "candles", upC: "", dnC: "", body: true, border: true, wick: true, bUp: "", bDn: "", wUp: "", wDn: "", prevClr: false, prec: "auto", tz: "local", h12: "0",
     slTitle: true, slOhlc: true, slChg: true, slVol: false, slIT: true, slIA: true, slIV: true,
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
-    bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8 };
+    bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8,
+    /* Scales and lines like TradingView (30 Dec 2026) */
+    sesB: false, sesBSt: "2", navB: "hover", lbNm: false, lbPc: "0", pLA: true, pLC: "", pLS: "2", pdcV: "vl", pdcC: "", pdcS: "1", hlV: "vl", hlC: "", hlD: "", hlS: "1", baV: "0", bidC: "#2962ff", askC: "#f23645", baS: "1",
+    indL: "v", cur: "always", mdB: "hover", lockR: false, noOv: true, plus: true, wd: true, dFmt: "0", keepL: false, smooth: false };
   var SET = Object.assign({}, DEF);
   try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; if (ss) ["bg2", "bgT", "scLC", "sesBC"].forEach(function (k3) { if (k3 in ss) SET[k3] = ss[k3]; }); if (ss && ss.evs !== undefined && ss.evH === undefined) { var e0 = String(ss.evs); SET.evH = e0.indexOf("H") >= 0; SET.evM = e0.indexOf("M") >= 0; SET.evL = false; } } catch (e) {}
   function saveSet() { store("qlc-set", JSON.stringify(SET)); try { if (thCur) { TSL[thCur] = thPick(); store("qlc-setT", JSON.stringify(TSL)); store("qlc-setTh", thCur); } } catch (e) {} }
@@ -534,7 +537,7 @@
       ".qlc-tmp .fo{margin:7px 10px 0;background:#ff6d00!important;color:#fff!important;border-color:#ff6d00!important;font-weight:600}.qlc-tmp.min .tabs,.qlc-tmp.min .tr,.qlc-tmp.min .ls,.qlc-tmp.min .fo{display:none}" +
       ".qlc-xp{position:absolute;z-index:6;pointer-events:none;text-align:center;white-space:nowrap;font-family:inherit;font-variant-numeric:tabular-nums;font-weight:600;border-radius:2px}" +
       ".qlc-cd{position:absolute;z-index:5;right:0;font:600 11px/1 'IBM Plex Mono',monospace;color:#fff;padding:3px 4px;border-radius:2px;pointer-events:none;text-align:center;white-space:nowrap}" +
-      ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:var(--cdsub,rgba(255,255,255,.74))}" +
+      ".qlc-cd.jn{padding:0;font-family:inherit;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.18)}.qlc-cd.jn b{display:block;font-weight:600}.qlc-cd.jn em{position:absolute;top:0;padding:0 5px;background:inherit;font-style:normal;font-weight:500;border-radius:2px}.qlc-cd.jn i{display:block;font-style:normal;font-weight:500;color:var(--cdsub,rgba(255,255,255,.74))}" +
       ".qlc-tcg{position:absolute;z-index:12;left:50%;top:44px;transform:translateX(-50%);width:min(300px,86%);background:var(--surface,#fff);color:var(--ink,#131722);border:1px solid var(--line,#e0e3eb);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px 12px;font:13px/1.5 var(--f-body,system-ui)}.qlc-tcg b{display:block;font-size:14.5px;margin:6px 0 2px}.qlc-tcg ol{margin:4px 0 10px;padding-inline-start:20px}.qlc-tcg li{margin:2px 0}.qlc-tcg button{width:100%;padding:8px;border:0;border-radius:8px;background:#2962ff;color:#fff;font:600 13.5px var(--f-body,system-ui);cursor:pointer}" +
       ".qlc-tcg .dm{position:relative;height:84px;border-radius:8px;background:color-mix(in srgb,var(--ink,#131722) 5%,transparent);overflow:hidden}.qlc-tcg .dm i{position:absolute;display:block}.qlc-tcg .fg{width:26px;height:26px;border-radius:50%;background:rgba(242,54,69,.25);border:2px solid rgba(242,54,69,.7);left:30px;top:50px;animation:qtcF 3.2s ease-in-out infinite}.qlc-tcg .rg{width:16px;height:16px;border-radius:50%;border:2px solid #2962ff;background:rgba(41,98,255,.15);left:35px;top:14px;animation:qtcR 3.2s ease-in-out infinite}.qlc-tcg .rc{left:43px;top:22px;width:0;height:0;border:1.5px solid #2962ff;background:rgba(41,98,255,.12);animation:qtcB 3.2s ease-in-out infinite}" +
       "@keyframes qtcF{0%,15%{transform:translate(0,0)}55%,80%{transform:translate(150px,22px)}100%{transform:translate(0,0)}}@keyframes qtcR{0%,15%{transform:translate(0,0)}55%,80%{transform:translate(150px,22px)}100%{transform:translate(0,0)}}@keyframes qtcB{0%,15%{width:0;height:0;opacity:0}20%{opacity:1}55%,80%{width:150px;height:22px;opacity:1}100%{width:0;height:0;opacity:0}}@media (prefers-reduced-motion:reduce){.qlc-tcg .dm i{animation:none}}" +
@@ -665,6 +668,10 @@
   var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   function TZ() { return SET.tz === "local" ? tz : SET.tz; }
   function fmtT(ts, o) { return new Date(ts * 1000).toLocaleString("en-GB", Object.assign({ timeZone: tf[1] >= 86400 ? "UTC" : TZ(), hourCycle: SET.h12 === "1" ? "h12" : "h23" }, o)); } /* daily+ candles are UTC dates */
+  function dLab(ts) { /* date for the time label: day of week + the chosen date format */
+    var d = new Date((ts + (tf[1] >= 86400 ? 0 : tzOff(TZ(), ts))) * 1000), D = two(d.getUTCDate()), m = d.getUTCMonth(), M = two(m + 1), Y = String(d.getUTCFullYear()), N = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m];
+    return (SET.wd !== false ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()] + " " : "") +
+      ({ 1: D + " " + N + " " + Y, 2: N + " " + (+D) + ", " + Y, 3: Y + "-" + M + "-" + D, 4: D + "-" + M + "-" + Y, 5: D + "/" + M + "/" + Y, 6: M + "/" + D + "/" + Y, 7: D + "." + M + "." + Y }[SET.dFmt] || D + " " + N + " '" + Y.slice(2)); }
   var chart = LC.createChart(box, {
     autoSize: true,
     layout: { background: { type: "solid", color: P.bg }, textColor: P.text, fontFamily: "'Source Sans 3',Arial,sans-serif", attributionLogo: false, panes: { separatorColor: P.border } },
@@ -675,9 +682,8 @@
     localization: { timeFormatter: function (ts) {
       if (tf[4] >= 12) return new Date(ts * 1000).getUTCFullYear() + "";
       if (tf[4]) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", month: "short", year: "numeric" });
-      if (tf[1] >= 86400) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "short", year: "2-digit" }).replace(",", "");
-      if (tf[1] < 60) return fmtT(ts, { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(",", "");
-      return fmtT(ts, { weekday: "short", day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", ""); } }, /* weekday first, like TradingView: "Wed 30 Dec 26, 10:00" */
+      if (tf[1] >= 86400) return dLab(ts);
+      return dLab(ts) + "  " + fmtT(ts, tf[1] < 60 ? { hour: "2-digit", minute: "2-digit", second: "2-digit" } : { hour: "2-digit", minute: "2-digit" }); } }, /* "Wed 30 Dec '26  10:00" like TradingView; format from the settings */
     crosshair: { mode: LC.CrosshairMode.Normal }
   });
   /* ---------- future time axis (like TradingView) ----------
@@ -746,8 +752,8 @@
       isWhitespace: function (d) { return d.close === undefined; }, defaultOptions: function () { return { up: "#089981", dn: "#f23645", cl: "#787b86", body: true, border: true, wick: true, bUp: "#089981", bDn: "#f23645", wUp: "#089981", wDn: "#f23645" }; }, destroy: function () {} }; }
   function pfmt() { var d = DP(); return { type: "price", precision: d, minMove: Math.pow(10, -d) }; }
   function mkMain() { /* (re)build the main price series for the chosen chart type */
-    if (cs) { try { chart.removeSeries(cs); } catch (e) {} pdL = []; hlL = []; hlKey = ""; }
-    var T = SET.ctype, up = upc(), dn = dnc(), N = "rgba(0,0,0,0)", base = { priceLineVisible: !!SET.pLine, lastValueVisible: !!SET.lastLbl, priceFormat: pfmt(), priceScaleId: SID() }, lc = SET.upC || "#2962ff";
+    if (cs) { try { chart.removeSeries(cs); } catch (e) {} pdL = []; hlL = []; hlKey = ""; BA.L = null; }
+    var T = SET.ctype, up = upc(), dn = dnc(), N = "rgba(0,0,0,0)", base = { priceLineVisible: !!SET.pLine, lastValueVisible: !!SET.lastLbl, priceFormat: pfmt(), priceScaleId: SID(), priceLineStyle: +SET.pLS }, lc = SET.upC || "#2962ff";
     if (T === "bars") cs = chart.addSeries(LC.BarSeries, Object.assign({ upColor: up, downColor: dn, thinBars: false, openVisible: true }, base), 0);
     else if (T === "line") cs = chart.addSeries(LC.LineSeries, Object.assign({ color: lc, lineWidth: 2 }, base), 0);
     else if (T === "linem") cs = chart.addSeries(LC.LineSeries, Object.assign({ color: lc, lineWidth: 2, pointMarkersVisible: true, pointMarkersRadius: 2.5 }, base), 0);
@@ -804,7 +810,7 @@
     chart.applyOptions({ layout: { background: { type: "solid", color: P.bg }, textColor: P.text, panes: { separatorColor: P.border } }, grid: { vertLines: { color: P.grid }, horzLines: { color: P.grid } }, rightPriceScale: { borderColor: P.border }, timeScale: { borderColor: P.border } });
     applySettings(); setWatermark(); fullData(); if (sym.tv) tvEmbed();
   }
-  function scO() { return { borderColor: SET.scLC || P.border, mode: typeof CMP !== "undefined" && CMP && CMP.length && !sym.tv ? 2 : +SET.mode, invertScale: !!SET.inv, scaleMargins: { top: (+SET.mTop || 0) / 100, bottom: (+SET.mBot || 0) / 100 } }; }
+  function scO() { return { borderColor: SET.scLC || P.border, mode: typeof CMP !== "undefined" && CMP && CMP.length && !sym.tv ? 2 : +SET.mode, invertScale: !!SET.inv, alignLabels: SET.noOv !== false, scaleMargins: { top: (+SET.mTop || 0) / 100, bottom: (+SET.mBot || 0) / 100 } }; }
   function applyInd(noData) { /* push indicator colours, widths, visibility and price-scale side to the series */
     if (!es.ema20) return;
     Object.keys(EMA).forEach(function (k) { es[k].applyOptions({ color: IS[k].color, lineWidth: +IS[k].w, visible: !IS[k].hid, priceScaleId: SID(), crosshairMarkerVisible: IS[k].mk !== false }); });
@@ -823,7 +829,7 @@
       rightPriceScale: Object.assign({ visible: SID() === "right" }, scO()), leftPriceScale: Object.assign({ visible: SID() === "left" }, scO()),
       timeScale: { rightOffset: +SET.rOff, borderColor: SET.scLC || P.border } }); navVis();
     var cbg = SET.bg || P.bg, clt = bgLight(cbg); root.style.setProperty("--qlc-cbg", clt === null ? "" : cbg); root.style.setProperty("--qlc-cfg", clt === null ? "" : clt ? "#1a1214" : "#eef1f7"); root.style.setProperty("--qlc-cmu", clt === null ? "" : clt ? "#5e5457" : "#a7b0c4");
-    mkMain(); applyInd(true); setWatermark();
+    mkMain(); applyInd(true); setWatermark(); scSet();
   }
   new MutationObserver(function () { applyTheme(); themeIcon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); themeIcon();
   function setWatermark() {
@@ -873,7 +879,7 @@
     try { while (chart.panes().length > 1) chart.removePane(chart.panes().length - 1); } catch (e) {}
     var pi = 1;
     if (ind.rsi) {
-      rs = chart.addSeries(LC.LineSeries, { color: IS.rsi.color, lineWidth: IS.rsi.w, visible: !IS.rsi.hid, priceScaleId: SID(), priceLineVisible: false, lastValueVisible: true, priceFormat: { type: "price", precision: 1, minMove: 0.1 } }, pi);
+      rs = chart.addSeries(LC.LineSeries, { color: IS.rsi.color, lineWidth: IS.rsi.w, visible: !IS.rsi.hid, priceScaleId: SID(), priceLineVisible: false, lastValueVisible: SET.indL !== "0", title: SET.indL === "nv" ? iname("rsi") : "", priceFormat: { type: "price", precision: 1, minMove: 0.1 } }, pi);
       rs.createPriceLine({ price: +IS.rsi.ob, color: P.down, lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
       rs.createPriceLine({ price: +IS.rsi.os, color: P.up, lineStyle: 2, lineWidth: 1, axisLabelVisible: false });
       pi++;
@@ -895,7 +901,7 @@
     if (!pdhl || tf[1] >= 86400) return;
     if (ind.pdhl && !IS.pdhl.hid) { pdL.push(cs.createPriceLine({ price: pdhl[0] + off, color: IS.pdhl.hi, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: "PDH" }));
       pdL.push(cs.createPriceLine({ price: pdhl[1] + off, color: IS.pdhl.lo, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: "PDL" })); }
-    if (SET.pdc && pdhl[2]) pdL.push(cs.createPriceLine({ price: pdhl[2] + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Prev close" }));
+    if (SET.pdc && pdhl[2]) pdL.push(cs.createPriceLine({ price: pdhl[2] + off, color: SET.pdcC || P.text, lineStyle: +SET.pdcS, lineWidth: 1, lineVisible: SET.pdcV !== "v", axisLabelVisible: SET.pdcV !== "l", title: SET.pdcV === "l" ? "" : "Prev close" }));
   }
   function loadPdhl(my) {
     pdhl = null; if (sym.tv) return; if (ctAct()) { ctDay(my); return; } if (sym.der || sym.calc) { derPdhl(); return; }
@@ -963,6 +969,7 @@
   }
   function quote() {
     var b = raw[raw.length - 1]; if (!b) return;
+    if (!RP && ctAct() && CTD && CTD.id === sym.id && CTD.pd[2]) ch24 = (b.close / CTD.pd[2] - 1) * 100; /* daily change moves with every tick */
     var px = b.close + off, el = $(".qlc-px"), prev = +el.getAttribute("data-v") || px;
     tabTitle(px);
     el.textContent = fmt(px); el.setAttribute("data-v", px);
@@ -981,7 +988,7 @@
   }
 
   var hover = false, xhLegF = null;
-  chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; if (!b && typeof xhLegF === "function") xhLegF(); });
+  chart.subscribeCrosshairMove(function (pr) { XY = pr && pr.point ? pr.point.y : null; cdVis(); plusAt(pr); var i = pr && pr.point && pr.time !== undefined && pr.logical != null ? Math.round(pr.logical) : -1, b = i >= 0 && i < raw.length ? raw[i] : null; hover = !!b; showLegend(b ? disp(b) : null, b); dirty = true; if (!b && typeof xhLegF === "function") xhLegF(); });
   var curSt = "load";
   function status(s) { curSt = s; if (sym.tv) return; var st = $(".qlc-st"); st.className = "qlc-st " + s; st.querySelector("em").textContent = s === "live" ? t("live") : s === "closed" ? (sym.gold ? t("closed") : mcT("cl")) : s === "load" ? t("load") : t("recon"); }
 
@@ -1064,7 +1071,7 @@
   /* new symbol / timeframe: turn auto-scale back on, otherwise a price range zoomed on the old symbol
      (e.g. gold 3,500) would hide the new candles (e.g. PEPE 0.0000034) until the scale is double-clicked */
   function resetScales() {
-    try { chart.priceScale(SID()).applyOptions({ autoScale: true }); } catch (e) {}
+    LK = null; try { chart.priceScale(SID()).applyOptions({ autoScale: true }); } catch (e) {}
     try { if (rs) rs.priceScale().applyOptions({ autoScale: true }); } catch (e) {}
     try { chart.priceScale("vol").applyOptions({ autoScale: true }); } catch (e) {}
   }
@@ -1148,6 +1155,7 @@
   window.addEventListener("pagehide", cSave); document.addEventListener("visibilitychange", function () { if (document.hidden) cSave(); });
   function load() { if (BXS) { setTimeout(load, 0); return; } if (!sym.gold) note.hidden = true; if (SLOT) gsSend({ k: "st", sym: sym.id, tf: tf[0] });
     cSave(); cacheKey = null;
+    if (SET.keepL) klCap(); baGo();
     var my = ++gen; status("load"); closeWs(); raw = []; off = 0; ch24 = null; HX = null; hxShow(false);
     $(".qlc-name").textContent = sym.name; setWatermark(); loadDrawings(); if (window.__qlcCmSym) window.__qlcCmSym(); if (window.__qlcNwSym) window.__qlcNwSym();
     tabTitle(null);
@@ -1724,6 +1732,7 @@
     if (SET.navB === "always" && typeof navb !== "undefined" && navb) nvPos();
     if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(), bk = []; bkAtt(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { if (isBk(d)) { bk.push([d, i === sel]); RL = 2; } paint(d, i === sel); RL = 0;
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
+    if (BA.a && !BRKON && SET.baV.indexOf("v") >= 0 && !sym.tv) AXL.push([BA.a + off, SET.askC, -1], [BA.b + off, SET.bidC, 1]);
     if (vlock !== null && !BRKON) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp && !temp.pn) { if (isBk(temp)) { bk.push([temp, true]); RL = 2; } paint(temp, true); RL = 0; } if (!BRKON) bkPut(bk);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
@@ -1740,7 +1749,8 @@
   function axSync() { if (!AXL.length) return; var xo = XO(), pw = paneW(), ph = paneH(), fs = +SET.fs || 12, rh = Math.round(fs + 5), x = xo ? 0 : pw, w = Math.max(40, xo || box.clientWidth - pw);
     var bt = CDB && !cd.hidden && !BRKON ? CDB[0] : null, bb = bt === null ? null : CDB[1]; cx.save(); cx.setLineDash([]); cx.font = "600 " + fs + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "center";
     AXL.forEach(function (a) { var y = p2y(a[0]); if (y === null || y < -rh || y > ph + rh) return;
-      if (bt !== null && y + rh / 2 > bt && y - rh / 2 < bb) y = y < (bt + bb) / 2 ? bt - rh / 2 - 1 : bb + rh / 2 + 1;
+      if (bt !== null && y + rh / 2 > bt && y - rh / 2 < bb) y = (a[2] ? a[2] < 0 : y < (bt + bb) / 2) ? bt - rh / 2 - 1 : bb + rh / 2 + 1;
+      else if (a[2]) { var gp = rh - Math.abs(p2y(BA.a + off) - p2y(BA.b + off)); if (gp > 0) y += a[2] * gp / 2; }
       if (XY !== null && !BRKON && Math.abs(XY - y) < rh) return;
       var ps; try { ps = cs.priceFormatter().format(a[0]); } catch (e) { ps = fmt(a[0]); }
       cx.fillStyle = a[1]; rrect(x + 1, Math.round(y - rh / 2), w - 2, rh, 2); cx.fill(); cx.fillStyle = lum(a[1]) > 0.55 ? "#131722" : "#fff"; cx.fillText(ps, x + w / 2, Math.round(y) + 0.5); });
@@ -2449,42 +2459,120 @@
     xp.style.left = cd.style.left; xp.style.width = cd.style.width; xp.style.top = Math.round(XY - rh / 2) + "px"; xp.textContent = ps; xp.hidden = false; }
   /* last price line like TradingView (21 Dec 2026): candle colour, but with white/black (hollow / B&W) templates use the border colour, so the line never disappears into the background */
   var PLC = "", PLS = null;
-  function plFix(b) { if (!cs || !b || /line|area|baseline|column|hlc/i.test(SET.ctype || "")) return; var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
+  function plOwn() { return SET.pLA === false && SET.pLC ? SET.pLC : ""; }
+  function plFix(b) { if (cs && plOwn()) { if (PLC !== SET.pLC || PLS !== cs) { PLC = SET.pLC; PLS = cs; cs.applyOptions({ priceLineColor: PLC }); } return; } if (!cs || !b || /line|area|baseline|column|hlc/i.test(SET.ctype || "")) return; var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
     if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
     if (lb !== PLC || PLS !== cs) { PLC = lb; PLS = cs; try { cs.applyOptions({ priceLineColor: lb }); } catch (e) {} } }
   function countdown() {
     var b = raw[raw.length - 1]; plFix(b);
-    if (RP || sym.tv || !b || !SET.cd || (sym.gold && goldClosed())) { cdHide(); return; }
+    var cdOn = SET.cd && !(sym.gold && goldClosed()), join = !!SET.lastLbl, pc = join && SET.lbPc === "1" && ch24 !== null && isFinite(ch24) ? (ch24 >= 0 ? "+" : "−") + Math.abs(ch24).toFixed(2) + "%" : "", nm = join && SET.lbNm;
+    if (RP || sym.tv || !b || !(cdOn || pc || nm || (join && plOwn()))) { cdHide(); return; } CDN = join ? (cdOn ? 1 : 0) + (pc ? 1 : 0) : 1;
     var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), px = b.close + off, y = p2y(px), pw = paneW();
-    CDPX = px; CDW = pw; if (y === null || y < 0 || y > paneH() - 30) { cdHide(); CDM = 2; return; }
+    CDPX = px; CDW = pw; if (y === null || y < 0 || y > paneH() - cdLim()) { cdHide(); CDM = 2; return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
     var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
     if (ctOn(sym) && mcIs(sym.id)) tt = mcT("cl2");
-    var join = !!SET.lastLbl, fs = +SET.fs || 12, rh = Math.round(fs + 5);
+    var fs = +SET.fs || 12, rh = Math.round(fs + 5), xo = XO();
     /* label colour like TradingView: candle colour, but if that is white/black (hollow templates) use the border colour, and pick black or white text for contrast */
     var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
     if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
-    cd.style.background = lb; cd.style.color = lum(lb) > 0.55 ? "#131722" : "#fff"; cd.style.setProperty("--cdsub", lum(lb) > 0.55 ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)");
-    var xo = XO(); cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px";
+    lb = plOwn() || lb; cd.style.background = lb; cd.style.color = lum(lb) > 0.55 ? "#131722" : "#fff"; cd.style.setProperty("--cdsub", lum(lb) > 0.55 ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)");
+    cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px";
     if (join) {
       var ps = px; try { ps = cs.priceFormatter().format(px); } catch (e) { ps = px.toFixed(2); }
       cd.className = "qlc-cd jn"; cd.style.fontSize = fs + "px";
-      cd.innerHTML = '<b style="line-height:' + rh + 'px">' + ps + '</b><i style="line-height:' + (rh - 3) + "px;font-size:" + (fs - 1) + 'px">' + tt + "</i>";
+      var li = function (x) { return '<i style="line-height:' + (rh - 3) + "px;font-size:" + (fs - 1) + 'px">' + x + "</i>"; };
+      cd.innerHTML = (nm ? '<em style="line-height:' + rh + "px;" + (xo ? "left" : "right") + ':100%">' + symLbl(sym.id) + "</em>" : "") + '<b style="line-height:' + rh + 'px">' + ps + "</b>" + (pc ? li(pc) : "") + (cdOn ? li(tt) : "");
     } else {
       cd.className = "qlc-cd"; cd.style.fontSize = ""; cd.textContent = tt;
     }
-    lastLbl(!join);
+    lastLbl(false);
     cd.hidden = false; CDM = 1; cdTop(y, join, rh); cdVis();
   }
+  var CDN = 1; function cdLim() { return 14 + 16 * Math.max(1, CDN); }
   function cdTop(y, join, rh) { /* height of the label on the price scale, on whole screen pixels like the price line */
-    var q = window.devicePixelRatio || 1; CDY = y; CDT = Math.round((join ? y - rh / 2 : y + 11) * q) / q; CDH = join ? 2 * rh - 3 : 17; cd.style.top = CDT + "px";
-    var cb = join ? [y - rh / 2, y - rh / 2 + 2 * rh - 2] : [y - rh / 2, y + 11 + 18]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; if (AXL.length) dirty = true; } }
+    var q = window.devicePixelRatio || 1; CDY = y; CDT = Math.round((join ? y - rh / 2 : y - 9) * q) / q; CDH = join ? rh + CDN * (rh - 3) : 17; cd.style.top = CDT + "px";
+    var cb = join ? [y - rh / 2, y - rh / 2 + rh + CDN * (rh - 3) + 1] : [y - 9, y + 9]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; if (AXL.length) dirty = true; } }
   /* every frame: the label stays glued to the price line while the chart is dragged or zoomed, and shows a new price at once (before: 4 times a second, so it jumped) */
   function cdPos() {
-    if (!CDM || BRKON) return; var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, y = p2y(px), out = y === null || y < 0 || y > paneH() - 30;
+    if (!CDM || BRKON) return; var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, y = p2y(px), out = y === null || y < 0 || y > paneH() - cdLim();
     if (px !== CDPX || out !== (CDM === 2) || paneW() !== CDW) { countdown(); return; }
     if (!out && y !== CDY) { cdTop(y, !!SET.lastLbl, Math.round((+SET.fs || 12) + 5)); if (XY !== null) cdVis(); } }
   setInterval(function () { if (!document.hidden) countdown(); }, 1000);
+
+  /* ---------- Scales and lines extras like TradingView (30 Dec 2026): currency label, A / L buttons, plus button, price-to-bar ratio lock,
+     bid and ask, left edge kept between timeframes, smooth zoom. Everything that is off costs nothing. ---------- */
+  var SCX = null, SCK = "", LK = null, LKW = 0, SZ = null, SZon = false, KL = null, INDL = SET.indL + SID(), BA = { k: "", b: 0, a: 0, es: null, ws: null, L: null, d: 0 };
+  function curOf() { var id = symLbl(sym.id), m; if (sym.tv || +SET.mode === 2 || +SET.mode === 3) return "";
+    if (/^XAUUSD/.test(id)) return "USD"; if ((m = { GER40: "EUR", EURO50: "EUR", FRA40: "EUR", SPA35: "EUR", UK100: "GBP", JPN225: "JPY", AUS200: "AUD", HK50: "HKD", DXY: "", VIX: "", US10YR: "" }[id]) !== undefined) return m;
+    if (sym.bin && !sym.ct && !sym.der) return /USDT$/.test(sym.bin) ? "USDT" : "";
+    if ((m = /^[A-Z]{3}([A-Z]{3})$/.exec(id))) return m[1]; return /^(US30|NAS100|SPX500|US|CHINA|USOIL|UKOIL|NATGAS|COFFEE|COCOA|SUGAR|COTTON|WHEAT|CORN)/.test(id) ? "USD" : ""; }
+  function scMk() { if (SCX) return; var st = document.createElement("style");
+    st.textContent = "#qlc .qlc-cur{position:absolute;z-index:4;top:0;pointer-events:none;text-align:center;font:600 11px/20px var(--f-body);color:var(--qlc-cmu,var(--muted));background:var(--qlc-cbg,var(--surface))}#qlc .qlc-alb{position:absolute;z-index:4;display:flex;gap:3px;align-items:center;justify-content:center}" +
+      "#qlc .qlc-alb button{width:22px;height:20px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--qlc-cbg,var(--surface));color:var(--qlc-cmu,var(--muted));font:600 11px/1 var(--f-body);cursor:pointer}#qlc .qlc-alb button.on{color:#2962ff;border-color:#2962ff}" +
+      "#qlc .qlc-cur[data-m=never],#qlc .qlc-alb[data-m=never],#qlc .qlc-cur[data-m=hover],#qlc .qlc-alb[data-m=hover]{visibility:hidden}#qlc .qlc-schov .qlc-cur[data-m=hover],#qlc .qlc-schov .qlc-alb[data-m=hover]{visibility:visible}" +
+      "#qlc .qlc-plus{position:absolute;z-index:7;width:20px;height:20px;padding:0;border:0;border-radius:3px;background:#131722;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}[data-theme=dark] #qlc .qlc-plus{background:#363a45}#qlc .qlc-plus:hover{background:#2962ff}#qlc .qlc-plus[hidden]{display:none}" +
+      "#qlc .qlc-lnx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#qlc .qlc-lnx select.ls{width:auto;min-width:0}#qlc .qlc-lkn{width:110px}";
+    document.head.appendChild(st); SCX = { c: document.createElement("div"), m: document.createElement("div"), p: document.createElement("button") };
+    SCX.c.className = "qlc-cur"; SCX.m.className = "qlc-alb"; SCX.m.innerHTML = '<button type="button" data-al="a" title="Auto (fits data to screen)" aria-label="Auto scale">A</button><button type="button" data-al="l" title="Logarithmic scale" aria-label="Logarithmic scale">L</button>';
+    SCX.p.type = "button"; SCX.p.className = "qlc-plus"; SCX.p.hidden = true; SCX.p.title = "Alert or line at this price"; SCX.p.setAttribute("aria-label", SCX.p.title); SCX.p.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>';
+    [SCX.c, SCX.m, SCX.p].forEach(function (e) { box.appendChild(e); });
+    [SCX.m, SCX.p].forEach(function (e) { ["pointerdown", "mousedown", "touchstart", "dblclick"].forEach(function (ev) { e.addEventListener(ev, function (x) { x.stopPropagation(); }); }); });
+    SCX.m.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; e.stopPropagation(); if (b.getAttribute("data-al") === "l") setSet("mode", SET.mode === "1" ? "0" : "1"); else { var ps = chart.priceScale(SID()); ps.applyOptions({ autoScale: !ps.options().autoScale }); LK = null; } });
+    SCX.p.addEventListener("click", function (e) { e.stopPropagation(); if (SCX.y === undefined) return; cmHit = null; cmPrice = SCX.pr; cmT = null; SCX.p.hidden = true;
+      cmShow([symLbl(sym.id) + " at " + fmt(cmPrice), ["alert_px", "Add alert at " + fmt(cmPrice)], ["hl", "Draw horizontal line at " + fmt(cmPrice)], ["copy", "Copy price " + fmt(cmPrice)], "-", ["set_sc", "Settings…"]], { x: XO() ? 24 : paneW() - 24, y: SCX.y }); });
+    SCX.p.addEventListener("mouseleave", function () { SCX.p.hidden = true; });
+    box.addEventListener("mousemove", function (e) { var x = e.clientX - box.getBoundingClientRect().left, xo = XO(); box.classList.toggle("qlc-schov", xo ? x < xo : x > paneW()); }, { passive: true });
+    box.addEventListener("mouseleave", function () { box.classList.remove("qlc-schov"); }); }
+  function scPos() { /* keep the currency label and the A / L buttons on the price scale; touches the page only when something moved */
+    if (!SCX) { if (!window.__qlc2) return; scMk(); } var xo = XO(), pw = paneW(), w = xo || box.clientWidth - pw, h = 0, au = false; try { h = chart.timeScale().height(); au = !!chart.priceScale(SID()).options().autoScale; } catch (e) {}
+    var hide = sym.tv || BRKON || w < 30, k = [hide, xo, pw, w, h, box.clientHeight, au, SET.mode, sym.id, SET.cur, SET.mdB].join(); if (k === SCK) return; SCK = k;
+    var cu = hide ? "" : curOf(), L = (xo ? 0 : pw + 1) + "px"; SCX.c.hidden = !cu; SCX.c.textContent = cu; SCX.c.style.left = L; SCX.c.style.width = (w - 1) + "px"; SCX.c.setAttribute("data-m", SET.cur);
+    SCX.m.style.display = hide || h < 18 || w < 48 ? "none" : ""; SCX.m.style.left = L; SCX.m.style.width = (w - 1) + "px"; SCX.m.style.top = (box.clientHeight - h) + "px"; SCX.m.style.height = h + "px"; SCX.m.setAttribute("data-m", SET.mdB);
+    SCX.m.children[0].classList.toggle("on", au); SCX.m.children[1].classList.toggle("on", SET.mode === "1"); }
+  function scSet() { SCK = ""; if (!SET.lockR) LK = null; if (SCX && !SET.plus) SCX.p.hidden = true;
+    if (!!SET.smooth !== SZon) { SZon = !!SET.smooth; chart.applyOptions({ kineticScroll: { mouse: SZon, touch: true } }); (SZon ? EventTarget.prototype.addEventListener : box.removeEventListener).call(box, "wheel", szW, { passive: false, capture: true }); if (!SZon) SZ = null; }
+    if (INDL !== SET.indL + SID()) { INDL = SET.indL + SID(); stRebuild(); } /* also when the scale changes side: indicators must follow the candles */ if (BA.a) { var b0 = BA.b, a0 = BA.a; BA.b = 0; baSet(b0, a0); } baGo(); }
+  function baGo() { if (SET.baV !== "0" || BA.k) setTimeout(baSync, 0); }
+  function plusAt(pr) { if (!SCX) return; var p = SCX.p, on = SET.plus && !RP && !BRKON && !sym.tv && tool === "cursor" && !drag && pr && pr.point && !pr.paneIndex && matchMedia("(hover:hover)").matches && pr.sourceEvent;
+    if (on) { var v = y2p(pr.point.y); if (v === null || v === undefined || isNaN(v)) on = false; else { SCX.y = pr.point.y; SCX.pr = v; p.style.left = (XO() ? XO() + 1 : paneW() - 21) + "px"; p.style.top = Math.round(pr.point.y - 10) + "px"; } }
+    if (on) p.hidden = false; else if (!p.hidden) setTimeout(function () { if (!p.matches(":hover")) p.hidden = true; }, 80); }
+  /* price-to-bar ratio: R = price units per bar at 45 degrees. Zooming time moves the price scale with it and the other way round */
+  function lkF() { if (!raw.length || BRKON || sym.tv || +SET.mode || (typeof CMP !== "undefined" && CMP && CMP.length)) { LK = null; return; }
+    var ts = chart.timeScale(), v = ts.getVisibleLogicalRange(), H = paneH(), W = paneW(), id = sym.id + "|" + tf[0], ps, pr, au; try { ps = cs.priceScale(); pr = ps.getVisibleRange(); au = ps.options().autoScale; } catch (e) { return; }
+    if (!v || !pr || !(pr.to > pr.from) || !(v.to > v.from)) return; var bs = W / (v.to - v.from), sp = pr.to - pr.from, now = Date.now();
+    if (!LK || LK.id !== id) LK = { id: id, t: now + 1500 };
+    if (LKW) { LK.R = LKW; LKW = 0; LK.t = 0; LK.bs = 0; }
+    if (now < LK.t) { LK.R = sp / H * bs; LK.bs = bs; LK.H = H; LK.sp = sp; return; }
+    if (Math.abs(bs - LK.bs) > bs * 1e-4 || LK.H !== H) { var n = LK.R * H / bs, c = (pr.from + pr.to) / 2; ps.setVisibleRange({ from: c - n / 2, to: c + n / 2 }); LK.bs = bs; LK.H = H; LK.sp = n; }
+    else if (Math.abs(sp - LK.sp) > sp * 1e-4) { if (au) LK.R = sp / H * bs; else { var nb = LK.R * H / sp; ts.setVisibleLogicalRange({ from: v.to - W / nb, to: v.to }); LK.bs = nb; } LK.sp = sp; } }
+  /* smooth zoom and scroll: the wheel sets a target and the chart glides to it */
+  function szW(e) { if (BRKON || !raw.length || !e.target || e.target.tagName !== "CANVAS") return; var x = e.clientX - box.getBoundingClientRect().left - XO(); if (x < 0 || x > paneW()) return;
+    e.preventDefault(); e.stopPropagation(); if (!pendRange) bbar.querySelectorAll("[data-rng].on").forEach(function (q) { q.classList.remove("on"); });
+    var u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 120 : 1, dy = e.deltaY * u / 100, dx = e.deltaX * u / 100; SZ = SZ || { z: 0, s: 0 }; SZ.x = x;
+    SZ.z = Math.max(-1.2, Math.min(1.2, SZ.z + Math.max(-1, Math.min(1, dy)) * 0.0953)); SZ.s += Math.max(-1, Math.min(1, dx)) * 80; }
+  function szF() { var ts = chart.timeScale(), v = ts.getVisibleLogicalRange(), W = paneW(); if (!v || BRKON) { SZ = null; return; }
+    var end = Math.abs(SZ.z) < 0.002 && Math.abs(SZ.s) < 0.5, f = end ? 1 : 0.2, z = SZ.z * f, s = SZ.s * f, w = v.to - v.from, n = w * Math.exp(z); SZ.z -= z; SZ.s -= s;
+    if (W / n < 0.6 || W / n > W / 3) { n = w; SZ.z = 0; } var a = v.from + SZ.x / W * w, from = a - SZ.x / W * n + s * n / W; ts.setVisibleLogicalRange({ from: from, to: from + n }); if (end) SZ = null; }
+  /* left edge kept when the timeframe changes */
+  function klCap() { var k = sym.id + "|" + tf[0]; if (KL && KL.k === k) return; KL = null; if (RP || BRKON || !shownRaw || !shownRaw.length || shownKey === k || shownKey.indexOf(sym.id + "|") !== 0) return;
+    try { var v = chart.timeScale().getVisibleLogicalRange(); if (!v) return; KL = { k: k, t: oldT(shownRaw, Math.min(shownRaw.length - 1, v.from)), e: Date.now() + 20000, ok: 0 }; clearInterval(klCap.i); klCap.i = setInterval(klDo, 100); } catch (e) {} }
+  function klDo() { var K = KL; if (!K || Date.now() > K.e || K.k !== sym.id + "|" + tf[0]) { clearInterval(klCap.i); KL = null; return; }
+    if (shownKey !== K.k || !raw.length || curSt === "load") return; if ((raw[raw.length - 1].time - K.t) / tf[1] > hxMax()) { KL = null; return; } /* older than this timeframe can show */
+    var ts = chart.timeScale(), v = ts.getVisibleLogicalRange(), nf = t2l(K.t), wait = nf < -0.5 && HX && !HX.end; if (!v || nf === null) return; if (nf < 0) nf = -0.5;
+    if (Math.abs(v.from - nf) > 0.6) { ts.setVisibleLogicalRange({ from: nf, to: nf + (v.to - v.from) }); K.ok = Date.now(); } else if (!wait && K.ok !== 0 && Date.now() - K.ok > 1500) KL = null; else if (!K.ok) K.ok = Date.now(); }
+  ["pointerdown", "wheel"].forEach(function (ev) { EventTarget.prototype.addEventListener.call(box, ev, function () { KL = null; }, { passive: true, capture: true }); });
+  /* bid and ask: a small stream of its own, opened only while the setting is on and the chart is visible */
+  function baKey() { if (sym.tv || sym.calc) return ""; if (sym.ct && !sym._ctfail && FEED) return "c|" + FEED + "|" + sym.id; return sym.bin && !sym.der ? "b|" + (sym.fut ? 1 : 0) + "|" + sym.bin : ""; }
+  function baSync() { var k = SET.baV === "0" || RP || BRKON || document.hidden ? "" : baKey(); if (k === BA.k && !(k && BA.x)) return; baOff(); BA.k = k; if (!k) return;
+    try { if (k.charAt(0) === "c") { BA.es = new EventSource(FEED + "/sse?s=" + encodeURIComponent(sym.id) + "&ask=1"); BA.es.onmessage = function (e) { var d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.s === sym.id && d.a) baSet(+d.b, +d.a); }; BA.es.onerror = function () { if (this.readyState === 2) BA.x = 1; }; }
+      else { BA.ws = new WebSocket((sym.fut ? "wss://fstream.binance.com/public/ws/" : WSS[0]) + sym.bin.toLowerCase() + (sym.fut ? "@depth5@500ms" : "@depth5")); BA.ws.onmessage = function (e) { if (this !== BA.ws) return; var d; try { d = JSON.parse(e.data); } catch (x) { return; } var b = d.bids || d.b, a = d.asks || d.a; if (b && b[0] && a && a[0]) baSet(+b[0][0], +a[0][0]); }; BA.ws.onclose = function () { if (this === BA.ws) BA.x = 1; }; } } catch (e) { BA.x = 1; } }
+  function baOff() { try { if (BA.es) BA.es.close(); } catch (e) {} var w = BA.ws; BA.es = BA.ws = null; try { if (w) w.close(); } catch (e) {} if (BA.L && cs) BA.L.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} }); BA.L = null; BA.a = BA.b = 0; BA.x = 0; dirty = true; }
+  function baSet(b, a) { if (!(b > 0 && a > 0) || !raw.length) return; if (b === BA.b && a === BA.a && BA.L) return; BA.b = b; BA.a = a; dirty = true; BX0(function () {
+      if (SET.baV.indexOf("l") < 0) { if (BA.L) { BA.L.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} }); BA.L = null; } return; }
+      if (!BA.L) BA.L = [SET.bidC, SET.askC].map(function (c) { return cs.createPriceLine({ price: 0, color: c, lineStyle: +SET.baS, lineWidth: 1, axisLabelVisible: false, title: "" }); });
+      BA.L[0].applyOptions({ price: b + off }); BA.L[1].applyOptions({ price: a + off }); }); }
+  function BX0(f) { if (!BXS) f(); }
 
   /* ---------- magnifier for touch drawing (zoomed view of the area under the finger) ---------- */
   var mag = $(".qlc-mag"), mg = mag.getContext("2d"), magBase = null, magOn = false;
@@ -2540,7 +2628,7 @@
     for (var i = a; i <= z; i++) { if (raw[i].high > hi) hi = raw[i].high; if (raw[i].low < lo) lo = raw[i].low; }
     if (!isFinite(hi)) return; var key = hi + "|" + lo + "|" + off; if (key === hlKey) return; hlKey = key;
     hlL.forEach(function (l) { try { cs.removePriceLine(l); } catch (e) {} });
-    hlL = [cs.createPriceLine({ price: hi + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "High" }), cs.createPriceLine({ price: lo + off, color: P.text, lineStyle: 1, lineWidth: 1, axisLabelVisible: true, title: "Low" })];
+    hlL = [cs.createPriceLine({ price: hi + off, color: SET.hlC || P.text, lineStyle: +SET.hlS, lineWidth: 1, lineVisible: SET.hlV !== "v", axisLabelVisible: SET.hlV !== "l", title: SET.hlV === "l" ? "" : "High" }), cs.createPriceLine({ price: lo + off, color: SET.hlD || P.text, lineStyle: +SET.hlS, lineWidth: 1, lineVisible: SET.hlV !== "v", axisLabelVisible: SET.hlV !== "l", title: SET.hlV === "l" ? "" : "Low" })];
   }
   var bsT = 0; chart.timeScale().subscribeVisibleLogicalRangeChange(function () { dirty = true; clearTimeout(bsT); bsT = setTimeout(function () { try { var b = chart.timeScale().options().barSpacing; if (b >= 2 && b <= 60) store("qlc-bs", String(Math.round(b * 10) / 10)); } catch (e) {} }, 600); });
   /* chart type menu */
@@ -2919,11 +3007,11 @@
       var M = SET.mode;
       it = ["Price scale", ["ps_reset", "Reset price scale", "Alt+R"], ["ps_auto", "Auto (fits data to screen)", "", !!chart.priceScale(SID()).options().autoScale], ["inv", "Invert scale", "Alt+I", !!SET.inv], "-",
         ["alert_px", "🔔 Add alert at " + fmt(cmPrice), "Alt+A"], "-", ["m0", "Regular", "", M === "0"], ["m2", "Percent", "", M === "2"], ["m3", "Indexed to 100", "", M === "3"], ["m1", "Logarithmic", "Alt+L", M === "1"], "-",
-        ["side", SID() === "right" ? "Move scale to left" : "Move scale to right"], "Labels", ["l_last", "Symbol last price label", "", !!SET.lastLbl], ["l_cd", "Countdown to bar close", "", !!SET.cd], ["l_hl", "High and low price lines", "", !!SET.hilo], ["l_pdc", "Previous day close price line", "", !!SET.pdc],
-        "Lines", ["l_line", "Symbol last price line", "", !!SET.pLine], "-", ["set_sc", "Settings…"]];
+        ["side", SID() === "right" ? "Move scale to left" : "Move scale to right"], "Labels", ["l_last", "Symbol last price label", "", !!SET.lastLbl], ["l_cd", "Countdown to bar close", "", !!SET.cd], ["l_hl", "High and low price lines", "", !!SET.hilo], ["l_pdc", "Previous day close price line", "", !!SET.pdc], ["l_ba", "Bid and ask", "", SET.baV !== "0"], ["l_pl", "Plus button", "", !!SET.plus],
+        "Lines", ["l_line", "Symbol last price line", "", !!SET.pLine], "-", ["l_lk", "Lock price to bar ratio", "", !!SET.lockR], ["set_sc", "Settings…"]];
     } else if (q.y > ph) { /* time scale */
       it = ["Time scale", ["ts_reset", "Reset time scale"]].concat(tzMenu())
-        .concat(["-", ["h24", "24-hours", "", SET.h12 !== "1"], ["h12", "12-hours", "", SET.h12 === "1"], "-", ["set_sy", "Settings…"]]);
+        .concat(["-", ["h24", "24-hours", "", SET.h12 !== "1"], ["h12", "12-hours", "", SET.h12 === "1"], "-", ["l_wd", "Day of week on labels", "", SET.wd !== false], ["set_sc", "Settings…"]]);
     } else {
       cmHit = hit(q.x, q.y); if (cmHit) { sel = cmHit.i; dirty = true; }
       if (cmHit) { var d = drawings[cmHit.i];
@@ -2969,8 +3057,8 @@
     else if (a === "ts_reset") { chart.timeScale().applyOptions({ barSpacing: 12, rightOffset: +SET.rOff }); store("qlc-bs", "12"); chart.timeScale().scrollToRealTime(); }
     else if (a.charAt(0) === "m" && a.length === 2) setSet("mode", a.charAt(1));
     else if (a === "side") setSet("scalePos", SID() === "right" ? "left" : "right");
-    else if (a === "l_last") setSet("lastLbl", !SET.lastLbl); else if (a === "l_cd") setSet("cd", !SET.cd); else if (a === "l_hl") setSet("hilo", !SET.hilo); else if (a === "l_pdc") setSet("pdc", !SET.pdc); else if (a === "l_line") setSet("pLine", !SET.pLine);
-    else if (a.indexOf("tz:") === 0) setSet("tz", a.slice(3)); else if (a === "h24") setSet("h12", "0"); else if (a === "h12") setSet("h12", "1");
+    else if (a === "l_last") setSet("lastLbl", !SET.lastLbl); else if (a === "l_cd") setSet("cd", !SET.cd); else if (a === "l_hl") setSet("hilo", !SET.hilo); else if (a === "l_pdc") setSet("pdc", !SET.pdc); else if (a === "l_line") setSet("pLine", !SET.pLine); else if (a === "l_ba") setSet("baV", SET.baV === "0" ? "vl" : "0"); else if (a === "l_pl") setSet("plus", !SET.plus); else if (a === "l_lk") setSet("lockR", !SET.lockR);
+    else if (a.indexOf("tz:") === 0) setSet("tz", a.slice(3)); else if (a === "h24") setSet("h12", "0"); else if (a === "h12") setSet("h12", "1"); else if (a === "l_wd") setSet("wd", SET.wd === false);
     else if (a === "set_sc") setOpen("scales"); else if (a === "set_sy") setOpen("symbol");
     else if (a === "copy") { try { navigator.clipboard.writeText(fmt(cmPrice).replace(/,/g, "")); } catch (x) {} }
     else if (a === "paste") paste();
@@ -3025,13 +3113,20 @@
   var TZS = tzList();
   function tzMenu() { var L = tzList(), out = ["Time zone"]; L.forEach(function (z, i) { if (i === 2) out.push("Countries (summer / winter time automatic)"); if (z[0].indexOf("Etc/GMT") === 0 && (i === 0 || L[i - 1][0].indexOf("Etc/GMT") !== 0)) out.push("Fixed GMT offset"); out.push(["tz:" + z[0], z[1], "", SET.tz === z[0]]); }); return out; }
   var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"], ["events", "Events"]];
+  var SHW = [["always", "Always visible"], ["hover", "Visible on mouse over"], ["never", "Always invisible"]], VLS = [["vl", "Value, line"], ["v", "Value"], ["l", "Line"], ["0", "Hidden"]], LSTY = [["0", "Solid"], ["1", "Dotted"], ["2", "Dashed"], ["3", "Large dashed"]];
+  function setVirt() { SET.symV = (SET.lastLbl ? "v" : "") + (SET.pLine ? "l" : "") || "0"; SET.pdcM = SET.pdc ? SET.pdcV : "0"; SET.hlM = SET.hilo ? SET.hlV : "0"; }
   var SPEC = {
     events: [["h", "Economic events (news) on the chart"], ["chk", "evH", "High impact (red)"], ["chk", "evM", "Medium impact (orange)"], ["chk", "evL", "Low impact (grey)"], ["sel", "evC", "Currencies", [["sym", "Only this chart's currencies (gold = USD)"], ["all", "All currencies"]]], ["h", "Flags sit under the candles. Hover (or tap on a phone) to see time, forecast, previous and actual. Data: Qazi Forex Tips forex calendar."]],
     symbol: [["h", "Candle colors"], ["cpre"], ["h", "Chart themes (candles + background)"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
       ["chk", "prevClr", "Colour bars based on previous close"], ["h", "Data"], ["sel", "prec", "Precision", [["auto", "Default"], ["0", "1"], ["1", "0.1"], ["2", "0.01"], ["3", "0.001"], ["4", "0.0001"], ["5", "0.00001"], ["6", "0.000001"], ["8", "0.00000001"]]], ["sel", "tz", "Timezone", TZS]],
     status: [["h", "Symbol"], ["chk", "slTitle", "Title (symbol and timeframe)"], ["chk", "slOhlc", "Open, high, low, close values"], ["chk", "slChg", "Bar change values"], ["chk", "slVol", "Volume"], ["h", "Indicators"], ["chk", "slIT", "Indicator titles"], ["chk", "slIA", "Indicator inputs (length, source…)"], ["chk", "slIV", "Indicator values"]],
-    scales: [["h", "Price labels and lines"], ["chk", "lastLbl", "Symbol last price label"], ["chk", "pLine", "Symbol last price line"], ["chk", "cd", "Countdown to bar close"], ["chk", "hilo", "High and low price lines"], ["chk", "pdc", "Previous day close price line"],
-      ["h", "Price scale"], ["sel", "mode", "Scale mode", [["0", "Regular"], ["1", "Logarithmic"], ["2", "Percent"], ["3", "Indexed to 100"]]], ["chk", "inv", "Invert scale"], ["sel", "scalePos", "Price scale placement", [["right", "Right"], ["left", "Left"]]], ["h", "Time scale"], ["sel", "h12", "Time hours format", [["0", "24-hours"], ["1", "12-hours"]]]],
+    scales: [["h", "Price scale"], ["sel", "cur", "Currency", SHW], ["sel", "mdB", "Scale modes (A and L)", SHW], ["lock"], ["sel", "scalePos", "Scales placement", [["right", "Right"], ["left", "Left"]]],
+      ["sel", "mode", "Scale mode", [["0", "Regular"], ["1", "Logarithmic"], ["2", "Percent"], ["3", "Indexed to 100"]]], ["chk", "inv", "Invert scale"],
+      ["h", "Price labels and lines"], ["chk", "noOv", "No overlapping labels"], ["chk", "plus", "Plus button (alert or line at the crosshair price)"], ["chk", "cd", "Countdown to bar close"],
+      ["ln", "symV", "Symbol", VLS, ["pLC"], "pLS"], ["chk", "pLA", "Symbol line follows the candle colour"], ["chk", "lbNm", "Symbol name next to the price"], ["sel", "lbPc", "Symbol value", [["0", "Price"], ["1", "Price and daily change %"]]],
+      ["ln", "pdcM", "Previous day close", VLS, ["pdcC"], "pdcS"], ["sel", "indL", "Indicators", [["v", "Value"], ["nv", "Name, value"], ["0", "Hidden"]]], ["ln", "hlM", "High and low", VLS, ["hlC", "hlD"], "hlS"], ["ln", "baV", "Bid and ask", VLS, ["bidC", "askC"], "baS"],
+      ["h", "Time scale"], ["chk", "wd", "Day of week on labels"], ["sel", "dFmt", "Date format", [["0", "29 Sep '97"], ["1", "29 Sep 1997"], ["2", "Sep 29, 1997"], ["3", "1997-09-29"], ["4", "29-09-1997"], ["5", "29/09/1997"], ["6", "09/29/1997"], ["7", "29.09.1997"]]],
+      ["sel", "h12", "Time hours format", [["0", "24-hours"], ["1", "12-hours"]]], ["chk", "keepL", "Save chart left edge position when changing interval"], ["h", "Animations"], ["chk", "smooth", "Smooth zoom and scroll"]],
     canvas: [["h", "Chart basic styles"], ["sel", "bgT", "Background", [["solid", "Solid"], ["grad", "Gradient"]]], ["col", "bg", "Background colour (top)"], ["col", "bg2", "Gradient bottom colour"],
       ["sel", "gridM", "Grid lines", [["both", "Vert and horz"], ["vert", "Vert only"], ["horz", "Horz only"], ["none", "None"]]], ["col", "gridC", "Grid lines colour"], ["num", "gridA", "Grid lines opacity (%)", 0, 100],
       ["chk", "sesB", "Session breaks (new trading day)"], ["col", "sesBC", "Session breaks colour"], ["sel", "sesBSt", "Session breaks line", [["2", "Dashed"], ["1", "Dotted"], ["0", "Solid"]]],
@@ -3042,7 +3137,7 @@
   };
   function eff(k) {
     var v = SET[k]; if (v) return v;
-    return { upC: P.up, dnC: P.down, bUp: upc(), bDn: dnc(), wUp: upc(), wDn: dnc(), bg: P.bg, bg2: dark() ? "#1b2440" : "#eef1f8", txtC: P.text, gridC: dark() ? "#9aa4ba" : "#1a1214", xhC: dark() ? "#758696" : "#9598a1", sesBC: dark() ? "#4a5570" : "#9598a1", scLC: P.border }[k] || "#000000";
+    return { upC: P.up, dnC: P.down, bUp: upc(), bDn: dnc(), wUp: upc(), wDn: dnc(), bg: P.bg, bg2: dark() ? "#1b2440" : "#eef1f8", txtC: P.text, gridC: dark() ? "#9aa4ba" : "#1a1214", xhC: dark() ? "#758696" : "#9598a1", sesBC: dark() ? "#4a5570" : "#9598a1", scLC: P.border, pLC: upc(), pdcC: P.text, hlC: P.text, hlD: P.text }[k] || "#000000";
   }
   function hx(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#000000"; }
   /* built-in colour templates, like MT5's "Green on Black", "Black on White" ... (one click sets candles + background + grid) */
@@ -3078,7 +3173,8 @@
   function cpSave() { var i = dlg.querySelector(".qlc-cpsv input"), n = i ? i.value.trim() : ""; if (!n) { if (i) i.focus(); return; }
     var my = cpMy().filter(function (t) { return t.n !== n; }), v = {}; CPKEYS.forEach(function (k) { v[k] = SET[k] || ""; }); my.push({ n: n, v: v }); if (my.length > 24) my.shift();
     store("qlc-ctpl", JSON.stringify(my)); cpSaving = false; setRender(); }
-  function setRender() {
+  function optS(L, v) { return L.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); }
+  function setRender() { setVirt();
     var rows = SPEC[setTab].map(function (r) {
       if (r[0] === "h") return "<h4>" + r[1] + "</h4>";
       if (r[0] === "cpre") return cpHTML();
@@ -3087,6 +3183,8 @@
       if (r[0] === "chk2") return '<div class="qlc-row"><label><input type="checkbox" data-sk="' + r[1] + '"' + (SET[r[1]] ? " checked" : "") + "> " + r[2] + '</label><span class="c2"><input type="color" data-sc="' + r[3] + '" value="' + hx(eff(r[3])) + '" title="Up" aria-label="' + r[2] + ' up colour"><input type="color" data-sc="' + r[4] + '" value="' + hx(eff(r[4])) + '" title="Down" aria-label="' + r[2] + ' down colour"></span></div>';
       if (r[0] === "col") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="color" data-sc="' + r[1] + '" value="' + hx(eff(r[1])) + '" aria-label="' + r[2] + '"></div>';
       if (r[0] === "num") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="number" data-sn="' + r[1] + '" min="' + r[3] + '" max="' + r[4] + '" value="' + SET[r[1]] + '" aria-label="' + r[2] + '"></div>';
+      if (r[0] === "lock") return '<div class="qlc-row"><label><input type="checkbox" data-sk="lockR"' + (SET.lockR ? " checked" : "") + '> Lock price to bar ratio</label><input type="number" step="any" class="qlc-lkn" data-lkn="1" aria-label="Price per bar"' + (SET.lockR ? ' value="' + (LK ? +LK.R.toPrecision(6) : "") + '"' : " disabled") + "></div>";
+      if (r[0] === "ln") return '<div class="qlc-row"><span>' + r[2] + '</span><span class="qlc-lnx"><select data-ss="' + r[1] + '" aria-label="' + r[2] + '">' + optS(r[3], SET[r[1]]) + "</select>" + r[4].map(function (k, i) { return '<input type="color" data-sc="' + k + '" value="' + hx(eff(k)) + '" aria-label="' + r[2] + " colour " + (i + 1) + '">'; }).join("") + '<select class="ls" data-ss="' + r[5] + '" aria-label="' + r[2] + ' line style">' + optS(LSTY, SET[r[5]]) + "</select></span></div>";
       return '<div class="qlc-row"><span>' + r[2] + '</span><select data-ss="' + r[1] + '" aria-label="' + r[2] + '">' + r[3].map(function (o) { return '<option value="' + o[0] + '"' + (String(SET[r[1]]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
     }).join("");
     dlg.innerHTML = '<div class="qlc-dbox qlc-cset"><div class="qlc-dhd"><span>Chart settings</span><button type="button" data-sx="close" aria-label="Close">×</button></div><div class="qlc-dmain"><div class="qlc-dnav">' +
@@ -3094,7 +3192,7 @@
       '<div class="qlc-dft"><button type="button" data-sx="def">Reset to defaults</button><span style="display:flex;gap:8px"><button type="button" data-sx="cancel">Cancel</button><button type="button" class="ok" data-sx="ok">Ok</button></span></div></div>';
   }
   function setApply() { saveSet(); applySettings(); fullData(); ctPaint(); dirty = true; }
-  function setOpen(tab) { cmClose(); SET.gridM = SET.gridV && SET.gridH ? "both" : SET.gridV ? "vert" : SET.gridH ? "horz" : "none"; SET.wmS = SET.wmark ? "1" : "0"; if (!SET.bgT) SET.bgT = "solid"; if (!SET.sesBSt) SET.sesBSt = "2"; if (!SET.navB) SET.navB = "hover"; setBak = JSON.stringify(SET); setTab = tab || "symbol"; setRender(); dlg.hidden = false; var f = dlg.querySelector(".qlc-dnav .on"); if (f) f.focus(); }
+  function setOpen(tab) { cmClose(); SET.gridM = SET.gridV && SET.gridH ? "both" : SET.gridV ? "vert" : SET.gridH ? "horz" : "none"; SET.wmS = SET.wmark ? "1" : "0"; if (!SET.bgT) SET.bgT = "solid"; if (!SET.sesBSt) SET.sesBSt = "2"; if (!SET.navB) SET.navB = "hover"; setVirt(); setBak = JSON.stringify(SET); setTab = tab || "symbol"; setRender(); dlg.hidden = false; var f = dlg.querySelector(".qlc-dnav .on"); if (f) f.focus(); }
   function setClose(keep) { if (!keep && setBak) { SET = JSON.parse(setBak); setApply(); } dlg.hidden = true; setBak = null; }
   dlg.addEventListener("click", function (e) {
     if (e.target === dlg) return setClose(false);
@@ -3111,12 +3209,15 @@
     else if (a === "def") { SET = Object.assign({}, DEF); setApply(); setRender(); }
   });
   dlg.addEventListener("input", function (e) { var el = e.target;
-    if (el.hasAttribute("data-sc")) { SET[el.getAttribute("data-sc")] = el.value; setApply(); }
+    if (el.hasAttribute("data-lkn")) { if (+el.value > 0) LKW = +el.value; return; }
+    if (el.hasAttribute("data-sc")) { var ck = el.getAttribute("data-sc"); SET[ck] = el.value; if (ck === "pLC") { SET.pLA = false; var la = dlg.querySelector('[data-sk="pLA"]'); if (la) la.checked = false; } setApply(); }
     else if (el.hasAttribute("data-sn")) { var v = +el.value; if (!isNaN(v)) { SET[el.getAttribute("data-sn")] = Math.max(+el.min, Math.min(+el.max, v)); setApply(); } } });
   dlg.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest(".qlc-cpsv")) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); cpSave(); } else if (e.key === "Escape") { e.preventDefault(); cpSaving = false; setRender(); } } });
   dlg.addEventListener("change", function (e) { var el = e.target;
-    if (el.hasAttribute("data-sk")) { SET[el.getAttribute("data-sk")] = el.checked; setApply(); }
-    else if (el.hasAttribute("data-ss")) { var sk2 = el.getAttribute("data-ss"); SET[sk2] = el.value; if (sk2 === "gridM") { SET.gridV = el.value === "both" || el.value === "vert"; SET.gridH = el.value === "both" || el.value === "horz"; } if (sk2 === "wmS") SET.wmark = el.value === "1"; setApply(); } });
+    if (el.hasAttribute("data-sk")) { var ks = el.getAttribute("data-sk"); SET[ks] = el.checked; if (ks === "pLA" && !el.checked) SET.pLC = SET.pLC || upc(); setApply(); if (ks === "lockR") { LK = null; lkF(); var pn = dlg.querySelector(".qlc-dpane"), sy = pn.scrollTop; setRender(); dlg.querySelector(".qlc-dpane").scrollTop = sy; } }
+    else if (el.hasAttribute("data-ss")) { var sk2 = el.getAttribute("data-ss"); SET[sk2] = el.value; if (sk2 === "gridM") { SET.gridV = el.value === "both" || el.value === "vert"; SET.gridH = el.value === "both" || el.value === "horz"; } if (sk2 === "wmS") SET.wmark = el.value === "1";
+      if (sk2 === "symV") { SET.lastLbl = el.value.indexOf("v") >= 0; SET.pLine = el.value.indexOf("l") >= 0; } if (sk2 === "pdcM") { SET.pdc = el.value !== "0"; if (SET.pdc) SET.pdcV = el.value; } if (sk2 === "hlM") { SET.hilo = el.value !== "0"; if (SET.hilo) SET.hlV = el.value; }
+      if (sk2 === "baV" && el.value !== "0" && !baKey()) toastMsg("Bid and ask prices are not available for " + symLbl(sym.id) + ". They will show on symbols that have them."); setApply(); } });
   ctPaint(); toggles();
 
   /* ---------- indicator legend rows (name, values, hide / settings / remove) and the indicator settings dialog ---------- */
@@ -4791,7 +4892,7 @@
   function stMkSeries(s, pane) { var d = SDEF[s.t], show = stShow(s), out = { pane: pane, p: {}, h: {} };
     var pf = s.prec !== undefined && s.prec !== "" ? { type: "price", precision: +s.prec, minMove: Math.pow(10, -s.prec) } : null;
     d.o.forEach(function (o) { var st = s.pl[o[0]], kind = o[4] || "l"; if (kind === "z") return; var pt = plType(st, kind), col = plCol(st), lw = Math.max(1, +st.w || 1), ls = +st.ls || 0;
-      var base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: !!st.pln, priceLineColor: col, lastValueVisible: (st.lvl !== undefined ? !!st.lvl : s.scale !== false && kind !== "h") && show && st.on, title: "" }, ser;
+      var base = { visible: show && st.on, priceScaleId: pane ? "right" : SID(), priceLineVisible: !!st.pln, priceLineColor: col, lastValueVisible: (st.lvl !== undefined ? !!st.lvl : s.scale !== false && kind !== "h") && show && st.on && SET.indL !== "0", title: SET.indL === "nv" ? stName(s) + (d.o.length > 1 ? " " + o[1] : "") : "" }, ser;
       if (pt === "hist") { var ovh = !pane && kind !== "h"; if (ovh) { base.priceScaleId = "oh" + s.u + o[0]; base.lastValueVisible = false; }
         ser = chart.addSeries(LC.HistogramSeries, Object.assign(base, { color: col, priceFormat: pf || { type: "price", precision: Math.max(2, DP()), minMove: Math.pow(10, -Math.max(2, DP())) } }), pane); out.h[o[0]] = kind === "h" ? 2 : 1;
         if (ovh) try { ser.priceScale().applyOptions({ scaleMargins: { top: 0.72, bottom: 0 } }); } catch (e) {} }
@@ -6702,7 +6803,7 @@
   navb.addEventListener("focusin", function () { nvPos(); navb.classList.add("on"); });
   /* deep link: chart.html?ind=smc_tm opens the chart with that indicator added (used by the SMC pages) */
   (function () { var k = qs.get("ind"); if (!k || !SDEF[k]) return; setTimeout(function () { if (!STD.some(function (s) { return s.t === k; })) { STD.push(stNew(k)); stRebuild(); } }, 900); })();
-  setInterval(hxWatch, 200);
+  setInterval(hxWatch, 200); setInterval(baGo, 1000);
   /* ---------- Bar Replay button + bridge to /qft-replay.js ---------- */
   (function () {
     /* a chart of the multi-chart layout has no button of its own: its bridge is handed to the page around it (window.__qlcAPI) */
@@ -6760,6 +6861,7 @@
     if (!dirty && (drawings.length || temp || shapesOn())) { var vk = BX(viewKey); if (vk !== lastVk) dirty = true; }
     var vk1 = ""; try { var vr1 = chart.timeScale().getVisibleLogicalRange(); if (vr1) vk1 = vr1.from.toFixed(2) + "," + vr1.to.toFixed(2); } catch (e) {} if (vk1 !== vkL) { vkL = vk1; vkT = Date.now(); }
     if (dirty || temp) { dirty = false; lastVk = BX(viewKey); render(); if (magOn) BX(function () { if (tcS && TP) magDraw(TP, true); else if (lastQ) magDraw(lastQ); }); }
+    scPos(); if (SET.lockR) lkF(); if (SZ) szF();
     if (RP) RP.frame(); BX(ftbSync); if (raw.length && !sym.tv) setHiLo(); if (BRKON) brkTick();
     var lwl = (XO() + 10) + "px"; if (lw.style.left !== lwl) lw.style.left = lwl;
     if (pending === false && raw.length) { var nowS = Date.now(); if (nowS - cdT > 250) { cdT = nowS; countdown(); } }

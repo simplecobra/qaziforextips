@@ -204,10 +204,13 @@ export class FeedV2 {
   }
   onMsg(f) {
     const type = N(f, 1), payload = f[2] ? dec(f[2][0]) : {}, id = S(f, 3);
-    if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k || !bid) return;
+    if (type === PT.SPOT) { const sid = N(payload, 3), bid = N(payload, 4, 0); const k = this.byId && this.byId[sid]; if (!k) return;
+      const ask = N(payload, 5, 0); if (ask) { this.asks = this.asks || {}; this.asks[k] = +(ask / 1e5).toFixed(this.map[k].d); if (!bid && this.last[k]) this.sendAsk(k); }
+      if (!bid) return;
       const d = this.map[k].d, b = +(bid / 1e5).toFixed(d), t = N(payload, 8, 0) || Date.now(); this.last[k] = { b, t };
       this.nt = (this.nt || 0) + 1; this.tickSeries(k, b, t); if (this.fps) { const fs = this.fps.get(k); if (fs && t >= fs.hi) { fs.t.push(t); fs.b.push(b); fs.hi = t; } }
-      const m = JSON.stringify({ s: k, b, t, r: Date.now() }); for (const c of this.clients) if (c.subs.has(k)) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
+      const m = JSON.stringify({ s: k, b, t, r: Date.now() }); if (this.nAsk) this.sendAsk(k);
+      for (const c of this.clients) if (c.subs.has(k) && !c.ask) { try { if (c.send) c.send(m); else c.ws.send(m); } catch (e) {} } return; }
     if (type === PT.TOKEN_INVALID || type === PT.ACC_DISC || type === PT.CLIENT_DISC) { this.err = "disconnected by server (" + type + ")"; this.down("server"); return; }
     if (id && this.pend.has(id)) { const p = this.pend.get(id); this.pend.delete(id); clearTimeout(p.to);
       if (type === PT.ERR || type === PT.ERR_COMMON) { const code = type === PT.ERR ? S(payload, 3) : S(payload, 2), desc = type === PT.ERR ? S(payload, 4) : S(payload, 3); const e = new Error(code + (desc ? ": " + desc : "")); e.code = code; p.rej(e); }
@@ -474,18 +477,23 @@ export class FeedV2 {
     return { s: sym.id, p, d: sym.d, bars, begin, cut };
   }
 
+  /* bid + ask, only to the charts that switched "Bid and ask" on (/sse?s=..&ask=1): everybody else gets the same small messages as before */
+  sendAsk(k) { if (!this.nAsk || !this.asks || !this.asks[k] || !this.last[k]) return; const m = JSON.stringify({ s: k, b: this.last[k].b, a: this.asks[k], t: this.last[k].t }); for (const c of this.clients) if (c.ask && c.subs.has(k)) { try { c.send(m); } catch (e) {} } }
+
   /* ---------- live prices over Server-Sent Events (plain HTTPS stream; works where WebSockets get blocked) ---------- */
   sseAccept(url, origin) {
     if (!this.tok) return json({ err: "not_connected" }, 503, origin);
     const ts = new TransformStream(), w = ts.writable.getWriter(), te2 = new TextEncoder();
     const c = { subs: new Set(String(url.searchParams.get("s") || "").split(",").filter((k) => this.map ? this.map[k] : true).slice(0, 30)) };
-    const drop = () => { if (c.ka) clearInterval(c.ka); this.clients.delete(c); };
+    c.ask = url.searchParams.get("ask") === "1"; if (c.ask) this.nAsk = (this.nAsk || 0) + 1;
+    const drop = () => { if (c.ka) clearInterval(c.ka); if (c.ask && this.clients.has(c)) this.nAsk--; this.clients.delete(c); };
     c.send = (m) => { w.write(te2.encode("data: " + m + "\n\n")).catch(drop); };
     c.sendEv = (ev, m) => { w.write(te2.encode("event: " + ev + "\ndata: " + m + "\n\n")).catch(drop); };
     c.end = () => { drop(); w.close().catch(() => {}); };
     c.ka = setInterval(() => { w.write(te2.encode(": k\n\n")).catch(drop); }, 15000);
     this.clients.add(c); w.write(te2.encode("retry: 3000\n\n")).catch(drop);
-    c.subs.forEach((k) => { if (this.last[k]) c.send(JSON.stringify({ s: k, ...this.last[k] })); });
+    if (c.ask) c.subs.forEach((k) => { if (this.last[k] && this.asks && this.asks[k]) c.send(JSON.stringify({ s: k, b: this.last[k].b, a: this.asks[k], t: this.last[k].t })); });
+    else c.subs.forEach((k) => { if (this.last[k]) c.send(JSON.stringify({ s: k, ...this.last[k] })); });
     this.up().then(() => this.resub()).catch(() => {}); this.touch();
     return new Response(ts.readable, { headers: { "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", ...cors(origin) } });
   }
