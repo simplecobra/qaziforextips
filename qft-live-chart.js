@@ -182,7 +182,9 @@
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8,
     /* Scales and lines like TradingView (30 Dec 2026) */
     sesB: false, sesBSt: "2", navB: "hover", lbNm: false, lbPc: "0", pLA: true, pLC: "", pLS: "2", pdcV: "vl", pdcC: "", pdcS: "1", hlV: "vl", hlC: "", hlD: "", hlS: "1", baV: "0", bidC: "#2962ff", askC: "#f23645", baS: "1",
-    indL: "v", cur: "always", mdB: "hover", lockR: false, noOv: true, plus: true, wd: true, dFmt: "0", keepL: false, smooth: false };
+    indL: "v", cur: "always", mdB: "hover", lockR: false, noOv: true, plus: true, wd: true, dFmt: "0", keepL: false, smooth: false,
+    /* Alerts tab (30 Dec 2026) */
+    alLn: true, alC1: "#22ab94", alC2: "#f7525f", alSt: "2", alPl: true, alAct: true, alHd: true, alHs: 15, alNt: true, alTr: "1", alQ: false, alQ1: "23:00", alQ2: "07:00" };
   var SET = Object.assign({}, DEF);
   try { var ss = JSON.parse(store("qlc-set") || "null"); if (ss) for (var k2 in DEF) if (k2 in ss) SET[k2] = ss[k2]; if (ss) ["bg2", "bgT", "scLC", "sesBC"].forEach(function (k3) { if (k3 in ss) SET[k3] = ss[k3]; }); if (ss && ss.evs !== undefined && ss.evH === undefined) { var e0 = String(ss.evs); SET.evH = e0.indexOf("H") >= 0; SET.evM = e0.indexOf("M") >= 0; SET.evL = false; } } catch (e) {}
   function saveSet() { store("qlc-set", JSON.stringify(SET)); try { if (thCur) { TSL[thCur] = thPick(); store("qlc-setT", JSON.stringify(TSL)); store("qlc-setTh", thCur); } } catch (e) {} }
@@ -462,7 +464,7 @@
       ".qlc-alc.out{opacity:0;transform:translateX(24px);transition:.28s}@keyframes qlcAlIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}.qlc-alc .ic{flex:none;width:38px;height:38px;border-radius:10px;background:#f5b72a;color:#1a1200;display:grid;place-items:center}.qlc-alc .ic svg{width:20px;height:20px}" +
       ".qlc-alc .m{flex:1;min-width:0;padding-right:14px}.qlc-alc .h{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8b90a0;margin-bottom:3px}.qlc-alc .h i{width:4px;height:4px;border-radius:50%;background:#555b6b}.qlc-alc .tt{display:block;font-weight:700;font-size:14.5px;color:#fff;line-height:1.3}.qlc-alc .bd{display:block;font-size:13px;color:#b5bac7;margin-top:3px;line-height:1.4;overflow-wrap:anywhere}" +
       ".qlc-alc .bt{display:flex;gap:8px;margin-top:10px}.qlc-alc .bt button{border:0;cursor:pointer;padding:7px 13px;border-radius:8px;font:700 12.5px var(--f-body)}.qlc-alc .bt .g{background:#f5b72a;color:#1a1200}.qlc-alc .bt .l{background:rgba(255,255,255,.08);color:#d1d4dc}.qlc-alc .x{position:absolute;right:8px;top:6px;background:none;border:0;color:#8b90a0;font-size:19px;line-height:1;cursor:pointer;padding:4px}.qlc-alc .x:hover{color:#fff}" +
-      ".qlc-alc .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#f5b72a,#ffd76a);transform-origin:left;animation:qlcAlBar 15s linear forwards}.qlc-alc:hover .bar{animation-play-state:paused}@keyframes qlcAlBar{to{transform:scaleX(0)}}" +
+      "#qlc .qlc-alx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}#qlc .qlc-alx input[type=range]{width:130px}#qlc .qlc-alx output{min-width:36px;font-size:12px}#qlc .qlc-alx small{color:var(--muted);font-size:12px}#qlc .qlc-alx input[type=time]{width:auto;min-width:0;padding-left:6px;padding-right:4px;font-size:13px}#qlc .qlc-alx select{width:auto;min-width:0}#qlc .qlc-alx :disabled{opacity:.45}.qlc-alc .bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#f5b72a,#ffd76a);transform-origin:left;animation:qlcAlBar 15s linear forwards}.qlc-alc:hover .bar{animation-play-state:paused}@keyframes qlcAlBar{to{transform:scaleX(0)}}" +
       ".qlc-hxp{position:absolute;z-index:12;left:12px;top:50%;transform:translateY(-50%);background:rgba(19,23,34,.86);color:#fff;font:400 12px var(--f-body);padding:7px 11px;border-radius:16px;pointer-events:none}.qlc-hxp[hidden]{display:none}" +
       ".qlc-hxe{position:absolute;z-index:11;top:42%;transform:translateY(-50%);width:248px;max-width:calc(100% - 90px);box-sizing:border-box;background:rgba(19,23,34,.92);color:#fff;border-left:3px solid #d4a017;border-radius:8px;padding:11px 14px;font:400 12.5px/1.5 var(--f-body);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:opacity .4s}.qlc-hxe b{display:block;font-size:13.5px;margin-bottom:3px}.qlc-hxe span{color:#d5d9e3}.qlc-hxe[dir=rtl]{border-left:0;border-right:3px solid #d4a017;line-height:1.9}.qlc-hxe.off{opacity:0}.qlc-hxe[hidden]{display:none}@media(max-width:560px){.qlc-hxe{width:212px;font-size:12px;padding:9px 12px}.qlc-hxe b{font-size:13px}}" +
       ".qlc-toast{position:absolute;z-index:13;left:50%;bottom:44px;transform:translateX(-50%);background:#131722;color:#fff;font:400 13px var(--f-body);padding:10px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:90%}.qlc-toast[hidden]{display:none}" +
@@ -1753,6 +1755,7 @@
     if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(), bk = []; bkAtt(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { if (isBk(d)) { bk.push([d, i === sel]); RL = 2; } paint(d, i === sel); RL = 0;
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (BA.a && !BRKON && SET.baV.indexOf("v") >= 0 && !sym.tv) AXL.push([BA.a + off, SET.askC, -1], [BA.b + off, SET.bidC, 1]);
+    if (!BRKON) alPaint(pw);
     if (vlock !== null && !BRKON) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
     if (temp && !temp.pn) { if (isBk(temp)) { bk.push([temp, true]); RL = 2; } paint(temp, true); RL = 0; } if (!BRKON) bkPut(bk);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
@@ -1765,6 +1768,14 @@
     PC = null; axSync();
   }
   /* Horizontal line / ray price labels drawn on the price scale like TradingView. They step above or below the live price + countdown box so the live price always stays visible on top */
+  /* price alerts made in the Alerts window are shown as lines too (TradingView): colour above / below the price, a bell at the right end opens the Alerts window */
+  var ALB = [];
+  function alLines() { if (!SET.alLn || RP || sym.tv) return []; var out = []; (IAL || []).forEach(function (a) { if (a.sym !== sym.id || a.src !== "price" || a.cmp || ALMV[a.op] || (SET.alAct !== false && !a.on)) return; out.push([+a.v, a]); if (ALCH[a.op]) out.push([+a.v2, a]); }); return out; }
+  function alPaint(pw) { ALB = []; var L = alLines(); if (!L.length || !raw.length || PC) return; var px = raw[raw.length - 1].close + off;
+    L.forEach(function (l) { var y = p2y(l[0]); if (y === null || isNaN(y)) return; var c = l[0] >= px ? SET.alC1 : SET.alC2, on = l[1].on; if (SET.alPl) AXL.push([l[0], on ? c : "#9598a1"]); if (y < -10 || y > paneH() + 10) return; y = Math.round(y) + 0.5;
+      cx.save(); cx.globalAlpha = on ? 1 : 0.45; cx.strokeStyle = c; cx.lineWidth = 1; cx.setLineDash([[], [1, 3], [5, 4], [9, 6]][+SET.alSt] || [5, 4]); cx.beginPath(); cx.moveTo(0, y); cx.lineTo(pw, y); cx.stroke(); cx.setLineDash([]);
+      var bx = pw - 26; ALB.push([bx, y - 9, l[1]]); cx.fillStyle = P.bg; rrect(bx, y - 9, 20, 18, 4); cx.fill(); cx.stroke(); cx.translate(bx + 10, y); cx.beginPath(); cx.moveTo(-4.5, 2.8); cx.lineTo(4.5, 2.8); cx.lineTo(3.2, 1); cx.lineTo(3.2, -1.2); cx.arc(0, -1.2, 3.2, 0, Math.PI, true); cx.lineTo(-3.2, 1); cx.closePath(); cx.lineWidth = 1.2; cx.stroke(); cx.beginPath(); cx.moveTo(-1.3, 5); cx.lineTo(1.3, 5); cx.stroke(); cx.restore(); }); }
+  function alBell(q) { for (var i = 0; i < ALB.length; i++) if (q.x >= ALB[i][0] - 3 && q.x <= ALB[i][0] + 23 && q.y >= ALB[i][1] - 3 && q.y <= ALB[i][1] + 21) return ALB[i]; return null; }
   var AXL = [], CDB = null;
   function axSync() { if (!AXL.length) return; var xo = XO(), pw = paneW(), ph = paneH(), fs = +SET.fs || 12, rh = Math.round(fs + 5), x = xo ? 0 : pw, w = Math.max(40, xo || box.clientWidth - pw);
     var bt = CDB && !cd.hidden && !BRKON ? CDB[0] : null, bb = bt === null ? null : CDB[1]; cx.save(); cx.setLineDash([]); cx.font = "600 " + fs + "px -apple-system,BlinkMacSystemFont,'Trebuchet MS',Roboto,Ubuntu,sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "center";
@@ -2027,6 +2038,7 @@
         temp = applyDef(s); temp._x = q.x; temp._y = q.y; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
       dirty = true; return;
     }
+    if (alBell(q)) { e.preventDefault(); e.stopPropagation(); PICK = null; alOpen(); return; }
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
@@ -2072,7 +2084,7 @@
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && !PC) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
-    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" || hh.i !== sel || (SELF && SELF === drawings[hh.i] && hh.part === "body") ? "pointer" : curFor(hh);
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = alBell(q) ? "pointer" : !hh ? "" : cmode === "eraser" || hh.i !== sel || (SELF && SELF === drawings[hh.i] && hh.part === "body") ? "pointer" : curFor(hh);
       var nh = hh ? hh.i : -1; if (nh !== HOV) { HOV = nh; dirty = true; } }
   }, true);
   function endDrag(e) {
@@ -2791,7 +2803,7 @@
     var txt = "🔔 Qazi Forex Tips chart alert\n" + msg + "\nqaziforextips.com/chart.html";
     if (ALTG.tgOn && ALTG.tgTok && ALTG.tgChat) try { fetch("https://api.telegram.org/bot" + String(ALTG.tgTok).replace(/[^\w:-]/g, "") + "/sendMessage", { method: "POST", mode: "no-cors", body: new URLSearchParams({ chat_id: ALTG.tgChat, text: txt }) }).catch(function () {}); } catch (e) {}
     if (ALTG.waOn && ALTG.waPhone && ALTG.waKey) try { fetch("https://api.callmebot.com/whatsapp.php?phone=" + encodeURIComponent(ALTG.waPhone) + "&text=" + encodeURIComponent(txt) + "&apikey=" + encodeURIComponent(ALTG.waKey), { mode: "no-cors" }).catch(function () {}); } catch (e) {} }
-  function sysNotify(msg) { alOut(msg);
+  function sysNotify(msg) { alOut(msg); if (SET.alNt === false) return;
     try { if (!window.Notification || Notification.permission !== "granted") return; } catch (e) { return; }
     var opt = { body: msg, icon: "/img/pwa-192.png", badge: "/img/pwa-badge-96.png", tag: "qlc-" + Date.now(), renotify: true, requireInteraction: true, vibrate: [200, 100, 200], data: { url: location.pathname + location.search } };
     function page() { try { new Notification("Qazi Forex Tips chart alert", opt); } catch (e) {} }
@@ -2856,10 +2868,11 @@
   function sndOpts(sel, withDef) { return (withDef ? '<option value="">Default (' + QE(sndName(SND.def)) + ")</option>" : "") + SNDP.map(function (x) { return '<option value="' + x[0] + '"' + (sel === x[0] ? " selected" : "") + ">" + x[1] + "</option>"; }).join("") +
       (SNDL.length ? '<optgroup label="My sounds">' + SNDL.map(function (x) { return '<option value="u:' + x.id + '"' + (sel === "u:" + x.id ? " selected" : "") + ">" + QE(x.n) + "</option>"; }).join("") + "</optgroup>" : ""); }
   function sndName(id) { if (id && id.indexOf("u:") === 0) { var f = SNDL.filter(function (x) { return "u:" + x.id === id; })[0]; return f ? f.n : "Classic"; } var p = SNDP.filter(function (x) { return x[0] === id; })[0]; return p ? p[1] : "Classic"; }
-  function beep(sid) { sndPlay(sid); }
+  function alQuiet() { if (!SET.alQ) return false; var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), m = function (x) { var p = String(x || "0:0").split(":"); return +p[0] * 60 + +p[1]; }, a = m(SET.alQ1), b = m(SET.alQ2); return a <= b ? n >= a && n < b : n >= a || n < b; } /* the device's own clock */
+  function beep(sid) { if (SND.on === false || alQuiet()) return; sndPlay(sid); }
   function alertCheck() { if (RP) return; var b = raw[raw.length - 1]; if (!b) return; var px = b.close + off, fired = false;
     drawings.forEach(function (d) { if (!d.alert || !ALT[d.type] || d.pn) return; var lv = lineAt(d, b.time); if (lv === null || isNaN(lv)) return; var side = px >= lv ? 1 : -1; if (d._side === undefined) { d._side = side; return; }
-      if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; toastMsg("🔔 " + msg); beep();
+      if (side !== d._side) { d._side = side; d.alert = false; fired = true; var msg = symLbl(sym.id) + " crossed " + (TNAME[d.type] || "line") + " at " + fmt(lv) + " (price " + fmt(px) + ")"; alCard({ sym: sym.id, tf: tf[0], src: "price", lbl: "Price", op: "cx", v: lv, msg: d.text || "" }, px); beep();
         sysNotify(msg); } });
     if (fired) { saveDrawings(); ftbFor = -2; } }
   /* drawing settings dialog: Style / Text / Coordinates / Visibility (like TradingView) */
@@ -3159,10 +3172,12 @@
   function tzList() { return [["local", "Your device time"], ["UTC", "UTC"]].concat(TZC0.map(function (z) { return [z[0], tzLbl(z[0]) + " " + z[1]]; }), TZOFF); }
   var TZS = tzList();
   function tzMenu() { var L = tzList(), out = ["Time zone"]; L.forEach(function (z, i) { if (i === 2) out.push("Countries (summer / winter time automatic)"); if (z[0].indexOf("Etc/GMT") === 0 && (i === 0 || L[i - 1][0].indexOf("Etc/GMT") !== 0)) out.push("Fixed GMT offset"); out.push(["tz:" + z[0], z[1], "", SET.tz === z[0]]); }); return out; }
-  var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"], ["events", "Events"]];
+  var TABS = [["symbol", "Symbol"], ["status", "Status line"], ["scales", "Scales and lines"], ["canvas", "Canvas"], ["alerts", "Alerts"], ["events", "Events"]];
   var SHW = [["always", "Always visible"], ["hover", "Visible on mouse over"], ["never", "Always invisible"]], VLS = [["vl", "Value, line"], ["v", "Value"], ["l", "Line"], ["0", "Hidden"]], LSTY = [["0", "Solid"], ["1", "Dotted"], ["2", "Dashed"], ["3", "Large dashed"]];
   function setVirt() { SET.symV = (SET.lastLbl ? "v" : "") + (SET.pLine ? "l" : "") || "0"; SET.pdcM = SET.pdc ? SET.pdcV : "0"; SET.hlM = SET.hilo ? SET.hlV : "0"; }
   var SPEC = {
+    alerts: [["h", "Chart line visibility"], ["chk2", "alLn", "Alert lines", "alC1", "alC2"], ["sel", "alSt", "Alert line style", LSTY], ["chk", "alPl", "Alert price on the price scale"], ["chk", "alAct", "Only active alerts"],
+      ["h", "Notifications"], ["alv"], ["als"], ["alh"], ["aln"], ["alq"], ["h", "New alerts"], ["sel", "alTr", "Trigger", [["1", "Only once"], ["0", "Once per bar"], ["2", "Once per bar close"]]], ["alo"]],
     events: [["h", "Economic events (news) on the chart"], ["chk", "evH", "High impact (red)"], ["chk", "evM", "Medium impact (orange)"], ["chk", "evL", "Low impact (grey)"], ["sel", "evC", "Currencies", [["sym", "Only this chart's currencies (gold = USD)"], ["all", "All currencies"]]], ["h", "Flags sit under the candles. Hover (or tap on a phone) to see time, forecast, previous and actual. Data: Qazi Forex Tips forex calendar."]],
     symbol: [["h", "Candle colors"], ["cpre"], ["h", "Chart themes (candles + background)"], ["tpl"], ["h", "Chart type"], ["sel", "ctype", "Style", CTYPES], ["h", "Candles and bars"], ["chk2", "body", "Body", "upC", "dnC"], ["chk2", "border", "Borders", "bUp", "bDn"], ["chk2", "wick", "Wick", "wUp", "wDn"],
       ["chk", "prevClr", "Colour bars based on previous close"], ["h", "Data"], ["sel", "prec", "Precision", [["auto", "Default"], ["0", "1"], ["1", "0.1"], ["2", "0.01"], ["3", "0.001"], ["4", "0.0001"], ["5", "0.00001"], ["6", "0.000001"], ["8", "0.00000001"]]], ["sel", "tz", "Timezone", TZS]],
@@ -3221,6 +3236,16 @@
     var my = cpMy().filter(function (t) { return t.n !== n; }), v = {}; CPKEYS.forEach(function (k) { v[k] = SET[k] || ""; }); my.push({ n: n, v: v }); if (my.length > 24) my.shift();
     store("qlc-ctpl", JSON.stringify(my)); cpSaving = false; setRender(); }
   function optS(L, v) { return L.map(function (o) { return '<option value="' + o[0] + '"' + (String(v) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); }
+  function alNtSt() { try { return window.Notification ? Notification.permission : "none"; } catch (e) { return "none"; } }
+  function alRow(k) { /* rows of the Alerts tab that need more than one control */
+    var c = function (key, t, on) { return '<label><input type="checkbox" ' + key + (on ? " checked" : "") + "> " + t + "</label>"; }, R0 = function (a, b) { return '<div class="qlc-row">' + a + '<span class="c2 qlc-alx">' + b + "</span></div>"; };
+    if (k === "alv") return R0(c('data-snd="on"', "Alert volume", SND.on !== false), '<input type="range" min="0" max="1" step="0.05" data-snd="vol" aria-label="Alert volume" value="' + SND.vol + '"' + (SND.on === false ? " disabled" : "") + '><output>' + Math.round(SND.vol * 100) + "%</output>");
+    if (k === "als") return R0("<span>Sound</span>", '<select data-snd="def" aria-label="Alert sound">' + sndOpts(SND.def, false) + '</select><select data-snd="rep" aria-label="How many times">' + [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (+SND.rep === n ? " selected" : "") + ">" + n + "×</option>"; }).join("") + '</select><button type="button" class="qlc-sbtn" data-sx="snd">▶ Test</button>');
+    if (k === "alh") return R0(c('data-sk="alHd"', "Automatically hide alert messages", SET.alHd !== false), '<select data-ss="alHs" aria-label="Hide after"' + (SET.alHd === false ? " disabled" : "") + ">" + optS([["5", "after 5 s"], ["10", "after 10 s"], ["15", "after 15 s"], ["30", "after 30 s"], ["60", "after 1 min"]], SET.alHs) + "</select>");
+    if (k === "aln") { var st = alNtSt(); return R0(c('data-sk="alNt"', "Phone / PC notification", SET.alNt !== false), SET.alNt === false ? "" : st === "granted" ? "<small>On</small>" : st === "default" ? '<button type="button" class="qlc-sbtn" data-sx="ntf">Allow</button>' : "<small>" + (st === "denied" ? "Blocked in your browser's site settings" : "Not available in this browser") + "</small>"); }
+    if (k === "alq") return R0(c('data-sk="alQ"', "Quiet hours, no sound", !!SET.alQ), '<input type="time" data-st="alQ1" aria-label="Quiet from" value="' + SET.alQ1 + '"' + (SET.alQ ? "" : " disabled") + '><small>to</small><input type="time" data-st="alQ2" aria-label="Quiet until" value="' + SET.alQ2 + '"' + (SET.alQ ? "" : " disabled") + ">");
+    return '<p class="qlc-alnote">' + IAL.filter(function (a) { return a.on; }).length + ' active alerts. Add, pause or delete alerts, upload your own sound, or send alerts to Telegram / WhatsApp:</p><button type="button" class="qlc-sbtn" data-sx="al">Open alerts</button>'; }
+  function setRe() { var p = dlg.querySelector(".qlc-dpane"), y = p ? p.scrollTop : 0; setRender(); dlg.querySelector(".qlc-dpane").scrollTop = y; }
   function setRender() { setVirt();
     var rows = SPEC[setTab].map(function (r) {
       if (r[0] === "h") return "<h4>" + r[1] + "</h4>";
@@ -3230,6 +3255,7 @@
       if (r[0] === "chk2") return '<div class="qlc-row"><label><input type="checkbox" data-sk="' + r[1] + '"' + (SET[r[1]] ? " checked" : "") + "> " + r[2] + '</label><span class="c2"><input type="color" data-sc="' + r[3] + '" value="' + hx(eff(r[3])) + '" title="Up" aria-label="' + r[2] + ' up colour"><input type="color" data-sc="' + r[4] + '" value="' + hx(eff(r[4])) + '" title="Down" aria-label="' + r[2] + ' down colour"></span></div>';
       if (r[0] === "col") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="color" data-sc="' + r[1] + '" value="' + hx(eff(r[1])) + '" aria-label="' + r[2] + '"></div>';
       if (r[0] === "num") return '<div class="qlc-row"><span>' + r[2] + '</span><input type="number" data-sn="' + r[1] + '" min="' + r[3] + '" max="' + r[4] + '" value="' + SET[r[1]] + '" aria-label="' + r[2] + '"></div>';
+      if (/^al/.test(r[0])) return alRow(r[0]);
       if (r[0] === "lock") return '<div class="qlc-row"><label><input type="checkbox" data-sk="lockR"' + (SET.lockR ? " checked" : "") + '> Lock price to bar ratio</label><input type="number" step="any" class="qlc-lkn" data-lkn="1" aria-label="Price per bar"' + (SET.lockR ? ' value="' + (LK ? +LK.R.toPrecision(6) : "") + '"' : " disabled") + "></div>";
       if (r[0] === "ln") return '<div class="qlc-row"><span>' + r[2] + '</span><span class="qlc-lnx"><select data-ss="' + r[1] + '" aria-label="' + r[2] + '">' + optS(r[3], SET[r[1]]) + "</select>" + r[4].map(function (k, i) { return '<input type="color" data-sc="' + k + '" value="' + hx(eff(k)) + '" aria-label="' + r[2] + " colour " + (i + 1) + '">'; }).join("") + '<select class="ls" data-ss="' + r[5] + '" aria-label="' + r[2] + ' line style">' + optS(LSTY, SET[r[5]]) + "</select></span></div>";
       return '<div class="qlc-row"><span>' + r[2] + '</span><select data-ss="' + r[1] + '" aria-label="' + r[2] + '">' + r[3].map(function (o) { return '<option value="' + o[0] + '"' + (String(SET[r[1]]) === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>";
@@ -3239,8 +3265,9 @@
       '<div class="qlc-dft"><button type="button" data-sx="def">Reset to defaults</button><span style="display:flex;gap:8px"><button type="button" data-sx="cancel">Cancel</button><button type="button" class="ok" data-sx="ok">Ok</button></span></div></div>';
   }
   function setApply() { saveSet(); applySettings(); fullData(); ctPaint(); dirty = true; }
-  function setOpen(tab) { cmClose(); SET.gridM = SET.gridV && SET.gridH ? "both" : SET.gridV ? "vert" : SET.gridH ? "horz" : "none"; SET.wmS = SET.wmark ? "1" : "0"; if (!SET.bgT) SET.bgT = "solid"; if (!SET.sesBSt) SET.sesBSt = "2"; if (!SET.navB) SET.navB = "hover"; setVirt(); setBak = JSON.stringify(SET); setTab = tab || "symbol"; setRender(); dlg.hidden = false; var f = dlg.querySelector(".qlc-dnav .on"); if (f) f.focus(); }
-  function setClose(keep) { if (!keep && setBak) { SET = JSON.parse(setBak); setApply(); } dlg.hidden = true; setBak = null; }
+  function setOpen(tab) { cmClose(); SET.gridM = SET.gridV && SET.gridH ? "both" : SET.gridV ? "vert" : SET.gridH ? "horz" : "none"; SET.wmS = SET.wmark ? "1" : "0"; if (!SET.bgT) SET.bgT = "solid"; if (!SET.sesBSt) SET.sesBSt = "2"; if (!SET.navB) SET.navB = "hover"; setVirt(); setBak = JSON.stringify(SET); sndBak = JSON.stringify(SND); setTab = tab || "symbol"; setRender(); dlg.hidden = false; var f = dlg.querySelector(".qlc-dnav .on"); if (f) f.focus(); }
+  var sndBak = null;
+  function setClose(keep) { if (!keep && setBak) { SET = JSON.parse(setBak); if (sndBak) { SND = JSON.parse(sndBak); sndSave(); } setApply(); } dlg.hidden = true; setBak = null; }
   dlg.addEventListener("click", function (e) {
     if (e.target === dlg) return setClose(false);
     var b = e.target.closest("button"); if (!b) return;
@@ -3253,14 +3280,20 @@
     if (b.hasAttribute("data-cpno")) { cpSaving = false; setRender(); return; }
     var a = b.getAttribute("data-sx");
     if (a === "ok") setClose(true); else if (a === "cancel" || a === "close") setClose(false);
-    else if (a === "def") { SET = Object.assign({}, DEF); setApply(); setRender(); }
+    else if (a === "def") { SET = Object.assign({}, DEF); SND = { def: "classic", vol: 0.7, rep: 1, on: true }; sndSave(); setApply(); setRender(); }
+    else if (a === "snd") sndPlay(null, null); else if (a === "al") { setClose(true); alOpen(); } else if (a === "ntf") alNtAsk();
   });
+  function alNtAsk() { try { var q = Notification.requestPermission(function () { setRe(); }); if (q && q.then) q.then(function () { setRe(); }, function () {}); } catch (e) {} }
   dlg.addEventListener("input", function (e) { var el = e.target;
+    if (el.getAttribute("data-snd") === "vol") { SND.vol = +el.value; sndSave(); el.parentNode.querySelector("output").textContent = Math.round(SND.vol * 100) + "%"; return; }
     if (el.hasAttribute("data-lkn")) { if (+el.value > 0) LKW = +el.value; return; }
     if (el.hasAttribute("data-sc")) { var ck = el.getAttribute("data-sc"); SET[ck] = el.value; if (ck === "pLC") { SET.pLA = false; var la = dlg.querySelector('[data-sk="pLA"]'); if (la) la.checked = false; } setApply(); }
     else if (el.hasAttribute("data-sn")) { var v = +el.value; if (!isNaN(v)) { SET[el.getAttribute("data-sn")] = Math.max(+el.min, Math.min(+el.max, v)); setApply(); } } });
   dlg.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest(".qlc-cpsv")) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); cpSave(); } else if (e.key === "Escape") { e.preventDefault(); cpSaving = false; setRender(); } } });
   dlg.addEventListener("change", function (e) { var el = e.target;
+    if (el.hasAttribute("data-snd")) { var sn = el.getAttribute("data-snd"); if (sn === "on") { SND.on = el.checked; sndSave(); setRe(); } else if (sn === "vol") sndPlay(null, 1); else if (sn === "rep") { SND.rep = +el.value; sndSave(); } else { SND.def = el.value; sndSave(); sndPlay(SND.def, 1); } return; }
+    if (el.hasAttribute("data-st")) { if (el.value) { SET[el.getAttribute("data-st")] = el.value; saveSet(); } return; }
+    if (/^(alHd|alNt|alQ)$/.test(el.getAttribute("data-sk") || "")) { var ak = el.getAttribute("data-sk"); SET[ak] = el.checked; saveSet(); if (ak === "alNt" && el.checked && alNtSt() === "default") alNtAsk(); setRe(); return; }
     if (el.hasAttribute("data-sk")) { var ks = el.getAttribute("data-sk"); SET[ks] = el.checked; if (ks === "pLA" && !el.checked) SET.pLC = SET.pLC || upc(); setApply(); if (ks === "lockR") { LK = null; lkF(); var pn = dlg.querySelector(".qlc-dpane"), sy = pn.scrollTop; setRender(); dlg.querySelector(".qlc-dpane").scrollTop = sy; } }
     else if (el.hasAttribute("data-ss")) { var sk2 = el.getAttribute("data-ss"); SET[sk2] = el.value; if (sk2 === "gridM") { SET.gridV = el.value === "both" || el.value === "vert"; SET.gridH = el.value === "both" || el.value === "horz"; } if (sk2 === "wmS") SET.wmark = el.value === "1";
       if (sk2 === "symV") { SET.lastLbl = el.value.indexOf("v") >= 0; SET.pLine = el.value.indexOf("l") >= 0; } if (sk2 === "pdcM") { SET.pdc = el.value !== "0"; if (SET.pdc) SET.pdcV = el.value; } if (sk2 === "hlM") { SET.hilo = el.value !== "0"; if (SET.hilo) SET.hlV = el.value; }
@@ -6600,7 +6633,7 @@
   function shapesOn() { if (anZ && anZ.length) return true; for (var i = 0; i < STD.length; i++) { var r = stRes[STD[i].u]; if (r && r._z && r._z.length) return true; } return false; }
   /* ---------- Alerts manager: unlimited price and indicator alerts, no expiry (TradingView free: 3 price alerts, no indicator alerts) ---------- */
   var IAL = []; try { IAL = JSON.parse(localStorage.getItem("qlc-ial") || "[]") || []; } catch (e) { IAL = []; }
-  function ialSave() { try { localStorage.setItem("qlc-ial", JSON.stringify(IAL.map(function (a) { var c = {}; for (var k in a) if (k.charAt(0) !== "_") c[k] = a[k]; return c; }))); } catch (e) {} }
+  function ialSave() { dirty = true; try { localStorage.setItem("qlc-ial", JSON.stringify(IAL.map(function (a) { var c = {}; for (var k in a) if (k.charAt(0) !== "_") c[k] = a[k]; return c; }))); } catch (e) {} }
   var ALOPS = [["cu", "Crossing up"], ["cd", "Crossing down"], ["cx", "Crossing"], ["gt", "Greater than"], ["lt", "Less than"], ["ent", "Entering channel"], ["ext", "Exiting channel"], ["in", "Inside channel"], ["out", "Outside channel"], ["mu", "Moving up %"], ["md", "Moving down %"]];
   var ALCH = { ent: 1, ext: 1, "in": 1, out: 1 }, ALMV = { mu: 1, md: 1 };
   function alSrcs() { var out = [["price", "Price (" + symLbl(sym.id) + ")"]]; STD.forEach(function (s) { var d = SDEF[s.t], r = stRes[s.u]; if (!d || !r) return; d.o.forEach(function (pl) { if (pl[4] === "z" || !Array.isArray(r[pl[0]])) return; out.push(["st:" + s.u + ":" + pl[0], stName(s) + " · " + pl[1]]); }); }); return out; }
@@ -6621,13 +6654,13 @@
   function alCard(a, cur) {
     if (!alStk) { alStk = document.createElement("div"); alStk.className = "qlc-alstk"; box.appendChild(alStk); }
     var c = document.createElement("div"); c.className = "qlc-alc"; c.setAttribute("role", "alert");
-    c.innerHTML = '<span class="ic">' + svg("alarm") + '</span><div class="m"><div class="h">Price alert <i></i> ' + QE(a.sym ? symLbl(a.sym) : sym.id) + " · " + QE(a.tf || tf[0]) + '</div><b class="tt"></b><span class="bd"></span><div class="bt"><button type="button" class="g">Chart par dekhein</button><button type="button" class="l">Band</button></div></div><button type="button" class="x" aria-label="Close">×</button><span class="bar"></span>';
+    c.innerHTML = '<span class="ic">' + svg("alarm") + '</span><div class="m"><div class="h">Price alert <i></i> ' + QE(a.sym ? symLbl(a.sym) : sym.id) + " · " + QE(a.tf || tf[0]) + '</div><b class="tt"></b><span class="bd"></span><div class="bt"><button type="button" class="g">' + (lang === "ur" ? "چارٹ پر دیکھیں" : "Show on chart") + '</button><button type="button" class="l">' + (lang === "ur" ? "بند کریں" : "Close") + '</button></div></div><button type="button" class="x" aria-label="Close">×</button><span class="bar"></span>';
     var lb = alLabel(a).split(" · "); c.querySelector(".tt").textContent = lb[lb.length - 1]; c.querySelector(".bd").textContent = "Now " + fmt(cur) + (a.msg ? " · \u201c" + a.msg + "\u201d" : "");
     var gone = false, off = function () { if (gone) return; gone = true; c.classList.add("out"); setTimeout(function () { c.remove(); }, 300); };
-    c.querySelector(".x").onclick = off; c.querySelector(".l").onclick = off; c.querySelector(".bar").addEventListener("animationend", off);
+    c.querySelector(".x").onclick = off; c.querySelector(".l").onclick = off; if (SET.alHd === false) c.querySelector(".bar").style.display = "none"; else { c.querySelector(".bar").style.animationDuration = (+SET.alHs || 15) + "s"; c.querySelector(".bar").addEventListener("animationend", off); }
     c.querySelector(".g").onclick = function () { try { chart.timeScale().scrollToRealTime(); } catch (e) {} off(); };
     c.addEventListener("pointerdown", function (e) { e.stopPropagation(); }, true);
-    alStk.insertBefore(c, alStk.firstChild); while (alStk.children.length > 3) alStk.lastChild.remove();
+    alStk.insertBefore(c, alStk.firstChild); while (alStk.children.length > (SET.alHd === false ? 5 : 3)) alStk.lastChild.remove();
   }
   if (/[?&]qlcaltest=1/.test(location.search)) setTimeout(function () { alCard({ sym: sym.id, tf: tf[0], src: "price", lbl: "Price", op: ALOPS[0][0], v: 3665, msg: "London high break" }, 3665.4); }, 2500);
   function alFire(msg, a, cur) { if (a) alCard(a, cur); else toastMsg("🔔 " + msg); beep(a && a.snd); sysNotify(msg); }
@@ -6635,7 +6668,7 @@
   function alSrvRe() { if (!SYNC.on) return; IAL.forEach(function (a) { if (a.srv && a.on && !a.sid && a.sym === sym.id && a.tf === tf[0] && alSrv(a)) { delete a.srv; alSrvAdd(a); } }); }
   /* the Alerts center (another page of the same site) changed alerts: reload them here */
   window.addEventListener("storage", function (e) { if (!e.key) return; try {
-    if (e.key === "qlc-ial") { var old = {}; IAL.forEach(function (a) { old[a.id] = a; }); IAL = (JSON.parse(e.newValue || "[]") || []).map(function (a) { var o = old[a.id]; if (o) for (var k in o) if (k.charAt(0) === "_") a[k] = o[k]; return a; }); if (!aldlg.hidden) alRender(); }
+    if (e.key === "qlc-ial") { var old = {}; IAL.forEach(function (a) { old[a.id] = a; }); IAL = (JSON.parse(e.newValue || "[]") || []).map(function (a) { var o = old[a.id]; if (o) for (var k in o) if (k.charAt(0) === "_") a[k] = o[k]; return a; }); dirty = true; if (!aldlg.hidden) alRender(); }
     else if (e.key === "qlc-alog") { ALOG = JSON.parse(e.newValue || "[]") || []; }
     else if (SLOT && e.key === "qlc-gsync") { if (!QCYV) { loadDrawings(); dirty = true; ftbFor = -2; } }
     else if (e.key === dkey()) { loadDrawings(); dirty = true; ftbFor = -2; } } catch (x) {} });
@@ -6662,7 +6695,7 @@
       '<label data-ar="cmp">Compare with<select data-af="cmp"><option value="">A value</option>' + S.map(function (x) { return '<option value="' + x[0] + '">' + QE(x[1]) + "</option>"; }).join("") + "</select></label>" +
       '<label data-ar="v"><span data-al="v">Value</span><input type="number" step="any" data-af="v" value="' + (cur === null ? "" : +cur.toFixed(DP())) + '"></label>' +
       '<label data-ar="v2" hidden><span data-al="v2">Upper value</span><input type="number" step="any" data-af="v2" value="' + (cur === null ? "" : +(cur * 1.002).toFixed(DP())) + '"></label>' +
-      '<label>Trigger<select data-af="once"><option value="1">Only once</option><option value="0">Once per bar</option><option value="2">Once per bar close</option></select></label>' +
+      '<label>Trigger<select data-af="once">' + optS([["1", "Only once"], ["0", "Once per bar"], ["2", "Once per bar close"]], SET.alTr) + '</select></label>' +
       '<label>Expires (optional)<input type="datetime-local" data-af="exp"></label>' +
       '<label>Sound<select data-af="snd">' + sndOpts("", true) + '</select></label>' +
       '<label class="wd">Message (optional)<input type="text" maxlength="120" data-af="msg" placeholder="e.g. RSI overbought, look for sells"></label>' +
@@ -6672,7 +6705,7 @@
       "<h4>Indicator and price alerts (" + IAL.length + ")</h4>" + (IAL.length ? IAL.map(function (a, k) { return '<div class="qlc-alr' + (a.on ? "" : " off") + '"><span>' + QE(alLabel(a)) + (a.msg ? ' <i>“' + QE(a.msg) + '”</i>' : "") + (a.sid ? ' <small title="Saved on the server: reaches your phone when the page is closed">📱</small>' : "") + (a.n ? ' <small>fired ' + a.n + "×</small>" : "") + '</span><button type="button" data-ax="tog" data-k="' + k + '">' + (a.on ? "Pause" : "Turn on") + '</button><button type="button" data-ax="del" data-k="' + k + '" aria-label="Delete">✕</button></div>'; }).join("") : '<p class="qlc-alnote">No alerts yet.</p>') +
       "<h4>Price lines with alerts on this chart (" + dl.length + ")</h4>" + (dl.length ? dl.map(function (d) { var i = drawings.indexOf(d); return '<div class="qlc-alr"><span>' + QE((TNAME[d.type] || "Line") + " at " + fmt(lineAt(d, raw.length ? raw[raw.length - 1].time : d.t1))) + '</span><button type="button" data-ax="dl" data-k="' + i + '" aria-label="Remove alert">✕</button></div>'; }).join("") : '<p class="qlc-alnote">Tip: right-click the price scale or press Alt+A to add a price alert line.</p>') +
       "<h4>SMC Teacher Mode</h4>" + '<div class="qlc-alr"><span>Sound + message when a trade idea becomes POSSIBLE NOW</span><button type="button" data-ax="tm">' + (TMAL ? "On · turn off" : "Off · turn on") + "</button></div>" +
-      "<h4>Alert sound</h4>" +
+      '<h4>Alert sound <button type="button" data-ax="set" class="qlc-lclr">Alert settings</button></h4>' +
       '<div class="qlc-alf"><label>Default sound<select data-as="def">' + sndOpts(SND.def, false) + '</select></label><label>Volume <span data-asv>' + Math.round(SND.vol * 100) + '%</span><input type="range" min="0" max="1" step="0.05" value="' + SND.vol + '" data-as="vol"></label>' +
       '<label>Play<select data-as="rep">' + [1, 2, 3, 5].map(function (n) { return '<option value="' + n + '"' + (+SND.rep === n ? " selected" : "") + ">" + n + (n === 1 ? " time" : " times") + "</option>"; }).join("") + '</select></label><button type="button" data-ax="sndtest">▶ Test</button>' +
       '<label class="wd">Upload your own sound (MP3, WAV, M4A, OGG; the first 10 seconds are kept)<input type="file" accept="audio/*" data-as="up"></label></div>' +
@@ -6718,6 +6751,7 @@
     if (a === "sndtest") { sndPlay(); return; }
     if (a === "sndplay") { sndPlay(b.getAttribute("data-sid"), 1); return; }
     if (a === "snddel") { var sid = b.getAttribute("data-sid"); SNDL = SNDL.filter(function (x) { return x.id !== sid; }); if (SND.def === "u:" + sid) SND.def = "classic"; delete sndBuf["u:" + sid]; sndDel(sid); sndSave(); alRender(); return; }
+    if (a === "set") { aldlg.hidden = true; setOpen("alerts"); return; }
     if (a === "logclr") { ALOG = []; try { localStorage.removeItem("qlc-alog"); } catch (x) {} alRender(); alForm(); return; }
     if (a === "tm") { TMAL = !TMAL; try { localStorage.setItem("qlc-tmal", TMAL ? "1" : "0"); } catch (x) {} tmiRender(); alRender(); } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !aldlg.hidden) aldlg.hidden = true; });
@@ -6905,7 +6939,7 @@
     if (pending) { pending = false; if (fullNeeded) { fullNeeded = false; fullData(); } else lastUpdate(); quote(); if (!hover) showLegend(); dirty = true; }
     var ta = (tool !== "cursor" || sel >= 0) ? "none" : ""; if (box.style.touchAction !== ta) box.style.touchAction = ta; /* touch: no page scroll while drawing or moving a selected drawing */
     if (!pending && raw.length) cdPos();
-    if (!dirty && (drawings.length || temp || shapesOn())) { var vk = BX(viewKey); if (vk !== lastVk) dirty = true; }
+    if (!dirty && (drawings.length || temp || ALB.length || shapesOn() || alLines().length)) { var vk = BX(viewKey); if (vk !== lastVk) dirty = true; }
     var vk1 = ""; try { var vr1 = chart.timeScale().getVisibleLogicalRange(); if (vr1) vk1 = vr1.from.toFixed(2) + "," + vr1.to.toFixed(2); } catch (e) {} if (vk1 !== vkL) { vkL = vk1; vkT = Date.now(); }
     if (dirty || temp) { dirty = false; lastVk = BX(viewKey); render(); if (magOn) BX(function () { if (tcS && TP) magDraw(TP, true); else if (lastQ) magDraw(lastQ); }); }
     scPos(); if (SET.lockR) lkF(); if (SZ) szF();
