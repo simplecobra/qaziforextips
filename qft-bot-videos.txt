@@ -676,7 +676,7 @@ Q: lesson 5.3 | 5.3 lesson | 5.3 video | lesson 5.4 | 5.4 lesson | 5.4 video | l
 A: Yeh lesson abhi nahi aaya ya taza aaya ho to course page par sab se pehle nazar aata hai: [Forex Basics](https://qaziforextips.com/forex-basics-course.html)
 Naya lesson aate hi khabar ke liye website par **ghanti (bell)** se notification on karein ya YouTube **@QaziForexTips** subscribe karein.
 
-Q: order block | order block kya hai | order block kya hota hai | order block kaise | ob kya hai | ob kaise mark | order block samjhao | order block samjha dein | order block ko asan
+Q: order block | order block kya hai | order block kya hota hai | order block kaise | ob kya hai | ob kaise mark | order block samjhao | order block samjha dein | order block ko asan | آرڈر بلاک
 A: **Order Block (OB)** woh **aakhri ulti candle** hai jo ek tez move se pehle banti hai, aur us move ne **structure (BOS/CHoCH) tora** ho.
 - **Bullish OB:** upar ki tez move se pehle ki aakhri **bearish** candle
 - **Bearish OB:** neeche ki tez move se pehle ki aakhri **bullish** candle
@@ -704,7 +704,7 @@ A: Supply/Demand zone ke 3 hisse hain:
 Leg-out jitni tez aur structure torne wali ho, zone utna mazboot. Entry tab dekhte hain jab price baad mein wapas zone par aaye.
 Tasveeron aur practice charts ke saath: [Leg-in, Base, Leg-out](https://qaziforextips.com/sd-leg-in-base-leg-out.html) · Poora course: [Supply & Demand](https://qaziforextips.com/supply-demand-course.html)
 
-Q: fvg kya | fvg kya hai | fair value gap | fvg samjhao | fvg kaise mark
+Q: fvg kya | fvg kya hai | fair value gap | fvg samjhao | fvg kaise mark | فیئر ویلیو گیپ
 A: **FVG (Fair Value Gap)** 3 candles ka gap hai: tez move mein **pehli candle ki wick aur teesri candle ki wick** aapas mein nahi miltin, un ke darmiyan khali jagah FVG hai.
 - Bullish FVG: pehli candle ke high aur teesri ke low ke darmiyan
 - Bearish FVG: pehli candle ke low aur teesri ke high ke darmiyan

@@ -36,7 +36,7 @@
 #  worker.js mein "BATCH_BASE" wali line badalni hogi – mujhe bata dein.
 # =====================================================================
 
-Q: kab shuru | start date | kab start | last date | aakhri tareekh | admission kab | admission open | admission khule | next batch kab | naya batch kab | agla batch
+Q: kab shuru | start date | kab start | last date | aakhri tareekh | admission kab | admission open | admission khule | next batch kab | naya batch kab | agla batch | ایڈمیشن کب | داخلہ کب | نیا بیچ
 A: Abhi **Batch-{RUNNING}** chal raha hai. Agla **Batch-{BATCH}** in shaa Allah **{START}** se shuru hoga.
 {STATUS}
 Har mahine admission **25 tareekh** ko khulte hain aur agle mahine ki **1 tareekh shaam 5 baje** band ho jate hain – ya seats poori hone pe pehle hi.
@@ -61,14 +61,14 @@ Join karne ka tareeqa: admission ke dinon mein WhatsApp 0323-6700010 (+92-323-67
 #  PRICE ACTION MASTERY COURSE – mustaqil maloomat
 # =====================================================================
 
-Q: course fee | fees | fee kitni | kitni fee | price of course | course price | charges | paid course | course free | free hai | free ha | free hy | free he | free h | fee ha | fee hai | fees ha | is it free | free course | fees nahi | fees deni | koi fees | koyi fees nahi hai | koi fees nahi hai | koi fee | batch ki fees | uski fees | advanced course free | advance course free | advance course bhi free | basic aur advance course free | paise lagte | paisay lagte | kitne ka hai | kitne ka course
+Q: course fee | fees | fee kitni | kitni fee | price of course | course price | charges | paid course | course free | free hai | free ha | free hy | free he | free h | fee ha | fee hai | fees ha | is it free | free course | کورس فری | کورس کی فیس | فیس کتنی | fees nahi | fees deni | koi fees | koyi fees nahi hai | koi fees nahi hai | koi fee | batch ki fees | uski fees | advanced course free | advance course free | advance course bhi free | basic aur advance course free | paise lagte | paisay lagte | kitne ka hai | kitne ka course
 A: **Haan, bilkul FREE hai.** Hamare tamam courses – YouTube lessons, Forex Basics aur Price Action Mastery (PAM) batch – free hain. Course ki koi fee nahi.
 Lekin free ka matlab "aasaan" nahi: is mein roz practice aur assignments karni hoti hain, isliye sirf serious log admission lein.
 PAM batch ki seats mehdood hain aur kuch **minimum requirements** hoti hain jo admission ki post mein likhi hoti hain.
 Join karne ke liye WhatsApp: **0323-6700010**
 
-Q: broker account | broker ka account | account banana zaroori | account banana | account kholna | konse broker | konsa broker | ib requirement | ib requirements | ib ki shart | ib zaroori | ib ke under | fp markets | deposit zaroori | deposit karna | broker ki shart | minimum requirements
-A: **Seekhne ke liye koi broker account zaroori nahi:** website ke courses, YouTube lessons, live chart aur Facebook group sab ke liye khule hain.
+Q: broker account | broker ka account | account banana zaroori | account banana | account kholna | konse broker | konsa broker | ib requirement | ib requirements | ib ki shart | ib zaroori | ib ke under | fp markets | deposit zaroori | deposit karna | deposit kitna | kitna deposit | broker ki shart | minimum requirements | batch ke liye deposit | batch mein aane ke liye kitna | kitna paisa account | account mein kitna | account mein paisa | paisa account mein | batch ke liye account | batch ke liye broker
+A: **Website ke courses, YouTube lessons, live chart aur Facebook group** ke liye koi broker account nahi chahiye, yeh sab ke liye khule hain.
 **PAM batch** (jis mein Dr. Qazi khud assignments check karte hain) ki seats mehdood hain aur us ki **minimum requirements** har mahine **admission ki post** mein likhi jati hain. Apne batch ki requirements wahin dekhein ya WhatsApp par poochein: **0323-6700010**
 Broker chunne ka tareeqa: [Broker regulated aur safe kaise check karein](https://qaziforextips.com/lesson-how-to-check-forex-broker-regulated-safe.html)
 
@@ -451,7 +451,7 @@ Rectangle ya koi drawing weekend ya aakhri candle ke aage le jayein to **size na
 Yeh option band karna ho to: Settings → Canvas → "Draw above the finger".
 [Live Chart](https://qaziforextips.com/chart.html) · [App](https://qaziforextips.com/forex-app.html)
 
-Q: qft app | forex app | trading app | mobile app | app download | download app | app install | install app | app kahan | app kaise | app kis tarah | app kis tarhan | app free | app free hai | is app mein | chart wali app | app link | app ka link | play store | apk kaise | apk download | apk file | apk kahan | app store | iphone | android app | app for android | app android | app ios | app for ios | ios app | install ka button | install button | download ka option | add to home | gold rate app
+Q: qft app | forex app | trading app | mobile app | app download | download app | app install | install app | app kahan | app kaise | app kis tarah | app kis tarhan | app free | app free hai | is app mein | chart wali app | app link | app ka link | play store | apk kaise | apk download | apk file | apk kahan | app store | iphone | android app | app for android | app android | app ios | app for ios | ios app | install ka button | ایپ انسٹال | ایپ ڈاؤن لوڈ | ایپ کیسے | install button | download ka option | add to home | gold rate app
 A: **Qazi Forex Tips App** bilkul **free** hai (taqreeban 1 MB). Play Store ya APK file ki zaroorat nahi, seedha is page se install hoti hai: [App install page](https://qaziforextips.com/forex-app.html)
 - **Android:** page ko **Chrome** mein kholein → **Install the app free** dabayein. Button na aaye to upar **⋮ menu → Install app** ya **Add to Home screen**
 - **iPhone / iPad:** page ko **Safari** mein kholein → **Share** → **Add to Home Screen** → Add
@@ -462,7 +462,7 @@ App mein: live chart (190+ indicators, alerts, Bar Replay), gold/dollar rate, fo
 Q: shortcut | shortcuts | keyboard shortcut | hotkey | ctrl k
 A: Live chart par TradingView jaise **keyboard shortcuts** chalte hain, aur **Ctrl + K** se command search khulti hai. Poori list: [Live Chart Keyboard Shortcuts](https://qaziforextips.com/qft-live-chart-keyboard-shortcuts.html)
 
-Q: bar replay | chart replay | replay chart | backtest chart | live chart mein bar replay | live chart par bar replay | live chart bar replay | live chart mein replay | live chart par replay | live chart replay | live replay | free replay | replay free | replay free hai | bar replay free hai | barreplay | barreply | bar reply | replay
+Q: bar replay | chart replay | replay chart | backtest chart | live chart mein bar replay | live chart par bar replay | live chart bar replay | live chart mein replay | live chart par replay | live chart replay | live replay | free replay | replay free | replay free hai | bar replay free hai | barreplay | barreply | bar reply | بار ریپلے | replay
 A: Haan, live chart mein **Bar Replay** hai aur bilkul **free** hai, login zaroori nahi: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html). Upar **Replay** dabayein, koi purani candle chunein aur Play karein. 1 minute se monthly tak, practice Buy/Sell, 4 charts tak aur PDF report. MT5 ke andar broker ke ticks par replay chahiye to [QFT Replay Simulator](https://qaziforextips.com/simulator.html) hai (free demo, licence paid).
 
 # ---------- FREE TOOLS (Dec 2026) ----------
@@ -537,7 +537,7 @@ A: **PAM batch ke lecture quizzes** Student Portal mein hote hain: [PAM lecture 
 - Yeh hissa **maujooda batch** ke students ke liye hai. Purane batch ke student hain ya code nahi mil raha to WhatsApp par poochein: **0323-6700010**
 - Roz ke 3 Gold charts aur Daily 5 sab ke liye khule hain, un ke liye batch code nahi chahiye: [Student Portal](https://qaziforextips.com/academy.html)
 
-Q: gold rate | gold price | gold ki price | gold ka rate | sona | sone ka rate | sone ki qeemat | tola price | fe tola | per tola | tola rate | silver rate | silver price | chandi | dollar rate | dollar ka rate | dollar kitne | usd to pkr | bitcoin price | bitcoin rate | btc price | aj ka rate
+Q: gold rate | gold price | gold ki price | gold ka rate | sona | sone ka rate | sone ki qeemat | tola price | fe tola | per tola | tola rate | silver rate | silver price | chandi | dollar rate | dollar ka rate | dollar kitne | usd to pkr | bitcoin price | bitcoin rate | btc price | گولڈ ریٹ | گولڈ کا ریٹ | سونے کا ریٹ | سونے کی قیمت | aj ka rate
 A: Main live rate khud nahi bata sakta, yeh pages din bhar khud update hote hain:
 - Sona per tola (24K, 22K, 21K, 18K): [Gold rate Pakistan](https://qaziforextips.com/gold-rate-pakistan.html) · purane saal: [Gold rate history](https://qaziforextips.com/gold-rate-history-pakistan.html)
 - Chandi: [Silver rate](https://qaziforextips.com/silver-rate-pakistan.html) · Dollar: [Dollar rate](https://qaziforextips.com/dollar-rate-pakistan.html) · [Bitcoin price](https://qaziforextips.com/bitcoin-price-pakistan.html)
@@ -655,7 +655,7 @@ A: Aap ki raaye ya shikayat hamare liye ahem hai: [Feedback form](https://qazifo
 WEBSITE KE NAYE HISSE (bot ke liye maloomat):
 BOS = trend ki taraf pichhle swing ke par band hona (trend jari). CHoCH = trend ke khilaf pehla structure tootna (warning). Order Block = structure todne wali tez move se pehle ki aakhri ulti candle. FVG = 3 candles ka gap. SMC mein trendline liquidity ki jagah hai, support nahi. Supply/Demand zone sirf base par banta hai: leg-in base se pehle ki move, leg-out base ke baad ki tez move jo zone ki side batati hai.
 App ke sawal (install, download, button) hamesha forex-app.html ke bare mein hain, MT5 tools ke bare mein nahi. MT5 mobile app par custom indicator nahi chalta.
-Roz live class nahi hoti, live sirf Itwaar ko. Batch ki minimum requirements khud se na bana kar batayein: admission ki post aur WhatsApp par bhejein. "Roz itne pips" ya price kahan jayegi, is ka andaza na dein.
+Roz live class nahi hoti, live sirf Itwaar ko. PAM batch ke liye broker account, deposit ya IB ke sawal par kabhi "zaroori nahi" ya "koi shart nahi" NA kahein, aur na khud se koi raqam ya shart batayein. Sirf itna kahein: course ki fee nahi, seats mehdood hain aur minimum requirements lagu hain jo admission ki post mein likhi hain, WhatsApp par poochein. "Roz itne pips" ya price kahan jayegi, is ka andaza na dein.
 Agar visitor Urdu likhai maange ya Urdu likhai mein sawal kare to Urdu likhai mein jawab dein.
 
 # >>> VIDEO LESSONS (auto: qft_bot_video_answers.py) >>>
