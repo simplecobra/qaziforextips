@@ -2534,7 +2534,7 @@
     if (!!SET.smooth !== SZon) { SZon = !!SET.smooth; chart.applyOptions({ kineticScroll: { mouse: SZon, touch: true } }); (SZon ? EventTarget.prototype.addEventListener : box.removeEventListener).call(box, "wheel", szW, { passive: false, capture: true }); if (!SZon) SZ = null; }
     if (INDL !== SET.indL + SID()) { INDL = SET.indL + SID(); stRebuild(); } /* also when the scale changes side: indicators must follow the candles */ if (BA.a) { var b0 = BA.b, a0 = BA.a; BA.b = 0; baSet(b0, a0); } baGo(); }
   function baGo() { if (SET.baV !== "0" || BA.k) setTimeout(baSync, 0); }
-  function plusAt(pr) { if (!SCX) return; var p = SCX.p, on = SET.plus && !RP && !BRKON && !sym.tv && tool === "cursor" && !drag && pr && pr.point && !pr.paneIndex && matchMedia("(hover:hover)").matches && pr.sourceEvent;
+  function plusAt(pr) { if (!SCX) return; var p = SCX.p, on = SET.plus && !RP && !BRKON && !sym.tv && tool === "cursor" && !drag && pr && pr.point && !pr.paneIndex && matchMedia("(hover:hover)").matches && box.matches(":hover");
     if (on) { var v = y2p(pr.point.y); if (v === null || v === undefined || isNaN(v)) on = false; else { SCX.y = pr.point.y; SCX.pr = v; p.style.left = (XO() ? XO() + 1 : paneW() - 21) + "px"; p.style.top = Math.round(pr.point.y - 10) + "px"; } }
     if (on) p.hidden = false; else if (!p.hidden) setTimeout(function () { if (!p.matches(":hover")) p.hidden = true; }, 80); }
   /* price-to-bar ratio: R = price units per bar at 45 degrees. Zooming time moves the price scale with it and the other way round */
