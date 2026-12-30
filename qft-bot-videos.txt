@@ -156,6 +156,12 @@ Gold add karne ke liye Market Watch ke neeche plus wali line par XAU likhein. Wi
 - Video + notes + MT5 problem finder: [How to use MT5](https://qaziforextips.com/lesson-how-to-use-mt5-for-beginners.html)
 - YouTube: https://youtu.be/rVxJ9Gfs3D4
 
+Q: mt5 mein trade kaise lagayein | mt5 me trade kaise kare | how to place a trade in mt5 | stop loss kaise lagayein | take profit kaise lagayein | trade kaise band karein | mt5 me trade kaise close kare | invalid stops | invalid sl tp | not enough money mt5 | alt t trade panel | one click trading | trade minus mein kyun shuru hoti hai
+A: Is par hamara free lesson hai: **MT5 for Beginners: First Trade, Stop Loss, Trade Panel & 4 Hidden Features | Lesson 5.3**
+F9 se order window kholein, symbol dekhein, lot khud likhein (seekhne ke liye 0.01), stop loss aur take profit mein price likhein (dollar nahi), phir Buy ya Sell by Market. Buy mein SL neeche, sell mein SL upar. Trade band karne ke liye right-click > Close Position. Invalid S/L aaye to level ghalat taraf hai ya price ke bohat qareeb hai. Pehle demo par practice karein.
+- Video + notes + SL/TP price finder: [How to place a trade in MT5](https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html)
+- YouTube: https://youtu.be/srMNIr9nn_s
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.

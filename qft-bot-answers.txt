@@ -689,6 +689,7 @@ VIDEO: lesson-forex-deposit-withdrawal-same-method-rule.html | https://youtu.be/
 VIDEO: lesson-is-forex-legal-in-pakistan-and-india.html | https://youtu.be/CpLaq_TtwbQ | Is Forex Trading Legal in Pakistan & India? | Trading Laws Explained in Urdu/Hindi | Lesson 4.5
 VIDEO: lesson-how-to-install-mt5-demo-account-login.html | https://youtu.be/gaEPIiwQO1Q | How to Download & Install MT5 on PC + Create Demo Account & Login | Lesson 5.1
 VIDEO: lesson-how-to-use-mt5-for-beginners.html | https://youtu.be/rVxJ9Gfs3D4 | How to Use MT5 for Beginners: Charts, Timeframes & Template Setup | Lesson 5.2
+VIDEO: lesson-how-to-place-a-trade-in-mt5.html | https://youtu.be/srMNIr9nn_s | MT5 for Beginners: First Trade, Stop Loss, Trade Panel & 4 Hidden Features | Lesson 5.3
 VIDEO: lesson-forex-myths.html | https://youtu.be/UnSphPChym8 | Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)
 VIDEO: lesson-forex-scams-signal-groups.html | https://youtu.be/xZCN5HUZ_Mk | Forex Scams: How to Spot Fake Signal Groups | Lesson 0.3
 VIDEO: lesson-forex-success-tips.html | https://youtu.be/0uPnOhdFIW8 | Forex Trading Facts Every Trader Should Know (Urdu/Hindi)
