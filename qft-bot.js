@@ -77,6 +77,10 @@
     ".qb-foot{padding:0 14px 10px;font-size:11.5px;color:var(--muted,#9aa4ba);text-align:center}",
     ".qb-foot a{color:inherit}"
   ].join("");
+  try {
+    if (getComputedStyle(document.documentElement).getPropertyValue("--text").trim())
+      css.textContent += ".qb-btn,.qb-panel{--bg:var(--panel,#0d1220);--bg2:var(--panel,#111829);--surface:var(--panel,#151d30);--ink:var(--text)}";
+  } catch (e) {}
   document.head.appendChild(css);
 
   /* ---------------- HTML ---------------- */
@@ -202,6 +206,8 @@
   function findCustom(q) {
     if (!answers || !answers.length) return null;
     if (q.split(/\s+/).length > MAX_WORDS_FOR_CUSTOM) return null;
+    if (/\b(pam|batch|admission|course)\b/i.test(q) && /(\$|\b(dollars?|paisa|paise|paisay|paison|rupay|rupees|balance|capital|usd)\b)/i.test(q) &&
+        /\b(mere|mery|sirf|nahi hain|nahi hai|balance|capital)\b/i.test(q) && !/\b(fee|fees|free|muft)\b/i.test(q)) q = "khaas broker";
     var nq = norm(q), best = null, bestScore = 0;
     answers.forEach(function (a) {
       a.keys.forEach(function (k) {
