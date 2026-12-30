@@ -1873,7 +1873,7 @@
     if (d.type === "measure") {
       rgDraw(d, x1, y1, x2, y2, on, col); return;
     }
-    if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); if (RL !== 2) { cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); cx.strokeRect(rl, rt, rr - rl, rh); } if (d.mdl && RL !== 2) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; if (d.mdc) cx.strokeStyle = d.mdc; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } if (RL === 1) return; dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
+    if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); if (RL !== 2) { cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); if (d.bo !== 0) { cx.strokeStyle = bCol(d, col); cx.strokeRect(rl, rt, rr - rl, rh); cx.strokeStyle = col; } } if (d.mdl && RL !== 2) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; if (d.mdc) cx.strokeStyle = d.mdc; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } if (RL === 1) return; dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
     if (d.type === "fib") { fibDraw(d, Math.min(x1, x2), Math.max(x1, x2), function (f) { return fibP(d, d.p1, d.p2, f); }, col); fibTrend(d, [{ x: x1, y: y1 }, { x: x2, y: y2 }]); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "long" || d.type === "short") { posPaint(d, on, x1, x2); return; }
 
@@ -2673,6 +2673,10 @@
   var ftb = $(".qlc-ftb"), ftbFor = -2, ftbSnap = false;
   var FCOL = ["#2962ff", "#f23645", "#089981", "#ff9800", "#9c27b0", "#e7b94f", "#787b86", "#1a1214", "#ffffff"];
   function cloneD(i) { var d = drawings[i]; if (!d) return; snap(); var c2 = JSON.parse(JSON.stringify(d)), sh = 5 * tf[1]; ["t1", "t2"].forEach(function (k) { if (c2[k] !== undefined) c2[k] += sh; }); if (c2.pts) c2.pts.forEach(function (v) { v.t += sh; }); delete c2.lock; drawings.push(c2); sel = drawings.length - 1; saveDrawings(); ftbFor = -2; dirty = true; }
+  /* border opacity like the background's (30 Dec 2026): d.bo 0-1, 0 = no border at all */
+  var BOPT = { rect: 1, circle: 1, ellipse: 1, triangle: 1 };
+  function bCol(d, col) { return BOPT[d.type] && d.bo !== undefined && d.bo < 1 ? hexA(col, d.bo) : col; }
+  function bPct(d) { return Math.round((d.bo === undefined ? 1 : d.bo) * 100); }
   function dcol(d) { return d.color || (dark() ? "#e7b94f" : "#2962ff"); }
   /* floating drawing toolbar like TradingView: grip, templates, line colour, fill, text colour, width, style, settings, alert, lock, delete, more */
   var FILLT = { measure: 1, rect: 1, circle: 1, ellipse: 1, triangle: 1, channel: 1, flattop: 1, disjoint: 1, regression: 1, rotrect: 1, polyline: 1, arc: 1, gannbox: 1, gannsq: 1, gannsqfixed: 1, xabcd: 1, cypher: 1, pitchfork: 1, schiff: 1, mschiff: 1, inside: 1, pricerange: 1, daterange: 1, projection: 1, arrowmarker: 1, callout: 1, comment: 1, signpost: 1, note: 1 };
@@ -2684,7 +2688,7 @@
     var rows = [g, h]; [[1, 0.8], [1, 0.6], [1, 0.4], [1, 0.2], [0, 0.25], [0, 0.45]].forEach(function (m) { rows.push(h.map(function (c) { return mix(c, m[0], m[1]); })); }); return rows; })();
   var DSTY = {}; try { DSTY = JSON.parse(store("qlc-dsty") || "{}") || {}; } catch (e) { DSTY = {}; } (function () { var st = {}; DSTY = cpFix(DSTY, st); if (st.f) store("qlc-dsty", JSON.stringify(DSTY)); })();
   /* remember the user's last style per tool automatically (colour, width, line style, fill, text) */
-  var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sts", "spo", "lo", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp", "bd", "lbc", "ltc", "lfs", "lq", "mdc"];
+  var SK = ["color", "w", "st", "fill", "fo", "tc", "fs", "tl", "tlc", "tls", "ext", "lv", "one", "bg", "rev", "pr", "lvl", "pct", "lh", "lvp", "log", "xl", "xr", "la", "ra", "mp", "pl", "stt", "sts", "spo", "lo", "sa", "plbl", "mdl", "tb", "ti", "tv", "th", "tpc", "slc", "as", "cmp", "bd", "bo", "lbc", "ltc", "lfs", "lq", "mdc"];
   function cp(v) { return v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v; }
   function rememberStyle(d) { if (!d || !d.type) return; var s = DSTY[d.type] || {}, ch = false; SK.forEach(function (q) { if (d[q] !== undefined && JSON.stringify(s[q]) !== JSON.stringify(d[q])) { s[q] = cp(d[q]); ch = true; } }); if (ch) { DSTY[d.type] = s; store("qlc-dsty", JSON.stringify(DSTY)); } }
   function applyDef(d) { if (PC && d.pn === undefined) d.pn = PC.id; var s = DSTY[d.type]; if (s) Object.keys(s).forEach(function (k) { if (d[k] === undefined) d[k] = cp(s[k]); }); return d; }
@@ -2728,7 +2732,7 @@
     if (ftp._for === kind) return ftpClose(); ftp._for = kind; var d = drawings[sel], h = "";
     if (kind === "col" || kind === "fill" || kind === "tc") { var cur = (kind === "col" ? dcol(d) : kind === "fill" ? d.fill : d.tc) || "";
       h = PAL.map(function (r, i) { return '<div class="r' + (i === 1 ? " gap" : "") + '">' + r.map(function (x) { return '<button type="button" class="sw' + (x.toLowerCase() === String(cur).toLowerCase() ? " on" : "") + '" data-pc="' + x + '" style="background:' + x + '" title="' + x + '"></button>'; }).join("") + "</div>"; }).join("") +
-        '<div class="cus"><label title="Custom colour">+ <input type="color" data-pcc value="' + (/^#[0-9a-f]{6}$/i.test(cur) ? cur : "#2962ff") + '"></label>' + (kind === "fill" ? '<span>Opacity</span><input type="range" min="0" max="100" data-pop value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '">' : "") + "</div>"; }
+        '<div class="cus"><label title="Custom colour">+ <input type="color" data-pcc value="' + (/^#[0-9a-f]{6}$/i.test(cur) ? cur : "#2962ff") + '"></label>' + (kind === "fill" ? '<span>Opacity</span><input type="range" min="0" max="100" data-pop value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '">' : kind === "col" && BOPT[d.type] ? '<span>Opacity</span><input type="range" min="0" max="100" data-pbo value="' + bPct(d) + '" aria-label="Border opacity">' : "") + "</div>"; }
     else if (kind === "w") h = [1, 1.5, 2.5, 3.5].map(function (x, i) { return '<button type="button" class="row' + ((d.w || (FIBT[d.type] ? 1 : 1.5)) === x ? " on" : "") + '" data-pw="' + x + '">' + lineSvg(0, i + 1) + "<span>" + (i + 1) + "px</span></button>"; }).join("");
     else if (kind === "st") h = [[0, "Line"], [1, "Dashed line"], [2, "Dotted line"]].map(function (x) { return '<button type="button" class="row' + ((d.st || 0) === x[0] ? " on" : "") + '" data-ps="' + x[0] + '">' + lineSvg(x[0], 1.5) + "<span>" + x[1] + "</span></button>"; }).join("");
     else if (kind === "tpl") h = tplPop(d);
@@ -2764,6 +2768,7 @@
       ftpClose(); } });
   ftp.addEventListener("input", function (e) { var el = e.target, k = ftp._for;
     if (el.hasAttribute("data-pcc")) setD(function (x) { if (k === "col") x.color = el.value; else if (k === "fill") { x.fill = el.value; if (x.fo === undefined) x.fo = 0.2; } else x.tc = el.value; });
+    else if (el.hasAttribute("data-pbo")) setD(function (x) { x.bo = +el.value / 100; if (x.bo === 1) delete x.bo; });
     else if (el.hasAttribute("data-pop")) setD(function (x) { x.fo = +el.value / 100; if (!x.fill) x.fill = dcol(x); }); });
   document.addEventListener("pointerdown", function (e) { if (!ftp.hidden && !ftp.contains(e.target) && !ftb.contains(e.target)) ftpClose(); });
   floatBar(ftb, box, "qlc-ftbpos2", ".qlc-fgrip", 0.5, 0.02);
@@ -2867,7 +2872,7 @@
   function dExt(d, lL, lR) { return dRow("Extend", '<div class="qlc-xdd"><button type="button" class="qlc-xbt" data-xdd aria-haspopup="true" aria-expanded="false"><span data-xlab>' + xLab(d) + '</span><svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><div class="qlc-xpop" hidden>' + dChk("xl", !!d.xl, lL || "Extend left") + dChk("xr", !!d.xr, lR || "Extend right") + "</div></div>"); }
   function dRow(a, b) { return '<div class="qlc-row">' + (a.charAt(0) === "<" ? a : "<span>" + a + "</span>") + '<span class="c2">' + (b || "") + "</span></div>"; }
   function dW(d, def) { var cur = String(d.w || def); return '<select data-dn="w" aria-label="Width">' + W4.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
-  function dStyle(d, c) { var T = d.type, line = dRow(T === "rect" ? "Border" : "Line", dSw("color", c) + dW(d, 1.5) + dSel("st", d.st || 0, STY3, "Line style")),
+  function dStyle(d, c) { var T = d.type, line = dRow(BOPT[T] ? "Border" : "Line", dSw("color", c) + dW(d, 1.5) + dSel("st", d.st || 0, STY3, "Line style")) + (BOPT[T] ? dRow("Border opacity", '<input type="range" min="0" max="100" data-dbo value="' + bPct(d) + '" aria-label="Border opacity"><output class="qlc-bov">' + bPct(d) + "%</output>") : ""),
       bgr = FILLT[T] ? dRow(dChk("bgf", d.fo !== 0, "Background"), dSw("fill", d.fill || c) + '<input type="range" min="0" max="100" data-dfo value="' + Math.round((d.fo === undefined ? 0.14 : d.fo) * 100) + '" aria-label="Background opacity">') : "";
     if (FIBT[T]) return dRow(dChk("tl", d.tl !== false, "Trend line"), dSw("tlc", d.tlc || "#787b86") + dSel("tls", d.tls === undefined ? 1 : d.tls, STY3, "Trend line style")) +
       dRow("Levels line", dW(d, 1) + dSel("st", d.st || 0, STY3, "Levels line style")) +
@@ -2941,6 +2946,7 @@
   function dsChange(e) { var el = e.target, d = drawings[dsI]; if (!d) return;
     if (el.hasAttribute("data-dk")) { d[el.getAttribute("data-dk")] = el.value; if (el.getAttribute("data-dk") === "fill" && d.fo === undefined) d.fo = 0.2; }
     else if (el.hasAttribute("data-dn")) d[el.getAttribute("data-dn")] = +el.value;
+    else if (el.hasAttribute("data-dbo")) { d.bo = +el.value / 100; if (d.bo === 1) delete d.bo; var bv = el.parentNode.querySelector("output"); if (bv) bv.textContent = bPct(d) + "%"; }
     else if (el.hasAttribute("data-dfo")) { d.fo = +el.value / 100; if (!d.fill) d.fill = dcol(d); }
     else if (el.getAttribute("data-dc") === "bgf") { d.fo = el.checked ? (d.fo || 0.2) : 0; if (!d.fill) d.fill = dcol(d); }
     else if (el.hasAttribute("data-dsb")) { var sb = +el.getAttribute("data-dsb"), sm = stM(d); d.sts = el.checked ? sm | sb : sm & ~sb; var xd = el.closest(".qlc-xdd"); if (xd) xd.querySelector("[data-xlab]").textContent = stTxt(d); }
@@ -6193,7 +6199,7 @@
   function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   function paintX(d, on) {
     var col = d.color || (dark() ? "#e7b94f" : "#2962ff"), pw = paneW(), ph = paneH(), T = d.type;
-    cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = col; cx.fillStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
+    cx.lineWidth = (d.w || 1.5) + (on ? 0.5 : 0); cx.strokeStyle = bCol(d, col); cx.fillStyle = col; cx.setLineDash(d.st === 1 ? [6, 4] : d.st === 2 ? [2, 3] : []);
     if (d.pts) {
       var S = d.pts.map(function (v) { return SP(v.t, v.p); }); if (S.some(function (v) { return !v; })) return;
       if (T === "brush") { cx.lineJoin = "round"; cx.lineCap = "round"; smooth(S); cx.stroke(); cx.lineJoin = "miter"; cx.lineCap = "butt"; if (on) { handle(S[0].x, S[0].y); handle(S[S.length - 1].x, S[S.length - 1].y); } return; }
