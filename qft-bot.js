@@ -283,16 +283,27 @@
   /* AI kabhi khud se keh deta hai ke PAM batch ke liye broker, deposit ya IB ki koi shart nahi. Yeh faisla admission ki
      post karti hai, is liye aisa jumla hata kar sahi baat likh di jati hai. */
   var BATCH_NOTE = "PAM batch ki course fee nahi hai, lekin minimum requirements hoti hain jo admission ki post mein likhi hoti hain.";
-  function fixBatchClaim(text) {
+  function fixBatchClaim(text, q) {
+    if (!/\b(pam|batch|batch-\d+|course|admission|join)\b/i.test(q + " " + text)) return text;
     var put = false;
     return text.split("\n").map(function (line) {
       return line.replace(/([.!?\u06d4])\s+/g, "$1\n").split("\n").map(function (p) {
-        if (!/\b(ib|broker|deposit|paisa jama|paise jama)\b/i.test(p) || !/\b(pam|batch|batch-\d+|course|admission)\b/i.test(p) ||
-            !/\b(nahi|nahin|no|not)\b/i.test(p) || !/(shart|condition|zaroor|lazmi|require|need)/i.test(p)) return p;
+        var money = /\b(ib|broker|deposit|(paisa|paise|paison) (jama|ki wajah))\b/i.test(p);
+        if (!money || /\b(demo|simulator|live chart|website|youtube)\b/i.test(p) || !/\b(nahi|nahin|no|not)\b/i.test(p) ||
+            !/(shart|condition|zaroor|lazmi|require|need|faisla)/i.test(p)) return p;
         if (put) return "";
         put = true; return BATCH_NOTE;
       }).filter(Boolean).join(" ");
     }).join("\n");
+  }
+  /* AI ka jawab kabhi beech mein kat jata hai (maslan "**Forex ki"). Adhoori aakhri line hata kar WhatsApp ka button do. */
+  function dropCutLine(text) {
+    var lines = text.replace(/\s+$/, "").split("\n"), last = lines[lines.length - 1];
+    if ((last.match(/\*\*/g) || []).length % 2 === 0) return { text: text, cut: false };
+    lines.pop();
+    while (lines.length && (!lines[lines.length - 1].trim() || /:\s*\**\s*$/.test(lines[lines.length - 1]))) lines.pop();
+    if (!lines.length) return { text: text, cut: false };
+    return { text: lines.join("\n") + "\nBaqi tafseel ke liye WhatsApp par poochein.", cut: true };
   }
 
   var busy = false;
@@ -319,7 +330,8 @@
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (r.ok && d.reply) {
             var needWa = /\[WA\]/.test(d.reply);                     // AI ne kaha: team se rabta behtar hai
-            return { text: fixBatchClaim(d.reply.replace(/\s*\[WA\]\s*/g, " ").trim()), wa: needWa };
+            var clean = dropCutLine(fixBatchClaim(d.reply.replace(/\s*\[WA\]\s*/g, " ").trim(), q));
+            return { text: clean.text, wa: needWa || clean.cut };
           }
           if (r.status === 429) return { text: d.code === "site_limit"
             ? "Aaj AI Assistant ki limit poori ho gayi hai. Apna sawal WhatsApp pe bhej dein."
