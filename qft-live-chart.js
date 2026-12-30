@@ -918,7 +918,19 @@
   /* keep the view on the same CANDLES (by time) when data is reloaded or new candles arrive while the tab was hidden,
      like TradingView: at the live edge it stays live; scrolled back, it stays exactly where it was, so drawings don't move */
   var shownRaw = null, shownKey = "";
-  function oldT(arr, lg) { var n = arr.length; if (!n) return null; if (lg <= 0) return arr[0].time + lg * tf[1]; if (lg >= n - 1) return arr[n - 1].time + (lg - n + 1) * tf[1]; var i = Math.floor(lg); return arr[i].time + (lg - i) * (arr[i + 1].time - arr[i].time); }
+  /* before the first loaded candle: weekends and daily breaks have no candles, so real time runs faster than bars there. Without this a trend line that starts
+     further back than the loaded data was drawn too flat, and looked moved up or down on a smaller timeframe (30 Dec 2026) */
+  var DNS = [null, 0, 1];
+  function wkSec(t) { var u = nyT(t) + 25200 - 345600, w = Math.floor(u / 604800); return w * 432000 + Math.min(u - w * 604800, 432000); } /* market seconds since 1970 (Monday to Friday, New York 17:00 days) */
+  function wkInv(c) { var w = Math.floor(c / 432000), u = w * 604800 + (c - w * 432000) + 345600 - 25200, t = u + 18000; return u - (nyT(t) - t); }
+  function wkFx() { return !!(sym.ct && !sym._ctfail) && tf[1] < 86400 && !BXS; }
+  function barDens(arr) { /* candles per market time: under 1 when the market has daily breaks */
+    var n = arr.length; if (n < 50 || BXS || tf[1] >= 604800) return 1; var k = arr[0].time + tf[0] + sym.id; if (DNS[0] !== k || DNS[1] !== n >> 6) { DNS[0] = k; DNS[1] = n >> 6;
+      var w = Math.floor((arr[n - 1].time - arr[0].time) / 604800), z = n - 1; if (w > 0) { var te = arr[0].time + w * 604800, a = 0; while (z - a > 1) { var m = (a + z) >> 1; if (arr[m].time < te) a = m; else z = m; } } /* whole weeks only */
+      var fx = wkFx(), sp = fx ? wkSec(arr[z].time) - wkSec(arr[0].time) : arr[z].time - arr[0].time; DNS[2] = w > 0 || fx ? Math.max(0.2, Math.min(1, z / (sp / tf[1]))) : 1; if (DNS[2] > 0.985) DNS[2] = 1; } return DNS[2]; }
+  function befL(arr, t) { return (wkFx() ? wkSec(t) - wkSec(arr[0].time) : t - arr[0].time) / tf[1] * barDens(arr); }
+  function befT(arr, lg) { var d = lg * tf[1] / barDens(arr); return wkFx() ? wkInv(wkSec(arr[0].time) + d) : arr[0].time + d; }
+  function oldT(arr, lg) { var n = arr.length; if (!n) return null; if (lg <= 0) return befT(arr, lg); if (lg >= n - 1) return arr[n - 1].time + (lg - n + 1) * tf[1]; var i = Math.floor(lg); return arr[i].time + (lg - i) * (arr[i + 1].time - arr[i].time); }
   /* ---------- Bar Replay (28 Dec 2026): RP is set while a replay runs. Live price, alerts, compare lines and the closed-market strip stand still then.
      The replay itself (data, controls, practice trades) is /qft-replay.js, loaded on the first click, so opening the chart costs nothing extra. ---------- */
   var RP = null;
@@ -1557,7 +1569,7 @@
     store(dkey(), JSON.stringify(all)); if (drawings.length > REM.n && !REM.hit) REM.hit = Date.now(); REM.n = drawings.length; if (SLOT) gsSend({ k: "dr", key: dkey() }); }
   function t2l(tm) { /* time -> bar position (fraction allowed; extrapolates before/after the data) */
     var n = raw.length; if (!n) return null;
-    if (tm <= raw[0].time) return (tm - raw[0].time) / tf[1];
+    if (tm <= raw[0].time) return befL(raw, tm);
     if (tm >= raw[n - 1].time) { var F = fut.length; if (!F || tm <= raw[n - 1].time) return n - 1 + (tm - raw[n - 1].time) / tf[1];
       if (tm >= fut[F - 1]) return n - 1 + F + (tm - fut[F - 1]) / tf[1];
       var a = -1, z = F - 1; while (z - a > 1) { var md = (a + z) >> 1; if (fut[md] <= tm) a = md; else z = md; }
@@ -1567,14 +1579,21 @@
   }
   function l2t(lg) {
     var n = raw.length; if (!n) return null;
-    if (lg <= 0) return raw[0].time + lg * tf[1];
+    if (lg <= 0) return befT(raw, lg);
     if (lg >= n - 1) { var d = lg - (n - 1), F = fut.length; if (!F) return raw[n - 1].time + d * tf[1];
       var T = function (j) { return j ? fut[j - 1] : raw[n - 1].time; };
       if (d >= F) return fut[F - 1] + (d - F) * tf[1];
       var j0 = Math.floor(d); return T(j0) + (d - j0) * (T(j0 + 1) - T(j0)); }
     var i = Math.floor(lg); return raw[i].time + (lg - i) * (raw[i + 1].time - raw[i].time);
   }
-  function t2x(tm) { var lg = t2l(tm); if (lg === null) return null; var ts = chart.timeScale(), f = Math.floor(lg), fr = lg - f; /* the library mis-maps fractional bar positions (gives 0), so interpolate between whole bars */
+  /* a point marked on another timeframe belongs to the candle that contains it (like TradingView): the H4 / H1 time is turned into its trading day on daily and
+     weekly charts, and line ends stand on a whole candle instead of between two candles. ANC: 1 = a line's end, 2 = keep the exact place (rectangles, brush), 0 = not a drawing */
+  var ANC = 0, LNT = { trend: 1, ray: 1, hray: 1, vline: 1 };
+  function ancL(tm) { if (tf[1] >= 86400 && sym.ct && !sym._ctfail && !BXS && tm % 86400) tm = nyT(tm) + 25200; var lg = t2l(tm); if (lg === null || ANC !== 1 || BXS) return lg;
+    var f = Math.floor(lg + 1e-6); if (lg - f < 1e-6 || f < 0 || f >= raw.length - 1) return f < 0 || f >= raw.length - 1 ? lg : f; return tm < raw[f].time + tf[1] * (tf[4] ? 1.2 : 1) ? f : f + 1; }
+  function ancOf(d) { return d.pts || LNT[d.type] ? (d.type === "brush" || d.type === "highlighter" ? 2 : 1) : 2; }
+  function ancSame(d) { if (!d || d.pts || d.t2 === undefined || d.t1 === d.t2) return false; ANC = 1; var a = ancL(d.t1), b = ancL(d.t2); ANC = 0; return a === b; } /* both ends inside one candle: keep them apart */
+  function t2x(tm) { var lg = ANC ? ancL(tm) : t2l(tm); if (lg === null) return null; var ts = chart.timeScale(), f = Math.floor(lg), fr = lg - f; /* the library mis-maps fractional bar positions (gives 0), so interpolate between whole bars */
     var a = ts.logicalToCoordinate(f); if (a === null) return null; if (fr < 1e-9) return a; var b = ts.logicalToCoordinate(f + 1); return b === null ? a : a + (b - a) * fr; }
   function x2t(x) { var lg = chart.timeScale().coordinateToLogical(x); if (lg === null || !raw.length) return null; return l2t(Math.round(lg * 1000) / 1000); }
   function x2tf(x) { var ts = chart.timeScale(), lg = ts.coordinateToLogical(x); if (lg === null || !raw.length) return null; /* exact position between candles (the library rounds to whole bars): brush / highlighter stay smooth */
@@ -1829,7 +1848,8 @@
     tagBox(d.cmp ? ["R:R " + S.rr.toFixed(2)] : ["Open P&L: " + nfmt(S.pnl, 2) + ", Qty: " + lotTxt(S), "Risk/Reward Ratio: " + S.rr.toFixed(2)], mid, tUp ? ye - 14 : ye + 14, S.pnl >= 0 ? GC : RC, tUp ? 1 : -1); cx.restore();
     if (on) { sqHandle(lx, yt); sqHandle(lx, ys); handle(lx, ye); sqHandle(lx + w, ye); }
   }
-  function paint(d, on) {
+  function paint(d, on) { var k = ancOf(d); ANC = k === 1 && ancSame(d) ? 2 : k; try { paintD(d, on); } finally { ANC = 0; } }
+  function paintD(d, on) {
     CURF = d.fill || null; CURFO = d.fo; TCOL = d.tc || null; TFSZ = d.fs || null;
     if (NEWT[d.type]) return paintN(d, on);
     if (d.pts || EXTRA[d.type]) return paintX(d, on);
@@ -1865,10 +1885,11 @@
   /* a thin line on or inside a rectangle that lies behind the candles is picked before the rectangle, because it is the one seen on top */
   var THINL = { hline: 1, hray: 1, vline: 1, trend: 1, ray: 1 };
   function hit(x, y) { var h = hitL(x, y); if (h && isBk(drawings[h.i]) && (h.part === "body" || h.i !== sel)) return hitL(x, y, THINL) || h; return h; }
-  function hitL(x, y, only) {
+  function hitL(x, y, only) { try { return hitD(x, y, only); } finally { ANC = 0; } }
+  function hitD(x, y, only) {
     if (hideAll) return null;
     for (var i = drawings.length - 1; i >= 0; i--) {
-      var d = drawings[i]; if (d.hid || (only && !only[d.type])) continue; if ((d.pn || "") !== (PC ? PC.id : "")) continue;
+      var d = drawings[i]; if (d.hid || (only && !only[d.type])) continue; if ((d.pn || "") !== (PC ? PC.id : "")) continue; ANC = ancSame(d) ? 2 : ancOf(d);
       if (d.pts || EXTRA[d.type]) { var hx = hitX(d, x, y); if (hx) return { i: i, part: hx }; continue; }
       var x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, R = 7;
       if (x1 === null || y1 === null) continue;
@@ -1969,7 +1990,13 @@
     return shAt(q, a, SHSQ[d.type]); }
   function shKey(e) { if (e.key !== "Shift" || !shE || !(temp || (drag && drag.part !== "body"))) return; pmH({ clientX: shE.x, clientY: shE.y, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.type === "keydown", pointerType: "mouse" }); } /* pressing or letting go of Shift shows at once, without moving the mouse */
   document.addEventListener("keydown", shKey); document.addEventListener("keyup", shKey);
-  box.addEventListener("pointerdown", pdH = function (e) {
+  /* 30 Dec 2026 (member: "lines and rectangles had moved up and down"): moving the chart by pressing inside a rectangle moved the rectangle and saved it.
+     Now the inside of a marking that is not selected lets the chart move, a tap / click selects it, and only then it can be dragged. With a finger this holds for every marking. */
+  var PICK = null, FILLT = { rect: 1, measure: 1, pricerange: 1, daterange: 1, fib: 1, long: 1, short: 1 };
+  function inFill(h, q) { var d = drawings[h.i]; if (h.part !== "body" || !FILLT[d.type]) return false; ANC = 2; var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = d.p2 === undefined ? null : p2y(d.p2); ANC = 0; if (d.type === "long" || d.type === "short") return true;
+    if (d.type === "fib") return !fibOn(d).some(function (l) { var y = p2y(fibP(d, d.p1, d.p2, l[0])); return y !== null && Math.abs(q.y - y) < 5; });
+    if (d.xl) x1 = x2 = null; return !([x1, x2].some(function (x) { return x !== null && Math.abs(q.x - x) < 6; }) || [y1, y2].some(function (y) { return y !== null && Math.abs(q.y - y) < 6; })); }
+  box.addEventListener("pointerdown", pdH = function (e) { PICK = null;
     if (e.button !== 0) return;
     if (e.target.closest && e.target.closest(".qlc-ftb,.qlc-ftp,.qlc-cm,.qlc-favb,.qlc-note,.qlc-wl,.qlc-dlg,.qlc-tcg,.qlc-qcyv,.qlc-navb")) return;
     cmClose();
@@ -1996,8 +2023,9 @@
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
+    if (h && h.i !== sel && !(e.ctrlKey || e.metaKey) && (e.pointerType === "touch" || inFill(h, q))) { PICK = { i: h.i, x: e.clientX, y: e.clientY }; sel = -1; dirty = true; return; }
     if (h && h.part === "body" && (e.ctrlKey || e.metaKey) && drawings[h.i] && !drawings[h.i].lock) { snap(); var cc0 = JSON.parse(JSON.stringify(drawings[h.i])); delete cc0.lock; drawings.push(cc0); h.i = drawings.length - 1; saveDrawings(); } /* Ctrl + drag = clone (TradingView) */
-    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
+    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, x0: e.clientX, y0: e.clientY, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
     dirty = true;
   }, true);
@@ -2015,6 +2043,7 @@
       dirty = true; return;
     }
     if (drag) {
+      if (!drag.go) { if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < (e.pointerType === "touch" ? 7 : 4)) return; drag.go = 1; } /* a click with a tiny shake does not move the marking */
       if (!drag.sn) { drag.sn = 1; undoS.push(JSON.stringify(drag.all)); redoS = []; }
       var d = drawings[sel], o = drag.o, dt = tm - drag.t, dp = p - drag.p;
       /* move the whole drawing by BARS, not seconds (TradingView): seconds broke across weekend gaps and past the last candle, so the shape jumped / changed width (Qazi 19 Dec 2026) */
@@ -2033,7 +2062,7 @@
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && !PC) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
-    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" ? "pointer" : curFor(hh);
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = !hh ? "" : cmode === "eraser" || (hh.i !== sel && inFill(hh, q)) ? "pointer" : curFor(hh);
       var nh = hh ? hh.i : -1; if (nh !== HOV) { HOV = nh; dirty = true; } }
   }, true);
   function endDrag(e) {
@@ -2042,6 +2071,8 @@
       var q = pos(e); if (Math.hypot(q.x - temp._x, q.y - temp._y) > 12) finT();
     }
     magEnd(); lastQ = null;
+    if (PICK && e && e.type === "pointerup" && drawings[PICK.i] && Math.hypot(e.clientX - PICK.x, e.clientY - PICK.y) < 8) { sel = PICK.i; dirty = true; } PICK = null;
+    if (drag && !drag.sn) { if (box.style.cursor === "grabbing") box.style.cursor = "grab"; drag = null; lockChart(false); }
     if (drag) { if (box.style.cursor === "grabbing") box.style.cursor = "grab"; if (drag.part !== "body" && e && e.pointerType === "touch") { try { chart.clearCrosshairPosition(); } catch (x) {} } drag = null; saveDrawings(); lockChart(false); }
   }
   box.addEventListener("pointerup", endDrag, true); box.addEventListener("pointercancel", endDrag, true);
