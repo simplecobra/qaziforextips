@@ -60,6 +60,16 @@
     ".qad-tr .qad-t{font-weight:900;font-size:14.5px;line-height:1.22;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qad-tr .qad-d{font-size:12px;color:#aab1c0;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}" +
     ".qad-tr .qad-c{align-self:flex-start;margin-top:8px;padding:6px 13px;border-radius:999px;font-weight:800;font-size:12.5px}.qad-th:hover .qad-c{filter:brightness(1.1)}" +
     "@media (max-width:420px){.qad-tv{width:128px}.qad-tr .qad-t{font-size:13.5px}.qad-th{gap:10px;padding:9px}}" +
+    ".qad-in.qad-gw{overflow:visible}.qad-gw{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;background:#fff;color:#14171f;border-radius:14px;isolation:isolate}" +
+    ".qad-gw::before{content:'';position:absolute;inset:-2.5px;border-radius:16.5px;z-index:-2;background:conic-gradient(from var(--qa,0deg),#f3b72a,#ff3d57,#7a1426,#f3b72a);animation:qadSpin 4s linear infinite}.qad-gw::after{content:'';position:absolute;inset:0;border-radius:14px;background:#fff;z-index:-1}" +
+    "@property --qa{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes qadSpin{to{--qa:360deg}}" +
+    ".qad-gv{position:relative;flex:none;width:150px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#111}.qad-gv img{width:100%;height:100%;object-fit:cover;display:block}" +
+    ".qad-gv .qad-du{position:absolute;right:5px;bottom:5px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.82);color:#fff;font:700 10.5px/1.2 system-ui,sans-serif}" +
+    ".qad-rb{position:absolute;left:6px;top:6px;padding:3px 7px;border-radius:5px;font:900 9.5px/1.2 system-ui,sans-serif;letter-spacing:.6px;color:#fff;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.35)}" +
+    ".qad-gr{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}.qad-gr .qad-ch{display:flex;align-items:center;gap:6px;font:600 11px/1.2 system-ui,sans-serif;color:#6b7280;margin-bottom:4px}.qad-gr .qad-ch img{width:16px;height:16px;border-radius:50%}" +
+    ".qad-gr .qad-t{font-weight:900;font-size:14.5px;line-height:1.22;color:#111827;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qad-gr .qad-d{font-size:12px;color:#4b5563;margin-top:3px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}" +
+    ".qad-gr .qad-c{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;padding:6px 14px;border-radius:8px;font-weight:800;font-size:12.5px;color:#fff;transition:gap .2s}.qad-gw:hover .qad-c{gap:10px}.qad-gr .qad-c::after{content:'\\2192'}" +
+    "@media (max-width:420px){.qad-gv{width:120px}.qad-gr .qad-t{font-size:13.5px}}@media (prefers-reduced-motion:reduce){.qad-gw::before{animation:none}}" +
     "@media (prefers-reduced-motion:reduce){.qad{transition:opacity .2s}.qad.hid{transform:none}}";
 
   /* the card itself (also used by the admin preview) */
@@ -72,6 +82,16 @@
     if (a.kind === "image" && (a.img || a.imgM)) {
       var src = mob && a.imgM ? a.imgM : a.img;
       inner = '<a class="qad-in qad-img" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ' aria-label="' + esc(a.title || a.alt || "Advertisement") + '"><img src="' + esc(src) + '" alt="' + esc(a.alt || a.title || "") + '" style="max-height:' + (mob ? (a.hM || 96) : (a.hD || 120)) + 'px"></a>';
+    } else if (a.design === "glow") {
+      /* glow card (30 Dec 2026): light card, spinning brand-colour border, thumbnail with corner ribbon, channel line, arrow button */
+      var gm = String(a.link || "").match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/), gt = a.thumb || (gm ? "https://i.ytimg.com/vi/" + gm[1] + "/mqdefault.jpg" : (a.img || ""));
+      var gc = a.sideBg || "#7a1426";
+      inner = '<a class="qad-in qad-gw" href="' + esc(safeUrl(a.link)) + '" rel="noopener"' + (a.newTab !== false ? ' target="_blank"' : "") + ">" +
+        '<span class="qad-gv">' + (gt ? '<img src="' + esc(gt) + '" alt="" loading="lazy" width="320" height="180">' : "") + (a.side ? '<span class="qad-rb" style="background:' + esc(gc) + '">' + esc(String(a.side).replace(/\|/g, " ")) + "</span>" : "") + (a.dur ? '<span class="qad-du">' + esc(a.dur) + "</span>" : "") + "</span>" +
+        '<span class="qad-gr"><span class="qad-ch"><img src="/logo-128.webp" alt="" width="16" height="16">' + esc(a.note || "Qazi Forex Tips") + "</span>" +
+        '<span class="qad-t">' + esc(a.title || "") + "</span>" + (a.body ? '<span class="qad-d">' + esc(a.body) + "</span>" : "") +
+        (a.btn ? '<span class="qad-c" style="background:' + esc(gc) + '">' + esc(a.btn) + "</span>" : "") + "</span>" +
+        '<span class="qad-tm" style="width:0;color:' + esc(gc) + '"></span></a>';
     } else if (a.design === "thumb") {
       /* video thumbnail card (29 Dec 2026): real YouTube thumbnail + pulsing play, duration, pill, title, button */
       var vm = String(a.link || "").match(/(?:youtu\.be\/|v=|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/), th = a.thumb || (vm ? "https://i.ytimg.com/vi/" + vm[1] + "/mqdefault.jpg" : (a.img || ""));
@@ -165,7 +185,7 @@
       if (a.mpos === "top") { el.style.top = "calc(env(safe-area-inset-top,0px) + " + (60 + dy) + "px)"; el.style.bottom = "auto"; }
       else { el.style.bottom = "calc(env(safe-area-inset-bottom,0px) + " + (base + dy) + "px)"; el.style.top = "auto"; }
     } else {
-      var sp = a.kind !== "image" && ((a.design || "split") === "split" || a.design === "thumb"), w = a.kind === "image" ? (+a.wD || 330) : sp ? (a.size === "l" ? 480 : a.size === "s" ? 380 : 420) : (a.size === "l" ? 400 : a.size === "s" ? 300 : 350);
+      var sp = a.kind !== "image" && ((a.design || "split") === "split" || a.design === "thumb" || a.design === "glow"), w = a.kind === "image" ? (+a.wD || 330) : sp ? (a.size === "l" ? 480 : a.size === "s" ? 380 : 420) : (a.size === "l" ? 400 : a.size === "s" ? 300 : 350);
       el.style.width = w + "px";
       var side = page === "chart" ? 58 : 18, bot = Math.max(page === "chart" ? 66 : 20, tabH ? tabH + 12 : 0) + dy, p = a.pos || "bl";
       el.style.bottom = bot + "px"; el.style.top = "auto";
