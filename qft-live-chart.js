@@ -675,9 +675,9 @@
     localization: { timeFormatter: function (ts) {
       if (tf[4] >= 12) return new Date(ts * 1000).getUTCFullYear() + "";
       if (tf[4]) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", month: "short", year: "numeric" });
-      if (tf[1] >= 86400) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "short", year: "2-digit" });
-      if (tf[1] < 60) return fmtT(ts, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-      return fmtT(ts, { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }); } },
+      if (tf[1] >= 86400) return new Date(ts * 1000).toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "short", year: "2-digit" }).replace(",", "");
+      if (tf[1] < 60) return fmtT(ts, { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" }).replace(",", "");
+      return fmtT(ts, { weekday: "short", day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", ""); } }, /* weekday first, like TradingView: "Wed 30 Dec 26, 10:00" */
     crosshair: { mode: LC.CrosshairMode.Normal }
   });
   /* ---------- future time axis (like TradingView) ----------
