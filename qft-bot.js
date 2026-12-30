@@ -157,9 +157,27 @@
   }
 
   /* ---------------- custom answers ---------------- */
+  /* Roman Urdu ke mukhtalif spelling ek jaise samjhe jate hain (kese/kesy/kaisay = kaise, hy/ha = hai ...),
+     taa ke Q: mein har spelling alag se na likhni paray. Yeh Q: ke alfaaz aur visitor ke sawal dono par lagta hai. */
+  var SAME = {
+    kaise: "kaisay kaisy kaisey kesay kesy kese kasay kasy kase ksy kse",
+    kahan: "kaha kahn kahaan kha khan kidhar kidhr kidher kidar kedhar kedar kehan",
+    hai: "hy ha he hey hay hae h",
+    mein: "me main mai mn may",
+    par: "pe pr py pa per",
+    se: "sy sey",
+    ka: "kaa", ke: "k kay ky",
+    kya: "kia", kitna: "kitny kitne kitni kitnay", kaunsa: "konsa konse konsi konsy kaunse kaunsi",
+    karna: "krna krny krne karne karni krni", karun: "krun kru karu karoon kron krdun", karein: "kren karen krain karain krein",
+    nahi: "nhi ni nai nae nahin nhe", chahiye: "chaiye chahye chahie chaye chahiay",
+    kab: "kb", mujhe: "mujhy mujy mjy mjhe mjhy mujha", acha: "accha achha",
+    upar: "oper uper ooper", raha: "rha", rahi: "rhi", hoti: "hote hota", milega: "milegi milge", batao: "btao btaen bataien bataen batain batayein"
+  }, CANON = {};
+  Object.keys(SAME).forEach(function (k) { SAME[k].split(" ").forEach(function (v) { CANON[v] = k; }); });
   function norm(s) {
-    try { return (" " + s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\s+/g, " ").trim() + " "); }
-    catch (e) { return (" " + s.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff\u0900-\u097f]+/g, " ").replace(/\s+/g, " ").trim() + " "); }
+    try { s = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " "); }
+    catch (e) { s = s.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff\u0900-\u097f]+/g, " "); }
+    return " " + s.replace(/\s+/g, " ").trim().split(" ").map(function (w) { return Object.prototype.hasOwnProperty.call(CANON, w) ? CANON[w] : w; }).join(" ") + " ";
   }
   function parseAnswers(text) {
     var out = [], cur = null, inA = false;
@@ -168,7 +186,7 @@
       if (t.charAt(0) === "#") return;
       if (/^Q:/i.test(t)) {
         if (cur && cur.answer) out.push(cur);
-        cur = { keys: t.slice(2).split("|").map(function (k) { return norm(k).trim(); }).filter(function (k) { return k.length >= 4; }), answer: "" };
+        cur = { keys: t.slice(2).split("|").filter(function (k) { return k.trim().length >= 4; }).map(function (k) { return norm(k).trim(); }), answer: "" };
         inA = false; return;
       }
       if (/^LINK:/i.test(t)) { inA = false; return; }

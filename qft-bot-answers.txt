@@ -40,8 +40,9 @@ Q: kab shuru | start date | kab start | last date | aakhri tareekh | admission k
 A: Abhi **Batch-{RUNNING}** chal raha hai. Agla **Batch-{BATCH}** in shaa Allah **{START}** se shuru hoga.
 {STATUS}
 Har mahine admission **25 tareekh** ko khulte hain aur agle mahine ki **1 tareekh shaam 5 baje** band ho jate hain – ya seats poori hone pe pehle hi.
+Tab tak basics seekhein: [Forex Basics](https://qaziforextips.com/forex-basics-course.html). Admission ki post hamare [Facebook group](https://www.facebook.com/groups/qaziforextips) mein aati hai; khud ittila chahiye to website par **ghanti (bell)** ka button daba kar "Batch admissions" ki notification on kar lein.
 
-Q: join batch | student batch | batch join | admission | enroll | join course | course join | join karna | shamil hona | pam batch
+Q: join batch | student batch | batch join | admission | enroll | join course | course join | join karna | join kaise | kaise join | join karein | join the batch | how to join | join the course | shamil hona | pam batch
 A: **Price Action Mastery (PAM) Batch-{BATCH}** – {STATUS}
 Join karne ke liye admission ke dinon mein WhatsApp pe **"PAM Batch-{BATCH}"** likh kar message karein: **0323-6700010**
 Admission pehle aao pehle pao ki bunyaad pe hai aur seats mehdood hain.
@@ -49,6 +50,7 @@ Join karne se pehle yeh zaroor dekh lein:
 - Forex ki **basics aati hon** (yeh bilkul naye logon ke liye nahi)
 - **Laptop** zaroori hai
 - Roz assignment ke liye **waqt** ho
+- **Minimum requirements** admission ki post mein likhi hoti hain, woh parh lein
 
 BATCH SCHEDULE (bot ke liye):
 PAM ka matlab Price Action Mastery hai. "PAM", "batch" aur "Price Action Mastery Course" ek hi cheez hain. Har mahine ek naya batch hota hai. Admission har mahine ki 25 tareekh ko khulte hain, 5-6 din khule rehte hain, aur agle mahine ki 1 tareekh shaam 5 baje band ho jate hain (seats poori hon to pehle bhi). Naya batch har mahine ki 1 tareekh se shuru hota hai.
@@ -59,10 +61,16 @@ Join karne ka tareeqa: admission ke dinon mein WhatsApp 0323-6700010 (+92-323-67
 #  PRICE ACTION MASTERY COURSE – mustaqil maloomat
 # =====================================================================
 
-Q: course fee | fees | fee kitni | kitni fee | price of course | course price | charges | paid course | course free | free hai | free ha | free hy | free he | free h | fee ha | fee hai | fees ha | is it free | free course | paise lagte | paisay lagte | kitne ka hai | kitne ka course
-A: **Haan, bilkul FREE hai.** Hamare tamam courses – YouTube lessons, Forex Basics aur Price Action Mastery (PAM) batch – free hain. Koi fee nahi, koi IB ya broker ki shart nahi.
+Q: course fee | fees | fee kitni | kitni fee | price of course | course price | charges | paid course | course free | free hai | free ha | free hy | free he | free h | fee ha | fee hai | fees ha | is it free | free course | fees nahi | fees deni | koi fees | koyi fees nahi hai | koi fees nahi hai | koi fee | batch ki fees | uski fees | advanced course free | advance course free | advance course bhi free | basic aur advance course free | paise lagte | paisay lagte | kitne ka hai | kitne ka course
+A: **Haan, bilkul FREE hai.** Hamare tamam courses – YouTube lessons, Forex Basics aur Price Action Mastery (PAM) batch – free hain. Course ki koi fee nahi.
 Lekin free ka matlab "aasaan" nahi: is mein roz practice aur assignments karni hoti hain, isliye sirf serious log admission lein.
+PAM batch ki seats mehdood hain aur kuch **minimum requirements** hoti hain jo admission ki post mein likhi hoti hain.
 Join karne ke liye WhatsApp: **0323-6700010**
+
+Q: broker account | broker ka account | account banana zaroori | account banana | account kholna | konse broker | konsa broker | ib requirement | ib requirements | ib ki shart | ib zaroori | ib ke under | fp markets | deposit zaroori | deposit karna | broker ki shart | minimum requirements
+A: **Seekhne ke liye koi broker account zaroori nahi:** website ke courses, YouTube lessons, live chart aur Facebook group sab ke liye khule hain.
+**PAM batch** (jis mein Dr. Qazi khud assignments check karte hain) ki seats mehdood hain aur us ki **minimum requirements** har mahine **admission ki post** mein likhi jati hain. Apne batch ki requirements wahin dekhein ya WhatsApp par poochein: **0323-6700010**
+Broker chunne ka tareeqa: [Broker regulated aur safe kaise check karein](https://qaziforextips.com/lesson-how-to-check-forex-broker-regulated-safe.html)
 
 Q: course mein kya | kya sikhaya | kya sikhate | syllabus | course content | course outline | topics | what will i learn | kitne lecture
 A: **Price Action Mastery Course** mein:
@@ -73,7 +81,7 @@ A: **Price Action Mastery Course** mein:
 - **Main focus:** Trading Psychology aur Risk Management
 Is course mein theory se zyada **practice** pe zor hai.
 
-Q: kaise hota | course ka tareeqa | kaise parhate | how it works | recording | recorded | daily lecture | roz lecture | video kab | lecture kab | lecture kis time | lecture ka time | video kis time | lecture milta | video milti
+Q: kaise hota | course ka tareeqa | kaise parhate | course how it works | recording | recorded | daily lecture | roz lecture | video kab | lecture kab | lecture kis time | lecture ka time | video kis time | lecture milta | video milti
 A: Course is tarah chalta hai:
 - **Roz shaam 7 baje** ek recorded video lecture (taqreeban 20-25 minute) ka link aur saath ek **sawalnama** diya jata hai
 - Video kam az kam **2 baar** dekh kar sawalon ke jawab dene hote hain, aur agar video mein koi method ho to use **chart pe mark** kar ke bhejna hota hai
@@ -87,7 +95,7 @@ Q: kitne din | duration | kitna arsa | kitne time ka | kitne mahine | how long
 A: Course ka dauraniya taqreeban **1 mahina** hai.
 Is mein roz ek recorded lecture, roz ki assignment aur har Itwaar live session hota hai.
 
-Q: live session | weekly session | live class | sunday | itwaar | google meet | zoom | session timing | session kab
+Q: live session | weekly session | live class | sunday session | sunday live | sunday class | itwaar | google meet | zoom | batch session timing | session kab
 A: **Har Itwaar (Sunday) ek live session** hota hai, **Google Meet** pe. Is mein pichle hafte ke lectures ke concepts mazeed clear kiye jate hain aur aap ke tamam sawalon ke jawab diye jate hain.
 Session ki **timing badalti rehti hai** – har hafte ki timing batch ke WhatsApp group mein bata di jati hai.
 
@@ -100,18 +108,23 @@ Q: mentorship | course ke baad | complete hone ke baad | community | lifetime | 
 A: Jo student course **mukammal** karta hai, us ke liye **mentorship lifetime FREE** hai.
 Course complete karne ke baad aap ko hamari **WhatsApp community** mein add kiya jata hai, jahan learning bhi jari rehti hai aur saath trading bhi hoti hai.
 
-Q: certificate | sanad
-A: Haan, jo students **saari assignments mukammal** karein aur **live sessions attend** karein, unhein course ke aakhir mein **certificate** diya jata hai.
+Q: certificate | certificates | sanad | final exam
+A: Free certificate 3 tarah ke hain:
+- **PAM batch:** jo students saari assignments mukammal karein aur live sessions attend karein, unhein course ke aakhir mein milta hai
+- **SMC course** aur **Supply & Demand course:** website par final exam pass karein, certificate khud ban jata hai: [SMC exam](https://qaziforextips.com/smc-certificate.html) · [S&D exam](https://qaziforextips.com/sd-final-exam-certificate.html)
+- **Chart practice:** [Student Portal](https://qaziforextips.com/academy.html) par Level 10 (2,250 XP) aur 40 charts mukammal karne par
+Certificate asli hai ya nahi, yahan dekhein: [Verify certificate](https://qaziforextips.com/verify-certificate.html)
 
-Q: kaun join | kis ke liye | eligibility | requirement | basics nahi | basic nahi aati | kya zaroori | shart
+Q: kaun join | kis ke liye | eligibility | requirement | requirements | sharten | shartein | sharait | basics nahi | basic nahi aati | kya zaroori | shart
 A: Yeh course **Price Action** ka hai aur in logon ke liye hai:
 - Jo **forex jante hain**, ya
 - Jo trading kar rahe hain lekin **profit mein nahi**
 Agar aap ki **forex basics clear nahi**, to abhi admission na lein – pehle hamara free YouTube course dekhein: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
-Saath mein **laptop** aur roz assignment ke liye **waqt** zaroori hai.
+Saath mein **laptop** aur roz assignment ke liye **waqt** zaroori hai. Baqi **minimum requirements** har mahine admission ki post mein likhi hoti hain.
 
-Q: laptop | mobile se | mobile pe | phone se | computer zaroori
+Q: laptop | labtop | computer zaroori | mobile se course | mobile pe course | mobile se join | mobile pe assignment | mobile se assignment | phone se course | mobile par batch
 A: Ji haan, is course mein shamil hone ke liye **laptop zaroori hai**. Practice charts aur assignments mobile pe theek se nahi ho sakti.
+Lecture ki **video** mobile par dekhi ja sakti hai, laptop chart mark karne aur assignment ke liye chahiye.
 
 Q: pehle batch | previous batch | purana batch | dobara admission | phir se join | dubara join | complete nahi kiya | course chhor diya | readmission
 A: Jo members pehle kisi batch mein shamil thay lekin course **beech mein chhor diya** ya mukammal nahi kiya, unhein **kisi surat dobara admission nahi** diya jata – chahe woh fee dene ko bhi tayyar hon.
@@ -121,7 +134,7 @@ Q: job karta | job hai | time nahi | waqt nahi | exams | busy | student hoon | s
 A: Admission sirf woh lein jin ke paas **roz waqt** ho: shaam 7 baje lecture aata hai (20-25 minute, kam az kam 2 baar dekhna), aur jawab agle din **subah 7 se shaam 5 baje** tak bhejne hote hain.
 Agar job, ghar ki masroofiyat ya exams ki wajah se aap roz assignment nahi kar sakte, to abhi admission na lein – kyunke **2 assignments miss** hone pe group se nikal diya jata hai, aur beech mein chhorne walon ko dobara admission nahi milta.
 
-Q: rules | group rules | qawaid | remove | nikal dete | miss ho jaye | miss ho jayein | assignment miss | assignments miss | absent | chutti | leave
+Q: batch rules | group rules | course rules | batch ke rules | group ke rules | course ke rules | academy ke rules | rules kya hain | qawaid | group se remove | nikal dete | miss ho jaye | miss ho jayein | assignment miss | assignments miss | absent | chutti | leave chahiye
 A: Group ke rules sakht hain:
 - **Saari assignments** mukammal karna lazmi hai
 - Jis member ki **2 assignments lagatar miss** hon, use group se **remove** kar diya jata hai
@@ -130,16 +143,17 @@ A: Group ke rules sakht hain:
 - Beech mein course chhorne walon ko academy mein **dobara kabhi admission nahi** milta
 Course free hai, lekin is ka matlab yeh nahi ke yahan rules nahi.
 
-Q: tradingview | trading view | kaunsa software | kis software | software | konsa software | platform kaunsa | chart kahan
+Q: tradingview | trading view | kaunsa software | kis software | konsa software | course ka software | platform kaunsa | chart kahan
 A: Course ki practice **TradingView** pe hoti hai. Shuru mein TradingView ki basics ki video di jati hai taake practice ke waqt koi pareshani na ho:
 [TradingView Tutorial](https://qaziforextips.com/lesson-tradingview-tutorial.html)
 TradingView na chale, account ka masla ho ya free plan ki limit (1 chart, 2 indicators, 3 alerts) tang kare, to hamara free **Live Chart** browser aur phone mein foran khulta hai: 8 charts, 190+ indicators, alerts bina limit, Volume Profile, Renko aur SMC tools: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
 
 Q: advance level | advanced course | advance course | agla level
-A: Jo students **saari assignments** mukammal karte hain, unhein phir **Advanced level** course mein shamil kiya jata hai.
+A: Jo students **saari assignments** mukammal karte hain, unhein phir **Advanced level** course mein shamil kiya jata hai. Yeh bhi **free** hai.
+Advanced ki videos abhi bhi dekh sakte hain: [Price Action Advanced](https://qaziforextips.com/course-price-action-advanced.html)
 
-Q: seats | kitne students | limited | jagah hai
-A: Seats **mehdood** hain kyunke Dr. Qazi har student ki assignment **khud check** karte hain. Admission **pehle aao pehle pao** ki bunyaad pe hota hai.
+Q: seats | kitne students | limited | jagah hai | seat hoti
+A: Seats **mehdood** hain kyunke Dr. Qazi har student ki assignment **khud check** karte hain. Admission **pehle aao pehle pao** ki bunyaad pe hota hai. Seats ki pakki ginti elaan nahi ki jati; jaldi message karna behtar hai.
 
 PRICE ACTION MASTERY COURSE – DETAILS (bot ke liye maloomat):
 Qazi Forex Tips ka flagship course "Price Action Mastery Course" (PAM) hai aur yeh bilkul FREE hai – koi fee nahi. Is mein Price Action sikhayi jati hai: 10 basic lectures, 10 advanced lectures, Money Management aur Profitable Strategy ke lectures. Dauraniya taqreeban 1 mahina.
@@ -189,7 +203,7 @@ MISAAL:
 Sawal: Kal ki assignment shaam 6 baje bhej doon to chalega?
 Jawab: Nahi dost, assignment ka waqt subah 7 se shaam 5 baje tak hai. 5 baje ke baad bheji gayi assignment qabool nahi hoti aur aap absent shumar hote hain. Agar koi majboori ho to waqt khatam hone se pehle inform kar dein.
 
-Q: where to start | kahan se shuru | kaha se shuru | new in forex | beginner | naya hoon | naya hun | start learning | seekhna chahta | bilkul naya | zero se | shuru kaise
+Q: where to start | kahan se shuru | kaha se shuru | new in forex | beginner | naya hoon | naya hun | start learning | seekhna chahta | bilkul naya | zero se | shuru kaise | kahan se start | kahan se start karun
 A: Bilkul naye hain to tarteeb yeh hai:
 1. **Forex Basics: Zero to Hero** – pip, lot, leverage, MT5 waghera chhote lessons mein: [Forex Basics course](https://qaziforextips.com/forex-basics-course.html) (pehla lesson: [How to start forex trading](https://qaziforextips.com/lesson-how-to-start-forex-trading.html))
 2. Phir **Price Action Basic**: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
@@ -222,24 +236,33 @@ A: Nahi, hum signals ya guaranteed profit nahi dete. Hum aap ko khud market parh
 Trading mein high risk hai aur koi bhi profit ki guarantee nahi de sakta.
 Yeh guide zaroor parhein: [Forex Signals – The Truth](https://qaziforextips.com/guide-forex-signals-in-pakistan.html)
 
-Q: simulator | replay | backtesting software | soft4fx
-A: **QFT Replay Simulator** MT5 ke liye market replay aur manual backtesting software hai – candle by candle replay, Prop Firm Challenge mode aur professional backtest report ke saath.
-**Free demo** mein har feature 5 trades tak chalta hai. Licence key **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye licence: **$13 mahana, $55 saalana ya $85 lifetime**.
-Details: [QFT Replay Simulator](https://qaziforextips.com/simulator.html)
-Licence ke liye WhatsApp karein: **+92-323-6700010**
+Q: simulator | backtesting software | soft4fx | mt5 replay | mt5 mein replay | replay simulator
+A: **QFT Replay Simulator** MT5 aur MT4 ke liye market replay aur manual backtesting software hai: candle by candle replay, Prop Firm Challenge mode aur professional report. Crypto bhi: 393 Binance coins.
+**Free demo** mein har feature 5 trades tak chalta hai (aakhri 31 din ka data). Licence **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye: **$13 mahana, $55 saalana ya $85 lifetime**.
+Download: [QFT Replay Simulator](https://qaziforextips.com/simulator.html) · Tareeqa (28 min video): [Simulator tutorial](https://qaziforextips.com/mt5-replay-simulator-tutorial.html)
+Licence ke liye WhatsApp: **+92-323-6700010**
+
+Q: simulator kaise | simulator ko kaise | simulator use | simulator install | simulator tutorial | simulator chalana | simulator setup | simulator nahi chal | simulator video
+A: **QFT Replay Simulator** chalane ka tareeqa:
+1. Zip download kar ke **Extract All** karein: [Simulator page](https://qaziforextips.com/simulator.html)
+2. MT5 mein File → Open Data Folder → **MQL5** (MT4: MQL4), phir MetaTrader band karein. Folder 1 ki file **Experts** mein aur folder 2 ki (.dll) file **Libraries** mein copy karein
+3. MT5 kholein: Tools → Options → Expert Advisors → **Allow DLL imports**, aur **Algo Trading** on karein. Phir simulator ko chart par drag karein
+4. **Data Center** se apne pair ka data download karein
+5. **New Simulation** mein tareekh chunein, phir **Play** ya **Next Bar**
+Har qadam video aur tasveeron ke saath: [Simulator tutorial](https://qaziforextips.com/mt5-replay-simulator-tutorial.html). Phir bhi na chale to WhatsApp par screenshot bhejein: **+92-323-6700010**
 
 Q: trade assistant | lot calculator panel | risk panel
 A: **QFT Trade Assistant** MT5 aur MT4 ka risk management panel hai: risk $ ya % mein set karein, Entry/SL/TP lines drag karein, lot size khud calculate ho jata hai.
-**3 din ka free demo** milta hai. Licence key **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye licence: **$8 mahana, $30 saalana ya $69 lifetime**.
-Details: [QFT Trade Assistant](https://qaziforextips.com/trade-assistant.html)
+**3 din ka free demo** (demo account par) milta hai. Licence key **QFT Community** (jo students free PAM course mukammal kar chuke hain) ke liye **free** hai; baqi ke liye licence: **$8 mahana, $30 saalana ya $69 lifetime**.
+Download: [QFT Trade Assistant](https://qaziforextips.com/trade-assistant.html) · Install aur istemal ka tareeqa (28 min video): [Trade Assistant tutorial](https://qaziforextips.com/mt5-trade-assistant-tutorial.html)
 Licence ke liye WhatsApp karein: **+92-323-6700010**
 
 Q: lot size calculator | lot calculate | kitna lot | lot size kya
 A: Har trade ka sahi lot size is free calculator se nikalein: [Lot Size Calculator](https://qaziforextips.com/lot-size-calculator.html)
 Seekhne ke liye: [Lot Size in Forex](https://qaziforextips.com/lesson-lot-size.html)
 
-Q: kitne paise | how much money | minimum deposit | kitni investment | capital chahiye
-A: Pehle **demo account** pe seekhein aur practice karein. Live jayein to sirf utna paisa lagayein jo aap kho sakte hon, aur har trade pe risk chhota rakhein (maslan account ka 1%).
+Q: kitne paise se | how much money | minimum deposit | minimum budget | minimum balance | kitni investment | capital chahiye
+A: Pehle **demo account** pe seekhein aur practice karein. Live jayein to sirf utna paisa lagayein jo aap kho sakte hon, aur har trade pe risk chhota rakhein (maslan account ka 1%). $10,000 hona zaroori nahi: [Kitne paise se shuru karein](https://qaziforextips.com/qa-starting-capital-forex-how-much.html)
 Parhein: [Risk Management in Forex](https://qaziforextips.com/guide-risk-management-in-forex.html)
 
 Q: expert advisor | robot | trading bot | buy ea | ea chahiye
@@ -252,7 +275,7 @@ Email: info@qaziforextips.com
 YouTube: [@QaziForexTips](https://www.youtube.com/@QaziForexTips)
 Facebook group: [Qazi Forex Tips](https://www.facebook.com/groups/qaziforextips)
 
-Q: facebook group | fb group | group join | group ka link | group mein post | setup post | group rules facebook
+Q: facebook group | fb group | group join | facebook par join | facebook join | facebook ka link | group ka link | group mein post | setup post | group rules facebook
 A: Hamara Facebook group: [Qazi Forex Tips](https://www.facebook.com/groups/qaziforextips)
 Is group ka maqsad **sirf learning** hai. Setup share karein to saath **poori wazahat** dein ke entry kis wajah se li.
 Sirf profit dikhane wali, baghair wazahat setup wali, ya logon ko **inbox mein bulane** wali posts pe member baghair warning block kar diya jata hai.
@@ -270,7 +293,6 @@ Main aap ki trading education mein madad kar sakta hoon.
 #  Naya page banayein to yahan ek line add kar dein:  LINK: file.html | Title
 # ---------------------------------------------------------------------
 LINK: about.html | About Dr. Qazi Abdul Basit & Our Team
-LINK: app.html | Qazi Forex Tips App
 LINK: course-price-action-advanced.html | Advanced Price Action Course in Urdu & Hindi: Chart Patterns
 LINK: course-price-action-basic.html | Free Price Action Course in Urdu & Hindi – Basic Level
 LINK: course-trading-strategies.html | Forex Trading Strategies in Urdu & Hindi: Gold Scalping & More
@@ -298,65 +320,12 @@ LINK: guide-what-is-leverage.html | What Is Leverage in Forex? Margin, Margin Ca
 LINK: guide-what-is-spread.html | What Is Spread in Forex? What 0.2 or 2 Pips Spread Means
 LINK: guide-what-is-swap-in-forex.html | What Is Swap in Forex? Rollover, Triple Swap & Swap-Free Accounts
 LINK: index.html | Free Forex Trading Course in Urdu & Hindi
-LINK: lesson-autochartist.html | Autochartist Tutorial: Pattern Signals on Mobile (Urdu/Hindi)
-LINK: lesson-backtesting.html | How to Backtest a Trading Strategy Like a Pro (Urdu/Hindi)
-LINK: lesson-best-time-to-trade.html | Best Time to Scalp Forex & Gold in Pakistan and India
-LINK: lesson-breakout-strategy.html | Breakout Trading Strategy with Market Structure (Urdu/Hindi)
-LINK: lesson-broker-selection.html | How to Select a Forex Broker: Simple Guide (Urdu/Hindi)
-LINK: lesson-classic-trading-method-part-2.html | Increase the Accuracy of the Classic Trading Method (Part 2)
-LINK: lesson-classic-trading-method.html | Forex Market Structure Guide: The Classic Trading Method (Part 1)
-LINK: lesson-dominant-breakout.html | Dominant Breakout: Price Action Breakout Strategy (Urdu/Hindi)
-LINK: lesson-dominant-plus-scalping.html | Dominant Plus Scalping Strategy for Gold & Indices (M5/M15)
-LINK: lesson-false-breakouts.html | How to Identify and Avoid False Breakouts in Forex (Urdu/Hindi)
-LINK: lesson-fibonacci-extensions.html | Fibonacci Extension for Take Profit Levels (Urdu/Hindi)
-LINK: lesson-fibonacci-retracement-guide.html | How to Use Fibonacci Retracement: Step-by-Step (Urdu/Hindi)
-LINK: lesson-fibonacci-retracement.html | Fibonacci Retracement Strategy Explained Simply (Urdu/Hindi)
-LINK: lesson-flag-pattern.html | Flag Pattern Trading Strategy: Bull Flag and Bear Flag Explained
-LINK: lesson-forex-myths.html | Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)
-LINK: lesson-forex-success-tips.html | Forex Trading Facts Every Trader Should Know (Urdu/Hindi)
-LINK: lesson-forex-trading-basics.html | Forex Trading for Beginners in Urdu/Hindi: Risk, Demo, Broker
-LINK: lesson-gold-scalping-gss2.html | Gold (XAUUSD) Scalping Strategy GSS-2 on the 5-Minute Chart
-LINK: lesson-gold-scalping-stochastic-rsi.html | Gold Scalping Strategy on the 5-Minute Chart with Stochastic RSI
-LINK: lesson-head-and-shoulders.html | Head and Shoulders Pattern: Confirm & Trade It (Urdu/Hindi)
-LINK: lesson-hidden-divergence.html | Hidden Divergence Trading Strategy: Full Rules (Urdu/Hindi)
-LINK: lesson-inverse-head-and-shoulders.html | Inverse Head and Shoulders: Entry, SL and Target (Urdu/Hindi)
-LINK: lesson-lot-size.html | Lot Size in Forex: Calculate the Right Lot Every Trade
-LINK: lesson-macd-crossover.html | MACD Crossover Trading Strategy Explained (Urdu/Hindi)
-LINK: lesson-market-structure.html | Market Structure in Forex: HH, HL, BOS, CHoCH (Urdu/Hindi)
-LINK: lesson-money-management-plan.html | Forex Money Management Plan: Grow a Small Account Step by Step
-LINK: lesson-multi-timeframe-analysis.html | Rule-Based Multi-Timeframe Analysis for Forex – Top-Down Method
-LINK: lesson-nfp-news.html | How to Read NFP News Data in Forex (Urdu/Hindi)
-LINK: lesson-price-action-day-trading.html | Price Action Strategy for Day Traders & Scalpers (Urdu/Hindi)
-LINK: lesson-price-action-key-points.html | Key Points for Price Action Traders (Urdu/Hindi Live Session)
-LINK: lesson-price-action-scalping.html | QFT Price Action Scalping Strategy for Gold & Forex
-LINK: lesson-price-action-technical-analysis.html | What Is Price Action Trading? Explained in Urdu/Hindi
-LINK: lesson-price-channels.html | Price Channel Trading Strategy: Types & Breakouts (Urdu/Hindi)
-LINK: lesson-quasimodo-pattern.html | Quasimodo Pattern (QM) for Scalpers and Day Traders Explained
-LINK: lesson-rejection-momentum-candles.html | Rejection & Momentum Candles for Perfect Entry (Urdu/Hindi)
-LINK: lesson-rsi-divergence.html | RSI Divergence Strategy: Regular & Hidden (Urdu/Hindi)
-LINK: lesson-soft4fx-tutorial.html | Soft4FX Tutorial: Bar Replay Backtesting (Urdu/Hindi)
-LINK: lesson-stop-loss-take-profit.html | Where to Set Stop Loss and Take Profit (Urdu/Hindi)
-LINK: lesson-strategy-optimization.html | Trading Strategy Optimization: Improve It Step by Step
-LINK: lesson-support-and-resistance.html | Support and Resistance: How to Draw It Right (Urdu/Hindi)
-LINK: lesson-swing-highs-and-lows.html | How to Identify Swing Highs and Lows in Forex (Urdu/Hindi)
-LINK: lesson-thinktrader-backtesting.html | ThinkTrader Tutorial: Free Forex Backtesting Software
-LINK: lesson-top-down-analysis.html | Top-Down Analysis: Multiple Time Frame Strategy (Urdu/Hindi)
-LINK: lesson-trade-against-the-trend.html | When to Trade Against the Trend: Simple Method (Urdu/Hindi)
-LINK: lesson-tradingview-tutorial.html | TradingView Tutorial for Beginners in Urdu/Hindi
-LINK: lesson-trend-reversal.html | How to Spot a Trend Reversal Early (Urdu/Hindi)
-LINK: lesson-trendlines.html | How to Draw Trendlines Correctly – Rules and Swings (Urdu/Hindi)
-LINK: lesson-triangle-patterns.html | Triangle Chart Patterns: How to Trade Them (Urdu/Hindi)
-LINK: lesson-types-of-levels.html | Types of Levels in Forex: Support, Supply, Demand & More
-LINK: lesson-wedges.html | Rising and Falling Wedge Patterns: How to Trade (Urdu/Hindi)
 LINK: lot-size-calculator.html | Lot Size Calculator for Forex & Gold (XAUUSD) – Free
 LINK: simulator.html | Free Forex Backtesting Tool MT5/MT4 – Soft4FX Alternative
 LINK: trade-assistant.html | QFT Trade Assistant MT5 & MT4 – Free Risk & Lot Calculator
 LINK: updates.html | What's New – Updates to Our Courses & MT5 Tools
 LINK: youtube.html | Free Forex Course in Urdu & Hindi – Video Lessons
 LINK: forex-basics-course.html | Forex Basics: Zero to Hero – Free Forex Course for Beginners (Urdu/Hindi)
-LINK: lesson-how-to-start-forex-trading.html | How to Start Forex Trading: Free Course Roadmap (Lesson 0.1)
-LINK: lesson-how-to-make-money-in-forex.html | How to Make Money in Forex: Who Wins, Who Loses (Lesson 0.2)
-LINK: lesson-what-is-forex-trading.html | What is Forex Trading? (Lesson 1.1)
 LINK: forex-roadmap.html | Forex Roadmap for Beginners: 6 Steps
 LINK: contact.html | Contact Qazi Forex Tips
 LINK: forex-calculators.html | Forex Calculators: Lot Size, Pip, Margin & Profit – Free
@@ -383,6 +352,21 @@ LINK: smc-course.html | Best Free SMC Course in Urdu: Smart Money Concepts Roadm
 LINK: smc-course-en.html | Best Free SMC Course: Smart Money Concepts (38 Lessons)
 LINK: group-qa.html | Forex Sawal Jawab Urdu Mein – Forex Questions (Urdu/Hindi)
 LINK: free-forex-course-price-action-batch.html | Best Free Forex Course in Pakistan: Price Action (Urdu)
+LINK: supply-demand-course.html | Best Supply and Demand Course in Urdu & Hindi (Free, 60 lessons)
+LINK: free-bar-replay.html | Free Bar Replay Chart: Gold, Forex & Crypto
+LINK: free-footprint-chart.html | Free Footprint Chart
+LINK: crt-indicator.html | CRT Indicator (Candle Range Theory)
+LINK: free-tradingview-alternative-tutorial.html | Live Chart Tutorial (Urdu)
+LINK: academy.html | Student Portal: PAM Batch Login & Free Gold Chart Challenge
+LINK: gold-rate-pakistan.html | Gold Rate in Pakistan Today per Tola
+LINK: dollar-rate-pakistan.html | Dollar Rate in Pakistan Today
+LINK: forex-calendar.html | Forex Calendar Today in Urdu (PKT)
+LINK: fundamental-analysis.html | Gold & Forex Fundamental Analysis in Urdu
+LINK: guide-forex-demo-account-in-pakistan.html | Forex Demo Account in Pakistan
+LINK: guide-nfp-time-in-pakistan.html | NFP Time in Pakistan
+LINK: guide-ict-silver-bullet-time-in-pakistan.html | ICT Silver Bullet Time in Pakistan
+LINK: licence-policy.html | Licence & Refund Policy
+LINK: research-do-fair-value-gaps-work.html | Do Fair Value Gaps Work? 23,773 FVGs Tested
 LINK: smc-certificate.html | Best Free SMC Course with Certificate in Urdu: Final Exam
 
 Q: detail kahan | detail kaha | detail kahan se | detail kahan sy | detail kaha sy | detail kahan milegi | poori detail | puri detail | mukammal detail | tafseel | detail mein kahan | main points | notes kahan | full lesson kahan
@@ -393,27 +377,38 @@ Saare courses aur YouTube playlists (lesson ke notes ke saath) ek jagah: [Free C
 Bilkul shuru se seekhna ho to: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html) · SMC ke liye: [SMC Course in Urdu](https://qaziforextips.com/smc-course.html)
 Phir bhi koi point samajh na aaye to WhatsApp par poochein: +92-323-6700010
 
-Q: licence | license | licence key | license key | key kaise | key chahiye | key milegi | tool ki price | tool price | tool free | tool paid | real account
+Q: licence | iski price | tool free hai | is this tool free | software free | software ki price | kaunsa tool free | paid tools | license | licence key | license key | key kaise | key chahiye | key milegi | tool ki price | tool price | tool free | tool paid | real account | refund | account change licence | licence move | licence transfer
 A: Hamare sirf **do software tools paid** hain, baqi sab courses free hain:
 - **QFT Trade Assistant:** 3 din ka free demo; licence $8 mahana, $30 saalana ya $69 lifetime. [Details](https://qaziforextips.com/trade-assistant.html)
 - **QFT Replay Simulator:** free demo (5 trades); licence $13 mahana, $55 saalana ya $85 lifetime. [Details](https://qaziforextips.com/simulator.html)
 Jo students **free PAM course mukammal** kar chuke hain (QFT Community), un ke liye dono ki licence key **free** hai.
-Key ke liye WhatsApp karein: **+92-323-6700010**
+**Key lene ka tareeqa:** WhatsApp **+92-323-6700010** par apna MT5/MT4 account number bhejein. Website par online payment nahi hai.
+Ek licence = ek account. Broker ya account badle to licence 12 mahine mein 2 dafa **free move** ho jata hai. Technical masla jo hamari team theek na kar sake, us par 7 din mein refund: [Licence policy](https://qaziforextips.com/licence-policy.html)
 
 Q: online class | online classes | live hoti | live hai | live classes | zoom class | live ya recorded | recorded hai | daily live | roz live
 A: PAM batch mein **roz live class nahi** hoti. Roz **shaam 7 baje recorded lecture** ka link aur sawalnama batch ke WhatsApp group mein milta hai.
 **Live session sirf har Itwaar (Sunday)** ko **Google Meet** par hota hai; us ka link aur timing sirf batch group mein di jati hai.
 Free lessons ki videos YouTube **@QaziForexTips** aur website par hain: [Free Courses](https://qaziforextips.com/youtube.html)
 
-Q: zero to hero | forex basics course | basics playlist | playlist kab | kab poori | kab complete | kitne lessons | total lessons | kitni videos | total videos
-A: **Forex Basics: Zero to Hero** bilkul naye logon ke liye free series hai: taqreeban **113 lessons**, aur roz **1 naya lesson** aata hai (har lesson ke saath website par notes). Jo lessons aa chuke hain woh yahan tarteeb se hain: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html)
-Is ke baad Price Action: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
+Q: zero to hero | forex basics course | basics playlist | playlist kab | kab poori | kab complete | kitne lessons | kitna lesson | total lessons | naya lesson | new lesson | next lesson | lesson kab | agla lesson | new video | nai video | video nahi aayi | how many lessons | how many videos | videos in total | zero to hero kitna | zero to hero kitne
+A: **Forex Basics: Zero to Hero** bilkul naye logon ke liye free series hai: **14 modules, taqreeban 113 lessons**. Naye lessons lagataar aa rahe hain; kabhi video ki tayyari mein 1-2 din ka waqfa aa jata hai, is liye poori hone ki pakki tareekh nahi di ja sakti.
+Jo lessons aa chuke hain woh notes aur video ke saath yahan tarteeb se hain: [Forex Basics: Zero to Hero](https://qaziforextips.com/forex-basics-course.html)
+Naya lesson aate hi khabar chahiye to website par **ghanti (bell)** se notification on karein ya YouTube **@QaziForexTips** subscribe karein.
+Is ke baad: [Free Price Action Course](https://qaziforextips.com/course-price-action-basic.html)
+
+Q: kitni videos | total videos | videos total | sari videos | kitni video | kitne video
+A: Website par **130+ free video lessons** hain (Urdu/Hindi), har video ke saath notes:
+- [Forex Basics](https://qaziforextips.com/forex-basics-course.html): 113 lessons ka plan, naye lessons aa rahe hain
+- [Price Action Basic](https://qaziforextips.com/course-price-action-basic.html), [Advanced](https://qaziforextips.com/course-price-action-advanced.html) aur [Trading Strategies](https://qaziforextips.com/course-trading-strategies.html)
+Is ke ilawa likhe hue interactive courses: [SMC](https://qaziforextips.com/smc-course.html) (38 lessons) aur [Supply & Demand](https://qaziforextips.com/supply-demand-course.html) (60 lessons).
 
 # ---------- LIVE CHART + QFT APP (updated 19 Dec 2026) ----------
-Q: live chart | live chart features | chart features | qft chart | qft live chart | supercharts | live chart kya hai | live chart mein kya | chart mein kya kya
+Q: live chart | live chart features | chart features | qft chart | qft live chart | supercharts | live chart kya hai | live chart mein kya | chart mein kya kya | chart free hai | live chart free hai | live chart kaise | live chart use | live chart tutorial | chart use karna | chart ka tutorial
 A: Hamara **QFT Live Chart** bilkul **free** hai, koi sign-up, card ya trial nahi, aur browser/phone dono par chalta hai: [Live Chart](https://qaziforextips.com/chart.html) · tafseel: [XAUUSD Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
 - **Real broker prices** (FP Markets feed): Gold, Silver, forex pairs, DXY, Oil, US30, NAS100, BTC, ETH
-- **190+ indicators**, har chart par **koi limit nahi**, aur 90+ drawing tools
+- **190+ indicators** (CRT aur footprint bhi), har chart par **koi limit nahi**, aur 90+ drawing tools
+- **Bar Replay** free: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html)
+- **500+ crypto pairs** aur weekend par bhi chalne wala Gold (XAUUSD) 24/7 chart
 - **1, 2, 3, 4, 6 ya 8 charts** aik screen par, symbol/timeframe/crosshair/drawings sync ke saath
 - **Chart types:** candles, hollow, Heikin Ashi, bars, line, area, baseline, **Volume candles, HLC area, Renko, Range bars, Line break, Kagi, Point & Figure** (har timeframe par)
 - **Volume Profile, TPO, footprint** aur SMC/ICT tools (Order Block, FVG, BOS/CHoCH, killzones) + SMC Teacher Mode
@@ -421,6 +416,7 @@ A: Hamara **QFT Live Chart** bilkul **free** hai, koi sign-up, card ya trial nah
 - **Alerts** bina limit: price ya indicator line, channel, % move, line-cross (maslan EMA 20 x EMA 50), alert log, **Telegram/WhatsApp** par
 - Kai **watchlists** flags aur sections ke saath, chart par **news** (flags ke saath), **43 mulkon ka time zone**, Data Window, TradingView jaise **keyboard shortcuts**, snapshot WhatsApp/Facebook par share
 - English, **Urdu** aur Hindi
+Istemal ka poora tareeqa (27 min video): [Live chart tutorial](https://qaziforextips.com/free-tradingview-alternative-tutorial.html). Free account banayein to drawings har device par save rehti hain.
 Ahem: entry hamesha apne broker ke chart par confirm karein.
 
 Q: tradingview free | tradingview paid | tradingview alternative | trading view alternative | tradingview subscription | tradingview premium | tradingview plan | tradingview ki jagah | tradingview mehnga | tradingview ke paise | free tradingview | tradingview limit | indicator limit | 2 indicator | do indicator
@@ -449,27 +445,25 @@ A: **QFT Live Chart** par yeh sab chart types **free** aur **har timeframe** par
 Inhein normal candles ki tarah drag/zoom kar sakte hain, aur jo type chuna ho woh **refresh ke baad bhi** khula rehta hai. TradingView par intraday Renko/Kagi aur volume candles paid plans mein hain.
 [Live Chart](https://qaziforextips.com/chart.html)
 
-Q: mobile drawing | phone drawing | mobile par drawing | ungli | finger | thumb | angootha | rectangle mobile | mobile chart
+Q: mobile drawing | phone drawing | mobile par drawing | ungli | finger | thumb | angootha | rectangle mobile | mobile chart | mobile par chart | phone par chart | mobile mein chart | chart mobile par
 A: **QFT Live Chart / App** mein phone par drawing **TradingView app jaisi** hai: point aap ki **ungli se upar** banta hai, taa ke angootha usay na chhupaye. Crosshair touchpad ki tarah ungli ke saath chalta hai, ungli uthayen to point lag jata hai. Pehli dafa aik chhoti guide bhi aati hai.
 Rectangle ya koi drawing weekend ya aakhri candle ke aage le jayein to **size nahi badalta** (bars ke hisaab se chalti hai).
 Yeh option band karna ho to: Settings → Canvas → "Draw above the finger".
 [Live Chart](https://qaziforextips.com/chart.html) · [App](https://qaziforextips.com/forex-app.html)
 
-Q: qft app | forex app | trading app | mobile app | app download | app install | app kahan | play store | apk | gold rate app
-A: **Qazi Forex Tips App** bilkul **free** hai, Play Store ki zaroorat nahi: website se aik tap mein install hoti hai: [Free Forex & Gold App](https://qaziforextips.com/forex-app.html)
-App mein:
-- **Live chart full screen** (TradingView app jaisa): 190+ indicators, 8 charts, alerts, phone-friendly drawing
-- **Gold aur Silver rate per tola** (PKR) live
-- **Forex news Pakistan time** mein (weekend par is hafte ke high-impact results)
-- Free **Urdu courses** aur Student Portal
-- Net band ho to bhi aakhri saved rates aur news khul jati hain
-Install: Android Chrome mein "Install app", iPhone Safari mein Share → "Add to Home Screen".
+Q: qft app | forex app | trading app | mobile app | app download | download app | app install | install app | app kahan | app kaise | app kis tarah | app kis tarhan | app free | app free hai | is app mein | chart wali app | app link | app ka link | play store | apk kaise | apk download | apk file | apk kahan | app store | iphone | android app | app for android | app android | app ios | app for ios | ios app | install ka button | install button | download ka option | add to home | gold rate app
+A: **Qazi Forex Tips App** bilkul **free** hai (taqreeban 1 MB). Play Store ya APK file ki zaroorat nahi, seedha is page se install hoti hai: [App install page](https://qaziforextips.com/forex-app.html)
+- **Android:** page ko **Chrome** mein kholein → **Install the app free** dabayein. Button na aaye to upar **⋮ menu → Install app** ya **Add to Home screen**
+- **iPhone / iPad:** page ko **Safari** mein kholein → **Share** → **Add to Home Screen** → Add
+- **Laptop / PC:** Chrome ya Edge mein address bar ke aakhir wala install icon
+Link WhatsApp ya Facebook ke andar khula ho to install ka button nahi aata: pehle Chrome/Safari mein kholein.
+App mein: live chart (190+ indicators, alerts, Bar Replay), gold/dollar rate, forex news Pakistan time mein, free courses aur Student Portal. Yeh seekhne ki app hai, is mein asli trading ya deposit nahi hota.
 
 Q: shortcut | shortcuts | keyboard shortcut | hotkey | ctrl k
 A: Live chart par TradingView jaise **keyboard shortcuts** chalte hain, aur **Ctrl + K** se command search khulti hai. Poori list: [Live Chart Keyboard Shortcuts](https://qaziforextips.com/qft-live-chart-keyboard-shortcuts.html)
 
-Q: bar replay | chart replay | replay chart | backtest chart
-A: Live chart mein **Bar Replay abhi nahi** hai (yeh agla feature hai). Abhi replay/backtesting ke liye MT5 ka **QFT Replay Simulator** hai: [QFT Replay Simulator](https://qaziforextips.com/simulator.html) (free demo, licence paid).
+Q: bar replay | chart replay | replay chart | backtest chart | live chart mein bar replay | live chart par bar replay | live chart bar replay | live chart mein replay | live chart par replay | live chart replay | live replay | free replay | replay free | replay free hai | bar replay free hai | barreplay | barreply | bar reply | replay
+A: Haan, live chart mein **Bar Replay** hai aur bilkul **free** hai, login zaroori nahi: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html). Upar **Replay** dabayein, koi purani candle chunein aur Play karein. 1 minute se monthly tak, practice Buy/Sell, 4 charts tak aur PDF report. MT5 ke andar broker ke ticks par replay chahiye to [QFT Replay Simulator](https://qaziforextips.com/simulator.html) hai (free demo, licence paid).
 
 # ---------- FREE TOOLS (Dec 2026) ----------
 Q: free tools | free tool | tools kahan | tools kaha | sab tools | all tools | forex calculator | forex calculators | calculators | calculator kahan | trading calculator | trading calculators
@@ -477,6 +471,7 @@ A: Hamare saare **free tools** website ke menu mein **Free Tools** ke andar hain
 - [Forex Calculators](https://qaziforextips.com/forex-calculators.html): Lot Size, Pip Value, Margin, Profit, Risk:Reward, Drawdown, Pivot Points, Fibonacci (live prices ke saath)
 - [SMC Market Scanner](https://qaziforextips.com/smc-market-scanner.html): 29 markets ka 3-timeframe SMC scan
 - [Live Chart](https://qaziforextips.com/xauusd-live-chart.html): Gold aur forex ka live chart: 8 charts, 190+ indicators, alerts (Telegram/WhatsApp), Renko, Volume Profile
+- [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html), [Footprint chart](https://qaziforextips.com/free-footprint-chart.html) aur [CRT indicator](https://qaziforextips.com/crt-indicator.html): browser mein, login zaroori nahi
 - [Qazi Forex Tips App](https://qaziforextips.com/forex-app.html): live chart, gold rate per tola, news aur courses phone par (free)
 - [Free MT5/MT4 Indicators](https://qaziforextips.com/free-mt5-tools.html) aur [Free Trading Journal](https://qaziforextips.com/free-trading-journal-mt5.html)
 - [QFT Replay Simulator](https://qaziforextips.com/simulator.html) aur [QFT Trade Assistant](https://qaziforextips.com/trade-assistant.html) (demo free)
@@ -506,11 +501,11 @@ A: Classic, Fibonacci, Camarilla aur Woodie pivot levels (pichhle din ki candle 
 Q: fibonacci calculator | fibo calculator | fib calculator | fibonacci levels | retracement calculator | extension levels
 A: Swing high aur low daal kar Fibonacci retracement aur extension levels nikalein: [Fibonacci Calculator](https://qaziforextips.com/fibonacci-calculator.html)
 
-Q: scanner | market scanner | smc scanner | konsa pair | kaunsa pair | best pair | pair kaunsa | setup kahan | setups kahan | kis pair
+Q: scanner | market scanner | smc scanner | konsa pair | kaunsa pair | best pair | best currency pair | cruncy pair | currency pair for | pips daily | daily pips | pair kaunsa | setup kahan | setups kahan | kis pair
 A: Hamara free **SMC Market Scanner** 29 markets (majors, minors, Gold, Silver, US30, NAS100, BTC, ETH) ko 3 timeframes par scan karta hai: trend, premium/discount, supply/demand zone aur BOS/CHoCH, aur har market ko 5 mein se score deta hai: [SMC Market Scanner](https://qaziforextips.com/smc-market-scanner.html)
-Yaad rahe: yeh **signal nahi**, sirf taleemi tool hai. Entry se pehle chart khud check karein.
+Yaad rahe: yeh **signal nahi**, sirf taleemi tool hai. Entry se pehle chart khud check karein. "Roz itne pips" ki koi guarantee nahi hoti; naye trader ke liye 1-2 pairs par practice behtar hai.
 
-Q: gold chart | xauusd chart | gold live | online chart | chart dekhna | chart open | chart analysis | ai analysis | analysis tool | supply demand zone
+Q: gold chart | xauusd chart | gold live | online chart | chart dekhna | chart open | chart analysis | ai analysis | analysis tool | supply demand zone tool
 A: Hamara free **Live Chart** browser aur phone mein Gold (XAUUSD), forex pairs, indices aur crypto dikhata hai: 8 charts, 190+ indicators, alerts, 90+ drawing tools. Is mein **Chart Analysis** button market structure, supply/demand zones aur 3 timeframes (maslan H4 + H1 + M15) ek saath dikhata hai: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
 Yeh taleemi analysis hai, signal nahi.
 
@@ -518,8 +513,150 @@ Q: trading journal | journal | trade record | trades record | mistakes record
 A: MT5 ke liye hamara free **Trading Journal** aap ki trades khud record karta hai aur galtiyan dhoondta hai: [Free MT5 Trading Journal](https://qaziforextips.com/free-trading-journal-mt5.html)
 Journal kya likhein aur kaise parhein: [Trading Journal Guide](https://qaziforextips.com/smc-trading-journal.html)
 
-Q: free indicator | free indicators | mt5 indicator | mt4 indicator | indicators kahan | fvg indicator | killzone indicator | smc indicator
+Q: free indicator | free indicators | indicator free hai | mt5 indicator | mt4 indicator | indicators kahan | fvg indicator | killzone indicator | smc indicator
 A: Hamare free MT5/MT4 indicators (FVG, ICT Killzones, SMC aur doosre tools) download karein: [Free MT5/MT4 Indicators](https://qaziforextips.com/free-mt5-tools.html)
+
+# ---------- WEBSITE KE NAYE HISSE (chatbot audit, 30 Dec 2026) ----------
+Q: admission open ho to bata | admissions open ho | admission khule to bata | admission khulein to bata | open ho to bata | bata dena | btao gy | bta dena | batayein ge | notification kaise | notifications | notify me | reminder | bell icon | ghanti
+A: Main khud message nahi bhej sakta, lekin website aap ko khud ittila de sakti hai:
+Kisi bhi page par **ghanti (bell)** ka button dabayein, notification **Allow** karein aur jo cheezein chahiye woh chun lein: batch admission, nayi video, naya tool ya fundamental analysis. Account zaroori nahi.
+iPhone par pehle [App install](https://qaziforextips.com/forex-app.html) karein, phir app ke andar ghanti dabayein.
+Batch-{BATCH}: {STATUS}
+
+Q: student portal | academy | qft academy | dashboard | student login | portal login | portal ka password | password bhool | forgot password | xp ka matlab | xp ka kya matlab | xp kya | xp kaise | xp likhi | xp point | xp points | ranking | leaderboard | leader board | streak | level 10 | 3 chart | 3 charts | teen chart | chart challenge | daily challenge | daily 5 | report card | mera result | result show
+A: **Student Portal (QFT Academy)** free practice ka hissa hai, account email ya Google se banta hai: [Student Portal](https://qaziforextips.com/academy.html)
+- **Roz 3 Gold charts** (H4, H1, M15): Buy ya Sell chunein, SL aur TP lagayein, phir market candle by candle chalti hai
+- **XP = practice ke points:** har chart par 10 XP; TP pehle lage to 10 × risk reward mazeed (1:2 par +20); SL lagne par kuch nahi katta. **Daily 5** sawal: sahi jawab +2, koshish +1, paanchon mukammal +5. Itwaar ko sab double
+- **Ranking:** din, hafte aur mahine ke top students board par aate hain. Aap ka result, streak aur level **My Dashboard** mein hota hai
+- **Certificate:** Level 10 (2,250 XP) aur 40 charts par free
+XP paisa ya profit nahi, sirf practice ka hisaab hai. Password bhool jayein to login par email likh kar **Forgot password** dabayein.
+
+Q: lecture quiz | lecture quizzes | lecture quizzes ka result | quiz ka result | quiz result | quiz kahan | pam quiz | batch code | batch league | league mein code | league code | code konsa | pam portal | pam login | batch portal | quiz marks | quiz fail
+A: **PAM batch ke lecture quizzes** Student Portal mein hote hain: [PAM lecture quizzes](https://qaziforextips.com/academy-lectures.html). Har quiz ke number aur pass/fail wahin **save** hote hain, aakhir mein Final Exam aur certificate.
+- **Batch code** (maslan PAM67-XXXX) aap ke apne batch ke **WhatsApp group** se milta hai. Pehli dafa us se login banta hai, phir broker account number aur password se login hota hai
+- Yeh hissa **maujooda batch** ke students ke liye hai. Purane batch ke student hain ya code nahi mil raha to WhatsApp par poochein: **0323-6700010**
+- Roz ke 3 Gold charts aur Daily 5 sab ke liye khule hain, un ke liye batch code nahi chahiye: [Student Portal](https://qaziforextips.com/academy.html)
+
+Q: gold rate | gold price | gold ki price | gold ka rate | sona | sone ka rate | sone ki qeemat | tola price | fe tola | per tola | tola rate | silver rate | silver price | chandi | dollar rate | dollar ka rate | dollar kitne | usd to pkr | bitcoin price | bitcoin rate | btc price | aj ka rate
+A: Main live rate khud nahi bata sakta, yeh pages din bhar khud update hote hain:
+- Sona per tola (24K, 22K, 21K, 18K): [Gold rate Pakistan](https://qaziforextips.com/gold-rate-pakistan.html) · purane saal: [Gold rate history](https://qaziforextips.com/gold-rate-history-pakistan.html)
+- Chandi: [Silver rate](https://qaziforextips.com/silver-rate-pakistan.html) · Dollar: [Dollar rate](https://qaziforextips.com/dollar-rate-pakistan.html) · [Bitcoin price](https://qaziforextips.com/bitcoin-price-pakistan.html)
+- Gold dollar mein (XAUUSD) live chart ke saath: [Live Chart](https://qaziforextips.com/xauusd-live-chart.html)
+
+Q: gold upar jayega | gold oper jaye | gold up jayega | gold down | gold neeche | gold giray ga | gold barhe ga | gold rate upar | gold rate oper jaya | gold price upar | jaya ga ya down | jayega ya down | jaiga ya neeche | gold ka analysis | gold analysis | aaj ka analysis | today analysis | market analysis | fundamental | fundamental analysis | gold ki news | dollar ki news | market kahan jayegi | upar jayega ya neeche | oper jaye ga ya neeche | up jayega ya down
+A: Market upar jayegi ya neeche, yeh pakka koi nahi bata sakta aur hum **signal nahi dete**. Khud samajhne ke liye:
+- **Fundamental analysis:** ahem news wale din Dr. Qazi asaan Urdu mein batate hain ke news ka gold aur dollar par kya asar ho sakta hai: [Fundamental Analysis](https://qaziforextips.com/fundamental-analysis.html)
+- **Chart:** [Live Chart](https://qaziforextips.com/chart.html) mein **Chart Analysis** button trend aur zones dikhata hai (taleemi)
+- Aaj ki news ka waqt: [Forex Calendar](https://qaziforextips.com/forex-calendar.html)
+
+Q: forex calendar | economic calendar | news calendar | news kab | news ka time | news time | aaj ki news | news kahan | news kya hoti | news kya hota | news kaise pata | forex factory | high impact | nfp time | nfp kab | cpi kab | fomc kab
+A: Saari forex news **Pakistan aur India time** mein, Urdu wazahat, forecast aur live results ke saath: [Forex Calendar Urdu](https://qaziforextips.com/forex-calendar.html) · [English](https://qaziforextips.com/forex-calendar-en.html)
+**News** woh economic data hai (maslan NFP, CPI, Fed rate) jis se dollar aur gold tezi se hilte hain. Calendar mein **high impact** (laal) news ka waqt dekh kar us se pehle trade band ya chhoti rakhein. Pehle se koi nahi bata sakta ke price upar jayegi ya neeche; asar is par hota hai ke asal number forecast se kitna alag aaya.
+NFP aam tor par mahine ke pehle Jumme ko, sardiyon mein **6:30 PM** aur garmiyon mein **5:30 PM** Pakistan time: [NFP time](https://qaziforextips.com/guide-nfp-time-in-pakistan.html) · Asar samajhne ke liye: [Fundamental Analysis](https://qaziforextips.com/fundamental-analysis.html)
+
+Q: session timing | session time | forex session | forex sessions | london session | new york session | asian session | market timing | market kab khulti | market open | market kab band | market sunday | trading hours | killzone | killzones | silver bullet | kill zone
+A: Forex sessions **Pakistan time** mein (sardiyon ka waqt; garmiyon mein taqreeban 1 ghanta pehle):
+- **London:** dopehar 1 PM se raat 10 PM
+- **New York:** shaam 6 PM se raat 3 AM
+- **London–NY overlap** (sab se zyada movement): 6 PM se 10 PM
+- **ICT Silver Bullet:** 1-2 PM, 8-9 PM aur 12-1 AM
+- Market **Monday subah taqreeban 3 AM** khulti aur **Saturday 3 AM** band hoti hai (crypto hafte ke 7 din)
+Tafseel aur India time: [Session timings](https://qaziforextips.com/guide-forex-trading-sessions.html) · [Silver Bullet time](https://qaziforextips.com/guide-ict-silver-bullet-time-in-pakistan.html) · [Killzones lesson](https://qaziforextips.com/smc-sessions-killzones.html)
+Chart par khud dikhane ke liye [free Killzones indicator](https://qaziforextips.com/ict-killzones-indicator-mt5.html). (PAM batch ka Sunday session alag cheez hai, us ki timing batch group mein aati hai.)
+
+Q: supply demand course | supply and demand course | supply demand guide | supply and demand guide | supply demand lesson | supply and demand lesson | supply demand ka link | demand supply course | s d course | supply demand video | demand and supply | supply and demand | supply demand
+A: Hamara poora **Supply & Demand course** free hai: **60 lessons**, har lesson ke saath 10+ practice charts, quiz, aur aakhir mein final exam ke saath certificate:
+- Urdu: [Supply & Demand Course](https://qaziforextips.com/supply-demand-course.html)
+- English: [S&D Course](https://qaziforextips.com/supply-demand-course-en.html)
+Is mein zone banana (leg-in, base, leg-out), fresh aur strong zone ki pehchan, entry, SL/TP aur mistakes sab tarteeb se hain.
+
+Q: smc course | ict course | smart money course | smart money concept | smart money concepts | smc sikhna | smc seekhna | smc ka course | smc kahan se | smc notes | smc glossary
+A: Hamara **SMC / ICT course** free hai: **38 lessons, 9 phases**, har lesson mein quiz, aur 40 sawalon ka final exam (80% par certificate):
+- Urdu: [SMC Course](https://qaziforextips.com/smc-course.html) · English: [SMC Course](https://qaziforextips.com/smc-course-en.html)
+- Alfaaz ka matlab: [SMC Glossary](https://qaziforextips.com/smc-glossary.html)
+- Practice: [SMC Scanner](https://qaziforextips.com/smc-market-scanner.html) aur Live Chart ka **Teacher Mode**
+SMC se pehle market structure aur basics aani chahiye: [Forex Roadmap](https://qaziforextips.com/forex-roadmap.html)
+
+Q: crypto | bitcoin trading | bitcoin chart | bitcoin sikhate | crypto trading | crypto sikhate | crypto course | crypto chart | crypto par strategy | crypto pe strategy | crypto par kaam | crypto replay
+A: PAM batch **forex aur gold** par hai, alag crypto course abhi nahi. Lekin price action, market structure, supply/demand aur risk management crypto charts par bhi isi tarah parhe jate hain; farq yeh hai ke crypto mein utaar charhao zyada hota hai aur market 24/7 khuli rehti hai, is liye risk aur chhota rakhein.
+Free crypto tools: [Live Chart](https://qaziforextips.com/chart.html) par 500+ crypto pairs, [Footprint chart](https://qaziforextips.com/free-footprint-chart.html) asli volume ke saath, aur MT5 mein 393 Binance coins ka [Crypto Replay](https://qaziforextips.com/crypto-replay-simulator-mt5.html) · [Bitcoin price PKR](https://qaziforextips.com/bitcoin-price-pakistan.html)
+
+Q: backtest kaise | backtesting kaise | backtest kahan | backtesting kahan | back testing kahan | backtest karna | backtesting karna | strategy test | back testing | backtesting
+A: Backtesting ke 2 raaste hain:
+- **Browser ya phone par, free:** [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html), koi purani candle chunein, Play karein aur practice Buy/Sell lagayein, aakhir mein PDF report
+- **MT5 ke andar:** [QFT Replay Simulator](https://qaziforextips.com/simulator.html) (demo free, licence paid), broker ka data aur prop firm challenge mode
+Tareeqa: rules likh lein, kam az kam 100 trades karein, phir win rate aur drawdown dekhein: [Backtest step by step](https://qaziforextips.com/qa-how-to-backtest-step-by-step.html) · [Video lesson](https://qaziforextips.com/lesson-backtesting.html)
+
+Q: indicator mobile | indicator mobile mein | indicator mobile par | mobile mt5 par indicator | mobile mt5 mein indicator | mt5 mobile indicator | mobile mein indicator | mobile par indicator | phone par indicator | indicator phone | android mt5 | mt5 android | mt5 mobile | mobile par mt5
+A: MT5 ki **mobile app par bahar ke (custom) indicators ya EA nahi chalte**, sirf us ke apne andar wale indicators chalte hain. Hamare MT5 tools **laptop/PC ke MT5** par lagte hain.
+Phone par yahi kaam ke liye hamara free [Live Chart](https://qaziforextips.com/chart.html) ya [App](https://qaziforextips.com/forex-app.html) kholein: FVG, Order Block, BOS/CHoCH, killzones aur 190+ indicators mobile par chalte hain.
+Tafseel: [MT5 indicator mobile par](https://qaziforextips.com/qa-mt5-indicator-install-mobile.html)
+
+Q: demo account | demo kaise | demo account kaise | mt5 install | mt5 download | install mt5 | download mt5 | mt5 kaise | mt5 par trading | mt5 trading | mt5 ka video | mt pipe trading | mt5 pe trading | metatrader | mt4 download | order kaise lagana
+A: MT5 ke liye hamare free lessons (video + notes):
+- [MT5 install aur demo account login](https://qaziforextips.com/lesson-how-to-install-mt5-demo-account-login.html)
+- [MT5 chalana: charts, timeframes, template](https://qaziforextips.com/lesson-how-to-use-mt5-for-beginners.html)
+- [Pakistan mein free demo account](https://qaziforextips.com/guide-forex-demo-account-in-pakistan.html)
+Pehle 2-3 mahine sirf demo par practice karein. Baghair MT5 ke practice: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html)
+
+Q: forex legal | legal hai | is forex legal | qanooni | illegal | pakistan mein forex | india mein forex | sbp | secp | pmex
+A: Mukhtasar: **Pakistan** mein regulated raasta PMEX/SECP ke licensed brokers hain, aur State Bank ne bahar ke forex platforms ko paisa bhejne se mana kiya hai. **India** mein NSE/BSE ke currency pairs SEBI broker ke zariye jaiz hain.
+Poori tafseel aur qanoon ke hawale: [Is Forex Legal in Pakistan & India](https://qaziforextips.com/lesson-is-forex-legal-in-pakistan-and-india.html). Yeh taleemi maloomat hai, qanooni mashwara nahi.
+
+Q: withdrawal | withdraw | deposit kaise | deposit method | paise nikalna | paise nikalwane | easypaisa | jazzcash | binance p2p | usdt deposit | deposit reject
+A: Deposit aur withdrawal broker ka kaam hai, hum kisi ka paisa nahi lete. Asool: **jis tareeqe se deposit karein, usi se withdraw** hota hai, aur account naam aap ka apna ho.
+- [Deposit aur withdrawal (Lesson 4.4)](https://qaziforextips.com/lesson-forex-deposit-withdrawal-same-method-rule.html)
+- Easypaisa, JazzCash, Binance aur reject hone ke masle: [Sawal Jawab](https://qaziforextips.com/group-qa.html)
+Kisi "account manager" ya inbox wale ko paisa kabhi na bhejein.
+
+Q: prop firm | prop firms | funded account | ftmo | prop challenge
+A: Prop firm ke liye pehle rules samjhein (daily loss, max drawdown, trailing), phir challenge:
+- [Prop firm challenge kaise pass karein](https://qaziforextips.com/guide-prop-firm-challenge.html)
+- [Khareedne se pehle kya check karein](https://qaziforextips.com/qa-prop-firm-check-before-buying.html)
+- Practice: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html) mein prop firm rules ke saath replay, free
+Pass hone ki guarantee koi nahi de sakta.
+
+Q: bohat loss | bahut loss | bhut loss | loss kiya | loss ho gaya | loss ho raha | over trading | overtrading | account wash | account zero | revenge trading | loss kar raha
+A: Dost, mayoos na hon. Dr. Qazi ka tareeqa yeh hai:
+1. **Ruk jayein:** ek hafta koi nayi live trade nahi. Loss jaldi wapas laane ki koshish sab se bari ghalti hai
+2. **Pichhli 20 trades likhein:** entry ki wajah, SL tha ya nahi, lot size, result. Aksar masla strategy nahi, risk hota hai
+3. **Risk fix karein:** har trade par zyada se zyada **1%** aur SL lazmi
+4. **Ek hi setup, ek hi pair**, us ka 50 trades ka backtest: [Free Bar Replay](https://qaziforextips.com/free-bar-replay.html)
+5. Phir demo, aur din mein 2 trades se zyada nahi
+Poora tareeqa: [Loss se wapsi ke 7 qadam](https://qaziforextips.com/qa-recover-from-forex-losses-7-steps.html) · [Trading Psychology](https://qaziforextips.com/guide-trading-psychology.html)
+
+Q: anas khalil | hassan mohsin | hasan mohsin | muhammad hassan | faham shabbir | irfan ahmed | irfan bhutto | abdul latif | team member | team members | aap ki team | qft team | tool kisne banaya | kisne banaya hai
+A: Qazi Forex Tips ki team, **Dr. Qazi Abdul Basit** ki nigrani mein:
+- **Faham Shabbir:** EA aur software developer
+- **Irfan Ahmed Bhutto:** instructor
+- **Abdul Latif Malik:** gold trader
+- **Anas Khalil:** SMC & ICT trader
+- **Muhammad Hassan Mohsin:** education team
+Tafseel: [About & Team](https://qaziforextips.com/about.html). Tools isi team ne banaye hain; licence aur payment ke liye sirf hamara apna number: **+92-323-6700010**
+
+Q: kahan se ho | kahan se hain | kahan ke ho | office kahan | aap ka office | address | location | kis sheher | kis city | physical class
+A: Hum **Pakistan** se hain aur saara kaam **online** hai: courses website aur YouTube par, batch WhatsApp aur Google Meet par, is liye aap kisi bhi sheher ya mulk se seekh sakte hain. Rabta: WhatsApp **+92-323-6700010** · [Contact](https://qaziforextips.com/contact.html)
+
+Q: forex book | book chahiye | want book | book pdf | pdf book | kitab | book kahan | book link | notes pdf
+A: **Forex book** PAM batch ke students ko batch ke shuru mein di jati hai; website par us ka alag download nahi hai.
+Abhi parhne ke liye free: [Forex Guide Urdu/Hindi](https://qaziforextips.com/forex-guide.html), [Forex Basics notes](https://qaziforextips.com/forex-basics-course.html) (har lesson likha hua) aur [SMC checklist PDF](https://qaziforextips.com/downloads/smc/smc-master-checklist-urdu.pdf)
+
+Q: urdu mein baat | urdu mein batao | urdu mein likhein | urdu mein likho | urdu alfaz | urdu alfaaz | urdu likhai | urdu script | urdu mein samjha | اردو | اردو میں
+A: جی ضرور! ہمارے کورس اردو لکھائی میں موجود ہیں:
+- [ایس ایم سی کورس اردو میں](https://qaziforextips.com/smc-course.html)
+- [سپلائی ڈیمانڈ کورس اردو میں](https://qaziforextips.com/supply-demand-course.html)
+- [فاریکس کے سوال جواب اردو میں](https://qaziforextips.com/group-qa.html)
+- [فاریکس کیلنڈر اردو میں](https://qaziforextips.com/forex-calendar.html)
+اپنا سوال اردو میں لکھ کر پوچھ سکتے ہیں۔ میرا جواب زیادہ تر رومن اردو میں آتا ہے۔
+
+Q: complaint | shikayat | feedback | review dena | reviews | suggestion dena
+A: Aap ki raaye ya shikayat hamare liye ahem hai: [Feedback form](https://qaziforextips.com/feedback.html) bharein ya WhatsApp karein: **+92-323-6700010**. Kisi page ya tool mein masla ho to screenshot zaroor bhejein.
+
+WEBSITE KE NAYE HISSE (bot ke liye maloomat):
+BOS = trend ki taraf pichhle swing ke par band hona (trend jari). CHoCH = trend ke khilaf pehla structure tootna (warning). Order Block = structure todne wali tez move se pehle ki aakhri ulti candle. FVG = 3 candles ka gap. SMC mein trendline liquidity ki jagah hai, support nahi. Supply/Demand zone sirf base par banta hai: leg-in base se pehle ki move, leg-out base ke baad ki tez move jo zone ki side batati hai.
+App ke sawal (install, download, button) hamesha forex-app.html ke bare mein hain, MT5 tools ke bare mein nahi. MT5 mobile app par custom indicator nahi chalta.
+Roz live class nahi hoti, live sirf Itwaar ko. Batch ki minimum requirements khud se na bana kar batayein: admission ki post aur WhatsApp par bhejein. "Roz itne pips" ya price kahan jayegi, is ka andaza na dein.
+Agar visitor Urdu likhai maange ya Urdu likhai mein sawal kare to Urdu likhai mein jawab dein.
 
 # >>> VIDEO LESSONS (auto: qft_bot_video_answers.py) >>>
 # Video index (page | YouTube | title) – AI isay parh kar sahi video ka link deta hai
