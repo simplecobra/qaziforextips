@@ -280,6 +280,21 @@
   }
 
   /* ---------------- ask ---------------- */
+  /* AI kabhi khud se keh deta hai ke PAM batch ke liye broker, deposit ya IB ki koi shart nahi. Yeh faisla admission ki
+     post karti hai, is liye aisa jumla hata kar sahi baat likh di jati hai. */
+  var BATCH_NOTE = "PAM batch ki course fee nahi hai, lekin minimum requirements hoti hain jo admission ki post mein likhi hoti hain.";
+  function fixBatchClaim(text) {
+    var put = false;
+    return text.split("\n").map(function (line) {
+      return line.replace(/([.!?\u06d4])\s+/g, "$1\n").split("\n").map(function (p) {
+        if (!/\b(ib|broker|deposit|paisa jama|paise jama)\b/i.test(p) || !/\b(pam|batch|batch-\d+|course|admission)\b/i.test(p) ||
+            !/\b(nahi|nahin|no|not)\b/i.test(p) || !/(shart|condition|zaroor|lazmi|require|need)/i.test(p)) return p;
+        if (put) return "";
+        put = true; return BATCH_NOTE;
+      }).filter(Boolean).join(" ");
+    }).join("\n");
+  }
+
   var busy = false;
   function ask(q) {
     q = (q || "").trim(); if (!q || busy) return;
@@ -304,7 +319,7 @@
         return r.json().catch(function () { return {}; }).then(function (d) {
           if (r.ok && d.reply) {
             var needWa = /\[WA\]/.test(d.reply);                     // AI ne kaha: team se rabta behtar hai
-            return { text: d.reply.replace(/\s*\[WA\]\s*/g, " ").trim(), wa: needWa };
+            return { text: fixBatchClaim(d.reply.replace(/\s*\[WA\]\s*/g, " ").trim()), wa: needWa };
           }
           if (r.status === 429) return { text: d.code === "site_limit"
             ? "Aaj AI Assistant ki limit poori ho gayi hai. Apna sawal WhatsApp pe bhej dein."
