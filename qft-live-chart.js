@@ -1752,7 +1752,7 @@
     AXL = []; if (BRKON && !BXS) return; var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
     if (SET.navB === "always" && typeof navb !== "undefined" && navb) nvPos();
-    if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(), bk = []; bkAtt(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { if (isBk(d)) { bk.push([d, i === sel]); RL = 2; } paint(d, i === sel); RL = 0;
+    if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(), bk = []; bkAtt(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { if (isBk(d)) { bk.push([d, i === sel || i === HND]); RL = 2; } paint(d, i === sel || i === HND); RL = 0;
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (BA.a && !BRKON && SET.baV.indexOf("v") >= 0 && !sym.tv) AXL.push([BA.a + off, SET.askC, -1], [BA.b + off, SET.bidC, 1]);
     if (!BRKON) alPaint(pw);
@@ -1764,7 +1764,7 @@
     if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore();
     if (!hideAll || (temp && temp.pn)) { var PCs = null; drawings.concat(temp && temp.pn ? [temp] : []).forEach(function (d, i) { if (!d.pn || d.hid || (d !== temp && (hideAll || !visOK(d)))) return; PCs = PCs || paneCtxs(); var c = PCs[d.pn]; if (!c) return;
-      cx.save(); cx.translate(XO(), c.top); cx.beginPath(); cx.rect(0, 0, pw, c.h); cx.clip(); PC = c; try { paint(d, d === temp || i === sel); } catch (e) {} PC = null; cx.restore(); }); }
+      cx.save(); cx.translate(XO(), c.top); cx.beginPath(); cx.rect(0, 0, pw, c.h); cx.clip(); PC = c; try { paint(d, d === temp || i === sel || i === HND); } catch (e) {} PC = null; cx.restore(); }); }
     PC = null; axSync();
   }
   /* Horizontal line / ray price labels drawn on the price scale like TradingView. They step above or below the live price + countdown box so the live price always stays visible on top */
@@ -1849,7 +1849,7 @@
   function curFor(h) { var p = h.part; if (p === "body") return "grab"; if (p === "esz") return "nwse-resize"; if (p === "tp" || p === "sl" || p === "ep1" || p === "ep2") return "ns-resize"; if (p === "edge" || p === "et1" || p === "et2") return "ew-resize";
     var d = drawings[h.i]; if (d && d.type === "rect" && (p === "p1" || p === "p2" || p === "c12" || p === "c21")) { var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = p2y(d.p2), px = p === "p1" || p === "c12" ? x1 : x2, py = p === "p1" || p === "c21" ? y1 : y2, ox = px === x1 ? x2 : x1, oy = py === y1 ? y2 : y1; return (px < ox) === (py < oy) ? "nwse-resize" : "nesw-resize"; }
     return "pointer"; }
-  var HOV = -1;
+  var HOV = -1, HND = -1; /* HND = marking whose edge / corner is under the mouse: its dots show although it is not selected (TradingView, Qazi 30 Dec 2026) */
   function posPaint(d, on, x1, x2) {
     var ye = p2y(d.p1), yt = p2y(d.tp), ys = p2y(d.sl); if (ye === null || yt === null || ys === null) return;
     var lx = Math.min(x1, x2), w = Math.max(Math.abs(x2 - x1), 2), S = posStats(d), dp = DP();
@@ -2010,6 +2010,7 @@
   /* 30 Dec 2026 (member: "lines and rectangles had moved up and down"): moving the chart by pressing inside a rectangle moved the rectangle and saved it.
      Now the inside of a marking that is not selected lets the chart move, a tap / click selects it, and only then it can be dragged. With a finger this holds for every marking. */
   var PICK = null, SELF = null, FILLT = { rect: 1, measure: 1, pricerange: 1, daterange: 1, fib: 1, long: 1, short: 1 };
+  function isDot(h) { return h.part !== "body" && h.part !== "tp" && h.part !== "sl"; }
   function inFill(h, q) { var d = drawings[h.i]; if (h.part !== "body" || !FILLT[d.type]) return false; ANC = 2; var x1 = t2x(d.t1), x2 = t2x(d.t2), y1 = p2y(d.p1), y2 = d.p2 === undefined ? null : p2y(d.p2); ANC = 0; if (d.type === "long" || d.type === "short") return true;
     if (d.type === "fib") return !fibOn(d).some(function (l) { var y = p2y(fibP(d, d.p1, d.p2, l[0])); return y !== null && Math.abs(q.y - y) < 5; });
     if (d.xl) x1 = x2 = null; return !([x1, x2].some(function (x) { return x !== null && Math.abs(q.x - x) < 6; }) || [y1, y2].some(function (y) { return y !== null && Math.abs(q.y - y) < 6; })); }
@@ -2042,12 +2043,11 @@
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
-    /* a marking moves only after it was clicked / tapped (30 Dec 2026, D1 gold): before, moving the chart with the pointer on a line, on a rectangle's edge, or inside a rectangle that
-       was just drawn (still selected), moved the marking. SELF = drawn just now, not clicked yet: its handles work, its body does not. */
-    var self = h && SELF !== null && SELF === drawings[h.i];
-    if (h && !(e.ctrlKey || e.metaKey) && (h.i !== sel || (self && h.part === "body"))) { PICK = { i: h.i, x: e.clientX, y: e.clientY }; if (h.i !== sel) sel = -1; dirty = true; return; }
+    /* a marking moves only while it is selected (30 Dec 2026, D1 gold): moving the chart with the pointer on a line, on an edge or inside a rectangle that is not selected leaves it alone.
+       A marking that was just drawn is selected, so it moves at once (TradingView). With the mouse the dots that show at an edge also work at once. SELF = just drawn, not touched yet: arrow keys still move the chart. */
+    if (h && !(e.ctrlKey || e.metaKey) && h.i !== sel && !(e.pointerType === "mouse" && isDot(h))) { PICK = { i: h.i, x: e.clientX, y: e.clientY }; if (h.i !== sel) sel = -1; dirty = true; return; }
     if (h && h.part === "body" && (e.ctrlKey || e.metaKey) && drawings[h.i] && !drawings[h.i].lock) { snap(); var cc0 = JSON.parse(JSON.stringify(drawings[h.i])); delete cc0.lock; drawings.push(cc0); h.i = drawings.length - 1; saveDrawings(); } /* Ctrl + drag = clone (TradingView) */
-    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; drag = { part: h.part, x0: e.clientX, y0: e.clientY, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
+    if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; SELF = null; HND = -1; drag = { part: h.part, x0: e.clientX, y0: e.clientY, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
     dirty = true;
   }, true);
@@ -2084,7 +2084,8 @@
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && !PC) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
-    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = alBell(q) ? "pointer" : !hh ? "" : cmode === "eraser" || hh.i !== sel || (SELF && SELF === drawings[hh.i] && hh.part === "body") ? "pointer" : curFor(hh);
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = alBell(q) ? "pointer" : !hh ? "" : cmode === "eraser" ? "pointer" : hh.i === sel ? curFor(hh) : inFill(hh, q) ? "" : isDot(hh) && !lockAll && !drawings[hh.i].lock ? curFor(hh) : "pointer";
+      var nd = hh && hh.i !== sel && e.pointerType === "mouse" && !e.buttons && cmode !== "eraser" && !lockAll && !drawings[hh.i].lock && !inFill(hh, q) ? hh.i : -1; if (nd !== HND) { HND = nd; dirty = true; }
       var nh = hh ? hh.i : -1; if (nh !== HOV) { HOV = nh; dirty = true; } }
   }, true);
   function endDrag(e) {
@@ -6605,7 +6606,7 @@
     fb.addEventListener("contextmenu", function (e) { if (fd) e.preventDefault(); });
     try { localStorage.removeItem("qlc-favpos"); localStorage.removeItem("qlc-ftbpos"); } catch (e) {}
     floatBar(fb, root, "qlc-favpos2", ".qlc-grip", 0.5, 0.12);
-    box.addEventListener("pointerleave", function () { if (magPt) { magPt = null; dirty = true; } if (mq) { mq = null; dirty = true; } if (HOV !== -1) { HOV = -1; dirty = true; } });
+    box.addEventListener("pointerleave", function () { if (magPt) { magPt = null; dirty = true; } if (mq) { mq = null; dirty = true; } if (HOV !== -1 || HND !== -1) { HOV = HND = -1; dirty = true; } });
   })();
   root.querySelectorAll("[data-gb]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var g = b.getAttribute("data-gb"), tl = grpTool(g); if (g === "cursor") { setTool(tl); } else setTool(tool === tl ? "cursor" : tl); }); });
   root.querySelectorAll("[data-tool1]").forEach(function (b) { b.addEventListener("click", function () { flyClose(); var tl = b.getAttribute("data-tool1"); setTool(tool === tl ? "cursor" : tl); }); });
