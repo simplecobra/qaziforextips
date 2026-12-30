@@ -2044,8 +2044,8 @@
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
     if (h && (lockAll || drawings[h.i].lock)) { sel = h.i; dirty = true; return; }
     /* a marking moves only while it is selected (30 Dec 2026, D1 gold): moving the chart with the pointer on a line, on an edge or inside a rectangle that is not selected leaves it alone.
-       A marking that was just drawn is selected, so it moves at once (TradingView). With the mouse the dots that show at an edge also work at once. SELF = just drawn, not touched yet: arrow keys still move the chart. */
-    if (h && !(e.ctrlKey || e.metaKey) && h.i !== sel && !(e.pointerType === "mouse" && isDot(h))) { PICK = { i: h.i, x: e.clientX, y: e.clientY }; if (h.i !== sel) sel = -1; dirty = true; return; }
+       A marking that was just drawn is selected, so it moves at once (TradingView). With the mouse a marking whose dots show (pointer on its line or edge) can be dragged at once, without a click first (Qazi 30 Dec 2026); with a finger it has to be selected. SELF = just drawn, not touched yet: arrow keys still move the chart. */
+    if (h && !(e.ctrlKey || e.metaKey) && h.i !== sel && !(e.pointerType === "mouse" && !inFill(h, q))) { PICK = { i: h.i, x: e.clientX, y: e.clientY }; if (h.i !== sel) sel = -1; dirty = true; return; }
     if (h && h.part === "body" && (e.ctrlKey || e.metaKey) && drawings[h.i] && !drawings[h.i].lock) { snap(); var cc0 = JSON.parse(JSON.stringify(drawings[h.i])); delete cc0.lock; drawings.push(cc0); h.i = drawings.length - 1; saveDrawings(); } /* Ctrl + drag = clone (TradingView) */
     if (h) { e.preventDefault(); e.stopPropagation(); sel = h.i; SELF = null; HND = -1; drag = { part: h.part, x0: e.clientX, y0: e.clientY, t: tm, p: p, o: JSON.parse(JSON.stringify(drawings[h.i])), all: JSON.parse(JSON.stringify(drawings)) }; if (h.part === "body") box.style.cursor = "grabbing"; lockChart(true); box.setPointerCapture(e.pointerId); if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
     else sel = -1;
