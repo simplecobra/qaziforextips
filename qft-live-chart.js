@@ -1707,6 +1707,14 @@
     cx.save(); cx.strokeStyle = SET.sesBC || (dark() ? "#4a5570" : "#9598a1"); cx.lineWidth = 1; cx.setLineDash(st === 2 ? [6, 4] : st === 1 ? [2, 3] : []); cx.beginPath();
     for (var i = a; i <= b; i++) if (dk(raw[i].time) !== dk(raw[i - 1].time)) { var x = t2x(raw[i].time); if (x === null) continue; x = Math.round(x - bs / 2) + 0.5; cx.moveTo(x, 0); cx.lineTo(x, ph); }
     cx.stroke(); cx.restore(); }
+  /* Rectangles lie BEHIND the candles (30 Dec 2026): fill, border and middle line are painted by the chart itself at the bottom of the price pane, so they move with the candles.
+     Lines, labels and handles stay on the overlay above, so a line on a rectangle's edge is never covered. "Bring to front" (d.zf) lifts a rectangle over the candles. */
+  var RL = 0, bkL = [], bkSig = "", bkReq = null, bkP = null;
+  function isBk(d) { return d.type === "rect" && !d.pn && !d.zf && !BRKON && !!bkReq; }
+  var bkPrim = { attached: function (a) { bkReq = a.requestUpdate; }, detached: function () { bkReq = null; bkP = null; }, paneViews: function () { return BKV; } },
+    BKV = [{ zOrder: function () { return "bottom"; }, renderer: function () { return { draw: function (t) { if (!bkL.length || BXS) return; t.useMediaCoordinateSpace(function (q) { var keep = cx, pk = PC; cx = q.context; PC = null; RL = 1; cx.save(); try { bkL.forEach(function (x) { paint(x[0], x[1]); }); } catch (e) {} cx.restore(); cx = keep; PC = pk; RL = 0; }); } }; } }];
+  function bkAtt() { try { var a = chart.panes()[0]; if (bkReq && a === bkP) return; if (!a || !a.attachPrimitive) return; if (bkP && bkReq) try { bkP.detachPrimitive(bkPrim); } catch (e) {} a.attachPrimitive(bkPrim); bkP = a; bkSig = ""; } catch (e) {} }
+  function bkPut(L) { bkL = L; var g = L.length ? JSON.stringify(L) + (dark() ? 1 : 0) : ""; if (g !== bkSig) { bkSig = g; if (bkReq) bkReq(); } }
   function render() { if (BRKON && !BXS && brkRaw.length) { BX(render); return; }
     var dpr = window.devicePixelRatio || 1, W = box.clientWidth, H = box.clientHeight;
     if (ov.width !== Math.round(W * dpr) || ov.height !== Math.round(H * dpr)) { ov.width = Math.round(W * dpr); ov.height = Math.round(H * dpr); ov.style.width = W + "px"; ov.style.height = H + "px"; }
@@ -1714,10 +1722,10 @@
     AXL = []; if (BRKON && !BXS) return; var pw = paneW(), ph = paneH();
     cx.save(); cx.translate(XO(), 0); cx.beginPath(); cx.rect(0, 0, pw, ph); cx.clip();
     if (SET.navB === "always" && typeof navb !== "undefined" && navb) nvPos();
-    if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { paint(d, i === sel);
+    if (!BRKON) { wkPaint(pw, ph); sesBreaks(ph); stCloud(); stShapes(); anPaint(pw); evPaint(pw, ph); } var tb0 = tfB(), bk = []; bkAtt(); if (!hideAll) drawings.forEach(function (d, i) { if (!d.hid && !d.pn && visOK(d)) { if (isBk(d)) { bk.push([d, i === sel]); RL = 2; } paint(d, i === sel); RL = 0;
       if (d.alert && ALT[d.type] && raw.length) { var ly = p2y(lineAt(d, raw[raw.length - 1].time)); if (ly !== null) { cx.font = "15px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; cx.textAlign = "right"; cx.fillText("🔔", paneW() - 6, ly - 4); cx.textAlign = "left"; } } } });
     if (vlock !== null && !BRKON) { var vx = t2x(vlock); if (vx !== null) { cx.strokeStyle = P.text; cx.lineWidth = 1; cx.setLineDash([4, 4]); cx.beginPath(); cx.moveTo(vx, 0); cx.lineTo(vx, ph); cx.stroke(); cx.setLineDash([]); } }
-    if (temp && !temp.pn) paint(temp, true);
+    if (temp && !temp.pn) { if (isBk(temp)) { bk.push([temp, true]); RL = 2; } paint(temp, true); RL = 0; } if (!BRKON) bkPut(bk);
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
     if (TC && tool !== "cursor" && !tcSkip()) { var tq = TP || TC, tcc = tcSn ? "#089981" : "#2962ff"; cx.save(); cx.setLineDash([]); cx.lineWidth = tcSn ? 2 : 1.5; cx.strokeStyle = tcc; cx.fillStyle = tcSn ? "rgba(8,153,129,.16)" : "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, tcSn ? 13 : 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = tcc; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill();
       if (tcSn) { cx.strokeStyle = "rgba(8,153,129,.5)"; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(TC.x, TC.y); cx.lineTo(tq.x, tq.y); cx.stroke(); } cx.restore(); }
@@ -1835,7 +1843,7 @@
     if (d.type === "measure") {
       rgDraw(d, x1, y1, x2, y2, on, col); return;
     }
-    if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); cx.strokeRect(rl, rt, rr - rl, rh); if (d.mdl) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; if (d.mdc) cx.strokeStyle = d.mdc; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
+    if (d.type === "rect") { var rl = d.xl ? 0 : Math.min(x1, x2), rr = d.xr ? pw : Math.max(x1, x2), rt = Math.min(y1, y2), rh = Math.abs(y2 - y1); if (RL !== 2) { cx.fillStyle = fillA(col, 0.14); cx.fillRect(rl, rt, rr - rl, rh); cx.strokeRect(rl, rt, rr - rl, rh); } if (d.mdl && RL !== 2) { cx.save(); cx.setLineDash([4, 4]); cx.lineWidth = 1; if (d.mdc) cx.strokeStyle = d.mdc; cx.beginPath(); cx.moveTo(rl, rt + rh / 2); cx.lineTo(rr, rt + rh / 2); cx.stroke(); cx.restore(); } if (RL === 1) return; dLabel(d, x1, y1, x2, y2, col); if (on) { handle(x1, y1); handle(x2, y2); handle(x1, y2); handle(x2, y1); handle(x1, (y1 + y2) / 2); handle(x2, (y1 + y2) / 2); handle((x1 + x2) / 2, y1); handle((x1 + x2) / 2, y2); } return; }
     if (d.type === "fib") { fibDraw(d, Math.min(x1, x2), Math.max(x1, x2), function (f) { return fibP(d, d.p1, d.p2, f); }, col); fibTrend(d, [{ x: x1, y: y1 }, { x: x2, y: y2 }]); if (on) { handle(x1, y1); handle(x2, y2); } return; }
     if (d.type === "long" || d.type === "short") { posPaint(d, on, x1, x2); return; }
 
@@ -1844,10 +1852,13 @@
   function hexA(h, a) { if (!h || h.charAt(0) !== "#") return h; var n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
   function segDist(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l)) : 0; return Math.hypot(px - ax - u * dx, py - ay - u * dy); }
   /* returns {i, part} part: 'p1','p2','c12','c21','body','tp','sl','edge' */
-  function hit(x, y) {
+  /* a thin line on or inside a rectangle that lies behind the candles is picked before the rectangle, because it is the one seen on top */
+  var THINL = { hline: 1, hray: 1, vline: 1, trend: 1, ray: 1 };
+  function hit(x, y) { var h = hitL(x, y); if (h && isBk(drawings[h.i]) && (h.part === "body" || h.i !== sel)) return hitL(x, y, THINL) || h; return h; }
+  function hitL(x, y, only) {
     if (hideAll) return null;
     for (var i = drawings.length - 1; i >= 0; i--) {
-      var d = drawings[i]; if (d.hid) continue; if ((d.pn || "") !== (PC ? PC.id : "")) continue;
+      var d = drawings[i]; if (d.hid || (only && !only[d.type])) continue; if ((d.pn || "") !== (PC ? PC.id : "")) continue;
       if (d.pts || EXTRA[d.type]) { var hx = hitX(d, x, y); if (hx) return { i: i, part: hx }; continue; }
       var x1 = t2x(d.t1), y1 = p2y(d.p1), x2 = d.t2 !== undefined ? t2x(d.t2) : null, y2 = d.p2 !== undefined ? p2y(d.p2) : null, R = 7;
       if (x1 === null || y1 === null) continue;
@@ -2878,14 +2889,15 @@
         else d.vis[c] = k === "up" ? above : k === "down" ? below : false; }); }
     saveDrawings(); dirty = true;
     toastMsg({ all: "Shown on all timeframes", up: "Shown on " + tf[2] + " and higher timeframes", down: "Shown on " + tf[2] + " and lower timeframes", only: "Shown on " + tf[2] + " only" }[k]); }
-  function drOrder(i, k) { snap(); var d = drawings.splice(i, 1)[0], j = k === "front" ? drawings.length : k === "back" ? 0 : k === "fwd" ? Math.min(drawings.length, i + 1) : Math.max(0, i - 1);
+  function drOrder(i, k) { snap(); var d0 = drawings[i]; if (d0.type === "rect") { if (k === "front" || (k === "fwd" && i >= drawings.length - 1)) d0.zf = 1; else if (d0.zf && (k === "back" || k === "bwd")) { delete d0.zf; if (k === "bwd") { saveDrawings(); dirty = true; return; } } }
+    var d = drawings.splice(i, 1)[0], j = k === "front" ? drawings.length : k === "back" ? 0 : k === "fwd" ? Math.min(drawings.length, i + 1) : Math.max(0, i - 1);
     drawings.splice(j, 0, d); sel = j; saveDrawings(); dirty = true; }
   function cmSub(btn) { var old = cmP().querySelector(".qlc-cm2"); clearTimeout(cm._st); if (old) { if (old._for === btn.getAttribute("data-cm")) return; old.remove(); }
     var a = btn.getAttribute("data-cm"), d = cmHit && drawings[cmHit.i], it;
     if (a === "sub_dw") it = [["dwin", "Show data window", "", dwOpen], ["dwI", "Indicator values", "", SET.dwI !== false], ["dwX", "Change and range", "", SET.dwX !== false], ["dwV", "Volume", "", SET.dwV !== false], ["dwS", "Trader sentiment", "", SET.dwS !== false]];
     else if (a === "sub_ev") it = [["evH", "High impact", "", !!SET.evH], ["evM", "Medium impact", "", !!SET.evM], ["evL", "Low impact", "", !!SET.evL], ["evCs", "Only this chart's currencies", "", SET.evC !== "all"], ["evCa", "All currencies", "", SET.evC === "all"], ["evS", "Event settings…"]];
     else if (!d) return;
-    else if (a === "sub_order") { var n = drawings.length, i = cmHit.i; it = [["vo_front", "Bring to front", "", undefined, i >= n - 1], ["vo_fwd", "Bring forward", "", undefined, i >= n - 1], ["vo_bwd", "Send backward", "", undefined, i <= 0], ["vo_back", "Send to back", "", undefined, i <= 0]]; }
+    else if (a === "sub_order") { var n = drawings.length, i = cmHit.i; var rb = isBk(drawings[i]), rf = drawings[i].zf; it = [["vo_front", "Bring to front", "", undefined, i >= n - 1 && !rb], ["vo_fwd", "Bring forward", "", undefined, i >= n - 1 && !rb], ["vo_bwd", "Send backward", "", undefined, i <= 0 && !rf], ["vo_back", "Send to back", "", undefined, i <= 0 && !rf]]; }
     else { var cur = visPreset(d); it = [["vi_up", "Current interval and above", "", cur === "up"], ["vi_down", "Current interval and below", "", cur === "down"], ["vi_only", "Current interval only", "", cur === "only"], ["vi_all", "All intervals", "", cur === "all"]]; }
     var m = document.createElement("div"); m.className = "qlc-cm qlc-cm2"; m._for = a; m.setAttribute("role", "menu");
     m.innerHTML = it.map(function (x) { var ic = CMI[x[0]] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + CMI[x[0]] + "</svg>" : ""; return '<button type="button" role="menuitem" data-cm="' + x[0] + '"' + (x[4] ? " disabled" : "") + '><i class="ci">' + (x[3] === undefined ? ic : (x[3] ? "✓" : "")) + "</i><span>" + x[1] + "</span></button>"; }).join("");
