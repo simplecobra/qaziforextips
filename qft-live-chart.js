@@ -647,10 +647,10 @@
     var a = document.createElement("a"); a.className = "qlc-logo"; a.href = "https://qaziforextips.com/"; a.target = "_blank"; a.rel = "noopener"; a.title = "Qazi Forex Tips";
     a.innerHTML = '<img src="/logo-128.webp" alt="" width="34" height="34"><span>Qazi Forex Tips</span>'; a.setAttribute("aria-label", "Qazi Forex Tips");
     var st = document.createElement("style"); /* logo + name like TradingView's corner mark: readable on light and dark, never blocks the chart for long */
-    st.textContent = "#qlc .qlc-logo{position:absolute;left:10px;bottom:38px;z-index:5;display:flex;align-items:center;gap:7px;text-decoration:none;opacity:.92;line-height:1}#qlc .qlc-logo:hover{opacity:1}" +
-      "#qlc.qlc-evon .qlc-logo{bottom:66px}#qlc .qlc-logo img{width:34px;height:34px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}" +
+    st.textContent = "#qlc .qlc-logo{position:absolute;left:10px;bottom:50px;z-index:5;display:flex;align-items:center;gap:7px;text-decoration:none;opacity:.92;line-height:1}#qlc .qlc-logo:hover{opacity:1}" +
+      "#qlc .qlc-logo img{width:34px;height:34px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.25)}" +
       "#qlc .qlc-logo span{font:700 15px/1 'Saira Condensed','Saira FB','Arial Narrow',sans-serif;letter-spacing:.2px;color:var(--ink);text-shadow:0 0 3px var(--surface),0 0 6px var(--surface),0 0 10px var(--surface);white-space:nowrap}" +
-      "@media (max-width:600px){#qlc .qlc-logo{gap:5px}#qlc .qlc-logo img{width:28px;height:28px}#qlc .qlc-logo span{font-size:12.5px}}";
+      "@media (max-width:600px){#qlc .qlc-logo{gap:5px;bottom:53px}#qlc .qlc-logo img{width:28px;height:28px}#qlc .qlc-logo span{font-size:12.5px}}";
     document.head.appendChild(st); box.appendChild(a);
   })();
 
