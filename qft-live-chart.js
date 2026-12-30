@@ -181,7 +181,7 @@
     lastLbl: true, pLine: true, cd: true, hilo: false, pdc: false, mode: "0", inv: false, scalePos: "right",
     bg: "", txtC: "", fs: "12", gridV: true, gridH: true, gridC: "", gridA: 7, xhC: "", xhSt: "3", xhMode: "0", wmark: true, rOff: 12, mTop: 8, mBot: 8,
     /* Scales and lines like TradingView (30 Dec 2026) */
-    sesB: false, sesBSt: "2", navB: "hover", lbNm: false, lbPc: "0", pLA: true, pLC: "", pLS: "2", pdcV: "vl", pdcC: "", pdcS: "1", hlV: "vl", hlC: "", hlD: "", hlS: "1", baV: "0", bidC: "#2962ff", askC: "#f23645", baS: "1",
+    sesB: false, sesBSt: "2", navB: "hover", lbNm: false, lbPc: "0", pLF: false, pLC: "", pLS: "2", pdcV: "vl", pdcC: "", pdcS: "1", hlV: "vl", hlC: "", hlD: "", hlS: "1", baV: "0", bidC: "#2962ff", askC: "#f23645", baS: "1",
     indL: "v", cur: "always", mdB: "hover", lockR: false, noOv: true, plus: true, wd: true, dFmt: "0", keepL: false, smooth: false,
     /* Alerts tab (30 Dec 2026) */
     alLn: true, alC1: "#22ab94", alC2: "#f7525f", alSt: "2", alPl: true, alAct: true, alHd: true, alHs: 15, alNt: true, alTr: "1", alQ: false, alQ1: "23:00", alQ2: "07:00" };
@@ -827,7 +827,7 @@
     var gc = hexA(SET.gridC || (dark() ? "#9aa4ba" : "#1a1214"), Math.max(0, Math.min(100, +SET.gridA)) / 100), xc = SET.xhC || (dark() ? "#758696" : "#9598a1");
     chart.applyOptions({ layout: { background: SET.bgT === "grad" ? { type: "gradient", topColor: SET.bg || P.bg, bottomColor: SET.bg2 || (dark() ? "#1b2440" : "#eef1f8") } : { type: "solid", color: SET.bg || P.bg }, textColor: SET.txtC || P.text, fontSize: +SET.fs || 12 },
       grid: { vertLines: { visible: !!SET.gridV, color: gc }, horzLines: { visible: !!SET.gridH, color: gc } },
-      crosshair: { mode: +SET.xhMode, vertLine: { color: xc, style: +SET.xhSt }, horzLine: { color: xc, style: +SET.xhSt } },
+      crosshair: { mode: +SET.xhMode, vertLine: { color: xc, style: +SET.xhSt, labelBackgroundColor: xhBg() }, horzLine: { color: xc, style: +SET.xhSt, labelBackgroundColor: xhBg() } },
       rightPriceScale: Object.assign({ visible: SID() === "right" }, scO()), leftPriceScale: Object.assign({ visible: SID() === "left" }, scO()),
       timeScale: { rightOffset: +SET.rOff, borderColor: SET.scLC || P.border } }); navVis();
     var cbg = SET.bg || P.bg, clt = bgLight(cbg); root.style.setProperty("--qlc-cbg", clt === null ? "" : cbg); root.style.setProperty("--qlc-cfg", clt === null ? "" : clt ? "#1a1214" : "#eef1f7"); root.style.setProperty("--qlc-cmu", clt === null ? "" : clt ? "#5e5457" : "#a7b0c4");
@@ -2440,6 +2440,7 @@
       render(); c = chart.takeScreenshot(true, false);
       var s = c.width / box.clientWidth, g = c.getContext("2d"); if (BRKON === "pnf") { brkPnf(); g.drawImage(brkCv, 0, 0, brkCv.width, brkCv.height, 0, 0, box.clientWidth * s, box.clientHeight * s); }
       g.drawImage(ov, 0, 0, ov.width, ov.height, 0, 0, box.clientWidth * s, box.clientHeight * s);
+      shotLbl(g, s);
       var ink = dark() ? "#ffffff" : "#1a1214", sub = dark() ? "#e7c66b" : "#7a1426", halo = dark() ? "rgba(0,0,0,.65)" : "rgba(255,255,255,.85)";
       var tx = function (t, x, y, font, col) { g.font = font; g.lineJoin = "round"; g.lineWidth = Math.max(2, 3 * s); g.strokeStyle = halo; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
       g.textBaseline = "alphabetic"; g.textAlign = "left";
@@ -2512,24 +2513,30 @@
     xp.style.left = cd.style.left; xp.style.width = cd.style.width; xp.style.top = Math.round(XY - rh / 2) + "px"; xp.textContent = ps; xp.hidden = false; }
   /* last price line like TradingView (21 Dec 2026): candle colour, but with white/black (hollow / B&W) templates use the border colour, so the line never disappears into the background */
   var PLC = "", PLS = null;
-  function plOwn() { return SET.pLA === false && SET.pLC ? SET.pLC : ""; }
-  function plFix(b) { if (cs && plOwn()) { if (PLC !== SET.pLC || PLS !== cs) { PLC = SET.pLC; PLS = cs; cs.applyOptions({ priceLineColor: PLC }); } return; } if (!cs || !b || /line|area|baseline|column|hlc/i.test(SET.ctype || "")) return; var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
-    if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
-    if (lb !== PLC || PLS !== cs) { PLC = lb; PLS = cs; try { cs.applyOptions({ priceLineColor: lb }); } catch (e) {} } }
+  /* 30 Dec 2026 (Qazi): the line and its label are light grey unless the user picks a colour or "follows the candle colour" */
+  function xhBg() { return dark() || lum(SET.bg || P.bg) < 0.3 ? "#4c525e" : "#d1d4dc"; }
+  function lpGr() { return dark() || lum(SET.bg || P.bg) < 0.3 ? ["#6a6d78", "#363a45"] : ["#b2b5be", "#e3e5ea"]; }
+  function lpCol(b) { /* [line, label background] */
+    if (!SET.pLF) return SET.pLC ? [SET.pLC, SET.pLC] : lpGr(); var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
+    if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br; return [lb, lb]; }
+  function plFix(b) { if (!cs || !b) return; var c = lpCol(b)[0]; if (c !== PLC || PLS !== cs) { PLC = c; PLS = cs; try { cs.applyOptions({ priceLineColor: c }); } catch (e) {} } }
+  function cdTxt(b) { var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
+    return ctOn(sym) && mcIs(sym.id) ? mcT("cl2") : d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc); }
+  /* the same label in a saved picture: the picture is made from the canvases, and the label on screen is not one of them */
+  function shotLbl(g, s) { var b = raw[raw.length - 1]; if (!b || !SET.lastLbl || sym.tv || BRKON) return; var px = b.close + off, y = p2y(px); if (y === null || y < 0 || y > paneH()) return;
+    var fs = +SET.fs || 12, rh = Math.round(fs + 5), xo = XO(), pw = paneW(), x = xo ? 0 : pw, w = Math.max(40, xo || box.clientWidth - pw), c = lpCol(b)[1], dk = lum(c) > 0.55, t = SET.cd && !RP && !(sym.gold && goldClosed()) ? cdTxt(b) : "", ps = fmt(px), h = rh + (t ? rh - 3 : 0), top = Math.round(y - rh / 2);
+    try { ps = cs.priceFormatter().format(px); } catch (e) {}
+    g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.fillStyle = c; g.beginPath(); if (g.roundRect) g.roundRect(x, top, w, h, 2); else g.rect(x, top, w, h); g.fill(); g.textAlign = "center"; g.textBaseline = "middle"; var ff = "'Source Sans 3',Arial,sans-serif";
+    g.fillStyle = dk ? "#131722" : "#ffffff"; g.font = "600 " + fs + "px " + ff; g.fillText(ps, x + w / 2, top + rh / 2 + 0.5); if (t) { g.fillStyle = dk ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)"; g.font = "500 " + (fs - 1) + "px " + ff; g.fillText(t, x + w / 2, top + rh + (rh - 3) / 2 - 0.5); } g.restore(); }
   function countdown() {
     var b = raw[raw.length - 1]; plFix(b);
-    var cdOn = SET.cd && !(sym.gold && goldClosed()), join = !!SET.lastLbl, pc = join && SET.lbPc === "1" && ch24 !== null && isFinite(ch24) ? (ch24 >= 0 ? "+" : "−") + Math.abs(ch24).toFixed(2) + "%" : "", nm = join && SET.lbNm;
-    if (RP || sym.tv || !b || !(cdOn || pc || nm || (join && plOwn()))) { cdHide(); return; } CDN = join ? (cdOn ? 1 : 0) + (pc ? 1 : 0) : 1;
-    var left = Math.max(0, Math.round(nextB(b.time) - Date.now() / 1000)), px = b.close + off, y = p2y(px), pw = paneW();
+    var cdOn = SET.cd && !RP && !(sym.gold && goldClosed()), join = !!SET.lastLbl, pc = join && SET.lbPc === "1" && ch24 !== null && isFinite(ch24) ? (ch24 >= 0 ? "+" : "−") + Math.abs(ch24).toFixed(2) + "%" : "", nm = join && SET.lbNm;
+    if (sym.tv || !b || !(cdOn || join)) { cdHide(); return; } CDN = join ? (cdOn ? 1 : 0) + (pc ? 1 : 0) : 1;
+    var px = b.close + off, y = p2y(px), pw = paneW();
     CDPX = px; CDW = pw; if (y === null || y < 0 || y > paneH() - cdLim()) { cdHide(); CDM = 2; return; }
-    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60), sc = left % 60;
-    var tt = d ? d + "d " + two(h) + "h" : h ? two(h) + ":" + two(m) + ":" + two(sc) : two(m) + ":" + two(sc);
-    if (ctOn(sym) && mcIs(sym.id)) tt = mcT("cl2");
+    var tt = cdOn ? cdTxt(b) : "";
     var fs = +SET.fs || 12, rh = Math.round(fs + 5), xo = XO();
-    /* label colour like TradingView: candle colour, but if that is white/black (hollow templates) use the border colour, and pick black or white text for contrast */
-    var isUp = b.close >= b.open, lb = isUp ? upc() : dnc(), br = isUp ? (SET.bUp || lb) : (SET.bDn || lb);
-    if (lum(lb) > 0.85 || lum(lb) < 0.04) lb = (lum(br) > 0.85 || lum(br) < 0.04) ? (dark() || lum(SET.bg || P.bg) < 0.3 ? "#d1d4dc" : "#131722") : br;
-    lb = plOwn() || lb; cd.style.background = lb; cd.style.color = lum(lb) > 0.55 ? "#131722" : "#fff"; cd.style.setProperty("--cdsub", lum(lb) > 0.55 ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)");
+    var lb = lpCol(b)[1]; cd.style.background = lb; cd.style.color = lum(lb) > 0.55 ? "#131722" : "#fff"; cd.style.setProperty("--cdsub", lum(lb) > 0.55 ? "rgba(19,23,34,.7)" : "rgba(255,255,255,.74)");
     cd.style.left = (xo ? 0 : pw) + "px"; cd.style.right = "auto"; cd.style.width = Math.max(40, xo || box.clientWidth - pw) + "px";
     if (join) {
       var ps = px; try { ps = cs.priceFormatter().format(px); } catch (e) { ps = px.toFixed(2); }
@@ -2542,7 +2549,7 @@
     lastLbl(false);
     cd.hidden = false; CDM = 1; cdTop(y, join, rh); cdVis();
   }
-  var CDN = 1; function cdLim() { return 14 + 16 * Math.max(1, CDN); }
+  var CDN = 1; function cdLim() { return 14 + 16 * CDN; }
   function cdTop(y, join, rh) { /* height of the label on the price scale, on whole screen pixels like the price line */
     var q = window.devicePixelRatio || 1; CDY = y; CDT = Math.round((join ? y - rh / 2 : y - 9) * q) / q; CDH = join ? rh + CDN * (rh - 3) : 17; cd.style.top = CDT + "px";
     var cb = join ? [y - rh / 2, y - rh / 2 + rh + CDN * (rh - 3) + 1] : [y - 9, y + 9]; if (!CDB || CDB[0] !== cb[0] || CDB[1] !== cb[1]) { CDB = cb; if (AXL.length) dirty = true; } }
@@ -2564,7 +2571,7 @@
     st.textContent = "#qlc .qlc-cur{position:absolute;z-index:4;top:0;pointer-events:none;text-align:center;font:600 11px/20px var(--f-body);color:var(--qlc-cmu,var(--muted));background:var(--qlc-cbg,var(--surface))}#qlc .qlc-alb{position:absolute;z-index:4;display:flex;gap:3px;align-items:center;justify-content:center}" +
       "#qlc .qlc-alb button{width:22px;height:20px;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--qlc-cbg,var(--surface));color:var(--qlc-cmu,var(--muted));font:600 11px/1 var(--f-body);cursor:pointer}#qlc .qlc-alb button.on{color:#2962ff;border-color:#2962ff}" +
       "#qlc .qlc-cur[data-m=never],#qlc .qlc-alb[data-m=never],#qlc .qlc-cur[data-m=hover],#qlc .qlc-alb[data-m=hover]{visibility:hidden}#qlc .qlc-schov .qlc-cur[data-m=hover],#qlc .qlc-schov .qlc-alb[data-m=hover]{visibility:visible}" +
-      "#qlc .qlc-plus{position:absolute;z-index:7;width:20px;height:20px;padding:0;border:0;border-radius:3px;background:#131722;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}[data-theme=dark] #qlc .qlc-plus{background:#363a45}#qlc .qlc-plus:hover{background:#2962ff}#qlc .qlc-plus[hidden]{display:none}" +
+      "#qlc .qlc-plus{position:absolute;z-index:7;width:20px;height:20px;padding:0;border:0;border-radius:3px;background:#d1d4dc;color:#131722;cursor:pointer;display:flex;align-items:center;justify-content:center}[data-theme=dark] #qlc .qlc-plus{background:#4c525e;color:#fff}#qlc .qlc-plus:hover{background:#2962ff;color:#fff}#qlc .qlc-plus[hidden]{display:none}" +
       "#qlc .qlc-lnx{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}#qlc .qlc-lnx select.ls{width:auto;min-width:0}#qlc .qlc-lkn{width:110px}";
     document.head.appendChild(st); SCX = { c: document.createElement("div"), m: document.createElement("div"), p: document.createElement("button") };
     SCX.c.className = "qlc-cur"; SCX.m.className = "qlc-alb"; SCX.m.innerHTML = '<button type="button" data-al="a" title="Auto (fits data to screen)" aria-label="Auto scale">A</button><button type="button" data-al="l" title="Logarithmic scale" aria-label="Logarithmic scale">L</button>';
@@ -3185,7 +3192,7 @@
     scales: [["h", "Price scale"], ["sel", "cur", "Currency", SHW], ["sel", "mdB", "Scale modes (A and L)", SHW], ["lock"], ["sel", "scalePos", "Scales placement", [["right", "Right"], ["left", "Left"]]],
       ["sel", "mode", "Scale mode", [["0", "Regular"], ["1", "Logarithmic"], ["2", "Percent"], ["3", "Indexed to 100"]]], ["chk", "inv", "Invert scale"],
       ["h", "Price labels and lines"], ["chk", "noOv", "No overlapping labels"], ["chk", "plus", "Plus button (alert or line at the crosshair price)"], ["chk", "cd", "Countdown to bar close"],
-      ["ln", "symV", "Symbol", VLS, ["pLC"], "pLS"], ["chk", "pLA", "Symbol line follows the candle colour"], ["chk", "lbNm", "Symbol name next to the price"], ["sel", "lbPc", "Symbol value", [["0", "Price"], ["1", "Price and daily change %"]]],
+      ["ln", "symV", "Symbol", VLS, ["pLC"], "pLS"], ["chk", "pLF", "Symbol line follows the candle colour"], ["chk", "lbNm", "Symbol name next to the price"], ["sel", "lbPc", "Symbol value", [["0", "Price"], ["1", "Price and daily change %"]]],
       ["ln", "pdcM", "Previous day close", VLS, ["pdcC"], "pdcS"], ["sel", "indL", "Indicators", [["v", "Value"], ["nv", "Name, value"], ["0", "Hidden"]]], ["ln", "hlM", "High and low", VLS, ["hlC", "hlD"], "hlS"], ["ln", "baV", "Bid and ask", VLS, ["bidC", "askC"], "baS"],
       ["h", "Time scale"], ["chk", "wd", "Day of week on labels"], ["sel", "dFmt", "Date format", [["0", "29 Sep '97"], ["1", "29 Sep 1997"], ["2", "Sep 29, 1997"], ["3", "1997-09-29"], ["4", "29-09-1997"], ["5", "29/09/1997"], ["6", "09/29/1997"], ["7", "29.09.1997"]]],
       ["sel", "h12", "Time hours format", [["0", "24-hours"], ["1", "12-hours"]]], ["chk", "keepL", "Save chart left edge position when changing interval"], ["h", "Animations"], ["chk", "smooth", "Smooth zoom and scroll"]],
@@ -3199,7 +3206,7 @@
   };
   function eff(k) {
     var v = SET[k]; if (v) return v;
-    return { upC: P.up, dnC: P.down, bUp: upc(), bDn: dnc(), wUp: upc(), wDn: dnc(), bg: P.bg, bg2: dark() ? "#1b2440" : "#eef1f8", txtC: P.text, gridC: dark() ? "#9aa4ba" : "#1a1214", xhC: dark() ? "#758696" : "#9598a1", sesBC: dark() ? "#4a5570" : "#9598a1", scLC: P.border, pLC: upc(), pdcC: P.text, hlC: P.text, hlD: P.text }[k] || "#000000";
+    return { upC: P.up, dnC: P.down, bUp: upc(), bDn: dnc(), wUp: upc(), wDn: dnc(), bg: P.bg, bg2: dark() ? "#1b2440" : "#eef1f8", txtC: P.text, gridC: dark() ? "#9aa4ba" : "#1a1214", xhC: dark() ? "#758696" : "#9598a1", sesBC: dark() ? "#4a5570" : "#9598a1", scLC: P.border, pLC: lpGr()[0], pdcC: P.text, hlC: P.text, hlD: P.text }[k] || "#000000";
   }
   function hx(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#000000"; }
   /* built-in colour templates, like MT5's "Green on Black", "Black on White" ... (one click sets candles + background + grid) */
@@ -3287,14 +3294,14 @@
   dlg.addEventListener("input", function (e) { var el = e.target;
     if (el.getAttribute("data-snd") === "vol") { SND.vol = +el.value; sndSave(); el.parentNode.querySelector("output").textContent = Math.round(SND.vol * 100) + "%"; return; }
     if (el.hasAttribute("data-lkn")) { if (+el.value > 0) LKW = +el.value; return; }
-    if (el.hasAttribute("data-sc")) { var ck = el.getAttribute("data-sc"); SET[ck] = el.value; if (ck === "pLC") { SET.pLA = false; var la = dlg.querySelector('[data-sk="pLA"]'); if (la) la.checked = false; } setApply(); }
+    if (el.hasAttribute("data-sc")) { var ck = el.getAttribute("data-sc"); SET[ck] = el.value; if (ck === "pLC") { SET.pLF = false; var la = dlg.querySelector('[data-sk="pLF"]'); if (la) la.checked = false; } setApply(); }
     else if (el.hasAttribute("data-sn")) { var v = +el.value; if (!isNaN(v)) { SET[el.getAttribute("data-sn")] = Math.max(+el.min, Math.min(+el.max, v)); setApply(); } } });
   dlg.addEventListener("keydown", function (e) { if (e.target.closest && e.target.closest(".qlc-cpsv")) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); cpSave(); } else if (e.key === "Escape") { e.preventDefault(); cpSaving = false; setRender(); } } });
   dlg.addEventListener("change", function (e) { var el = e.target;
     if (el.hasAttribute("data-snd")) { var sn = el.getAttribute("data-snd"); if (sn === "on") { SND.on = el.checked; sndSave(); setRe(); } else if (sn === "vol") sndPlay(null, 1); else if (sn === "rep") { SND.rep = +el.value; sndSave(); } else { SND.def = el.value; sndSave(); sndPlay(SND.def, 1); } return; }
     if (el.hasAttribute("data-st")) { if (el.value) { SET[el.getAttribute("data-st")] = el.value; saveSet(); } return; }
     if (/^(alHd|alNt|alQ)$/.test(el.getAttribute("data-sk") || "")) { var ak = el.getAttribute("data-sk"); SET[ak] = el.checked; saveSet(); if (ak === "alNt" && el.checked && alNtSt() === "default") alNtAsk(); setRe(); return; }
-    if (el.hasAttribute("data-sk")) { var ks = el.getAttribute("data-sk"); SET[ks] = el.checked; if (ks === "pLA" && !el.checked) SET.pLC = SET.pLC || upc(); setApply(); if (ks === "lockR") { LK = null; lkF(); var pn = dlg.querySelector(".qlc-dpane"), sy = pn.scrollTop; setRender(); dlg.querySelector(".qlc-dpane").scrollTop = sy; } }
+    if (el.hasAttribute("data-sk")) { var ks = el.getAttribute("data-sk"); SET[ks] = el.checked; if (ks === "pLF") SET.pLC = ""; setApply(); if (ks === "pLF") setRe(); if (ks === "lockR") { LK = null; lkF(); var pn = dlg.querySelector(".qlc-dpane"), sy = pn.scrollTop; setRender(); dlg.querySelector(".qlc-dpane").scrollTop = sy; } }
     else if (el.hasAttribute("data-ss")) { var sk2 = el.getAttribute("data-ss"); SET[sk2] = el.value; if (sk2 === "gridM") { SET.gridV = el.value === "both" || el.value === "vert"; SET.gridH = el.value === "both" || el.value === "horz"; } if (sk2 === "wmS") SET.wmark = el.value === "1";
       if (sk2 === "symV") { SET.lastLbl = el.value.indexOf("v") >= 0; SET.pLine = el.value.indexOf("l") >= 0; } if (sk2 === "pdcM") { SET.pdc = el.value !== "0"; if (SET.pdc) SET.pdcV = el.value; } if (sk2 === "hlM") { SET.hilo = el.value !== "0"; if (SET.hilo) SET.hlV = el.value; }
       if (sk2 === "baV" && el.value !== "0" && !baKey()) toastMsg("Bid and ask prices are not available for " + symLbl(sym.id) + ". They will show on symbols that have them."); setApply(); } });
