@@ -821,146 +821,242 @@
  },
  {
   "date": "2027-02-01",
+  "lesson": "5.4",
+  "yt_title": "Buy Limit vs Buy Stop: Sell Limit & Sell Stop Explained (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L13_S1_Where_Trade_Goes.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S1_Where_Trade_Goes.mp4",
-   "caption": "One click on Buy, and a whole system works behind it 📲\nبروکر کئی liquidity providers سے ریٹ لیتا ہے اور آپ کو سب سے بہتر ریٹ پر فِل کرتا ہے۔\nاس کے پیچھے انٹربینک مارکیٹ ہے۔\nمکمل لیسن (Lesson 1.3): https://youtu.be/Wq1d4XV4EM8\n\n#ForexBroker #HowForexWorks #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-forex-brokers-work.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L54_S1_Buy_Stop_vs_Buy_Limit.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S1_Buy_Stop_vs_Buy_Limit.mp4",
+   "caption": "بائے لمٹ یا بائے سٹاپ؟ آج فرق ہمیشہ کے لیے صاف\n\nلیول بریک ہونے پر ٹریڈ لینی ہے تو سٹاپ آرڈر۔ لیول سے واپسی پر لینی ہے تو لمٹ آرڈر۔ چاروں پینڈنگ آرڈر ایک ہی گولڈ چارٹ پر سمجھیں۔\n\nکمنٹ میں بتائیں: چاروں میں سے کون سا آرڈر آپ کو سب سے مشکل لگتا تھا؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#PendingOrder #BuyLimit #MT5 #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-02",
+  "lesson": "5.5",
+  "yt_title": "Trailing Stop Loss Explained: Same Entry, One Loss, One Profit (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L21_S3_Sell_SL_Hit.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L21_S3_Sell_SL_Hit.mp4",
-   "caption": "Your sell stop loss got hit, but the candle never reached it? 😳\nایم ٹی 5 کا چارٹ صرف bid دکھاتا ہے، جبکہ سیل ٹریڈ ask پر بند ہوتی ہے۔\nچارٹ سیٹنگز میں ask لائن آن کریں اور فرق خود دیکھیں۔\nمکمل لیسن (Lesson 2.1): https://youtu.be/6_r9hTuMSjo\n\n#StopLoss #MT5 #Spread #ForexTrading #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-bid-ask-spread-pip-point-pipette-gold.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L55_S2_Trailing_Stop.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S2_Trailing_Stop.mp4",
+   "caption": "انٹری ایک، سٹاپ لاس ایک۔ پھر ایک کو لاس، ایک کو پرافٹ کیوں؟\n\nفرق انٹری کا نہیں تھا، ٹریلنگ سٹاپ کا تھا۔ اسے MT5 میں کیسے لگاتے ہیں، یہ کب چلنا شروع ہوتا ہے، اور لیپ ٹاپ بند ہو تو کیا ہوتا ہے: سب ایک ویڈیو میں۔\n\nکمنٹ میں بتائیں: آپ ٹریلنگ سٹاپ استعمال کرتے ہیں؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#TrailingStop #MT5 #TradeManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-03",
+  "lesson": "BR",
+  "yt_title": "Bar Replay Free: Practice 100 Trades Without Waiting Months (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L02_C1_Loser_Money.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C1_Loser_Money.mp4",
-   "caption": "Where does the losers' money go in forex? 4 places 👇\nہر ٹریڈ پر spread، commission اور swap کٹتا ہے، اس لیے پوری مارکیٹ کا ٹوٹل زیرو نہیں بلکہ مائنس ہے۔\nیاد رکھیں: گولڈ رش میں سب سے زیادہ کمائی بیلچہ بیچنے والے کی ہوتی ہے۔\nمکمل لیسن (Lesson 0.2): https://youtu.be/bqYGz7vDX1U\n\n#Forex #ForexTrading #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "BR_S1_Free_Bar_Replay.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S1_Free_Bar_Replay.mp4",
+   "caption": "100 ٹریڈز کی پریکٹس میں مہینے کیوں لگائیں؟\n\nچارٹ کو پیچھے کریں، پلے دبائیں، اور مارکیٹ ایک ایک کینڈل کر کے دوبارہ چلنے لگے گی۔ گولڈ، فاریکس اور کرپٹو، سب پر۔ یہ بالکل فری ہے اور کچھ انسٹال نہیں کرنا۔\n\nکمنٹ میں بتائیں: آپ پریکٹس کہاں کرتے ہیں، ڈیمو پر یا لائیو پر؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#BarReplay #Backtesting #LiveChart #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
   }
  },
  {
   "date": "2027-02-04",
+  "lesson": "5.3",
+  "yt_title": "How to Set Stop Loss and Take Profit in MT5 by Dragging the Line (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L13_S2_Slippage.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S2_Slippage.mp4",
-   "caption": "Clicked at 1.1010, filled at 1.1011? That is slippage 👇\nمارکیٹ ایگزیکیوشن میں آرڈر رکتا نہیں، اس لمحے کے بہترین دستیاب ریٹ پر فِل ہوتا ہے۔\nبڑی نیوز پر یہ فرق بڑھ سکتا ہے، اور کبھی آپ کے فائدے میں بھی ہوتا ہے۔\nمکمل لیسن (Lesson 1.3): https://youtu.be/Wq1d4XV4EM8\n\n#Slippage #ForexBroker #ForexTrading #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-forex-brokers-work.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L53_S1_Drag_Stop_Loss.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S1_Drag_Stop_Loss.mp4",
+   "caption": "سٹاپ لاس لگانے کے لیے قیمت لکھنے کی ضرورت نہیں!\n\nچارٹ پر ٹریڈ کی لائن پکڑیں اور نیچے کھینچیں، سٹاپ لاس لگ گیا۔ اوپر کھینچیں، ٹیک پرافٹ لگ گیا۔ اور کتنے ڈالر کا لاس ہو گا، وہ MT5 خود لکھ کر دکھاتا ہے۔\n\nکمنٹ میں بتائیں: کیا آپ کو یہ فیچر پہلے سے پتا تھا؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#MT5 #StopLoss #MT5Tutorial #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-05",
+  "lesson": "5.4",
+  "yt_title": "Price Touched My Buy Limit but Not Filled? Bid Ask Spread (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L15_S2_Sell_Without_Owning.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L15_S2_Sell_Without_Owning.mp4",
-   "caption": "How do you sell something you don't even have? 🤔\nفاریکس کی ہر ٹریڈ ایک ایکسچینج ہے: ایک کرنسی دیں، دوسری لیں۔\nبائے: قیمت اوپر جائے تو فائدہ۔ سیل: قیمت نیچے جائے تو فائدہ۔\nمکمل لیسن (Lesson 1.5): https://youtu.be/RB0wCB3Q9MQ\n\n#BuyAndSell #ForexForBeginners #ForexTrading #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-xauusd-gold-buy-sell-forex-hours.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L54_S2_Price_Touched_No_Trade.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S2_Price_Touched_No_Trade.mp4",
+   "caption": "قیمت آپ کے آرڈر کو چھو گئی، پھر بھی ٹریڈ نہیں کھلی؟\n\nزیادہ تر لوگ سمجھتے ہیں کہ بروکر نے دھوکہ کیا۔ اصل وجہ سپریڈ ہے: چارٹ Bid پر بنتا ہے اور بائے Ask پر کھلتی ہے۔ حل بھی ویڈیو میں ہے۔\n\nکمنٹ میں بتائیں: آپ کے ساتھ ایسا ہوا ہے؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#Spread #BuyLimit #MT5 #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-06",
+  "lesson": "5.5",
+  "yt_title": "Hedging in Forex: Why an Opposite Trade Does Not Save You (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L02_C2_100_Dollar_Account.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C2_100_Dollar_Account.mp4",
-   "caption": "Can you earn from a $100 forex account? The honest math 👇\nچھوٹا اکاؤنٹ کمانے کے لیے نہیں، سیکھنے کے لیے ہوتا ہے۔\nلگاتار 10 لاس: 1% رسک پر اکاؤنٹ تقریباً 10% نیچے، 20% رسک پر تقریباً 90% ختم۔\nپہلے بچائیں، پھر کمائیں۔ مکمل لیسن: https://youtu.be/bqYGz7vDX1U\n\n#ForexTrading #RiskManagement #ForexForBeginners #ForexPakistan #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L55_S4_Hedging_Mistake.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S4_Hedging_Mistake.mp4",
+   "caption": "بائے لاس میں ہے تو سیل کھول دی؟ یہ حل نہیں ہے\n\nالٹی ٹریڈ سے لاس رکتا ہے، ختم نہیں ہوتا۔ اوپر سے سپریڈ بھی دو بار دینا پڑتا ہے۔ اور اگر دو الٹی ٹریڈز پہلے سے کھلی ہیں تو MT5 کا Close By آپ کے کام آئے گا۔\n\nکمنٹ میں بتائیں: آپ نے کبھی لاس روکنے کے لیے الٹی ٹریڈ کھولی ہے؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#Hedging #RiskManagement #MT5 #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-07",
+  "lesson": "5.3",
+  "yt_title": "Spread in Forex Explained: Why a New Trade Starts in Minus (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L04_C3_Binary_vs_Forex.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L04_C3_Binary_vs_Forex.mp4",
-   "caption": "Binary options vs forex: they are NOT the same 👇\nبائنری میں صرف اوپر یا نیچے، ایک ٹائمر، اور پوری رقم جیتو یا ہارو۔\nفاریکس میں stop loss، take profit اور ٹریڈ بند کرنے کا اختیار آپ کے پاس۔\nمکمل لیسن (Lesson 0.4): https://youtu.be/QdT0kEguT9c\n\n#BinaryOptions #ForexVsBinary #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-binary-options-vs-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L53_S2_Why_New_Trade_Negative.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S2_Why_New_Trade_Negative.mp4",
+   "caption": "ٹریڈ ابھی کھولی، اور کھلتے ہی مائنس! کیوں؟\n\nیہ فراڈ نہیں، ٹریڈ کا خرچہ ہے۔ بائے Ask پر کھلتی ہے اور Bid پر بند ہوتی ہے، بیچ کا فرق سپریڈ ہے۔ موبائل کی دکان والی مثال سے سمجھیں۔\n\nکمنٹ میں بتائیں: آپ کے بروکر پر گولڈ کا سپریڈ کتنا ہے؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#Spread #ForexBasics #GoldTrading #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-08",
+  "lesson": "BR",
+  "yt_title": "How to Practice Trading the Right Way: 5 Rules for Beginners (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "QFT_L02_C3_10_Percent_Daily.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C3_10_Percent_Daily.mp4",
-   "caption": "\"$100 invest karo, roz 10% profit\": the math says otherwise 👇\nاگر یہ سچ ہوتا تو ایک سال میں رقم دنیا کی ساری دولت سے زیادہ ہو جاتی۔\nساتھ میں 2015 کا Swiss franc shock، جب ایک اعلان نے ہزاروں اکاؤنٹ صاف کر دیے۔\nمکمل لیسن: https://youtu.be/bqYGz7vDX1U\n\n#Forex #ForexScam #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "BR_S4_Practice_Right_Way.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S4_Practice_Right_Way.mp4",
+   "caption": "جہاں دل کیا بائے، جہاں دل کیا سیل: یہ پریکٹس نہیں، گیم ہے\n\nاصل پریکٹس کے 5 رول ہیں۔ سب سے اہم رول: 100 ٹریڈز پوری ہونے تک اپنے رولز نہ بدلیں۔ اور یاد رکھیں، پریکٹس کا اچھا رزلٹ پرافٹ کی گارنٹی نہیں ہوتا۔\n\nکمنٹ میں بتائیں: آپ نے ایک ہی سیٹ اپ پر کتنی ٹریڈز پوری کی ہیں؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#TradingPractice #Backtesting #Discipline #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
   }
  },
  {
   "date": "2027-02-09",
+  "lesson": "5.5",
+  "yt_title": "Breakeven in Forex Trading: Stop a Winning Trade From Losing (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L11_2_ahmed.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_2_ahmed.mp4",
-   "caption": "احمد نے 280 روپے پر 100 ڈالر خریدے۔ ریٹ 285 ہوا تو 500 روپے منافع، 276 ہوا تو 400 کا نقصان۔\nیہی forex trading کی بنیاد ہے: قیمت کے فرق سے profit یا loss۔ (رقمیں صرف مثال ہیں)\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#forextrading #forexforbeginners #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L55_S1_Breakeven.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S1_Breakeven.mp4",
+   "caption": "ٹریڈ $20 پرافٹ میں تھی، پھر لاس میں بند ہو گئی؟\n\nقیمت آپ کے حق میں چلے تو سٹاپ لاس اٹھا کر انٹری پر لے آئیں۔ یہی بریک ایون ہے۔ لیکن جلدی بھی نہ کریں، ورنہ ذرا سے پل بیک پر ٹریڈ بند ہو جائے گی۔\n\nکمنٹ میں بتائیں: آپ بریک ایون پر کب جاتے ہیں؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#Breakeven #StopLoss #TradeManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-10",
+  "lesson": "5.3",
+  "yt_title": "MT5 Lot Size Explained: Set a Safe Default Lot for Gold (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L01_1_survive.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_1_survive.mp4",
-   "caption": "74 سے 89 فیصد retail traders کا account loss میں جاتا ہے۔ مگر جو بچ جاتے ہیں وہ کیا الگ کرتے ہیں؟\nجواب مکمل لیسن میں 👇\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#forextrading #forexurdu #forexhindi #forexforbeginners #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L53_S5_MT5_Lot_Trap.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S5_MT5_Lot_Trap.mp4",
+   "caption": "MT5 میں پہلے سے لکھا لاٹ آپ کے لیے نہیں ہے!\n\nMT5 کو نہیں پتا کہ آپ کے اکاؤنٹ میں $100 ہیں یا $100,000۔ لاٹ ہمیشہ خود لکھیں، اور ایک سیٹنگ سے ہر بار 0.01 خود آ جائے گا۔\n\nکمنٹ میں بتائیں: آپ کس لاٹ سے ٹریڈ کرتے ہیں؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#LotSize #MT5 #RiskManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-11",
+  "lesson": "5.4",
+  "yt_title": "Pending Order in Forex: How a Trade Opens While You Sleep (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L11_4_demand.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_4_demand.mp4",
-   "caption": "ڈالر مہنگا یا سستا کیوں ہوتا ہے؟ آسان جواب: demand اور supply۔\nیہ demand بدلتے ہیں: interest rates، inflation، economic news اور دنیا کے حالات۔\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#dollarrate #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L54_S3_Trade_Opens_While_You_Sleep.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S3_Trade_Opens_While_You_Sleep.mp4",
+   "caption": "رات کے 2 بجے، لیپ ٹاپ بند، اور ٹریڈ خود کھل گئی!\n\nنہ کوئی روبوٹ، نہ کوئی دوسرا بندہ۔ صرف ایک پینڈنگ آرڈر۔ آپ قیمت بتائیں، باقی کام بروکر کا سرور کرے گا، چاہے آپ کا MT5 بند ہو۔\n\nکمنٹ میں بتائیں: کیا آپ پینڈنگ آرڈر استعمال کرتے ہیں؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#PendingOrder #MT5 #ForexTrading #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-12",
+  "lesson": "BR",
+  "yt_title": "Prop Firm Challenge: Practice the Rules Free Before the Fee (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L01_2_two_traders.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_2_two_traders.mp4",
-   "caption": "دو traders، بالکل ایک جیسی strategy۔ ایک نے ہر trade پر 10% risk لیا، دوسرے نے 1%۔ پانچ loss کے بعد ایک کا account 41% نیچے، دوسرے کا صرف 5%۔\nاصل فرق risk management کا ہے۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#riskmanagement #forextrading #forexurdu #tradingpsychology #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "BR_S3_Prop_Firm_Practice.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S3_Prop_Firm_Practice.mp4",
+   "caption": "پراپ فرم کی فیس دینے سے پہلے یہ کر لیں\n\nاپنی فرم کے رولز لکھیں: ٹارگٹ، ڈیلی لاس اور ٹوٹل لاس۔ پھر پرانے چارٹ پر چیلنج دیں۔ یہاں فیل ہونا بالکل فری ہے، وہاں فیس جاتی ہے۔\n\nکمنٹ میں بتائیں: آپ نے کبھی پراپ فرم کا چیلنج دیا ہے؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#PropFirm #FundedAccount #RiskManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
   }
  },
  {
   "date": "2027-02-13",
+  "lesson": "5.3",
+  "yt_title": "How to Close a Trade in MT5: Do Not Press Sell to Close a Buy (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L11_5_not_a_job.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_5_not_a_job.mp4",
-   "caption": "فاریکس نہ job ہے، نہ جلدی امیر بننے کی سکیم۔ جیسے profit ہو سکتا ہے ویسے loss بھی۔\nجو guaranteed profit یا fixed daily income کا وعدہ کرے، وہ سب سے بڑا red flag ہے۔\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#forextrading #forexscam #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L53_S4_Sell_Does_Not_Close_Buy.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S4_Sell_Does_Not_Close_Buy.mp4",
+   "caption": "بائے بند کرنے کے لیے سیل دبایا؟ اب دو ٹریڈز چل رہی ہیں\n\nزیادہ تر فاریکس اکاؤنٹس Hedging ہوتے ہیں، وہاں سیل دبانے سے بائے بند نہیں ہوتی۔ ہر ٹریڈ کو اس کے اپنے کراس سے بند کریں۔\n\nکمنٹ میں بتائیں: یہ غلطی آپ سے ہوئی ہے؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#MT5 #ForexMistakes #ForexBeginners #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-14",
+  "lesson": "5.5",
+  "yt_title": "Partial Close MT5: Take Half Profit and Let the Rest Run (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L01_3_roof_first.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_3_roof_first.mp4",
-   "caption": "زیادہ تر نئے لوگ پہلے strategy دیکھتے ہیں اور پیسے لگا دیتے ہیں: جیسے گھر کی چھت پہلے اور بنیاد بعد میں۔\nبغیر pip، lot size اور leverage سمجھے trading مت کریں۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#forexforbeginners #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L55_S3_Partial_Close.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S3_Partial_Close.mp4",
+   "caption": "آدھا پرافٹ لے لیں، آدھی ٹریڈ چلنے دیں\n\nMT5 میں Close Position کھولیں، والیوم 0.02 سے 0.01 کریں، اور Close دبا دیں۔ باقی آدھی ٹریڈ بریک ایون پر۔ فائدہ بھی دیکھیں اور قیمت بھی۔\n\nکمنٹ میں بتائیں: آپ پوری ٹریڈ بند کرتے ہیں یا آدھی؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#PartialClose #MT5 #TradeManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-15",
+  "lesson": "5.3",
+  "yt_title": "MT5 Order Rejected? Invalid S/L, Not Enough Money Fixed (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L11_1_airport.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_1_airport.mp4",
-   "caption": "کبھی ایئرپورٹ یا money changer سے ڈالر خریدے ہیں؟ مبارک ہو، آپ دنیا کی سب سے بڑی market کا حصہ بن چکے ہیں۔\nفاریکس ٹریڈنگ کیا ہے، zero سے 👇\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#whatisforex #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "L53_S3_Order_Rejected.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S3_Order_Rejected.mp4",
+   "caption": "آرڈر نہیں لگ رہا؟ MT5 وجہ خود لکھ کر بتاتا ہے\n\nInvalid S/L، Not enough money، Market closed، اور گرے بٹن: چاروں کا مطلب اور حل ایک منٹ میں۔ یہ ویڈیو سیو کر لیں۔\n\nکمنٹ میں بتائیں: آپ کو ان میں سے کون سا میسج آیا ہے؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#MT5 #MT5Tutorial #TradingTips #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   }
  },
  {
   "date": "2027-02-16",
+  "lesson": "BR",
+  "yt_title": "Currency Correlation in Forex: EURUSD and GBPUSD Double Risk (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L01_4_four_rules.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_4_four_rules.mp4",
-   "caption": "فاریکس سیکھنے کے 4 اصول: لیسن ترتیب سے، ہر لیسن کے نوٹس، 10 منٹ کا practical task، اور basics سے پہلے real account نہیں۔\nپہلے سیکھیں، پھر demo، پھر تھوڑا پیسہ۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#learnforex #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
-   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+   "file": "BR_S2_Correlation_Hidden_Risk.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S2_Correlation_Hidden_Risk.mp4",
+   "caption": "یورو اور پاؤنڈ دونوں پر بائے؟ رسک ڈبل ہو گیا!\n\nیورو (EUR/USD) اور پاؤنڈ (GBP/USD) اکثر ایک ہی طرف چلتے ہیں۔ دونوں پر بائے کیا تو یہ تقریباً ایک ہی ٹریڈ ہے۔ چاروں چارٹ ایک ساتھ چلا کر خود دیکھیں۔\n\nکمنٹ میں بتائیں: آپ ایک وقت میں کتنی ٹریڈز کھولتے ہیں؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#Correlation #RiskManagement #EURUSD #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
+  },
+  "fb": {
+   "pending": true,
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
   }
  },
  {
@@ -1010,5 +1106,149 @@
    "first_comment": "لکھے ہوئے نوٹس، تصویروں کے ساتھ ہر سٹیپ: https://qaziforextips.com/free-tradingview-alternative-tutorial.html\nفری لائیو چارٹ یہاں کھولیں: https://qaziforextips.com/chart.html"
   },
   "youtube_id": "Y6biUF4jcfA"
+ },
+ {
+  "date": "2027-02-20",
+  "ig": {
+   "file": "QFT_L13_S1_Where_Trade_Goes.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S1_Where_Trade_Goes.mp4",
+   "caption": "One click on Buy, and a whole system works behind it 📲\nبروکر کئی liquidity providers سے ریٹ لیتا ہے اور آپ کو سب سے بہتر ریٹ پر فِل کرتا ہے۔\nاس کے پیچھے انٹربینک مارکیٹ ہے۔\nمکمل لیسن (Lesson 1.3): https://youtu.be/Wq1d4XV4EM8\n\n#ForexBroker #HowForexWorks #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-forex-brokers-work.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-21",
+  "ig": {
+   "file": "QFT_L21_S3_Sell_SL_Hit.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L21_S3_Sell_SL_Hit.mp4",
+   "caption": "Your sell stop loss got hit, but the candle never reached it? 😳\nایم ٹی 5 کا چارٹ صرف bid دکھاتا ہے، جبکہ سیل ٹریڈ ask پر بند ہوتی ہے۔\nچارٹ سیٹنگز میں ask لائن آن کریں اور فرق خود دیکھیں۔\nمکمل لیسن (Lesson 2.1): https://youtu.be/6_r9hTuMSjo\n\n#StopLoss #MT5 #Spread #ForexTrading #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-bid-ask-spread-pip-point-pipette-gold.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-22",
+  "ig": {
+   "file": "QFT_L02_C1_Loser_Money.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C1_Loser_Money.mp4",
+   "caption": "Where does the losers' money go in forex? 4 places 👇\nہر ٹریڈ پر spread، commission اور swap کٹتا ہے، اس لیے پوری مارکیٹ کا ٹوٹل زیرو نہیں بلکہ مائنس ہے۔\nیاد رکھیں: گولڈ رش میں سب سے زیادہ کمائی بیلچہ بیچنے والے کی ہوتی ہے۔\nمکمل لیسن (Lesson 0.2): https://youtu.be/bqYGz7vDX1U\n\n#Forex #ForexTrading #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-23",
+  "ig": {
+   "file": "QFT_L13_S2_Slippage.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S2_Slippage.mp4",
+   "caption": "Clicked at 1.1010, filled at 1.1011? That is slippage 👇\nمارکیٹ ایگزیکیوشن میں آرڈر رکتا نہیں، اس لمحے کے بہترین دستیاب ریٹ پر فِل ہوتا ہے۔\nبڑی نیوز پر یہ فرق بڑھ سکتا ہے، اور کبھی آپ کے فائدے میں بھی ہوتا ہے۔\nمکمل لیسن (Lesson 1.3): https://youtu.be/Wq1d4XV4EM8\n\n#Slippage #ForexBroker #ForexTrading #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-forex-brokers-work.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-24",
+  "ig": {
+   "file": "QFT_L15_S2_Sell_Without_Owning.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L15_S2_Sell_Without_Owning.mp4",
+   "caption": "How do you sell something you don't even have? 🤔\nفاریکس کی ہر ٹریڈ ایک ایکسچینج ہے: ایک کرنسی دیں، دوسری لیں۔\nبائے: قیمت اوپر جائے تو فائدہ۔ سیل: قیمت نیچے جائے تو فائدہ۔\nمکمل لیسن (Lesson 1.5): https://youtu.be/RB0wCB3Q9MQ\n\n#BuyAndSell #ForexForBeginners #ForexTrading #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-xauusd-gold-buy-sell-forex-hours.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-25",
+  "ig": {
+   "file": "QFT_L02_C2_100_Dollar_Account.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C2_100_Dollar_Account.mp4",
+   "caption": "Can you earn from a $100 forex account? The honest math 👇\nچھوٹا اکاؤنٹ کمانے کے لیے نہیں، سیکھنے کے لیے ہوتا ہے۔\nلگاتار 10 لاس: 1% رسک پر اکاؤنٹ تقریباً 10% نیچے، 20% رسک پر تقریباً 90% ختم۔\nپہلے بچائیں، پھر کمائیں۔ مکمل لیسن: https://youtu.be/bqYGz7vDX1U\n\n#ForexTrading #RiskManagement #ForexForBeginners #ForexPakistan #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-26",
+  "ig": {
+   "file": "QFT_L04_C3_Binary_vs_Forex.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L04_C3_Binary_vs_Forex.mp4",
+   "caption": "Binary options vs forex: they are NOT the same 👇\nبائنری میں صرف اوپر یا نیچے، ایک ٹائمر، اور پوری رقم جیتو یا ہارو۔\nفاریکس میں stop loss، take profit اور ٹریڈ بند کرنے کا اختیار آپ کے پاس۔\nمکمل لیسن (Lesson 0.4): https://youtu.be/QdT0kEguT9c\n\n#BinaryOptions #ForexVsBinary #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-binary-options-vs-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-27",
+  "ig": {
+   "file": "QFT_L02_C3_10_Percent_Daily.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C3_10_Percent_Daily.mp4",
+   "caption": "\"$100 invest karo, roz 10% profit\": the math says otherwise 👇\nاگر یہ سچ ہوتا تو ایک سال میں رقم دنیا کی ساری دولت سے زیادہ ہو جاتی۔\nساتھ میں 2015 کا Swiss franc shock، جب ایک اعلان نے ہزاروں اکاؤنٹ صاف کر دیے۔\nمکمل لیسن: https://youtu.be/bqYGz7vDX1U\n\n#Forex #ForexScam #ForexForBeginners #ForexUrdu #QaziForexTips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-make-money-in-forex.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-28",
+  "ig": {
+   "file": "L11_2_ahmed.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_2_ahmed.mp4",
+   "caption": "احمد نے 280 روپے پر 100 ڈالر خریدے۔ ریٹ 285 ہوا تو 500 روپے منافع، 276 ہوا تو 400 کا نقصان۔\nیہی forex trading کی بنیاد ہے: قیمت کے فرق سے profit یا loss۔ (رقمیں صرف مثال ہیں)\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#forextrading #forexforbeginners #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-01",
+  "ig": {
+   "file": "L01_1_survive.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_1_survive.mp4",
+   "caption": "74 سے 89 فیصد retail traders کا account loss میں جاتا ہے۔ مگر جو بچ جاتے ہیں وہ کیا الگ کرتے ہیں؟\nجواب مکمل لیسن میں 👇\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#forextrading #forexurdu #forexhindi #forexforbeginners #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-02",
+  "ig": {
+   "file": "L11_4_demand.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_4_demand.mp4",
+   "caption": "ڈالر مہنگا یا سستا کیوں ہوتا ہے؟ آسان جواب: demand اور supply۔\nیہ demand بدلتے ہیں: interest rates، inflation، economic news اور دنیا کے حالات۔\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#dollarrate #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-03",
+  "ig": {
+   "file": "L01_2_two_traders.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_2_two_traders.mp4",
+   "caption": "دو traders، بالکل ایک جیسی strategy۔ ایک نے ہر trade پر 10% risk لیا، دوسرے نے 1%۔ پانچ loss کے بعد ایک کا account 41% نیچے، دوسرے کا صرف 5%۔\nاصل فرق risk management کا ہے۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#riskmanagement #forextrading #forexurdu #tradingpsychology #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-04",
+  "ig": {
+   "file": "L11_5_not_a_job.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_5_not_a_job.mp4",
+   "caption": "فاریکس نہ job ہے، نہ جلدی امیر بننے کی سکیم۔ جیسے profit ہو سکتا ہے ویسے loss بھی۔\nجو guaranteed profit یا fixed daily income کا وعدہ کرے، وہ سب سے بڑا red flag ہے۔\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#forextrading #forexscam #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-05",
+  "ig": {
+   "file": "L01_3_roof_first.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_3_roof_first.mp4",
+   "caption": "زیادہ تر نئے لوگ پہلے strategy دیکھتے ہیں اور پیسے لگا دیتے ہیں: جیسے گھر کی چھت پہلے اور بنیاد بعد میں۔\nبغیر pip، lot size اور leverage سمجھے trading مت کریں۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#forexforbeginners #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-06",
+  "ig": {
+   "file": "L11_1_airport.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_1_airport.mp4",
+   "caption": "کبھی ایئرپورٹ یا money changer سے ڈالر خریدے ہیں؟ مبارک ہو، آپ دنیا کی سب سے بڑی market کا حصہ بن چکے ہیں۔\nفاریکس ٹریڈنگ کیا ہے، zero سے 👇\nمکمل لیسن (Lesson 1.1): https://youtu.be/9ryZjAiKZwg\n\n#whatisforex #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-what-is-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-07",
+  "ig": {
+   "file": "L01_4_four_rules.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_4_four_rules.mp4",
+   "caption": "فاریکس سیکھنے کے 4 اصول: لیسن ترتیب سے، ہر لیسن کے نوٹس، 10 منٹ کا practical task، اور basics سے پہلے real account نہیں۔\nپہلے سیکھیں، پھر demo، پھر تھوڑا پیسہ۔\nمکمل لیسن (Lesson 0.1): https://youtu.be/Byevij1jywk\n\n#learnforex #forextrading #forexurdu #forexhindi #qaziforextips #Aignal",
+   "first_comment": "مکمل نوٹس، مثالیں اور پریکٹیکل ٹاسک یہاں پڑھیں 👇\nhttps://qaziforextips.com/lesson-how-to-start-forex-trading.html\nپوری Forex Basics: Zero to Hero سیریز (مفت): https://qaziforextips.com/forex-basics-course.html"
+  }
  }
 ]
