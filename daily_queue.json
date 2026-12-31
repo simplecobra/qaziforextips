@@ -860,12 +860,12 @@
    "file": "L54_S1_Buy_Stop_vs_Buy_Limit.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S1_Buy_Stop_vs_Buy_Limit.mp4",
    "caption": "بائے لمٹ یا بائے سٹاپ؟ آج فرق ہمیشہ کے لیے صاف\n\nلیول بریک ہونے پر ٹریڈ لینی ہے تو سٹاپ آرڈر۔ لیول سے واپسی پر لینی ہے تو لمٹ آرڈر۔ چاروں پینڈنگ آرڈر ایک ہی گولڈ چارٹ پر سمجھیں۔\n\nکمنٹ میں بتائیں: چاروں میں سے کون سا آرڈر آپ کو سب سے مشکل لگتا تھا؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#PendingOrder #BuyLimit #MT5 #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   },
   "fb": {
    "pending": true,
    "caption": "Buy Limit vs Buy Stop: Sell Limit & Sell Stop Explained\n\nBuy limit, sell limit, buy stop and sell stop in forex explained with one gold chart. Above the price or below it, breakout or pullback: after this you will know which pending order to use in MT5.\n\nWhich of the four orders confuses you the most? Tell us in the comments.\n\nFull lesson 5.4 (Urdu/Hindi): https://youtu.be/46LoFamIt9A\n\n#PendingOrder #BuyLimit #MT5 #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Full notes: https://qaziforextips.com/forex-basics-course.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
    "approved": "2026-12-31 (Qazi); schedule when within 29 days"
   }
  },
@@ -922,6 +922,22 @@
  },
  {
   "date": "2027-02-05",
+  "lesson": "5.6",
+  "yt_title": "MT5 Price Alert on Mobile: Get Gold Alerts on Your Phone (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S1_Alert_On_Phone.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S1_Alert_On_Phone.mp4",
+   "caption": "الرٹ بجا، لیکن سننے والا کوئی نہیں تھا 🔔\n\nگولڈ عین اسی قیمت پر آیا، لیپ ٹاپ گھر پر بجتا رہا، اور موقع نکل گیا۔ MT5 کا الرٹ سیدھا اپنے موبائل پر لانے کا پورا طریقہ دیکھیں۔\n\nکمنٹ میں بتائیں: آپ کا الرٹ موبائل پر آتا ہے؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#MT5Alert #MT5 #GoldTrading #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "MT5 Price Alert on Mobile: Get Gold Alerts on Your Phone\n\nMT5 price alert on mobile, step by step: find your MetaQuotes ID, connect it in Options, press Test and change the alert action to Notification. Plus three checks when no message arrives, and why the laptop must stay on.\n\nDo your alerts reach your phone? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#MT5Alert #MT5 #GoldTrading #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-06",
   "lesson": "Live Chart",
   "yt_title": "Multiple Charts on One Screen Free: 4 Timeframes of Gold (Urdu/Hindi) #shorts",
   "ig": {
@@ -938,24 +954,24 @@
   }
  },
  {
-  "date": "2027-02-06",
+  "date": "2027-02-07",
   "lesson": "5.4",
   "yt_title": "Price Touched My Buy Limit but Not Filled? Bid Ask Spread (Urdu/Hindi) #shorts",
   "ig": {
    "file": "L54_S2_Price_Touched_No_Trade.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S2_Price_Touched_No_Trade.mp4",
    "caption": "قیمت آپ کے آرڈر کو چھو گئی، پھر بھی ٹریڈ نہیں کھلی؟\n\nزیادہ تر لوگ سمجھتے ہیں کہ بروکر نے دھوکہ کیا۔ اصل وجہ سپریڈ ہے: چارٹ Bid پر بنتا ہے اور بائے Ask پر کھلتی ہے۔ حل بھی ویڈیو میں ہے۔\n\nکمنٹ میں بتائیں: آپ کے ساتھ ایسا ہوا ہے؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#Spread #BuyLimit #MT5 #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   },
   "fb": {
    "pending": true,
    "caption": "Price Touched My Buy Limit but Not Filled? Bid Ask Spread\n\nThe candle touched your buy limit but the trade did not open. It is usually not the broker cheating: the chart shows the bid price and a buy fills at the ask price. The fix is to watch the ask line.\n\nHas this ever happened to you? Tell us in the comments.\n\nFull lesson 5.4 (Urdu/Hindi): https://youtu.be/46LoFamIt9A\n\n#Spread #BuyLimit #MT5 #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Full notes: https://qaziforextips.com/forex-basics-course.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
    "approved": "2026-12-31 (Qazi); schedule when within 29 days"
   }
  },
  {
-  "date": "2027-02-07",
+  "date": "2027-02-08",
   "lesson": "5.5",
   "yt_title": "Hedging in Forex: Why an Opposite Trade Does Not Save You (Urdu/Hindi) #shorts",
   "ig": {
@@ -972,7 +988,23 @@
   }
  },
  {
-  "date": "2027-02-08",
+  "date": "2027-02-09",
+  "lesson": "5.6",
+  "yt_title": "Forex Robot Trading: 3 Mistakes Beginners Make With EAs (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S6_Three_Robot_Mistakes.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S6_Three_Robot_Mistakes.mp4",
+   "caption": "روز پرافٹ دینے والا روبوٹ؟ دور رہیں 🚫\n\nنئے ٹریڈر روبوٹ کے ساتھ 3 غلطیاں کرتے ہیں: سیدھا ریئل اکاؤنٹ، ہر فائل پر بھروسہ، اور گارنٹی پر یقین۔ پہلے کم سے کم ایک مہینہ ڈیمو پر چلائیں۔\n\nکمنٹ میں بتائیں: آپ کو کبھی گارنٹی والا روبوٹ بیچا گیا ہے؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#ForexRobot #ExpertAdvisor #ForexScam #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Forex Robot Trading: 3 Mistakes Beginners Make With EAs\n\nForex robot trading mistakes: running an EA straight on a real account, giving DLL permission to a file from an unknown maker, and believing a robot that profits every day.\n\nHas anyone ever tried to sell you a guaranteed robot? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#ForexRobot #ExpertAdvisor #ForexScam #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-10",
   "lesson": "Live Chart",
   "yt_title": "Chart Drawing Tools for Beginners: You Need Only These 4 (Urdu/Hindi) #shorts",
   "ig": {
@@ -989,7 +1021,7 @@
   }
  },
  {
-  "date": "2027-02-09",
+  "date": "2027-02-11",
   "lesson": "5.3",
   "yt_title": "Spread in Forex Explained: Why a New Trade Starts in Minus (Urdu/Hindi) #shorts",
   "ig": {
@@ -1006,7 +1038,7 @@
   }
  },
  {
-  "date": "2027-02-10",
+  "date": "2027-02-12",
   "lesson": "Bar Replay",
   "yt_title": "How to Practice Trading the Right Way: 5 Rules for Beginners (Urdu/Hindi) #shorts",
   "ig": {
@@ -1023,7 +1055,23 @@
   }
  },
  {
-  "date": "2027-02-11",
+  "date": "2027-02-13",
+  "lesson": "5.6",
+  "yt_title": "Moving Average Explained: Period, Simple vs Exponential (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S3_Moving_Average.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S3_Moving_Average.mp4",
+   "caption": "موونگ ایوریج میں 50 کا مطلب کیا ہے؟\n\nپیریڈ یعنی کینڈلز کی تعداد۔ چھوٹا پیریڈ جلدی مڑتا ہے، بڑا پیریڈ بڑا ٹرینڈ دکھاتا ہے۔ اور رینج والی مارکیٹ میں یہی لائن سب سے زیادہ دھوکہ دیتی ہے۔\n\nکمنٹ میں بتائیں: آپ کون سا پیریڈ استعمال کرتے ہیں؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#MovingAverage #Indicators #MT5 #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Moving Average Explained: Period, Simple vs Exponential\n\nMoving average indicator explained for beginners: what the period means, 20, 50 or 200, the difference between simple and exponential, how it shows the trend, and why it misleads you in a range.\n\nWhich period do you use? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#MovingAverage #Indicators #MT5 #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-14",
   "lesson": "5.5",
   "yt_title": "Breakeven in Forex Trading: Stop a Winning Trade From Losing (Urdu/Hindi) #shorts",
   "ig": {
@@ -1040,7 +1088,7 @@
   }
  },
  {
-  "date": "2027-02-12",
+  "date": "2027-02-15",
   "lesson": "Live Chart",
   "yt_title": "Price Alert on Mobile Free: Stop Watching the Chart All Day (Urdu/Hindi) #shorts",
   "ig": {
@@ -1057,7 +1105,7 @@
   }
  },
  {
-  "date": "2027-02-13",
+  "date": "2027-02-16",
   "lesson": "5.3",
   "yt_title": "MT5 Lot Size Explained: Set a Safe Default Lot for Gold (Urdu/Hindi) #shorts",
   "ig": {
@@ -1070,57 +1118,6 @@
    "pending": true,
    "caption": "MT5 Lot Size Explained: Set a Safe Default Lot for Gold\n\nMT5 lot size explained for beginners: the number already written in the volume field is not chosen for your account. What a one dollar move in gold costs at 0.01, 0.1 and 1 lot, and how to set a default lot of 0.01.\n\nWhat lot size do you trade? Tell us in the comments.\n\nFull lesson 5.3 (Urdu/Hindi): https://youtu.be/srMNIr9nn_s\n\n#LotSize #MT5 #RiskManagement #QaziForexTips #Aignal #ForexEducation",
    "first_comment": "Full notes: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
-   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
-  }
- },
- {
-  "date": "2027-02-14",
-  "lesson": "Live Chart",
-  "yt_title": "Chart Not Showing Candles? 4 Quick Fixes for a Live Chart (Urdu/Hindi) #shorts",
-  "ig": {
-   "file": "LV_S1_Chart_Not_Broken.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/LV_S1_Chart_Not_Broken.mp4",
-   "caption": "چارٹ پر کینڈلز غائب؟ چارٹ خراب نہیں ہوا\n\n4 عام مسئلے اور ہر ایک کا فوری حل: کینڈلز غائب، وقت غلط، ہفتہ اتوار کو مارکیٹ بند، اور چپٹی کینڈلز۔ یہ ویڈیو سیو کر لیں۔\n\nکمنٹ میں بتائیں: آپ کو ان میں سے کون سا مسئلہ آتا ہے؟\n\nمکمل ویڈیو: https://youtu.be/DrCnRbhapxk\n\n#LiveChart #ChartTips #GoldTrading #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-tradingview-alternative-tutorial.html"
-  },
-  "fb": {
-   "pending": true,
-   "caption": "Chart Not Showing Candles? 4 Quick Fixes for a Live Chart\n\nChart not showing candles, wrong time, market closed or flat candles? Four quick fixes on the free QFT live chart: Alt+R or Auto, the time zone clock, Gold 24/7 for weekends, and Reset Price Scale.\n\nWhich of these problems do you face most often? Tell us in the comments.\n\nFull live chart tutorial (Urdu/Hindi): https://youtu.be/DrCnRbhapxk\n\n#LiveChart #ChartTips #GoldTrading #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Free live chart: https://qaziforextips.com/chart.html\nFull guide: https://qaziforextips.com/free-tradingview-alternative-tutorial.html",
-   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
-  }
- },
- {
-  "date": "2027-02-15",
-  "lesson": "5.4",
-  "yt_title": "Pending Order in Forex: How a Trade Opens While You Sleep (Urdu/Hindi) #shorts",
-  "ig": {
-   "file": "L54_S3_Trade_Opens_While_You_Sleep.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S3_Trade_Opens_While_You_Sleep.mp4",
-   "caption": "رات کے 2 بجے، لیپ ٹاپ بند، اور ٹریڈ خود کھل گئی!\n\nنہ کوئی روبوٹ، نہ کوئی دوسرا بندہ۔ صرف ایک پینڈنگ آرڈر۔ آپ قیمت بتائیں، باقی کام بروکر کا سرور کرے گا، چاہے آپ کا MT5 بند ہو۔\n\nکمنٹ میں بتائیں: کیا آپ پینڈنگ آرڈر استعمال کرتے ہیں؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#PendingOrder #MT5 #ForexTrading #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "مکمل نوٹس: https://qaziforextips.com/forex-basics-course.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
-  },
-  "fb": {
-   "pending": true,
-   "caption": "Pending Order in Forex: How a Trade Opens While You Sleep\n\nWhat is a pending order in forex? You choose the price, and the broker server opens the trade when the market gets there, even if MT5 is closed. Watch a buy limit turn into a live trade.\n\nDo you use pending orders? Tell us in the comments.\n\nFull lesson 5.4 (Urdu/Hindi): https://youtu.be/46LoFamIt9A\n\n#PendingOrder #MT5 #ForexTrading #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Full notes: https://qaziforextips.com/forex-basics-course.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
-   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
-  }
- },
- {
-  "date": "2027-02-16",
-  "lesson": "Bar Replay",
-  "yt_title": "Prop Firm Challenge: Practice the Rules Free Before the Fee (Urdu/Hindi) #shorts",
-  "ig": {
-   "file": "BR_S3_Prop_Firm_Practice.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S3_Prop_Firm_Practice.mp4",
-   "caption": "پراپ فرم کی فیس دینے سے پہلے یہ کر لیں\n\nاپنی فرم کے رولز لکھیں: ٹارگٹ، ڈیلی لاس اور ٹوٹل لاس۔ پھر پرانے چارٹ پر چیلنج دیں۔ یہاں فیل ہونا بالکل فری ہے، وہاں فیس جاتی ہے۔\n\nکمنٹ میں بتائیں: آپ نے کبھی پراپ فرم کا چیلنج دیا ہے؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#PropFirm #FundedAccount #RiskManagement #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
-  },
-  "fb": {
-   "pending": true,
-   "caption": "Prop Firm Challenge: Practice the Rules Free Before the Fee\n\nBefore you pay a prop firm challenge fee, test yourself: enter your firm profit target, daily loss and total loss in the free bar replay and see if you can pass. Includes a four question checklist before every trade.\n\nHave you ever tried a prop firm challenge? Tell us in the comments.\n\nFull bar replay tutorial (Urdu/Hindi): https://youtu.be/QzU35-jn4F4\n\n#PropFirm #FundedAccount #RiskManagement #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Free live chart: https://qaziforextips.com/chart.html\nFull guide: https://qaziforextips.com/free-bar-replay.html",
    "approved": "2026-12-31 (Qazi); schedule when within 29 days"
   }
  },
@@ -1180,6 +1177,89 @@
  },
  {
   "date": "2027-02-20",
+  "lesson": "5.6",
+  "yt_title": "How to Install EA in MT5: Why Your Robot Does Not Show (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S5_Install_EA_In_MT5.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S5_Install_EA_In_MT5.mp4",
+   "caption": "روبوٹ ڈالا، لیکن MT5 میں نظر نہیں آ رہا؟\n\nزیادہ تر لوگ فائل غلط فولڈر میں ڈال دیتے ہیں۔ انڈیکیٹر Indicators میں جاتا ہے، روبوٹ Experts میں۔ اور MT4 کی فائل MT5 میں نہیں چلتی، چاہے نام بدل دیں۔\n\nکمنٹ میں بتائیں: آپ نے کبھی EA انسٹال کیا ہے؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#MT5 #ExpertAdvisor #ForexRobot #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "How to Install EA in MT5: Why Your Robot Does Not Show\n\nHow to install an EA in MT5: check the file ending first (.ex4, .ex5, .mq4, .mq5), compile the code, paste it into the Experts folder and press Refresh. The wrong folder is the usual reason it does not show.\n\nHave you ever installed an EA? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#MT5 #ExpertAdvisor #ForexRobot #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-21",
+  "lesson": "Live Chart",
+  "yt_title": "Chart Not Showing Candles? 4 Quick Fixes for a Live Chart (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "LV_S1_Chart_Not_Broken.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/LV_S1_Chart_Not_Broken.mp4",
+   "caption": "چارٹ پر کینڈلز غائب؟ چارٹ خراب نہیں ہوا\n\n4 عام مسئلے اور ہر ایک کا فوری حل: کینڈلز غائب، وقت غلط، ہفتہ اتوار کو مارکیٹ بند، اور چپٹی کینڈلز۔ یہ ویڈیو سیو کر لیں۔\n\nکمنٹ میں بتائیں: آپ کو ان میں سے کون سا مسئلہ آتا ہے؟\n\nمکمل ویڈیو: https://youtu.be/DrCnRbhapxk\n\n#LiveChart #ChartTips #GoldTrading #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-tradingview-alternative-tutorial.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Chart Not Showing Candles? 4 Quick Fixes for a Live Chart\n\nChart not showing candles, wrong time, market closed or flat candles? Four quick fixes on the free QFT live chart: Alt+R or Auto, the time zone clock, Gold 24/7 for weekends, and Reset Price Scale.\n\nWhich of these problems do you face most often? Tell us in the comments.\n\nFull live chart tutorial (Urdu/Hindi): https://youtu.be/DrCnRbhapxk\n\n#LiveChart #ChartTips #GoldTrading #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Free live chart: https://qaziforextips.com/chart.html\nFull guide: https://qaziforextips.com/free-tradingview-alternative-tutorial.html",
+   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
+  }
+ },
+ {
+  "date": "2027-02-22",
+  "lesson": "5.4",
+  "yt_title": "Pending Order in Forex: How a Trade Opens While You Sleep (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L54_S3_Trade_Opens_While_You_Sleep.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L54_S3_Trade_Opens_While_You_Sleep.mp4",
+   "caption": "رات کے 2 بجے، لیپ ٹاپ بند، اور ٹریڈ خود کھل گئی!\n\nنہ کوئی روبوٹ، نہ کوئی دوسرا بندہ۔ صرف ایک پینڈنگ آرڈر۔ آپ قیمت بتائیں، باقی کام بروکر کا سرور کرے گا، چاہے آپ کا MT5 بند ہو۔\n\nکمنٹ میں بتائیں: کیا آپ پینڈنگ آرڈر استعمال کرتے ہیں؟\n\nمکمل لیسن 5.4: https://youtu.be/46LoFamIt9A\n\n#PendingOrder #MT5 #ForexTrading #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Pending Order in Forex: How a Trade Opens While You Sleep\n\nWhat is a pending order in forex? You choose the price, and the broker server opens the trade when the market gets there, even if MT5 is closed. Watch a buy limit turn into a live trade.\n\nDo you use pending orders? Tell us in the comments.\n\nFull lesson 5.4 (Urdu/Hindi): https://youtu.be/46LoFamIt9A\n\n#PendingOrder #MT5 #ForexTrading #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
+   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
+  }
+ },
+ {
+  "date": "2027-02-23",
+  "lesson": "Bar Replay",
+  "yt_title": "Prop Firm Challenge: Practice the Rules Free Before the Fee (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "BR_S3_Prop_Firm_Practice.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/BR_S3_Prop_Firm_Practice.mp4",
+   "caption": "پراپ فرم کی فیس دینے سے پہلے یہ کر لیں\n\nاپنی فرم کے رولز لکھیں: ٹارگٹ، ڈیلی لاس اور ٹوٹل لاس۔ پھر پرانے چارٹ پر چیلنج دیں۔ یہاں فیل ہونا بالکل فری ہے، وہاں فیس جاتی ہے۔\n\nکمنٹ میں بتائیں: آپ نے کبھی پراپ فرم کا چیلنج دیا ہے؟\n\nمکمل ویڈیو: https://youtu.be/QzU35-jn4F4\n\n#PropFirm #FundedAccount #RiskManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "فری لائیو چارٹ: https://qaziforextips.com/chart.html\nمکمل گائیڈ: https://qaziforextips.com/free-bar-replay.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Prop Firm Challenge: Practice the Rules Free Before the Fee\n\nBefore you pay a prop firm challenge fee, test yourself: enter your firm profit target, daily loss and total loss in the free bar replay and see if you can pass. Includes a four question checklist before every trade.\n\nHave you ever tried a prop firm challenge? Tell us in the comments.\n\nFull bar replay tutorial (Urdu/Hindi): https://youtu.be/QzU35-jn4F4\n\n#PropFirm #FundedAccount #RiskManagement #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Free live chart: https://qaziforextips.com/chart.html\nFull guide: https://qaziforextips.com/free-bar-replay.html",
+   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
+  }
+ },
+ {
+  "date": "2027-02-24",
+  "lesson": "5.6",
+  "yt_title": "Profit Factor Explained: Read Your MT5 Trade Report (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S7_Find_Your_Mistake.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S7_Find_Your_Mistake.mp4",
+   "caption": "آپ کا پیسہ کس پیئر پر ڈوب رہا ہے؟ MT5 خود بتاتا ہے\n\nہسٹری میں رپورٹ کھولیں: پرافٹ فیکٹر، ڈرا ڈاؤن، اور کس دن سب سے زیادہ لاس ہوا۔ لیکن فیصلہ کم سے کم 30 سے 40 ٹریڈز کے بعد کریں۔\n\nکمنٹ میں بتائیں: آپ نے اپنی رپورٹ کبھی کھولی ہے؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#ProfitFactor #TradingJournal #MT5 #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "Profit Factor Explained: Read Your MT5 Trade Report\n\nProfit factor explained with the MT5 trade report: total profit divided by total loss, drawdown, which symbol and which day cost you money, and how to see your entries and exits on the chart.\n\nHave you ever opened your trade report? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#ProfitFactor #TradingJournal #MT5 #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-02-25",
   "lesson": "5.3",
   "yt_title": "How to Close a Trade in MT5: Do Not Press Sell to Close a Buy (Urdu/Hindi) #shorts",
   "ig": {
@@ -1196,24 +1276,7 @@
   }
  },
  {
-  "date": "2027-02-21",
-  "lesson": "5.5",
-  "yt_title": "Partial Close MT5: Take Half Profit and Let the Rest Run (Urdu/Hindi) #shorts",
-  "ig": {
-   "file": "L55_S3_Partial_Close.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S3_Partial_Close.mp4",
-   "caption": "آدھا پرافٹ لے لیں، آدھی ٹریڈ چلنے دیں\n\nMT5 میں Close Position کھولیں، والیوم 0.02 سے 0.01 کریں، اور Close دبا دیں۔ باقی آدھی ٹریڈ بریک ایون پر۔ فائدہ بھی دیکھیں اور قیمت بھی۔\n\nکمنٹ میں بتائیں: آپ پوری ٹریڈ بند کرتے ہیں یا آدھی؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#PartialClose #MT5 #TradeManagement #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
-  },
-  "fb": {
-   "pending": true,
-   "caption": "Partial Close MT5: Take Half Profit and Let the Rest Run\n\nPartial close in MT5 step by step: close half of a 0.02 lot trade, move the rest to breakeven, and see what you give up compared with holding the full trade.\n\nDo you close the full trade or take partial profit? Tell us in the comments.\n\nFull lesson 5.5 (Urdu/Hindi): https://youtu.be/iVWctvLpq1Y\n\n#PartialClose #MT5 #TradeManagement #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Full notes: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
-   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
-  }
- },
- {
-  "date": "2027-02-22",
+  "date": "2027-02-26",
   "lesson": "Live Chart",
   "yt_title": "Volume Profile, Footprint Chart & TPO Free (Urdu Guide) (Urdu/Hindi) #shorts",
   "ig": {
@@ -1230,24 +1293,40 @@
   }
  },
  {
-  "date": "2027-02-23",
-  "lesson": "5.3",
-  "yt_title": "MT5 Order Rejected? Invalid S/L, Not Enough Money Fixed (Urdu/Hindi) #shorts",
+  "date": "2027-02-27",
+  "lesson": "5.5",
+  "yt_title": "Partial Close MT5: Take Half Profit and Let the Rest Run (Urdu/Hindi) #shorts",
   "ig": {
-   "file": "L53_S3_Order_Rejected.mp4",
-   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S3_Order_Rejected.mp4",
-   "caption": "آرڈر نہیں لگ رہا؟ MT5 وجہ خود لکھ کر بتاتا ہے\n\nInvalid S/L، Not enough money، Market closed، اور گرے بٹن: چاروں کا مطلب اور حل ایک منٹ میں۔ یہ ویڈیو سیو کر لیں۔\n\nکمنٹ میں بتائیں: آپ کو ان میں سے کون سا میسج آیا ہے؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#MT5 #MT5Tutorial #TradingTips #QaziForexTips #Aignal #ForexUrdu",
-   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+   "file": "L55_S3_Partial_Close.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L55_S3_Partial_Close.mp4",
+   "caption": "آدھا پرافٹ لے لیں، آدھی ٹریڈ چلنے دیں\n\nMT5 میں Close Position کھولیں، والیوم 0.02 سے 0.01 کریں، اور Close دبا دیں۔ باقی آدھی ٹریڈ بریک ایون پر۔ فائدہ بھی دیکھیں اور قیمت بھی۔\n\nکمنٹ میں بتائیں: آپ پوری ٹریڈ بند کرتے ہیں یا آدھی؟\n\nمکمل لیسن 5.5: https://youtu.be/iVWctvLpq1Y\n\n#PartialClose #MT5 #TradeManagement #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
   },
   "fb": {
    "pending": true,
-   "caption": "MT5 Order Rejected? Invalid S/L, Not Enough Money Fixed\n\nMT5 order rejected? What each message means and how to fix it: Invalid S/L or T/P, Not enough money, Market closed, and grey buy and sell buttons.\n\nWhich of these messages have you seen? Tell us in the comments.\n\nFull lesson 5.3 (Urdu/Hindi): https://youtu.be/srMNIr9nn_s\n\n#MT5 #MT5Tutorial #TradingTips #QaziForexTips #Aignal #ForexEducation",
-   "first_comment": "Full notes: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
+   "caption": "Partial Close MT5: Take Half Profit and Let the Rest Run\n\nPartial close in MT5 step by step: close half of a 0.02 lot trade, move the rest to breakeven, and see what you give up compared with holding the full trade.\n\nDo you close the full trade or take partial profit? Tell us in the comments.\n\nFull lesson 5.5 (Urdu/Hindi): https://youtu.be/iVWctvLpq1Y\n\n#PartialClose #MT5 #TradeManagement #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
    "approved": "2026-12-31 (Qazi); schedule when within 29 days"
   }
  },
  {
-  "date": "2027-02-24",
+  "date": "2027-02-28",
+  "lesson": "5.6",
+  "yt_title": "MT5 Alert Not Working? Check This One Field (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S2_Alert_Never_Rang.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S2_Alert_Never_Rang.mp4",
+   "caption": "الرٹ لگایا تھا، پھر بجا کیوں نہیں؟\n\nالرٹ کی ونڈو میں ایک خانہ ہے: Expiration۔ غلطی سے ٹک لگ گیا تو الرٹ وقت پر خود ختم ہو جاتا ہے، چاہے قیمت آئے یا نہ آئے۔\n\nکمنٹ میں بتائیں: آپ کے ساتھ ایسا ہوا ہے؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#MT5Alert #MT5 #MT5Tutorial #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "MT5 Alert Not Working? Check This One Field\n\nHow to set an alert in MT5 straight from the chart, and the Expiration field that can end your alert before the price ever arrives. Empty means it stays on, ticked means it ends on time.\n\nHas an alert ever let you down? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#MT5Alert #MT5 #MT5Tutorial #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-01",
   "lesson": "Live Chart",
   "yt_title": "How to Mark Support and Resistance Zones and Label Them (Urdu/Hindi) #shorts",
   "ig": {
@@ -1264,7 +1343,24 @@
   }
  },
  {
-  "date": "2027-02-25",
+  "date": "2027-03-02",
+  "lesson": "5.3",
+  "yt_title": "MT5 Order Rejected? Invalid S/L, Not Enough Money Fixed (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L53_S3_Order_Rejected.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L53_S3_Order_Rejected.mp4",
+   "caption": "آرڈر نہیں لگ رہا؟ MT5 وجہ خود لکھ کر بتاتا ہے\n\nInvalid S/L، Not enough money، Market closed، اور گرے بٹن: چاروں کا مطلب اور حل ایک منٹ میں۔ یہ ویڈیو سیو کر لیں۔\n\nکمنٹ میں بتائیں: آپ کو ان میں سے کون سا میسج آیا ہے؟\n\nمکمل لیسن 5.3: https://youtu.be/srMNIr9nn_s\n\n#MT5 #MT5Tutorial #TradingTips #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "MT5 Order Rejected? Invalid S/L, Not Enough Money Fixed\n\nMT5 order rejected? What each message means and how to fix it: Invalid S/L or T/P, Not enough money, Market closed, and grey buy and sell buttons.\n\nWhich of these messages have you seen? Tell us in the comments.\n\nFull lesson 5.3 (Urdu/Hindi): https://youtu.be/srMNIr9nn_s\n\n#MT5 #MT5Tutorial #TradingTips #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html\nFree full course: https://qaziforextips.com/forex-basics-course.html",
+   "approved": "2026-12-31 (Qazi); schedule when within 29 days"
+  }
+ },
+ {
+  "date": "2027-03-03",
   "lesson": "Bar Replay",
   "yt_title": "Currency Correlation in Forex: EURUSD and GBPUSD Double Risk (Urdu/Hindi) #shorts",
   "ig": {
@@ -1281,7 +1377,7 @@
   }
  },
  {
-  "date": "2027-02-26",
+  "date": "2027-03-04",
   "lesson": "Live Chart",
   "yt_title": "How to Take a Clean Chart Screenshot for Forex Analysis (Urdu/Hindi) #shorts",
   "ig": {
@@ -1298,7 +1394,23 @@
   }
  },
  {
-  "date": "2027-02-27",
+  "date": "2027-03-05",
+  "lesson": "5.6",
+  "yt_title": "MT5 Indicator on One Timeframe Only: Hidden Setting (Urdu/Hindi) #shorts",
+  "ig": {
+   "file": "L56_S4_Clean_Chart_One_Timeframe.mp4",
+   "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-dec/L56_S4_Clean_Chart_One_Timeframe.mp4",
+   "caption": "انڈیکیٹر H1 کا، لیکن M5 کا چارٹ بھی بھر گیا؟\n\nانڈیکیٹر کی Properties میں Visualization کا ٹیب کھولیں اور صرف اپنا ٹائم فریم رکھیں۔ چارٹ صاف، انڈیکیٹر اپنی جگہ۔\n\nکمنٹ میں بتائیں: کیا آپ کو یہ سیٹنگ پہلے سے پتا تھی؟\n\nمکمل لیسن 5.6: https://youtu.be/U2gVlUigT9o\n\n#MT5 #Indicators #ChartTips #QaziForexTips #Aignal #ForexUrdu",
+   "first_comment": "مکمل نوٹس: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nمکمل فری کورس: https://qaziforextips.com/forex-basics-course.html"
+  },
+  "fb": {
+   "pending": true,
+   "caption": "MT5 Indicator on One Timeframe Only: Hidden Setting\n\nShow an MT5 indicator on one timeframe only: open its properties, go to the Visualization tab, untick All timeframes and keep only H1. Your M5 chart stays clean.\n\nDid you know this setting? Tell us in the comments.\n\nFull lesson 5.6 (Urdu/Hindi): https://youtu.be/U2gVlUigT9o\n\n#MT5 #Indicators #ChartTips #QaziForexTips #Aignal #ForexEducation",
+   "first_comment": "Full notes: https://qaziforextips.com/lesson-mt5-price-alert-mobile-install-ea-indicators.html\nFree full course: https://qaziforextips.com/forex-basics-course.html"
+  }
+ },
+ {
+  "date": "2027-03-06",
   "lesson": "Live Chart",
   "yt_title": "Chart Drawing Tips: 4 Settings That Save Time Every Day (Urdu/Hindi) #shorts",
   "ig": {
@@ -1315,7 +1427,7 @@
   }
  },
  {
-  "date": "2027-02-28",
+  "date": "2027-03-07",
   "lesson": "Live Chart",
   "yt_title": "Right Click on Your Chart: 5 Hidden Options Traders Miss (Urdu/Hindi) #shorts",
   "ig": {
@@ -1332,7 +1444,7 @@
   }
  },
  {
-  "date": "2027-03-01",
+  "date": "2027-03-08",
   "lesson": "Live Chart",
   "yt_title": "Forex Live Chart on Mobile: Draw and Save Full HD Pictures (Urdu/Hindi) #shorts",
   "ig": {
@@ -1349,7 +1461,7 @@
   }
  },
  {
-  "date": "2027-03-02",
+  "date": "2027-03-09",
   "ig": {
    "file": "QFT_L13_S1_Where_Trade_Goes.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S1_Where_Trade_Goes.mp4",
@@ -1358,7 +1470,7 @@
   }
  },
  {
-  "date": "2027-03-03",
+  "date": "2027-03-10",
   "ig": {
    "file": "QFT_L21_S3_Sell_SL_Hit.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L21_S3_Sell_SL_Hit.mp4",
@@ -1367,7 +1479,7 @@
   }
  },
  {
-  "date": "2027-03-04",
+  "date": "2027-03-11",
   "ig": {
    "file": "QFT_L02_C1_Loser_Money.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C1_Loser_Money.mp4",
@@ -1376,7 +1488,7 @@
   }
  },
  {
-  "date": "2027-03-05",
+  "date": "2027-03-12",
   "ig": {
    "file": "QFT_L13_S2_Slippage.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L13_S2_Slippage.mp4",
@@ -1385,7 +1497,7 @@
   }
  },
  {
-  "date": "2027-03-06",
+  "date": "2027-03-13",
   "ig": {
    "file": "QFT_L15_S2_Sell_Without_Owning.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L15_S2_Sell_Without_Owning.mp4",
@@ -1394,7 +1506,7 @@
   }
  },
  {
-  "date": "2027-03-07",
+  "date": "2027-03-14",
   "ig": {
    "file": "QFT_L02_C2_100_Dollar_Account.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C2_100_Dollar_Account.mp4",
@@ -1403,7 +1515,7 @@
   }
  },
  {
-  "date": "2027-03-08",
+  "date": "2027-03-15",
   "ig": {
    "file": "QFT_L04_C3_Binary_vs_Forex.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L04_C3_Binary_vs_Forex.mp4",
@@ -1412,7 +1524,7 @@
   }
  },
  {
-  "date": "2027-03-09",
+  "date": "2027-03-16",
   "ig": {
    "file": "QFT_L02_C3_10_Percent_Daily.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/QFT_L02_C3_10_Percent_Daily.mp4",
@@ -1421,7 +1533,7 @@
   }
  },
  {
-  "date": "2027-03-10",
+  "date": "2027-03-17",
   "ig": {
    "file": "L11_2_ahmed.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_2_ahmed.mp4",
@@ -1430,7 +1542,7 @@
   }
  },
  {
-  "date": "2027-03-11",
+  "date": "2027-03-18",
   "ig": {
    "file": "L01_1_survive.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_1_survive.mp4",
@@ -1439,7 +1551,7 @@
   }
  },
  {
-  "date": "2027-03-12",
+  "date": "2027-03-19",
   "ig": {
    "file": "L11_4_demand.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_4_demand.mp4",
@@ -1448,7 +1560,7 @@
   }
  },
  {
-  "date": "2027-03-13",
+  "date": "2027-03-20",
   "ig": {
    "file": "L01_2_two_traders.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_2_two_traders.mp4",
@@ -1457,7 +1569,7 @@
   }
  },
  {
-  "date": "2027-03-14",
+  "date": "2027-03-21",
   "ig": {
    "file": "L11_5_not_a_job.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_5_not_a_job.mp4",
@@ -1466,7 +1578,7 @@
   }
  },
  {
-  "date": "2027-03-15",
+  "date": "2027-03-22",
   "ig": {
    "file": "L01_3_roof_first.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_3_roof_first.mp4",
@@ -1475,7 +1587,7 @@
   }
  },
  {
-  "date": "2027-03-16",
+  "date": "2027-03-23",
   "ig": {
    "file": "L11_1_airport.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L11_1_airport.mp4",
@@ -1484,7 +1596,7 @@
   }
  },
  {
-  "date": "2027-03-17",
+  "date": "2027-03-24",
   "ig": {
    "file": "L01_4_four_rules.mp4",
    "video_url": "https://raw.githubusercontent.com/simplecobra/qaziforextips/shorts-nov/L01_4_four_rules.mp4",
