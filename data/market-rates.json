@@ -18,11 +18,11 @@
   "via": "UrduPoint"
  },
  "usd_open": {
-  "date": "2026-12-30",
-  "buy": 277.35,
-  "sell": 278.21,
+  "date": "2026-12-31",
+  "buy": 277.45,
+  "sell": 278.22,
   "source": "ECAP via State Bank of Pakistan",
-  "url": "https://www.sbp.org.pk/assets/document/open-market-closing-exchange-rates-30-December-2026.pdf"
+  "url": "https://www.sbp.org.pk/assets/document/open-market-closing-exchange-rates-31-December-2026.pdf"
  },
  "board": {
   "date": "2026-12-31",
