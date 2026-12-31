@@ -2,7 +2,7 @@
    - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are loaded fresh from the network, so site updates show at once (app tabs and the chart: last good copy after 3 seconds without an answer). The heavy chart files (library, chart part 1 and part 2) are kept on the device, checked by hash (see BIG below). */
-var CACHE = "qft-shell-v18", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
+var CACHE = "qft-shell-v19", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));

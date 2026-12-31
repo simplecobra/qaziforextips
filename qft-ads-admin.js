@@ -104,7 +104,7 @@
       f("", "Naam (sirf aap ke liye)", inp("eName", CUR.name, "text", ' maxlength="80" placeholder="Misal: YouTube subscribe Dec"')) +
       f("", "Qisam", sel("eKind", x.kind, [["card", "Card (icon + text + button)"], ["image", "Apni picture / banner"]])) +
       '<div id="eCardF">' +
-      f("", "Design", sel("eDesign", x.design || "split", [["glow", "Glow card (roshan border + thumbnail)"], ["thumb", "Video thumbnail (YouTube video ke liye)"], ["split", "Split banner (rangeen hissa + safaid)"], ["card", "Simple card"]])) +
+      f("", "Design", sel("eDesign", x.design || "split", [["strip", "Strip (patli patti + play button)"], ["glow", "Glow card (roshan border + thumbnail)"], ["thumb", "Video thumbnail (YouTube video ke liye)"], ["split", "Split banner (rangeen hissa + safaid)"], ["card", "Simple card"]])) +
       '<div id="eSplitF">' + f("", "Baayein bara text", inp("eSide", x.side, "text", ' maxlength="24" placeholder="FREE|CLASSES"'), "| = nayi line, 2 chhote lafz behtar") +
       f("", "Baayein hisse ka rang", inp("eSideBg", x.sideBg || "#7a1426", "color")) +
       f("", "Button ke saath chhota text (ikhtiyari)", inp("eNote", x.note, "text", ' maxlength="30" placeholder="@QaziForexTips"')) + "</div>" +
@@ -170,9 +170,9 @@
     read(); var x = CUR.ad; QFTAD.css();
     $("eCardF").hidden = x.kind === "image"; $("eImgF").hidden = x.kind !== "image";
     $("eIconUp").hidden = $("eIcon").value !== "custom";
-    $("eSplitF").hidden = x.design !== "split" && x.design !== "thumb" && x.design !== "glow";
-    ["eBg", "eFg"].forEach(function (id) { var l = $(id).closest("label"); if (l) l.hidden = x.design === "split" || x.design === "thumb" || x.design === "glow"; });
-    var w = x.kind === "image" ? x.wD : (x.design === "split" || x.design === "thumb" || x.design === "glow") ? (x.size === "l" ? 480 : x.size === "s" ? 380 : 420) : (x.size === "l" ? 400 : x.size === "s" ? 300 : 350);
+    $("eSplitF").hidden = x.design !== "split" && x.design !== "thumb" && x.design !== "glow" && x.design !== "strip";
+    ["eBg", "eFg"].forEach(function (id) { var l = $(id).closest("label"); if (l) l.hidden = x.design === "split" || x.design === "thumb" || x.design === "glow" || x.design === "strip"; });
+    var w = x.kind === "image" ? x.wD : (x.design === "split" || x.design === "thumb" || x.design === "glow" || x.design === "strip") ? (x.size === "l" ? 480 : x.size === "s" ? 380 : 420) : (x.size === "l" ? 400 : x.size === "s" ? 300 : 350);
     var empty = x.kind === "image" && !x.img && !x.imgM;
     $("pvD").innerHTML = empty ? '<p style="color:#9aa">Picture upload karein</p>' : '<aside class="qad" style="position:relative;width:' + w + 'px;max-width:100%">' + QFTAD.card(x, false) + "</aside>";
     $("pvM").innerHTML = empty ? "" : '<aside class="qad" style="position:relative;width:100%">' + QFTAD.card(x, true) + "</aside>";
