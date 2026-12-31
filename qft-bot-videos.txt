@@ -162,6 +162,12 @@ F9 se order window kholein, symbol dekhein, lot khud likhein (seekhne ke liye 0.
 - Video + notes + SL/TP price finder: [How to place a trade in MT5](https://qaziforextips.com/lesson-how-to-place-a-trade-in-mt5.html)
 - YouTube: https://youtu.be/srMNIr9nn_s
 
+Q: pending order kaise lagayein | mt5 me pending order kaise lagaye | buy limit kya hai | buy stop kya hai | sell limit kya hai | sell stop kya hai | buy limit aur buy stop mein farq | buy limit nahi lagi | price touch hui trade nahi khuli | order expired | order rejected | gtc kya hai | stop limit order
+A: Is par hamara free lesson hai: **MT5 Pending Orders Explained: Buy Limit, Sell Limit, Buy Stop, Sell Stop | Lesson 5.4**
+Price abhi se upar buy = Buy Stop, neeche buy = Buy Limit. Price abhi se neeche sell = Sell Stop, upar sell = Sell Limit. F9 dabayein, left par Limit Order ya Stop Order chunein, price, stop loss aur take profit likhein, phir Buy ya Sell. Candle order ko chhoo kar chali jaye aur trade na khule to wajah aksar spread hoti hai: chart Bid par banta hai aur buy Ask par lagti hai. Pehle demo par practice karein.
+- Video + notes + pending order finder: [MT5 pending orders](https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html)
+- YouTube: https://youtu.be/46LoFamIt9A
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.
