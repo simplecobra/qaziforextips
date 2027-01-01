@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Trailing Stop Loss in MT5: Breakeven &amp; Partial Close</title>
+<meta name="description" content="How to set a trailing stop loss in MT5, move a trade to breakeven and close half a position. Why trailing stops when the PC is off. Free points calculator.">
+<link rel="canonical" href="https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
+<meta name="author" content="Dr. Qazi Abdul Basit">
+<meta name="theme-color" content="#7a1426">
+<meta property="og:type" content="video.other">
+<meta property="og:video" content="https://www.youtube.com/embed/iVWctvLpq1Y">
+<meta property="og:site_name" content="Qazi Forex Tips">
+<meta property="og:title" content="Trailing Stop Loss in MT5: Breakeven &amp; Partial Close">
+<meta property="og:description" content="How to set a trailing stop loss in MT5, move a trade to breakeven and close half a position. Why trailing stops when the PC is off. Free points calculator.">
+<meta property="og:url" content="https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html">
+<meta property="og:image" content="https://i.ytimg.com/vi/iVWctvLpq1Y/maxresdefault.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trailing Stop Loss in MT5: Breakeven &amp; Partial Close">
+<meta name="twitter:description" content="How to set a trailing stop loss in MT5, move a trade to breakeven and close half a position. Why trailing stops when the PC is off. Free points calculator.">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/iVWctvLpq1Y/maxresdefault.jpg">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "VideoObject", "@id": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html#video", "name": "MT5 Hidden Features: Trailing Stop Loss, Breakeven, Hedging & Partial Close | Lesson 5.5 Urdu/Hindi", "description": "How to set a trailing stop loss in MT5, move a trade to breakeven and close half a position. Why trailing stops when the PC is off. Free points calculator.", "thumbnailUrl": ["https://i.ytimg.com/vi/iVWctvLpq1Y/maxresdefault.jpg", "https://i.ytimg.com/vi/iVWctvLpq1Y/hqdefault.jpg"], "uploadDate": "2027-01-01T18:30:00+05:00", "duration": "PT8M17S", "embedUrl": "https://www.youtube.com/embed/iVWctvLpq1Y", "contentUrl": "https://www.youtube.com/watch?v=iVWctvLpq1Y", "url": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html", "inLanguage": "ur", "publisher": {"@id": "https://qaziforextips.com/#org"}, "author": {"@id": "https://qaziforextips.com/#qazi"}, "hasPart": [{"@type": "Clip", "name": "Same trade, two results", "startOffset": 0, "endOffset": 21, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=0s"}, {"@type": "Clip", "name": "Our example gold trade", "startOffset": 21, "endOffset": 42, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=21s"}, {"@type": "Clip", "name": "What is breakeven in trading?", "startOffset": 42, "endOffset": 75, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=42s"}, {"@type": "Clip", "name": "Hidden feature 1: drag to breakeven", "startOffset": 75, "endOffset": 102, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=75s"}, {"@type": "Clip", "name": "2 breakeven mistakes", "startOffset": 102, "endOffset": 128, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=102s"}, {"@type": "Clip", "name": "What is a trailing stop loss?", "startOffset": 128, "endOffset": 149, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=128s"}, {"@type": "Clip", "name": "Set a trailing stop in MT5", "startOffset": 149, "endOffset": 189, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=149s"}, {"@type": "Clip", "name": "Trailing stop working live", "startOffset": 189, "endOffset": 226, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=189s"}, {"@type": "Clip", "name": "Laptop off: does trailing work?", "startOffset": 226, "endOffset": 247, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=226s"}, {"@type": "Clip", "name": "Best trailing stop distance", "startOffset": 247, "endOffset": 269, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=247s"}, {"@type": "Clip", "name": "Partial close in MT5", "startOffset": 269, "endOffset": 303, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=269s"}, {"@type": "Clip", "name": "Partial close: gain and cost", "startOffset": 303, "endOffset": 332, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=303s"}, {"@type": "Clip", "name": "Hedging in forex explained", "startOffset": 332, "endOffset": 364, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=332s"}, {"@type": "Clip", "name": "Hidden feature 3: Close By", "startOffset": 364, "endOffset": 389, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=364s"}, {"@type": "Clip", "name": "Hedging vs netting account", "startOffset": 389, "endOffset": 421, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=389s"}, {"@type": "Clip", "name": "Hidden feature 4: close in one click", "startOffset": 421, "endOffset": 443, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=421s"}, {"@type": "Clip", "name": "2 trade management rules", "startOffset": 443, "endOffset": 461, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=443s"}, {"@type": "Clip", "name": "Practical task and next lesson", "startOffset": 461, "endOffset": 497, "url": "https://www.youtube.com/watch?v=iVWctvLpq1Y&t=461s"}]}, {"@type": "Article", "@id": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html#article", "headline": "Trailing stop loss in MT5, breakeven and partial close (Lesson 5.5)", "description": "How to set a trailing stop loss in MT5, move a trade to breakeven and close half a position. Why trailing stops when the PC is off. Free points calculator.", "url": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html", "mainEntityOfPage": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html", "image": [{"@type": "ImageObject", "url": "https://qaziforextips.com/img/forex-basics/trailing-stop-loss-mt5-breakeven-partial-close-3d-lesson-5-5.jpg", "width": 1200, "height": 1200, "caption": "3D staircase of green candles with a shield climbing one step behind the price and a gold coin cut in half: trailing stop, breakeven and partial close in MT5, Lesson 5.5"}, "https://i.ytimg.com/vi/iVWctvLpq1Y/maxresdefault.jpg", {"@type": "ImageObject", "url": "https://qaziforextips.com/img/forex-basics/trailing-stop-loss-mt5-how-it-works-gold-example.jpg", "width": 1200, "height": 675, "caption": "A 5 dollar trailing stop on a gold buy from 3525: at 3530 the stop loss moves to 3525, at 3535 it moves to 3530, and it stays there when the price turns back"}, {"@type": "ImageObject", "url": "https://qaziforextips.com/img/forex-basics/mt5-trailing-stop-menu-custom-points.jpg", "width": 1200, "height": 675, "caption": "The Trailing Stop menu in the MT5 Toolbox: Delete All, None, Custom and a list of points"}, {"@type": "ImageObject", "url": "https://qaziforextips.com/img/forex-basics/breakeven-vs-partial-close-profit-comparison-mt5.jpg", "width": 1200, "height": 675, "caption": "The same 0.02 gold trade managed in three ways: no change, stop loss at breakeven, and half closed with the rest at breakeven"}], "datePublished": "2027-01-01T18:30:00+05:00", "dateModified": "2027-01-01T18:30:00+05:00", "inLanguage": "en", "articleSection": "Forex Basics: Zero to Hero", "keywords": "trailing stop loss mt5, how to set trailing stop in mt5, mt5 trailing stop points, breakeven mt5, break even in trading, partial close mt5, close half position mt5, hedging and netting account, close by mt5, trailing stop not working mt5, mt5 me trailing stop loss kaise lagaye, aadhi trade kaise close kare, trade management forex", "video": {"@id": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html#video"}, "isPartOf": {"@id": "https://qaziforextips.com/forex-basics-course.html#course"}, "author": {"@type": "Person", "@id": "https://qaziforextips.com/#qazi", "name": "Dr. Qazi Abdul Basit", "url": "https://qaziforextips.com/about.html", "jobTitle": "Forex and Gold trader, founder of Qazi Forex Tips", "sameAs": ["https://www.linkedin.com/in/drqaziabdulbasit/", "https://www.quora.com/profile/Dr-Qazi-Abdul-Basit", "https://www.mql5.com/en/users/dr.qazi", "https://www.producthunt.com/@qaziforextips"]}, "publisher": {"@type": "Organization", "@id": "https://qaziforextips.com/#org", "name": "Qazi Forex Tips", "logo": {"@type": "ImageObject", "url": "https://qaziforextips.com/logo.png"}, "sameAs": ["https://forums.babypips.com/u/qaziforextips", "https://www.tradingview.com/u/qazi_forex_tips/"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://qaziforextips.com/"}, {"@type": "ListItem", "position": 2, "name": "Courses", "item": "https://qaziforextips.com/youtube.html"}, {"@type": "ListItem", "position": 3, "name": "Forex Basics: Zero to Hero", "item": "https://qaziforextips.com/forex-basics-course.html"}, {"@type": "ListItem", "position": 4, "name": "Lesson 5.5: Trailing stop, breakeven and partial close in MT5; hedging vs netting", "item": "https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I set a trailing stop loss in MT5?", "acceptedAnswer": {"@type": "Answer", "text": "Open the Toolbox with Ctrl+T, go to the Trade tab, right-click your trade, choose Trailing Stop, then Custom, and type the distance in points. The stop loss starts to move after the trade is in profit by that distance."}}, {"@type": "Question", "name": "Does a trailing stop work when MT5 is closed?", "acceptedAnswer": {"@type": "Answer", "text": "No. The trailing stop is moved by your own terminal. If MT5 is closed or offline, the stop loss stays at its last level on the broker server and does not move further."}}, {"@type": "Question", "name": "How many points is 1 dollar on gold in MT5?", "acceptedAnswer": {"@type": "Answer", "text": "If gold shows two digits after the decimal, 100 points is 1 dollar. If it shows three digits, 1000 points is 1 dollar."}}, {"@type": "Question", "name": "Why is my trailing stop not moving in MT5?", "acceptedAnswer": {"@type": "Answer", "text": "Usually the trade is not yet in profit by the distance you set. Also check that the number of points is right and that MT5 is connected."}}, {"@type": "Question", "name": "What is breakeven in trading?", "acceptedAnswer": {"@type": "Answer", "text": "It means the stop loss is at your entry price, so a return of the price closes the trade with no profit and no loss. Commission, swap and slippage can still add a small cost."}}, {"@type": "Question", "name": "How do I close half a position in MT5?", "acceptedAnswer": {"@type": "Answer", "text": "Right-click the trade, choose Close Position, lower the Volume to the part you want to close, and press the Close button. The rest stays open."}}, {"@type": "Question", "name": "Can I partially close a 0.01 lot trade?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not, because 0.01 is the smallest lot at most brokers. Check the minimum volume in the symbol Specification."}}, {"@type": "Question", "name": "What is the difference between a hedging and a netting account?", "acceptedAnswer": {"@type": "Answer", "text": "A hedging account can hold several trades on one symbol, including a buy and a sell together. A netting account keeps only one position per symbol, so an opposite trade reduces, closes or reverses it."}}, {"@type": "Question", "name": "ٹریلنگ سٹاپ لاس کیا ہوتا ہے؟", "acceptedAnswer": {"@type": "Answer", "text": "یہ ایسا سٹاپ لاس ہے جو پرافٹ کی طرف قیمت کے پیچھے خود چلتا ہے۔ قیمت واپس آئے تو یہ اپنی جگہ پر رک جاتا ہے۔ یہ آپ کے اپنے ایم ٹی فائیو سے چلتا ہے، اس لیے لیپ ٹاپ بند ہو تو آگے نہیں بڑھتا۔"}}, {"@type": "Question", "name": "MT5 me trailing stop loss kaise lagaye?", "acceptedAnswer": {"@type": "Answer", "text": "Ctrl+T se Toolbox kholein, Trade tab mein apni trade par right-click karein, Trailing Stop, phir Custom chunein aur points likhein. Gold par do hindse hon to 5 dollar ke liye 500 likhein."}}]}]}</script>
+<!--FONTS--><link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/saira-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/saira-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/saira-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:800;src:url(/fonts/saira-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/source-sans-3-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/source-sans-3-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/source-sans-3-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/source-sans-3-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Saira FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:71.5%}@font-face{font-family:'Saira FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:71.5%}@font-face{font-family:'Saira FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:76.7%}@font-face{font-family:'Saira FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:76.7%}@font-face{font-family:'Source FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:86.1%}@font-face{font-family:'Source FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:86.1%}@font-face{font-family:'Source FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:91.1%}@font-face{font-family:'Source FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:91.1%}</style>
+<style>
+/* Layout: a trader's desk at night — dark ground, one live chart as the hero, gold only where you act, maroon as the brand glow */
+:root{
+  color-scheme:dark;
+  --bg:#0d1220; --bg2:#111829; --surface:#151d30; --line:#26304a;
+  --ink:#eef1f7; --muted:#9aa4ba;
+  --gold:#e7b94f; --gold-ink:#1c1405; --wine:#c23b55;
+  --f-display:"Saira Condensed","Saira FB","Saira FBR","Arial Narrow",Arial,sans-serif;
+  --f-body:"Source Sans 3","Source FB","Source FBR","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+  --f-ur:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;
+  --r:12px;
+}
+
+:root[data-theme="light"]{
+  color-scheme:light; --gold-t:#7d5806;
+  --bg:#f5f3ee; --bg2:#ece8e0; --surface:#ffffff; --line:#ddd6ca;
+  --ink:#161a26; --muted:#5b6274;
+  --gold:#c4911f; --gold-ink:#1c1405; --wine:#a8233f;
+}
+:root[data-theme="light"] .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .shot{box-shadow:0 24px 60px rgba(30,25,15,.14)}
+:root[data-theme="light"] .eyebrow{color:#7d5806}
+:root[data-theme="light"] .step .go,:root[data-theme="light"] .plan .k,:root[data-theme="light"] .tool .tag{color:#7d5806}
+:root[data-theme="light"] .photo .badge b{color:#7d5806}
+:root[data-theme="light"] .cta-band code{color:#7d5806}
+
+.theme-btn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.theme-btn:hover{border-color:var(--gold)}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .i-moon{display:none}
+:root[data-theme="light"] .theme-btn .i-sun{display:none}
+:root[data-theme="light"] .theme-btn .i-moon{display:block}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px;overflow-x:clip}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block;height:auto}
+p{margin:0}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1;margin:0;text-wrap:balance;letter-spacing:.2px}
+h2{font-size:clamp(34px,4.6vw,52px);text-transform:uppercase}
+h3{font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:24px}
+@media (min-width:1500px){.wrap{max-width:1360px}}
+@media (max-width:520px){.wrap{padding-inline:16px}}
+.eyebrow{font:600 12px/1.3 var(--f-mono);letter-spacing:2px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:700 16px/1 var(--f-body);text-decoration:none;border-radius:8px;padding:15px 22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);box-shadow:0 8px 30px color-mix(in srgb,var(--gold) 30%,transparent)}
+.btn.gold:hover{background:color-mix(in srgb,var(--gold) 88%,#fff)}
+.btn.sm{padding:10px 15px;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none}
+section{padding-block:88px}
+@media (max-width:760px){section{padding-block:60px}}
+.head{display:grid;gap:14px;max-width:760px;margin-bottom:40px}
+.head p{color:var(--muted);font-size:18px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto;min-width:0}
+.brand img{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 2px var(--gold);flex:none}
+.brand b{font:800 21px/1 var(--f-display);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.nav{display:flex;gap:20px;font-weight:600;font-size:15px}
+.nav a{text-decoration:none;color:var(--muted);transition:color .15s}
+.nav a:hover{color:var(--ink)}
+.top .wrap{gap:12px}
+.menu{display:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.menu svg{width:22px;height:22px}
+@media (max-width:900px){
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open{display:flex}
+  .nav a{padding:14px 8px;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+  .menu{display:grid;place-items:center}
+  .top .wa-top{display:inline-flex;padding:9px 12px;font-size:13px;white-space:nowrap;min-height:40px}
+  @media (max-width:520px){.top .wrap{gap:6px}.top .brand{gap:8px;margin-right:auto;min-width:0}.top .brand b{font-size:15px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}.top .brand img{width:38px;height:38px}.top .theme-btn,.top .menu,.top .wrap>button{width:38px;height:38px}.top .wa-top{font-size:0;gap:0;padding:8px 10px;min-height:38px}.top .wa-top::after{content:"Portal";font-size:13px;font-weight:700}}
+  @media (max-width:370px){.top .brand b{display:none}}
+  .nav a.nav-m{order:-1;color:#ffd76a!important;font-weight:700}
+  .nav.open{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}
+}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:72px 40px}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:780px;height:780px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 34%,transparent),transparent);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto auto -45% -15%;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 12%,transparent),transparent);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+@media (max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:36px}}
+.hero h1{font-size:clamp(40px,6.4vw,84px);text-transform:uppercase;margin-top:16px;overflow-wrap:break-word}
+.hero h1 em{font-style:normal;color:var(--gold-t,var(--gold))}
+.hero .ur{font-family:var(--f-ur);direction:rtl;font-size:23px;line-height:2.3;margin-top:18px;color:color-mix(in srgb,var(--ink) 85%,var(--gold))}
+.hero .txt{font-size:19px;color:var(--muted);max-width:32em;margin-top:4px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* chart panel */
+.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,#fff 2%),var(--surface));border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font:600 13px/1 var(--f-mono);letter-spacing:.6px}
+.panel-head b{color:var(--ink)}
+.panel-head .tf{color:var(--muted)}
+.panel-head .ill{margin-left:auto;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+#chart{display:block;width:100%;height:330px}
+@media (max-width:520px){#chart{height:240px}}
+.sessions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.ses{padding:12px 14px;display:grid;gap:4px;border-right:1px solid var(--line);min-width:0}
+.ses:last-child{border-right:0}
+.ses b{font:700 15px/1 var(--f-body)}
+.ses span{font:500 12px/1.2 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.ses i{font:600 10px/1 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;font-style:normal;color:var(--muted)}
+.ses.open i{color:var(--gold-t,var(--gold))}
+.ses.open b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:7px;vertical-align:middle}
+@media (max-width:520px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}.ses:nth-child(2){border-right:0}.ses:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.ses-note{padding:9px 14px;border-top:1px solid var(--line);font:500 12px/1.4 var(--f-mono);color:var(--muted)}
+
+/* stats */
+.stats{border-block:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:30px 22px;display:grid;gap:6px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font:800 clamp(38px,4.4vw,54px)/1 var(--f-display);color:var(--ink)}
+.stat span{font:600 12px/1.3 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* learning path */
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:step}
+@media (max-width:1000px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.path{grid-template-columns:1fr}}
+.step{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:26px 22px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;transition:border-color .2s,transform .2s}
+.step:hover{border-color:var(--gold);transform:translateY(-3px)}
+.step .n{font:800 46px/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px var(--gold)}
+.step p{color:var(--muted);font-size:16px}
+.step .go{font:700 15px/1 var(--f-body);color:var(--gold-t,var(--gold))}
+.path-line{height:2px;margin:0 0 22px;background:linear-gradient(90deg,var(--gold),var(--wine),transparent);border-radius:2px;opacity:.7}
+
+/* about */
+.about{background:var(--bg2);border-block:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:60px;align-items:center}
+@media (max-width:900px){.about .wrap{grid-template-columns:1fr;gap:34px}}
+.photo{position:relative;aspect-ratio:4/5;max-width:440px;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--wine) 45%,var(--surface)),var(--surface) 70%);border:1px solid var(--line);display:grid;place-items:center}
+.photo img.p{width:100%;height:100%;object-fit:cover}
+.photo img.l{width:52%;border-radius:50%;box-shadow:0 0 0 3px var(--gold),0 20px 50px rgba(0,0,0,.5)}
+.photo .badge{position:absolute;left:16px;bottom:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px}
+.photo .badge b{font:800 26px/1 var(--f-display);color:var(--gold-t,var(--gold))}
+.photo .badge span{font:600 11px/1.2 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.story{display:grid;gap:16px;max-width:620px}
+.story h2{margin-top:6px}
+.story .role{font:600 14px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.5px}
+.story p{color:color-mix(in srgb,var(--ink) 82%,var(--muted));font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font:600 13px/1 var(--f-body);padding:9px 13px;border-radius:30px;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+
+/* simulator showcase */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center}
+@media (max-width:960px){.sim{grid-template-columns:1fr;gap:34px}}
+.sim ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}
+.sim li{display:grid;grid-template-columns:22px 1fr;gap:12px;color:var(--muted)}
+.sim li b{color:var(--ink);display:block}
+.sim li::before{content:"";width:10px;height:10px;margin-top:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);background:var(--surface)}
+.shot .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.tool{display:grid;gap:12px;align-content:start;padding:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tool .tag{justify-self:start;font:600 11px/1 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-t,var(--gold));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);padding:6px 9px;border-radius:5px}
+.tool p{color:var(--muted);font-size:16px}
+.tool ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.tool li::before{content:"▸ ";color:var(--gold-t,var(--gold))}
+.tool .btn{justify-self:start;margin-top:6px}
+
+/* videos */
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:34px}
+.vhead .head{margin:0}
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.vids{grid-template-columns:1fr}}
+.vid{display:grid;gap:12px;text-decoration:none}
+.vid .th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.vid .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.vid:hover .th img{transform:scale(1.05)}
+.vid .th i{position:absolute;left:50%;top:50%;width:58px;height:40px;margin:-20px 0 0 -29px;border-radius:10px;background:rgba(10,10,12,.72);display:grid;place-items:center;transition:background .15s}
+.vid:hover .th i{background:#d81f26}
+.vid .th i::after{content:"";border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+.vid .th span{position:absolute;right:8px;bottom:8px;font:600 12px/1 var(--f-mono);background:rgba(0,0,0,.8);color:#fff;padding:4px 6px;border-radius:4px}
+.vid b{font-size:17px;line-height:1.35;max-height:2.7em;align-self:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* faq */
+.faq-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+@media (max-width:900px){.faq-wrap{grid-template-columns:1fr;gap:20px}}
+.faq{display:grid;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:20px 2px;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 26px/0.8 var(--f-body);color:var(--gold-t,var(--gold));transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 2px 22px;color:var(--muted);max-width:60ch}
+
+/* community */
+.cta-band{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:56px 48px;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--wine) 40%,transparent),transparent 55%),radial-gradient(circle at 10% 100%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 50%),var(--surface);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:860px){.cta-band{grid-template-columns:1fr;padding:36px 22px}}
+.cta-band .acts{display:grid;gap:12px}
+.cta-band .num{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.cta-band code{font:600 24px/1 var(--f-mono);color:var(--gold-t,var(--gold));user-select:all}
+
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);font-size:14px}
+footer .wrap{display:grid;gap:18px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+.disc{font-size:13px;line-height:1.6;max-width:90ch}
+
+/* floating whatsapp */
+.wa-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .15s}
+.wa-float:hover{transform:scale(1.07)}
+.wa-float svg{width:30px;height:30px}
+
+
+/* gentle entrance; content is visible at rest */
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}.rise.d3{animation-delay:.24s}.rise.d4{animation-delay:.32s}
+  @keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+}
+
+/* trade assistant page */
+.ta-hero{position:relative;overflow:hidden;padding-block:64px 56px}
+.ta-hero::before{content:"";position:absolute;inset:-35% -10% auto auto;width:760px;height:760px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 32%,transparent),transparent);pointer-events:none}
+.ta-hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:52px;align-items:center}
+@media (max-width:960px){.ta-hero .wrap{grid-template-columns:minmax(0,1fr);gap:34px}}
+.ta-hero h1{font-size:clamp(42px,5.6vw,76px);text-transform:uppercase;margin-top:14px}
+.ta-hero h1 em{font-style:normal;color:var(--gold-t,var(--gold))}
+.ta-hero .lead{font-size:19px;color:var(--muted);max-width:34em;margin-top:18px}
+.ta-hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ta-facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font:600 13px/1.3 var(--f-mono);color:var(--muted)}
+.ta-facts b{color:var(--ink);font-weight:600}
+.ta-visual{position:relative}
+.ta-visual .shot{margin:0}
+.ta-visual canvas{display:block;width:100%;height:360px}
+@media (max-width:520px){.ta-visual canvas{height:260px}}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:960px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat article{display:grid;gap:10px;align-content:start;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.feat article p{color:var(--muted);font-size:16px}
+.feat .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold-t,var(--gold));font:800 16px/1 var(--f-display)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{padding:24px;border-top:2px solid var(--gold);background:var(--surface);border-radius:0 0 var(--r) var(--r);display:grid;gap:10px}
+.how b{font:800 40px/1 var(--f-display);color:transparent;-webkit-text-stroke:1.4px var(--gold)}
+.how p{color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.gallery{grid-template-columns:minmax(0,1fr)}}
+.gallery figure{margin:0;display:grid;gap:10px}
+.gallery a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;transition:transform .3s}
+.gallery a:hover img{transform:scale(1.03)}
+.gallery figcaption{font-size:15px;color:var(--muted)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:960px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:grid;gap:10px;align-content:start}
+.plan.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.plan .k{font:600 12px/1 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.plan p{color:var(--muted);font-size:16px}
+.video{aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.video iframe{width:100%;height:100%;border:0;display:block}
+/* about */
+.about{background:var(--bg2);border-block:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:60px;align-items:center}
+@media (max-width:900px){.about .wrap{grid-template-columns:1fr;gap:34px}}
+.photo{position:relative;aspect-ratio:4/5;max-width:440px;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--wine) 45%,var(--surface)),var(--surface) 70%);border:1px solid var(--line);display:grid;place-items:center}
+.photo img.p{width:100%;height:100%;object-fit:cover}
+.photo img.l{width:52%;border-radius:50%;box-shadow:0 0 0 3px var(--gold),0 20px 50px rgba(0,0,0,.5)}
+.photo .badge{position:absolute;left:16px;bottom:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px}
+.photo .badge b{font:800 26px/1 var(--f-display);color:var(--gold-t,var(--gold))}
+.photo .badge span{font:600 11px/1.2 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.story{display:grid;gap:16px;max-width:620px}
+.story h2{margin-top:6px}
+.story .role{font:600 14px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.5px}
+.story p{color:color-mix(in srgb,var(--ink) 82%,var(--muted));font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font:600 13px/1 var(--f-body);padding:9px 13px;border-radius:30px;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+
+/* team (under About) */
+.team-sec{padding-top:0!important;border-top:0!important}
+.team-sec>.wrap{border-top:1px solid var(--line);padding-top:56px}
+.team-head{display:grid;gap:12px;max-width:760px;margin-bottom:30px}
+.team-head p{color:var(--muted);font-size:18px}
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:980px){.team{grid-template-columns:minmax(0,1fr)}}
+.tm{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-areas:"ph hd" "ph bd";gap:6px 24px;align-items:start;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.tm-ph{grid-area:ph;position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--wine) 40%,var(--surface)),var(--bg) 75%)}
+.tm-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.tm-ph::after{content:"";position:absolute;inset:auto 0 0 0;height:38%;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 55%,transparent));pointer-events:none}
+.tm-ini{position:absolute;inset:0;display:grid;place-items:center}
+.tm-ini b{width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(34px,4.2vw,52px)/1 var(--f-display);letter-spacing:1px;color:var(--gold-t,var(--gold));border:2px solid color-mix(in srgb,var(--gold) 70%,transparent);background:color-mix(in srgb,var(--bg) 60%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 10%,transparent)}
+.tm-hd{grid-area:hd;display:grid;gap:6px;padding-top:4px}
+.tm-hd h3{font-size:26px;text-transform:uppercase;line-height:1.05}
+.tm-hd .r{font:600 12px/1.4 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.tm-bd{grid-area:bd;display:grid;gap:12px;align-content:start}
+.tm-bd p{color:var(--muted);font-size:16px;line-height:1.6}
+.tm-bd q{display:block;quotes:none;font-style:italic;color:var(--ink);font-size:16px;padding-left:12px;border-left:2px solid var(--gold)}
+.tm-tags{display:flex;flex-wrap:wrap;gap:6px}
+.tm-tags span{font:600 12px/1 var(--f-body);padding:7px 10px;border-radius:20px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+@media (max-width:600px){
+  .tm{grid-template-columns:92px minmax(0,1fr);grid-template-areas:"ph hd" "bd bd";gap:14px 16px;padding:16px}
+  .tm-hd{align-self:center;padding-top:0}
+  .tm-hd h3{font-size:22px}
+  .tm-ini b{width:70%;font-size:26px;box-shadow:none}
+}
+
+.stats{border-block:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:30px 22px;display:grid;gap:6px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font:800 clamp(38px,4.4vw,54px)/1 var(--f-display);color:var(--ink)}
+.stat span{font:600 12px/1.3 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.stat{padding:30px 22px;display:grid;gap:6px;border-right:1px solid var(--line)}
+
+/* about page */
+.ab-hero{padding-block:56px 64px;position:relative;overflow:hidden}
+.ab-hero::before{content:"";position:absolute;inset:-35% -12% auto auto;width:720px;height:720px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 28%,transparent),transparent);pointer-events:none}
+.ab-hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:60px;align-items:center}
+@media (max-width:900px){.ab-hero .wrap{grid-template-columns:1fr;gap:34px}}
+.ab-hero h1{font-size:clamp(40px,5.4vw,70px);text-transform:uppercase;margin-top:12px}
+.ab-hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.vals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:960px){.vals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vals.trust{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:960px){.vals.trust{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.vals.trust{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.vals{grid-template-columns:minmax(0,1fr)}}
+.val{padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:grid;gap:8px;align-content:start}
+.val b{font:800 30px/1 var(--f-display);color:transparent;-webkit-text-stroke:1.3px var(--gold)}
+.val h3{font-size:22px}
+.val p{color:var(--muted);font-size:16px}
+.team-sec>.wrap{border-top:0;padding-top:0}
+.team-sec{padding-top:72px!important;padding-bottom:72px!important}
+.ab-cta{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between;padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.ab-cta h2{font-size:clamp(28px,3.4vw,40px)}
+</style>
+<style>@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/saira-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/saira-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/saira-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:800;src:url(/fonts/saira-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/source-sans-3-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/source-sans-3-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/source-sans-3-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/source-sans-3-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Saira FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:71.5%}@font-face{font-family:'Saira FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:71.5%}@font-face{font-family:'Saira FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:76.7%}@font-face{font-family:'Saira FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:76.7%}@font-face{font-family:'Source FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:86.1%}@font-face{font-family:'Source FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:86.1%}@font-face{font-family:'Source FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:91.1%}@font-face{font-family:'Source FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:91.1%}
+.ls-hero{padding-block:44px 8px}
+.crumbs{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--ink)}
+.ls-meta{margin-top:18px;font:600 12px/1.5 var(--f-mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.ls-hero h1{font-size:clamp(34px,5vw,60px);text-transform:uppercase;margin-top:10px;max-width:20ch}
+.ls-lead{font-size:19px;color:var(--muted);max-width:68ch;margin-top:16px}
+.byline{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:15px;color:var(--muted)}
+.byline img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold)}
+.byline b{color:var(--ink)}.byline a{color:var(--ink)}
+.ls-video{margin-top:28px;aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.ls-video iframe{width:100%;height:100%;border:0;display:block}
+.ls-vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.ls-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;padding-block:40px 20px}
+.ls-art h2{font-size:clamp(26px,3.2vw,36px);text-transform:uppercase;margin:38px 0 14px}
+.ls-art h2:first-child{margin-top:0}
+.ls-art .tbl{overflow-x:auto;margin:14px 0}.ls-art table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.5}.ls-art th,.ls-art td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.ls-art th{background:var(--panel);font-family:var(--f-mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.ls-art p,.ls-art li{color:var(--muted);font-size:18px;line-height:1.7}
+.ls-art p+p,.ls-art ul+p,.ls-art ol+p,.ls-art p+ul,.ls-art p+ol{margin-top:12px}
+.ls-art b{color:var(--ink)}
+.ls-art ul,.ls-art ol{padding-left:22px;display:grid;gap:8px;margin:0}
+.covers{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:22px 24px}
+.covers h2{font-size:22px!important;margin:0 0 12px!important}
+.covers ul{list-style:none;padding:0!important}
+.covers li{padding-left:28px;position:relative;font-size:17px!important}
+.covers li:before{content:"✓";position:absolute;left:0;top:0;color:var(--gold-t,var(--gold));font-weight:800}
+.take{margin-top:28px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 12px 12px 0;background:var(--surface);padding:22px 24px}
+.take .th{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.take .th img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold)}
+.take .th b{display:block;font:800 22px/1.1 var(--f-display);text-transform:uppercase;color:var(--ink)}
+.take .th span{font-size:14px;color:var(--muted)}
+.take blockquote{margin:0;padding:12px 0;border-top:1px solid var(--line)}
+.take blockquote:first-of-type{border-top:0;padding-top:0}
+.take blockquote p{color:var(--ink)!important;font-size:18px;line-height:1.65}
+.take blockquote cite{display:block;margin-top:6px;font:600 11px/1.3 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--gold-t,var(--gold));font-style:normal}
+.urdu{margin-top:36px;border-left:4px solid var(--gold);background:var(--surface);border-radius:0 12px 12px 0;padding:20px 24px}
+.urdu h2{font-size:22px!important;margin:0 0 10px!important}
+.urdu ul{padding-left:20px}
+.ls-side{display:grid;gap:16px;align-content:start;position:sticky;top:96px}
+.box{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:20px}
+.box h3{font-size:20px;text-transform:uppercase;margin-bottom:8px}
+.box p{color:var(--muted);font-size:15px}
+.box .btn{margin-top:14px;width:100%}
+.box ol{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.box ol a{color:var(--muted);text-decoration:none}.box ol a:hover,.box ol a[aria-current]{color:var(--ink)}
+.box ol a[aria-current]{font-weight:700}
+.ls-faq{margin-top:40px}
+.ls-faq details{border-bottom:1px solid var(--line)}
+.ls-faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:12px}
+.ls-faq summary::-webkit-details-marker{display:none}
+.ls-faq summary:after{content:"+";color:var(--gold-t,var(--gold));font-size:24px;line-height:.8}
+.ls-faq details[open] summary:after{content:"–"}
+.ls-faq details p{padding-bottom:16px}
+.rel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.rel a{display:grid;gap:10px;text-decoration:none;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.rel img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.rel span{padding:0 14px 14px;font-weight:700;line-height:1.3}
+.rel small{display:block;padding:12px 14px 0;font:600 11px/1 var(--f-mono);letter-spacing:1px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.pn{display:flex;justify-content:space-between;gap:16px;margin-top:36px;flex-wrap:wrap}
+.pn a{flex:1 1 240px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;display:grid;gap:4px}
+.pn a small{color:var(--muted);font-size:13px}
+.pn a.nx{text-align:right}
+.ls-disc{font-size:13px;color:var(--muted);margin-top:30px;max-width:80ch}
+.ls-art p a,.ls-art li a{color:var(--gold-t,var(--gold))}
+@media (max-width:960px){.ls-body{grid-template-columns:1fr}.ls-side{position:static}.rel{grid-template-columns:1fr}}
+</style>
+<style id="qft-theme-e">
+/* Default light theme "Brand Maroon & Gold": white page, logo maroon header/footer, gold buttons */
+:root[data-theme="light"]{--bg:#ffffff;--bg2:#fbf6f0;--surface:#ffffff;--line:#eadfd3;--ink:#1a1214;--muted:#5e5457;--gold:#d4a017;--gold-t:#8a6100;--gold-ink:#1a1214;--wine:#8e1b2e}
+:root[data-theme="light"] .ann{background:#fbf3df}
+:root[data-theme="light"] .top{background:#7a1426;color:#fff;border-bottom:3px solid #d4a017;--ink:#fff;--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.22);--bg2:#6a1121;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-theme="light"] .top .nav a:hover{color:#ffd76a}
+:root[data-theme="light"] .top .theme-btn,:root[data-theme="light"] .top .menu,:root[data-theme="light"] .top button{color:#fff;border-color:rgba(255,255,255,.3)}
+:root[data-theme="light"] .top .btn.gold{background:#d4a017;border-color:#d4a017;color:#1a1214}
+/* WCAG AA contrast fixes (2 Dec 2026), so pages from every builder pass axe-core in both themes */
+:root:not([data-theme="light"]){--gold-t:var(--gold)}
+:root:not([data-theme="light"]) .call.warn b.k{color:#f07086}
+.outline li span{opacity:1}
+:root:not([data-theme="light"]) .outline li span,:root:not([data-theme="light"]) .outline .n{color:#8b95aa}
+:root[data-theme="light"] .outline li span,:root[data-theme="light"] .outline .n{color:#6f686a}
+:root[data-theme="light"] .call.ex b.k{color:#2563b8}
+/* Header fit: the 11-item menu (with Sawal Jawab) overlapped the logo at 1181-1519px */
+@media (max-width:1519px) and (min-width:1181px){.nav:has(a[href$="group-qa.html"]){gap:11px;font-size:13.8px;margin-left:auto}.top .brand:has(~ .nav a[href$="group-qa.html"]){margin-right:18px}}
+:root[data-theme="light"] h1 em,:root[data-theme="light"] h1 span{color:#8e1b2e}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .shot{box-shadow:0 20px 50px rgba(122,20,38,.12);border-color:#eadfd3}
+:root[data-theme="light"] .btn.gold{background:#d4a017;border-color:#d4a017;color:#1a1214}
+:root[data-theme="light"] .btn:not(.gold){border-color:#7a1426;color:#7a1426}
+:root[data-theme="light"] .step,:root[data-theme="light"] .tool,:root[data-theme="light"] .rl-card,:root[data-theme="light"] .stat,:root[data-theme="light"] .path{box-shadow:0 6px 20px rgba(122,20,38,.06)}
+:root[data-theme="light"] .cta-band{background:linear-gradient(135deg,#7a1426,#4a0c17);color:#fff;--ink:#fff;--muted:#e9c9cf;--line:#5c1020}
+:root[data-theme="light"] .cta-band .btn:not(.gold){border-color:#fff;color:#fff}
+:root[data-theme="light"] footer{background:#2a0a10;color:#d9b9be;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
+:root[data-theme="light"] footer a{color:#fff}
+</style>
+<style id="qft-nav-fit">
+.nav a{white-space:nowrap}
+@media (max-width:1520px) and (min-width:1181px){.nav{gap:14px;font-size:14.5px}}
+@media (max-width:1180px){
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open{display:flex}
+  .nav a{padding:14px 8px;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+  .menu{display:grid;place-items:center}
+}
+</style>
+<style id="qft-a11y">/* WCAG AA contrast fixes, 2 Dec 2026 */
+:root:not([data-theme="light"]){--gold-t:var(--gold)}
+:root:not([data-theme="light"]) .call.warn b.k{color:#f07086}
+.outline li span{opacity:1}
+:root:not([data-theme="light"]) .outline li span,:root:not([data-theme="light"]) .outline .n{color:#8b95aa}
+:root[data-theme="light"] .outline li span,:root[data-theme="light"] .outline .n{color:#6f686a}
+:root[data-theme="light"] .call.ex b.k{color:#2563b8}
+</style>
+<style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>
+<style id="qft-navdd">.nav-dd{position:relative;display:inline-flex;align-items:center}.nav-dd>a::after{content:" \25BE";font-size:.8em}.dd-m{display:none;position:absolute;top:calc(100% + 12px);left:-14px;min-width:250px;flex-direction:column;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:80}.dd-m::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}.nav-dd:hover .dd-m,.nav-dd:focus-within .dd-m{display:flex}.nav .dd-m a{padding:9px 12px;border-radius:8px;color:var(--ink);white-space:nowrap}.nav .dd-m a:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.dd-m small{background:var(--gold);color:#1a1204;border-radius:5px;padding:0 6px;font-size:11px;margin-left:6px;font-weight:800}@media (max-width:900px){.nav-dd{display:block}.nav-dd>a{display:block}.nav-dd>a::after{content:none}.dd-m{display:flex;position:static;border:0;box-shadow:none;background:none;padding:0 0 0 18px;min-width:0}.dd-m::before{content:none}.nav .dd-m a{border-radius:0;font-size:16px}}</style>
+<style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128"><b>Qazi Forex Tips</b></a>
+  <nav class="nav" id="nav" aria-label="Main"><a href="index.html">Home</a><a href="xauusd-live-chart.html">Live Market</a><a href="forex-calendar-en.html">News</a><span class="nav-dd"><a href="youtube.html" style="color:var(--ink)">Courses</a><span class="dd-m"><a href="smc-course.html">Best SMC Course <small>FREE</small></a><a href="supply-demand-course.html">Best Supply &amp; Demand Course <small>NEW</small></a><a href="forex-basics-course.html">Forex Basics: Zero to Hero</a><a href="course-price-action-basic.html">Price Action Course</a><a href="forex-roadmap.html">Forex Roadmap</a><a href="youtube.html">All Video Courses</a></span></span><span class="nav-dd"><a href="free-mt5-tools.html">Free Tools</a><span class="dd-m"><a href="simulator.html">Replay Simulator <small>DEMO</small></a><a href="trade-assistant.html">Trade Assistant <small>DEMO</small></a><a href="forex-calculators.html">Forex Calculators <small>NEW</small></a><a href="smc-market-scanner.html">SMC Market Scanner <small>NEW</small></a><a href="lot-size-calculator.html">Lot Size Calculator</a><a href="free-mt5-tools.html">Free MT4/MT5 Indicators <small>FREE</small></a><a href="xauusd-live-chart.html">Live Chart</a><a href="forex-app.html">Free App <small>NEW</small></a><a href="free-trading-journal-mt5.html">Free Trading Journal</a></span></span><a href="academy.html" class="nav-m">Student Portal</a><a href="simulator.html">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="index.html#faq">FAQ</a></nav>
+  <a class="btn gold sm wa-top" href="academy.html">Student Portal</a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light / dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg></button>
+  <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<main id="top">
+<section class="ls-hero"><div class="wrap"><div class="fb-grid"><div>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a>›<a href="youtube.html">Courses</a>›<a href="forex-basics-course.html">Forex Basics: Zero to Hero</a>›<span>Lesson 5.5</span></nav>
+  <div class="ls-meta">Forex Basics: Zero to Hero · Module 5 · Lesson 5.5 · 8:17 video · Urdu / Hindi</div>
+  <h1>Trailing stop loss in MT5, breakeven and partial close (Lesson 5.5)</h1>
+  <p class="ls-lead">The entry is only half of a trade. Lesson 5.5 of Forex Basics: Zero to Hero shows, on a real MT5 demo screen, how to move a stop loss to breakeven, let it trail the price, close half a position, and use 4 hidden MT5 features.</p>
+  <div class="byline"><img src="dr-qazi-120.webp" alt="Dr. Qazi Abdul Basit" width="46" height="46"><div>Video lesson by <a href="about.html"><b>Dr. Qazi Abdul Basit</b></a>, Ph.D · Forex &amp; Gold trader since 2013<br>Notes by the Qazi Forex Tips team · Updated 1 January 2027</div></div></div><figure class="fb-art ls-art3d"><img src="img/forex-basics/trailing-stop-loss-mt5-breakeven-partial-close-3d-lesson-5-5.webp" srcset="img/forex-basics/trailing-stop-loss-mt5-breakeven-partial-close-3d-lesson-5-5-600.webp 600w, img/forex-basics/trailing-stop-loss-mt5-breakeven-partial-close-3d-lesson-5-5.webp 1200w" sizes="(min-width:1000px) 420px, 100vw" width="1200" height="1200" alt="3D staircase of green candles with a shield climbing one step behind the price and a gold coin cut in half: trailing stop, breakeven and partial close in MT5, Lesson 5.5" loading="lazy" decoding="async"></figure></div><style>.fb-art{margin:28px 0 0}.fb-art img{display:block;width:100%;max-width:440px;height:auto;border-radius:16px;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35)}@media (max-width:999px){.ls-art3d{display:none}}@media (min-width:1000px){.fb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:48px;align-items:center}.fb-art{margin:0}}</style>
+  <div class="ls-video"><iframe src="https://www.youtube.com/embed/iVWctvLpq1Y?rel=0" title="Trailing stop loss in MT5, breakeven and partial close (Lesson 5.5) – video lesson" loading="eager" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="ls-vbar"><span>Watch in Urdu / Hindi · 8:17</span><span>·</span><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y" target="_blank" rel="noopener" style="color:var(--ink)">Open on YouTube</a></div>
+</div></section>
+
+<div class="wrap ls-body">
+  <article class="ls-art">
+    <div class="covers"><h2>In this lesson</h2><ul><li>Moving the stop loss to breakeven by dragging its line</li><li>Setting a trailing stop in MT5, and how many points make 1 dollar on gold</li><li>Why trailing stops when the laptop is off</li><li>Choosing a distance (free points calculator below)</li><li>Closing half a trade, and what that costs you</li><li>Hedging vs netting accounts, and the Close By option</li><li>Closing only the profitable or only the losing trades in one click</li></ul></div>
+    <div class="take"><div class="th"><img src="dr-qazi-120.webp" alt="Dr. Qazi Abdul Basit" width="48" height="48" loading="lazy"><div><b>Dr. Qazi's take</b><span>In his own words, from this lesson</span></div></div><blockquote><p>A trailing stop runs in your own MT5. Close the laptop and the stop loss stays at its last level.</p><cite>From this lesson</cite></blockquote><blockquote><p>Move a stop loss toward profit only, never further into loss.</p><cite>From this lesson</cite></blockquote><blockquote><p>Decide where you go to breakeven and where you close half before you open the trade.</p><cite>From this lesson</cite></blockquote></div>
+    <h2>Video chapters</h2><ul><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=0s" target="_blank" rel="noopener">0:00</a> Same trade, two results</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=21s" target="_blank" rel="noopener">0:21</a> Our example gold trade</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=42s" target="_blank" rel="noopener">0:42</a> What is breakeven in trading?</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=75s" target="_blank" rel="noopener">1:15</a> Hidden feature 1: drag to breakeven</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=102s" target="_blank" rel="noopener">1:42</a> 2 breakeven mistakes</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=128s" target="_blank" rel="noopener">2:08</a> What is a trailing stop loss?</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=149s" target="_blank" rel="noopener">2:29</a> Set a trailing stop in MT5</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=189s" target="_blank" rel="noopener">3:09</a> Trailing stop working live</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=226s" target="_blank" rel="noopener">3:46</a> Laptop off: does trailing work?</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=247s" target="_blank" rel="noopener">4:07</a> Best trailing stop distance</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=269s" target="_blank" rel="noopener">4:29</a> Partial close in MT5</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=303s" target="_blank" rel="noopener">5:03</a> Partial close: gain and cost</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=332s" target="_blank" rel="noopener">5:32</a> Hedging in forex explained</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=364s" target="_blank" rel="noopener">6:04</a> Hidden feature 3: Close By</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=389s" target="_blank" rel="noopener">6:29</a> Hedging vs netting account</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=421s" target="_blank" rel="noopener">7:01</a> Hidden feature 4: close in one click</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=443s" target="_blank" rel="noopener">7:23</a> 2 trade management rules</li><li><a href="https://www.youtube.com/watch?v=iVWctvLpq1Y&amp;t=461s" target="_blank" rel="noopener">7:41</a> Practical task and next lesson</li></ul>
+    <h2>Lesson notes</h2>
+<p><b>Short answer:</b> open <b>Toolbox (Ctrl+T) &gt; Trade</b>, right-click your trade, choose <b>Trailing Stop</b>, then <b>Custom</b>, and type the distance in <b>points</b>. On gold with two digits after the decimal, 500 points is 5 dollars. MT5 must stay open and online, because the trailing runs on your computer and not on the broker's server.</p>
+<h2 id="example">The example used in this lesson</h2><p>One demo buy on gold: entry <b>3525</b>, stop loss <b>3515</b>, take profit <b>3545</b>, lot <b>0.02</b>. At this lot, each 1 dollar move in gold is worth 2 dollars. The same trade can end at a 20 dollar loss or a 10 dollar profit. The entry is identical; only the management differs. The prices are examples, not signals.</p>
+<h2 id="breakeven">Breakeven: no profit, no loss</h2><p>Breakeven means the stop loss sits at your entry price. In the example gold reaches 3535 and the trade is 20 dollars up, but the stop loss is still at 3515. Move it to 3525 and a return of the price closes the trade near zero.</p><ol><li>Hold the stop loss line on the chart and drag it up.</li><li>Watch the amount beside the line: -20, -10, -5, then 0. That amount is the first hidden feature.</li><li>Release at 0. If a window opens, press <b>Modify</b>.</li></ol><p>Above the entry the amount turns positive, so the stop loss now protects a profit.</p><p><b>Two common mistakes.</b> First, exact entry is not exactly zero: commission, swap and slippage come on top. Keep the stop loss a little above the entry for a buy, a little below it for a sell. Second, moving too early. If gold has moved only 2 dollars, a normal pullback takes you out, and then the price goes to the target without you. In our <a href="sd-trade-management-break-even-en.html">test of 152 gold setups</a> with a 2R target, moving to break-even at 1R turned 9 losses into zero, but 4 wins too.</p>
+<h2 id="trailing">What a trailing stop does</h2><figure style="margin:16px 0"><picture><source srcset="img/forex-basics/trailing-stop-loss-mt5-how-it-works-gold-example.webp" type="image/webp"><img src="img/forex-basics/trailing-stop-loss-mt5-how-it-works-gold-example.jpg" alt="A 5 dollar trailing stop on a gold buy from 3525: at 3530 the stop loss moves to 3525, at 3535 it moves to 3530, and it stays there when the price turns back" width="1200" height="675" loading="lazy" style="width:100%;height:auto;border-radius:12px"></picture><figcaption style="font-size:14px;opacity:.8;margin-top:6px">A 5 dollar trailing stop on a gold buy from 3525: at 3530 the stop loss moves to 3525, at 3535 it moves to 3530, and it stays there when the price turns back</figcaption></figure><p>It is a stop loss that follows the price at a fixed distance. In a buy it can go up and never comes down. It does not start at once: the trade must first be in profit by the distance you chose.</p><table><tr><th>Gold price</th><th>Stop loss with a 5 dollar trail</th><th>If it closes there (0.02 lot)</th></tr><tr><td>3525 (entry)</td><td>3515, not moving yet</td><td>-20 dollars</td></tr><tr><td>3530</td><td>3525</td><td>0</td></tr><tr><td>3535</td><td>3530</td><td>+10 dollars</td></tr><tr><td>Back to 3530</td><td>Stays at 3530, trade closes</td><td>+10 dollars</td></tr></table>
+<h2 id="set">How to set a trailing stop in MT5</h2><figure style="margin:16px 0"><picture><source srcset="img/forex-basics/mt5-trailing-stop-menu-custom-points.webp" type="image/webp"><img src="img/forex-basics/mt5-trailing-stop-menu-custom-points.jpg" alt="The Trailing Stop menu in the MT5 Toolbox: Delete All, None, Custom and a list of points" width="1200" height="675" loading="lazy" style="width:100%;height:auto;border-radius:12px"></picture><figcaption style="font-size:14px;opacity:.8;margin-top:6px">The Trailing Stop menu in the MT5 Toolbox: Delete All, None, Custom and a list of points</figcaption></figure><ol><li>Press <b>Ctrl+T</b> and open the <b>Trade</b> tab.</li><li>Right-click the running trade and point to <b>Trailing Stop</b>.</li><li>The ready-made list is in points. In the video its biggest number is 45, which is only 45 cents on gold.</li><li>Click <b>Custom</b> (the second hidden feature), type your number, for example 500, and press OK.</li><li>To remove it later, choose <b>None</b>. The stop loss stays where it is.</li></ol><p><b>Points, not dollars.</b> A point is the last digit of the price. If gold shows 3525.00, then 100 points is 1 dollar. If your broker shows 3525.000, then 1000 points is 1 dollar, and a 5 dollar trail is 5000. More in <a href="lesson-bid-ask-spread-pip-point-pipette-gold.html">Lesson 2.1: pip and point</a>.</p>
+<h2 id="trailing-calculator">Free tool: trailing stop points and breakeven calculator</h2><p>For symbols priced in US dollars, such as gold (contract 100) or EURUSD (contract 100000). Check the contract size in your broker's Specification. Nothing is sent or saved.</p>
+<div id="qft-ts" style="border:2px solid #f5c542;border-radius:14px;padding:16px 18px;margin:12px 0;background:rgba(245,197,66,.08)">
+<style>#qft-ts label{display:inline-block;margin:6px 14px 6px 0;font-weight:600}#qft-ts input,#qft-ts select{display:block;width:150px;max-width:100%;padding:8px;font-size:16px;margin-top:3px}</style>
+<label>Trade <select id="ts-d"><option value="1">Buy</option><option value="-1">Sell</option></select></label><label>Entry price <input id="ts-e" type="number" step="any" value="3525.00"></label><label>Best price so far <input id="ts-b" type="number" step="any" value="3535.00"></label><label>Lot <input id="ts-v" type="number" step="0.01" min="0.01" value="0.02"></label><label>Contract size <input id="ts-c" type="number" step="any" value="100"></label><label>Digits after decimal <input id="ts-g" type="number" min="0" max="6" step="1" value="2"></label><label>Trail distance (price) <input id="ts-t" type="number" step="any" value="5"></label><label>Close now (lot) <input id="ts-p" type="number" step="0.01" min="0" value="0.01"></label><label>Total costs ($) <input id="ts-k" type="number" step="any" min="0" value="0"></label>
+<p id="ts-h" aria-live="polite" style="font-weight:800;font-size:20px;margin:12px 0 4px"></p><ul id="ts-l" style="margin:0 0 0 20px;line-height:1.7"></ul></div>
+<script>(function(){var $=function(i){return document.getElementById(i)},I=['ts-d','ts-e','ts-b','ts-v','ts-c','ts-g','ts-t','ts-p','ts-k'];function m(x){return (x<-0.004?'-':x>0.004?'+':'')+'$'+Math.abs(x).toFixed(2)}function u(){var v=I.map(function(i){return +$(i).value}),d=v[0],e=v[1],b=v[2],q=v[3],c=v[4],g=Math.round(v[5]),t=v[6],p=v[7],k=v[8],h=$('ts-h'),l=$('ts-l'),o=[];l.innerHTML='';if(!(e>0&&b>0&&q>0&&c>0&&t>0&&g>=0&&g<=6&&p>=0&&k>=0)){h.textContent='Fill every box with a number.';return}h.textContent='Type '+Math.round(t*Math.pow(10,g))+' in Trailing Stop > Custom';var s=e+d*t,mv=(b-e)*d;o.push('The stop loss starts to move when the price reaches '+s.toFixed(g)+'.');if(mv+1e-9>=t){var x=b-d*t;o.push('At the best price of '+b.toFixed(g)+' the stop loss is at '+x.toFixed(g)+'. Closed there: '+m((x-e)*d*q*c-k)+' after costs.')}else o.push('At '+b.toFixed(g)+' the trail has not started. Your old stop loss is still active.');o.push('Breakeven with your costs: '+(e+d*k/(q*c)).toFixed(g)+'.');if(p>0){if(p>=q-1e-9)o.push('Closing '+p.toFixed(2)+' closes the whole trade. Use a smaller lot for a partial close.');else{var a=mv*p*c;o.push('Close '+p.toFixed(2)+' at '+b.toFixed(g)+': '+m(a)+'. If the other '+(q-p).toFixed(2)+' then closes at the entry price, the trade ends at '+m(a-k)+' after costs.')}}o.forEach(function(y){var i=document.createElement('li');i.textContent=y;l.appendChild(i)})}I.forEach(function(i){$(i).addEventListener('input',u)});u()})();</script>
+<h2 id="laptop-off">Does a trailing stop work when MT5 is closed?</h2><p><b>No.</b> A <a href="lesson-pending-orders-mt5-buy-limit-buy-stop.html">pending order</a> and a normal stop loss are kept on the broker's server. A trailing stop is moved by your own MT5. If the terminal is closed, the laptop sleeps or the internet drops, the trailing stops. The stop loss already placed still works at its last level. It simply does not move further. Also, MT5 moves the stop loss at most once in ten seconds, so in a fast market it can lag a little.</p>
+<h2 id="distance">How far should the trailing stop be?</h2><p>Too close, and normal movement closes the trade. Too far, and much of the profit goes back. A simple start: on the timeframe you traded, look at the usual size of the last few candles and keep the distance bigger than that. Test it on demo. There is no single best number for every market.</p>
+<h2 id="partial">Partial close: take some profit, leave the rest</h2><ol><li>Right-click the trade and choose <b>Close Position</b>.</li><li>Change <b>Volume</b> from 0.02 to 0.01.</li><li>Press the long <b>Close</b> button. If you forget the volume, the whole trade closes.</li><li>Move the stop loss of the other half to breakeven.</li></ol><figure style="margin:16px 0"><picture><source srcset="img/forex-basics/breakeven-vs-partial-close-profit-comparison-mt5.webp" type="image/webp"><img src="img/forex-basics/breakeven-vs-partial-close-profit-comparison-mt5.jpg" alt="The same 0.02 gold trade managed in three ways: no change, stop loss at breakeven, and half closed with the rest at breakeven" width="1200" height="675" loading="lazy" style="width:100%;height:auto;border-radius:12px"></picture><figcaption style="font-size:14px;opacity:.8;margin-top:6px">The same 0.02 gold trade managed in three ways: no change, stop loss at breakeven, and half closed with the rest at breakeven</figcaption></figure><p>A partial close is not free money. If the target is hit, the full trade makes 40 dollars and the half-closed one makes 30. You give up 10 dollars of a good result to keep 10 dollars in a bad one. A 0.01 trade usually cannot be halved, because 0.01 is the smallest lot at most brokers. Do not double your lot just to be able to close half: the risk doubles too. Use the <a href="lot-size-calculator.html">lot size calculator</a> first.</p>
+<h2 id="hedging">Hedging vs netting account</h2><table><tr><th></th><th>Hedging account</th><th>Netting account</th></tr><tr><td>Trades on one symbol</td><td>Many, buy and sell together</td><td>One position only</td></tr><tr><td>Buy 0.02, then sell 0.01</td><td>Two separate trades</td><td>Buy 0.01 is left</td></tr><tr><td>Buy 0.02, then sell 0.02</td><td>Two opposite trades</td><td>The position closes</td></tr><tr><td>Buy 0.02, then sell 0.03</td><td>Two separate trades</td><td>It becomes a sell of 0.01</td></tr></table><p>The title bar at the top of MT5 says <b>Hedge</b> or <b>Netting</b>. On a netting account, if you add to a position and leave the stop loss box empty, the old stop loss can be removed.</p><p><b>An opposite trade does not fix a loss.</b> A buy that is 5 dollars down with an equal sell beside it is a locked loss. You also pay a second spread, and perhaps swap on both. A stop loss is the direct way to limit a loss.</p><p><b>Close By (third hidden feature):</b> if you already hold two opposite trades, open Close Position on one, choose <b>Close By</b> on the left, pick the opposite trade and close. They close against each other and you save one spread. In older versions it is in the Type box. If it is missing, your account or broker does not offer it.</p>
+<h2 id="bulk">Close only the profitable trades in one click</h2><p>Turn on <b>One Click Trading</b>, right-click in the Trade tab and open <b>Bulk Operations</b> (the fourth hidden feature). You can close all positions, only the profitable ones or only the losing ones. MT5 does not ask again, so read the line before you click, then turn One Click Trading off.</p>
+<h2 id="trailing-stop-not-working">Trailing stop not working? Find the reason</h2><p>Choose what you see.</p>
+<div id="qft-tf" style="border:2px solid #2dd4bf;border-radius:14px;padding:16px 18px;margin:12px 0;background:rgba(45,212,191,.07)">
+<label style="display:block;margin:8px 0">My problem <select id="tf-m" style="max-width:100%"><option value="nom">I set it, but the stop loss does not move</option><option value="fst">The trade closed almost at once</option><option value="off">It stopped moving in the night</option><option value="lag">It moves late</option><option value="ful">I wanted to close half, all of it closed</option><option value="neg">Closed at breakeven, but I see a small loss</option><option value="grp">Close By or Bulk Operations is missing</option></select></label>
+<p id="tf-h" style="font-weight:700;margin:12px 0 4px"></p><ol id="tf-l" style="margin:0 0 0 20px;line-height:1.7"></ol></div>
+<script>(function(){var d={nom:['The trade is probably not in profit by your distance yet.',['A 500 point trail on gold needs 5 dollars in your favour first.','Count the digits after the decimal and check the points again.','Check that MT5 is connected to the server.']],fst:['The distance is too small.',['45 points on two-digit gold is only 45 cents.','Use Custom and type a bigger number.','Keep it bigger than the usual candle on your timeframe.']],off:['MT5 was closed, asleep or offline.',['Trailing runs on your computer, not on the server.','The last stop loss stays active.','Turn off sleep mode, or do not depend on trailing overnight.']],lag:['That is normal.',['MT5 moves the stop loss at most once in ten seconds.','In fast news moves the gap can be bigger.']],ful:['The volume was not changed.',['In Close Position, lower Volume before you press Close.','A 0.01 trade usually cannot be split.']],neg:['Costs were added.',['Commission and swap are charged separately.','Slippage can close you slightly past the line.','Place breakeven a little on the profit side.']],grp:['Check the setting and the account type.',['Bulk Operations needs One Click Trading on.','Close By needs a hedging account with two opposite trades on the same symbol.','Some brokers do not offer Close By.']]};function u(){var x=d[document.getElementById('tf-m').value];document.getElementById('tf-h').textContent=x[0];var l=document.getElementById('tf-l');l.innerHTML='';x[1].forEach(function(t){var i=document.createElement('li');i.textContent=t;l.appendChild(i)})}document.getElementById('tf-m').addEventListener('change',u);u()})();</script>
+<h2 id="rules">Two rules for a running trade</h2><ul><li>Move the stop loss toward profit only, never further into loss.</li><li>Write down where you will go to breakeven and where you will close half <b>before</b> you open the trade. Then do the same on every trade.</li></ul>
+<h2>Today's summary</h2><ul><li>Breakeven: stop loss at the entry, plus a little for costs.</li><li>Trailing: Toolbox, right-click, Trailing Stop, Custom, distance in points.</li><li>It begins only after the trade is in profit by that distance.</li><li>PC off means the trailing is off. The last stop loss stays.</li><li>Partial close: lower the volume first.</li></ul>
+<h2>Practical task (demo only)</h2><p>Open one 0.02 trade with a stop loss and take profit. When it is in profit, close half and move the rest to breakeven. On a second trade, set a trailing stop and watch it work. Then write under the video whether your account is hedge or netting. New to stop loss and take profit? Start with <a href="lesson-how-to-place-a-trade-in-mt5.html">Lesson 5.3: how to place a trade in MT5</a>. Forex trading carries a high risk of loss.</p>
+    <div class="urdu"><h2>Khulasa (Roman Urdu / Hindi)</h2><ul><li>Breakeven ka matlab: stop loss ko entry par le aana, taa ke na profit ho na loss.</li><li>Stop loss ki line chart par pakar kar upar khainchein. Saath likhi raqam zero ho jaye to woh breakeven hai.</li><li>Commission, swap aur slippage alag hote hain, is liye buy mein stop loss entry se thora upar rakhein, sell mein thora neeche.</li><li>Trailing stop woh stop loss hai jo price ke peechay khud chalta hai aur wapas nahi aata.</li><li>Lagane ka tareeqa: Toolbox, Trade tab, trade par right-click, Trailing Stop, Custom, phir points likhein.</li><li>Gold par do hindse hon to 100 points = 1 dollar. Teen hindse hon to 1000 points = 1 dollar.</li><li>Trailing tab shuru hoti hai jab trade utne profit mein aa jaye jitna faasla aap ne rakha.</li><li>Trailing aap ke apne MT5 se chalti hai. Laptop band ho to stop loss aakhri jagah par ruk jata hai.</li><li>Aadhi trade band karni ho to Close Position mein pehle volume kam karein.</li><li>Partial close se thora profit chhorna parta hai, badle mein thori hifazat milti hai.</li><li>Loss rokne ka seedha tareeqa stop loss hai, ulti trade nahi.</li><li>MT5 ki sab se upar wali line mein Hedge ya Netting likha hota hai.</li></ul></div>
+    <div class="ls-faq"><h2>Questions</h2><details><summary>How do I set a trailing stop loss in MT5?</summary><p>Open the Toolbox with Ctrl+T, go to the Trade tab, right-click your trade, choose Trailing Stop, then Custom, and type the distance in points. The stop loss starts to move after the trade is in profit by that distance.</p></details><details><summary>Does a trailing stop work when MT5 is closed?</summary><p>No. The trailing stop is moved by your own terminal. If MT5 is closed or offline, the stop loss stays at its last level on the broker server and does not move further.</p></details><details><summary>How many points is 1 dollar on gold in MT5?</summary><p>If gold shows two digits after the decimal, 100 points is 1 dollar. If it shows three digits, 1000 points is 1 dollar.</p></details><details><summary>Why is my trailing stop not moving in MT5?</summary><p>Usually the trade is not yet in profit by the distance you set. Also check that the number of points is right and that MT5 is connected.</p></details><details><summary>What is breakeven in trading?</summary><p>It means the stop loss is at your entry price, so a return of the price closes the trade with no profit and no loss. Commission, swap and slippage can still add a small cost.</p></details><details><summary>How do I close half a position in MT5?</summary><p>Right-click the trade, choose Close Position, lower the Volume to the part you want to close, and press the Close button. The rest stays open.</p></details><details><summary>Can I partially close a 0.01 lot trade?</summary><p>Usually not, because 0.01 is the smallest lot at most brokers. Check the minimum volume in the symbol Specification.</p></details><details><summary>What is the difference between a hedging and a netting account?</summary><p>A hedging account can hold several trades on one symbol, including a buy and a sell together. A netting account keeps only one position per symbol, so an opposite trade reduces, closes or reverses it.</p></details><details><summary>ٹریلنگ سٹاپ لاس کیا ہوتا ہے؟</summary><p>یہ ایسا سٹاپ لاس ہے جو پرافٹ کی طرف قیمت کے پیچھے خود چلتا ہے۔ قیمت واپس آئے تو یہ اپنی جگہ پر رک جاتا ہے۔ یہ آپ کے اپنے ایم ٹی فائیو سے چلتا ہے، اس لیے لیپ ٹاپ بند ہو تو آگے نہیں بڑھتا۔</p></details><details><summary>MT5 me trailing stop loss kaise lagaye?</summary><p>Ctrl+T se Toolbox kholein, Trade tab mein apni trade par right-click karein, Trailing Stop, phir Custom chunein aur points likhein. Gold par do hindse hon to 5 dollar ke liye 500 likhein.</p></details></div>
+    <h2>Related lessons</h2>
+    <div class="rel"><a href="lesson-pending-orders-mt5-buy-limit-buy-stop.html"><small>Forex Basics</small><img src="https://i.ytimg.com/vi/46LoFamIt9A/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>Lesson 5.4: Pending orders: buy limit, buy stop, sell limit, sell stop</span></a><a href="lesson-how-to-place-a-trade-in-mt5.html"><small>Forex Basics</small><img src="https://i.ytimg.com/vi/srMNIr9nn_s/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>Lesson 5.3: Place a trade in MT5: stop loss, take profit, trade panel</span></a><a href="lesson-how-to-use-mt5-for-beginners.html"><small>Forex Basics</small><img src="https://i.ytimg.com/vi/rVxJ9Gfs3D4/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span>Lesson 5.2: How to use MT5: screen, charts and templates</span></a></div>
+    <!--RELX--><h3 class="relx-h" style="margin:18px 0 8px;font-size:17px">More on this topic</h3><div class="rel"><a href="sd-trade-management-break-even-en.html"><small>Supply &amp; Demand course</small><span>Break-even and trailing stop tested on gold</span></a><a href="smc-take-profit-trade-management-en.html"><small>SMC course</small><span>Take profit, partial profit and trailing by structure</span></a><a href="qa-trade-management-away-from-screen.html"><small>Group question</small><span>Managing a trade when you are away from the screen</span></a></div><!--/RELX-->
+    <nav class="pn" aria-label="Lessons"><a href="lesson-pending-orders-mt5-buy-limit-buy-stop.html"><small>‹ Previous lesson</small><b>Pending orders in MT5 (Lesson 5.4)</b></a><a class="nx" href="forex-basics-course.html"><small>Next lesson ›</small><b>Alerts, indicators and EAs in MT5 (Lesson 5.6)</b></a></nav>
+    <p class="ls-disc">Education only, not financial advice. Trading forex, Gold and CFDs carries a high risk of loss. Examples are for learning; check the rules of your country and practise on a demo account before using real money.</p>
+  </article>
+  <aside class="ls-side">
+    <div class="box"><h3>Forex Basics: Zero to Hero</h3><p>A free beginner course in Urdu/Hindi, from zero. New lessons every day.</p><ol><li><a href="lesson-how-to-start-forex-trading.html">Lesson 0.1: How to start forex trading: the course roadmap</a></li><li><a href="lesson-how-to-make-money-in-forex.html">Lesson 0.2: How money is made and lost in forex</a></li><li><a href="lesson-forex-scams-signal-groups.html">Lesson 0.3: Forex scams and signal groups</a></li><li><a href="lesson-binary-options-vs-forex.html">Lesson 0.4: Binary options are not forex</a></li><li><a href="lesson-what-is-forex-trading.html">Lesson 1.1: What is forex trading? How the forex market works</a></li><li><a href="lesson-how-forex-market-works.html">Lesson 1.2: How the forex market works</a></li><li><a href="lesson-how-forex-brokers-work.html">Lesson 1.3: Where does your trade go? (interbank, LP, OTC, CFD)</a></li><li><a href="lesson-currency-pairs-explained.html">Lesson 1.4: Currency pairs: codes, base/quote, major/minor/exotic</a></li><li><a href="lesson-xauusd-gold-buy-sell-forex-hours.html">Lesson 1.5: XAUUSD, markets, buy/sell and 24/5 hours</a></li><li><a href="lesson-bid-ask-spread-pip-point-pipette-gold.html">Lesson 2.1: Bid, ask, spread, pip, point and gold pip</a></li><li><a href="lesson-lot-size-pip-value-calculation.html">Lesson 2.2: Lot size and pip value (10 pip rule)</a></li><li><a href="lesson-risk-to-reward-ratio-profit-loss-calculation.html">Lesson 2.3: Risk to reward ratio and profit/loss</a></li><li><a href="lesson-swap-commission-spread-trading-costs.html">Lesson 2.4: Trade costs: spread, commission, swap and slippage</a></li><li><a href="lesson-what-is-leverage-in-forex.html">Lesson 3.1: What is leverage? 1:100 vs 1:500</a></li><li><a href="lesson-margin-free-margin-equity-margin-level.html">Lesson 3.2: Margin, free margin, equity and margin level</a></li><li><a href="lesson-margin-call-and-stop-out.html">Lesson 3.3: Margin call and stop out</a></li><li><a href="lesson-gold-lot-size-leverage-margin.html">Lesson 3.4: Gold lot size, leverage and margin</a></li><li><a href="lesson-types-of-forex-brokers-ecn-stp-market-maker.html">Lesson 4.1: Types of forex brokers (ECN, STP, market maker)</a></li><li><a href="lesson-how-to-check-forex-broker-regulated-safe.html">Lesson 4.2: How to check if a forex broker is regulated</a></li><li><a href="lesson-forex-account-types-demo-account-kyc.html">Lesson 4.3: Forex account types, demo account and KYC</a></li><li><a href="lesson-forex-deposit-withdrawal-same-method-rule.html">Lesson 4.4: Forex deposit and withdrawal (Same Method Rule)</a></li><li><a href="lesson-is-forex-legal-in-pakistan-and-india.html">Lesson 4.5: Is forex legal in Pakistan and India?</a></li><li><a href="lesson-how-to-install-mt5-demo-account-login.html">Lesson 5.1: Install MT5, open a demo account and log in</a></li><li><a href="lesson-how-to-use-mt5-for-beginners.html">Lesson 5.2: How to use MT5: screen, charts and templates</a></li><li><a href="lesson-how-to-place-a-trade-in-mt5.html">Lesson 5.3: Place a trade in MT5: stop loss, take profit, trade panel</a></li><li><a href="lesson-pending-orders-mt5-buy-limit-buy-stop.html">Lesson 5.4: Pending orders in MT5: buy limit, sell limit, buy stop, sell stop</a></li><li><a href="lesson-trailing-stop-breakeven-partial-close-mt5.html" aria-current="page">Lesson 5.5: Trailing stop, breakeven and partial close in MT5; hedging vs netting</a></li></ol><a class="btn gold" href="forex-basics-course.html">All lessons and the full syllabus</a></div>
+    <div class="box"><h3>Practise this on real charts</h3><p>Replay any past day in MT5 or MT4 candle by candle and test this lesson without risking money. QFT Replay Simulator has a free demo.</p><a class="btn gold" href="simulator.html">Try the Replay Simulator</a></div>
+    <div class="box"><h3>Read the guide</h3><ol><li><a href="guide-forex-trading-in-pakistan-and-india.html">Forex trading in Pakistan and India: rules, brokers, scams, Gold and hours</a></li><li><a href="guide-forex-brokers-in-pakistan.html">Forex brokers in Pakistan: how to choose a regulated broker, step by step</a></li><li><a href="guide-forex-signals-in-pakistan.html">Forex signals in Pakistan: the truth before you pay or follow</a></li></ol><a class="btn" href="forex-guide.html">Forex Guide</a></div>
+    <div class="box"><h3>Questions?</h3><p>Ask Dr. Qazi's team on WhatsApp, in Urdu, Hindi or English.</p><a class="btn" id="waL" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+  </aside>
+</div>
+</main>
+
+<footer class="qf"><div class="qf-in"><style id="qf-css">
+footer.qf{background:#2a0a10;color:#d9b9be;border-top:3px solid #e7b94f;padding:22px 0 0;font-size:13.5px;line-height:1.4;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
+footer.qf .qf-in{max-width:1200px;margin:0 auto;padding:0 20px 12px}
+footer.qf a{color:#f3e6e8;text-decoration:none}footer.qf a:hover{color:#e7b94f}
+.qf-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 1fr;gap:18px 22px}
+.qf-brand .qf-logo{display:inline-flex;align-items:center;gap:8px;color:#fff;font:800 17px/1 "Saira Condensed","Saira FB",Arial,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+.qf-brand img{width:34px;height:34px;border-radius:50%}
+.qf-brand p{margin:8px 0 8px;color:#d9b9be;max-width:300px;font-size:13px}
+.qf-contact{display:grid;gap:3px;margin:0 0 9px;padding:0;list-style:none}
+.qf-contact a{display:inline-flex;align-items:center;gap:7px}
+.qf-contact svg,.qf-soc svg{width:14px;height:14px;fill:currentColor;flex:none}
+.qf-soc{display:flex;gap:7px}
+.qf-soc a{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.qf-soc a:hover{background:#e7b94f;color:#2a0a10;border-color:#e7b94f}
+.qf-col h3{margin:2px 0 8px;color:#e7b94f;font:700 12px/1.2 "Source Sans 3",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.qf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qf-col a{color:#ecd9dc}
+.qf-disc{margin:16px 0 0;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);color:#c9a6ac;font-size:12px}
+.qf-bot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px;padding:9px 0 0;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#c9a6ac}
+.qf-bot nav{display:flex;flex-wrap:wrap;gap:4px 14px}.qf-bot a{color:#d9b9be}
+footer.qf .legal{margin:5px 0 0!important;font-size:12px!important;line-height:1.4}
+@media(max-width:980px){.qf-grid{grid-template-columns:1fr 1fr 1fr}.qf-brand{grid-column:1/-1}}
+@media(max-width:600px){.qf-grid{grid-template-columns:1fr 1fr;gap:14px 14px}footer.qf{padding-top:18px}footer.qf .qf-in{padding-bottom:84px}.qf-bot{flex-direction:column;align-items:flex-start}}
+</style><div class="qf-grid"><div class="qf-brand"><a class="qf-logo" href="/"><img src="/logo-128.webp" alt="Qazi Forex Tips logo" width="46" height="46" loading="lazy">Qazi Forex Tips</a><p>Free forex and Gold (XAUUSD) trading education in Urdu and Hindi by Dr. Qazi Abdul Basit, since 2013.</p><ul class="qf-contact"><li><a href="https://wa.me/923236700010" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.5Z"/></svg>+92-323-6700010</a></li><li><a href="mailto:info@qaziforextips.com"><svg viewBox="0 0 24 24"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm2.2.5 7.8 6.2L19.8 6H4.2ZM20 7.9l-8 6.3-8-6.3V18h16V7.9Z"/></svg>info@qaziforextips.com</a></li></ul><div class="qf-soc"><a href="https://www.youtube.com/@QaziForexTips" rel="me noopener" target="_blank" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15V9l5.8 3-5.8 3Z"/></svg></a><a href="https://www.facebook.com/groups/qaziforextips" rel="me noopener" target="_blank" aria-label="Facebook group"><svg viewBox="0 0 24 24"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.8 3-4.8 4.9v2.1H6.5v4h2.7V22.5H14V12.5h3.3l.4-4H14Z"/></svg></a><a href="https://x.com/qaziforextips" rel="me noopener" target="_blank" aria-label="X (Twitter) @qaziforextips"><svg viewBox="0 0 24 24"><path d="M17.8 2.5h3.3l-7.2 8.2 8.5 10.8h-6.6l-5.2-6.6-5.9 6.6H1.4l7.7-8.8L1 2.5h6.8l4.7 6 5.3-6Zm-1.2 17h1.8L6.6 4.3H4.7l11.9 15.2Z"/></svg></a><a href="https://www.linkedin.com/in/drqaziabdulbasit/" rel="me noopener" target="_blank" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4v12H3v-12Zm6.5 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6v6.3h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.5-2.1 2.9v5.7h-4v-12Z"/></svg></a></div></div><div class="qf-col"><h3>Learn</h3><ul><li><a href="/youtube.html">All free courses</a></li><li><a href="/forex-basics-course.html">Forex course for beginners in Urdu</a></li><li><a href="/free-forex-course-price-action-batch.html">Best free forex course in Pakistan</a></li><li><a href="/smc-course.html">SMC course in Urdu</a></li><li><a href="/supply-demand-course.html">Supply and demand course in Urdu</a></li><li><a href="/forex-roadmap.html">Forex roadmap</a></li><li><a href="/group-qa.html">Forex Sawal Jawab</a></li></ul></div><div class="qf-col"><h3>Free tools</h3><ul><li><a href="/free-mt5-tools.html">Free MT4/MT5 indicators</a></li><li><a href="/forex-calculators.html">Forex calculators</a></li><li><a href="/smc-market-scanner.html">SMC market scanner</a></li><li><a href="/xauusd-live-chart.html">Gold live chart</a></li><li><a href="/forex-app.html">Free forex &amp; gold app</a></li><li><a href="/simulator.html">Replay Simulator</a></li><li><a href="/trade-assistant.html">Trade Assistant</a></li><li><a href="/academy.html">Student Portal</a></li></ul></div><div class="qf-col"><h3>Live rates in PKR</h3><ul><li><a href="/gold-rate-pakistan.html">Gold rate in Pakistan</a></li><li><a href="/silver-rate-pakistan.html">Silver rate</a></li><li><a href="/dollar-rate-pakistan.html">Dollar rate</a></li><li><a href="/bitcoin-price-pakistan.html">Bitcoin price</a></li><li><a href="/gold-rate-history-pakistan.html">Gold rate history</a></li><li><a href="/silver-rate-history-pakistan.html">Silver rate history</a></li><li><a href="/usd-to-pkr-history.html">Dollar rate history</a></li></ul></div><div class="qf-col"><h3>Qazi Forex Tips</h3><ul><li><a href="/about.html">About Dr. Qazi</a></li><li><a href="/best-forex-mentor-pakistan.html">Best forex mentor in Pakistan</a></li><li><a href="/forex-group-pakistan.html">Best forex group in Pakistan</a></li><li><a href="/feedback.html">Student feedback</a></li><li><a href="/updates.html">What's new</a></li><li><a href="/index.html#faq">FAQ</a></li><li><a href="/contact.html">Contact</a></li></ul></div></div><p class="qf-disc" id="disc">Trading forex and gold involves high risk. Content is for education only and is not financial advice. Past or backtest results do not guarantee future results.</p><div class="qf-bot"><span id="fname">© 2026 Qazi Forex Tips · WhatsApp +92-323-6700010 · info@qaziforextips.com</span><nav aria-label="Legal"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/risk-disclaimer.html">Risk Disclaimer</a><a href="/licence-policy.html">Licence &amp; Refund Policy</a></nav></div><!--MENTOR--><p class="legal" style="font-size:13px;color:var(--muted);margin-top:6px">Learn with Dr. Qazi Abdul Basit: <a href="best-forex-mentor-pakistan.html" style="color:inherit">Best forex mentor in Pakistan</a> · <a href="forex-group-pakistan.html" style="color:inherit">Best forex group in Pakistan</a> · <a href="free-forex-course-price-action-batch.html" style="color:inherit">Best free forex course in Pakistan</a> · <a href="forex-basics-course.html" style="color:inherit">Forex course for beginners in Urdu</a></p><!--/MENTOR--></div></footer>
+
+<a class="wa-float" id="waFloat" href="#contact" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+
+<script src="content.js?v=20261224b"></script>
+<script>
+(function(){
+  var S = window.SITE || {}, B = S.brand || {}, A = S.about || {};
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var wa = "https://wa.me/" + String(B.whatsapp || "").replace(/\D/g, "");
+  ["waTop","waFloat","waL"].forEach(function(id){ var e = $(id); if (e) e.href = wa; });
+  var nav = $("nav"), menu = $("menu");
+  menu.addEventListener("click", function(){ var o = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", o); });
+
+    $("fname").textContent = "© " + new Date().getFullYear() + " " + (B.name || "Qazi Forex Tips") + " · WhatsApp " + (B.whatsapp || "") + (B.email ? " · " + B.email : "");
+  $("disc").textContent = S.disclaimer || "";
+  /* light / dark switch (dark is the default; the choice is remembered) */
+  (function(){
+    var btn = document.getElementById("themeBtn"), root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    function sync(){ var light = root.getAttribute("data-theme") === "light"; btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode"); if (meta) meta.setAttribute("content", light ? "#7a1426" : "#0d1220"); }
+    btn.addEventListener("click", function(){
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("qft-theme", next); } catch (e) {}
+      sync(); window.dispatchEvent(new Event("resize"));
+    });
+    sync();
+  })();
+})();
+</script>
+<!--WAM--><script src="wa-menu.js" defer></script><!--/WAM-->
+<script src="/app-shell.js?v=17" defer></script>
+</body>
+</html>

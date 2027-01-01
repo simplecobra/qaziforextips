@@ -168,6 +168,12 @@ Price abhi se upar buy = Buy Stop, neeche buy = Buy Limit. Price abhi se neeche 
 - Video + notes + pending order finder: [MT5 pending orders](https://qaziforextips.com/lesson-pending-orders-mt5-buy-limit-buy-stop.html)
 - YouTube: https://youtu.be/46LoFamIt9A
 
+Q: trailing stop loss kya hai | trailing stop kaise lagaye | mt5 me trailing stop loss kaise lagaye | trailing stop kaam nahi kar raha | breakeven kya hota hai | break even kaise kare | partial close kaise kare | aadhi trade kaise close kare | hedging kya hai | netting account kya hai | close by kya hai | laptop band ho to trailing stop
+A: Is par hamara free lesson hai: **MT5 Hidden Features: Trailing Stop Loss, Breakeven, Hedging & Partial Close | Lesson 5.5**
+Toolbox (Ctrl+T) ke Trade tab mein trade par right-click karein, Trailing Stop, phir Custom, aur faasla points mein likhein. Gold par do hindse hon to 500 points = 5 dollar. Trailing tab shuru hoti hai jab trade utne profit mein ho, aur yeh aap ke MT5 se chalti hai: laptop band ho to stop loss aakhri jagah par ruk jata hai. Breakeven ke liye stop loss ki line entry par khainch layein. Aadhi trade band karne ke liye Close Position mein pehle volume kam karein. Pehle demo par practice karein.
+- Video + notes + trailing stop calculator: [Trailing stop in MT5](https://qaziforextips.com/lesson-trailing-stop-breakeven-partial-close-mt5.html)
+- YouTube: https://youtu.be/iVWctvLpq1Y
+
 Q: forex myths video | forex myths lesson | forex myths lecture | forex myths ki video
 A: Is par hamara free lesson hai: **Forex Myths vs Reality: Watch Before You Start (Urdu/Hindi)**
 Seven forex myths vs reality: easy money, casino, quick wealth, stop losses, win rate vs risk, strategy hopping and raising risk.
