@@ -5432,7 +5432,7 @@
   var edlg = document.createElement("div"); edlg.className = "qlc-dlg qlc-edlg"; edlg.hidden = true; edlg.setAttribute("role", "dialog"); edlg.setAttribute("aria-modal", "true"); root.appendChild(edlg);
   var eCur = null, eBak = null, eTab = "inputs";
   /* look of all settings windows: loaded at the first press on the chart or when the page has been quiet for a while, never before the candles */
-  function dlgUI() { if (dlgUI.b) return; dlgUI.b = 1; var sc = document.createElement("script"); sc.src = "/qft-dlg.min.js?v=1"; sc.async = true; sc.onload = function () { if (window.QFTDLG) window.QFTDLG.init(root); }; sc.onerror = function () { dlgUI.b = 0; }; document.head.appendChild(sc); }
+  function dlgUI() { if (dlgUI.b) return; dlgUI.b = 1; var sc = document.createElement("script"); sc.src = "/qft-dlg.min.js?v=2"; sc.async = true; sc.onload = function () { if (window.QFTDLG) window.QFTDLG.init(root); }; sc.onerror = function () { dlgUI.b = 0; }; document.head.appendChild(sc); }
   ["pointerdown", "keydown"].forEach(function (k) { root.addEventListener(k, dlgUI, { capture: true, passive: true }); }); setTimeout(dlgUI, 7000);
   function hx2(c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : "#2962ff"; }
   function sdOpen(s) { cmClose(); if (SESSM[s.t] && s.inp && s.inp.tz && sessDef(s.t, s.inp)) { var tz1 = s.inp.tz, nat = s.t === "ict_kz" ? "America/New_York" : "exch"; if (tz1 !== nat) { s.inp.tz = nat; sessConv(s, tz1); s.inp.tz = tz1; } } eCur = s; eBak = JSON.stringify(s); eTab = SDEF[s.t].i.length ? "inputs" : "style"; edRender(); edlg.hidden = false; }
