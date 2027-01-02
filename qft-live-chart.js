@@ -3604,6 +3604,8 @@
     Object.keys(M).forEach(function (k) { [k + "0", k + "1"].forEach(function (key) { var r = d.i.filter(function (x) { return x[0] === key; })[0]; if (!r) return; var v = String(s.inp[key] || r[2]), m = /^(\d{1,2}):(\d{2})/.exec(v); if (!m) return;
       var a = oz === "exch" ? M[k] : zoneOf(oz), b = nz === "exch" ? M[k] : zoneOf(nz), mm = (+m[1] % 24) * 60 + +m[2] + Math.round((tzOff(b, now) - tzOff(a, now)) / 900) * 15; mm = (mm % 1440 + 1440) % 1440;
       s.inp[key] = two(Math.floor(mm / 60)) + ":" + two(mm % 60); }); }); return true; }
+  /* first close outside each range box, up to h hours after it: [candle, side, other side of the range] */
+  function rngOut(D, B, h) { var o = [], i = 0, n = D.C.length; B.forEach(function (x) { while (i < n && D.T[i] < x.t2) i++; for (var q = i; q < n && D.T[q] < x.t2 + h * 3600; q++) { var d = D.C[q] > x.p1 ? 1 : D.C[q] < x.p2 ? -1 : 0; if (d) { o.push([q, d, d > 0 ? x.p2 : x.p1]); break; } } }); return o; }
   function sessZ(D, zone, s0, s1, col, txt, keep, op) {
     var n = D.C.length, cur = null, out = [];
     for (var i = 0; i < n; i++) {
@@ -4065,7 +4067,7 @@
     vsa_sig: { n: "VSA Signals (Climax, Upthrust, No Demand, No Supply, Test)", sh: "VSA", c: "vsa", p: 0, ds: "Volume Spread Analysis on every bar: SC/SV/NS/T = strength (green), BC/UT/ND = weakness (red).",
       i: [["len", "Average length", 20, [5, 200, 1]], ["show", "Show", "all", [["all", "All signals"], ["str", "Strength only"], ["wk", "Weakness only"]]]],
       o: [["st", "Strength", "#089981", 1, "z"], ["wk", "Weakness", "#f23645", 1, "z"]],
-      f: function (I, D) { var n = D.C.length, av = A_sma(D.V, I.len), sp = D.H.map(function (h, i) { return h - D.L[i]; }), as = A_sma(sp, I.len), ma = A_sma(D.C, I.len), hh = A_hi(D.H, I.len), ll = A_lo(D.L, I.len), z = [];
+      f: function (I, D) { var n = D.C.length, av = A_sma(D.V, I.len), sp = D.H.map(function (h, i) { return h - D.L[i]; }), as = A_sma(sp, I.len), ma = A_sma(D.C, I.len), hh = A_hi(D.H, I.len), ll = A_lo(D.L, I.len), z = [], g = [];
         for (var i = 2; i < n; i++) { if (!av[i] || !as[i] || !D.V[i]) continue; var rv = D.V[i] / av[i], rs = sp[i] / as[i], cp = sp[i] ? (D.C[i] - D.L[i]) / sp[i] : 0.5, upB = D.C[i] > D.C[i - 1], dnB = D.C[i] < D.C[i - 1], lowV = D.V[i] < D.V[i - 1] && D.V[i] < D.V[i - 2], t = null, s = 0;
           if (rv > 2 && rs > 1.2 && D.L[i] <= ll[i] && cp >= 0.4) { t = "SC"; s = 1; }
           else if (rv > 2 && rs > 1.2 && D.H[i] >= hh[i] && cp <= 0.6) { t = "BC"; s = -1; }
@@ -4075,8 +4077,8 @@
           else if (upB && rs < 0.7 && lowV && ma[i] && D.C[i] > ma[i]) { t = "ND"; s = -1; }
           else if (dnB && rs < 0.7 && lowV && ma[i] && D.C[i] < ma[i]) { t = "NS"; s = 1; }
           if (!t || (I.show === "str" && s < 0) || (I.show === "wk" && s > 0)) continue;
-          z.push({ k: "mark", t: D.T[i], p: s > 0 ? D.L[i] : D.H[i], up: s > 0, txt: t, c: s > 0 ? "st" : "wk" }); }
-        return { _z: lastN(z, 400) }; } },
+          z.push({ k: "mark", t: D.T[i], p: s > 0 ? D.L[i] : D.H[i], up: s > 0, txt: t, c: s > 0 ? "st" : "wk" }); g.push([i, s]); }
+        return { _z: lastN(z, 400), _sg: g }; } },
     vsa_vol: { n: "VSA Volume (relative volume colors)", sh: "VSA Vol", c: "vsa", p: 1, ds: "Volume bars colored by size vs average: purple = ultra high, strong color = high, pale = average, grey = low.",
       i: [["len", "Average length", 20, [5, 200, 1]]], o: [["v", "Volume", "#26a69a", 1, "h"], ["m", "Average", "#2962ff", 1]],
       f: function (I, D) { return { v: D.V.slice(), m: A_sma(D.V, I.len) }; },
@@ -4165,10 +4167,10 @@
     if (I.filt === "ATR") vm = A_rma(tr, 200); else { var cs = 0; for (i = 0; i < n; i++) { cs += tr[i] || 0; vm.push(i ? cs / i : null); } }
     for (i = 0; i < n; i++) { var hv = vm[i] !== null && vm[i] !== undefined && (H[i] - L[i]) >= 2 * vm[i]; aH.push(hv ? L[i] : H[i]); aL.push(hv ? H[i] : L[i]); }
     function mk(len) { return { len: len, leg: 0, hi: { lv: null, x: false, i: 0 }, lo: { lv: null, x: false, i: 0 }, phi: null, plo: null }; }
-    var SW = mk(50), IN = mk(5), OBS = { s: [], n: [], mx: [] };
+    var SW = mk(50), IN = mk(5), OBS = { s: [], n: [], mx: [], all: [] };
     function piv(S, k) { var len = S.len; if (k < len) return; var j = k - len, mx = -Infinity, mn = Infinity; for (var q = j + 1; q <= k; q++) { if (H[q] > mx) mx = H[q]; if (L[q] < mn) mn = L[q]; }
       var lg = S.leg; if (H[j] > mx) lg = 0; else if (L[j] < mn) lg = 1; if (lg !== S.leg) { var pv = lg === 1 ? S.lo : S.hi; pv.lv = lg === 1 ? L[j] : H[j]; pv.x = false; pv.i = j; S.leg = lg; } }
-    function save(pv, k, dir, arr) { var idx = pv.i; for (var q = pv.i; q < k; q++) { if (dir > 0 ? aL[q] < aL[idx] : aH[q] > aH[idx]) idx = q; } if (pv.i >= k) return; arr.unshift({ top: aH[idx], bot: aL[idx], i: idx, dir: dir, v: V[idx] || 0 }); if (arr.length > 100) arr.pop(); }
+    function save(pv, k, dir, arr) { var idx = pv.i; for (var q = pv.i; q < k; q++) { if (dir > 0 ? aL[q] < aL[idx] : aH[q] > aH[idx]) idx = q; } if (pv.i >= k) return; arr.unshift({ top: aH[idx], bot: aL[idx], i: idx, dir: dir, v: V[idx] || 0 }); OBS.all.push([k, dir, aH[idx], aL[idx], idx]); if (arr.length > 100) arr.pop(); }
     function struct(S, isI, k) { var h = S.hi, l = S.lo, eh = !isI || (h.lv !== null && SW.hi.lv !== null && h.lv !== SW.hi.lv), el = !isI || (l.lv !== null && SW.lo.lv !== null && l.lv !== SW.lo.lv);
       if (h.lv !== null && S.phi !== null && C[k] > h.lv && C[k - 1] <= S.phi && !h.x && eh) { h.x = true; save(h, k, 1, isI ? OBS.n : OBS.s); }
       if (l.lv !== null && S.plo !== null && C[k] < l.lv && C[k - 1] >= S.plo && !l.x && el) { l.x = true; save(l, k, -1, isI ? OBS.n : OBS.s); } }
@@ -4196,7 +4198,7 @@
             var txt = I.met === "yes" && tot > 0 ? qobVol(o.v) + " (" + Math.floor(o.v / tot * 100) + "%)" : "";
             z.push(boxZ(D, o.i, null, o.top, o.bot, col, txt, { a: I.sty === "Mono" ? 0.2 : isI ? 0.12 : 0.14, nb: isI ? 1 : 0, tr: 1 })); }); }
         if (I.swg === "yes") draw(R.s, I.swn, false); if (I.int === "yes") draw(R.n, I.intn, true); qobAlert(I, D, R);
-        return { _z: z }; } }
+        return { _z: z, _zn: function () { return R.all.filter(function (x) { return x[2] > x[3]; }); } }; } }
   });
 
   /* ---------- Liquidity Lines MTF v2 (21 Dec 2026, from Qazi's Pine v6 port of Liquidity_Lines_MTF_v2.mq5): BSL / SSL pools from swing points of
@@ -4248,7 +4250,7 @@
           if (e.sw) { var x2 = Math.max(e.st, e.born + cs), tx = I.lbl === "yes" && I.lbSw === "yes" ? ((I.swTag === "yes" && I.swTxt ? nm + " " : "") + (I.swTxt || "")) : ""; z.push({ k: "line", t1: e.born, t2: x2, p: e.p, c: "swc", w: +I.ws || 3, dash: dash, txt: tx }); }
           else { var lt = I.lbl === "yes" ? ((I.tag === "yes" ? nm + " " : "") + (e.side > 0 ? I.lbB || "BSL" : I.lbS || "SSL")) : ""; z.push({ k: "line", t1: e.born, t2: rightT, p: e.p, c: e.side > 0 ? "bsl" : "ssl", w: +I.wl || 3, dash: dash, txt: lt, le: 1 }); } });
         if (I.bs === "yes") R.sig.forEach(function (g) { z.push({ k: "mark", t: D.T[g.i], p: g.buy ? D.L[g.i] : D.H[g.i], up: g.buy, txt: g.buy ? "BUY" : "SELL", c: g.buy ? "buy" : "sel" }); });
-        lqAlert(I, D, R); return { _z: z }; } }
+        lqAlert(I, D, R); return { _z: z, _sg: function () { var c = {}; R.sig.forEach(function (x) { c[x.i] = (c[x.i] || 0) + 1; }); return R.sig.filter(function (x) { return c[x.i] === 1; }).map(function (x) { return [x.i, x.buy ? 1 : -1]; }); } }; } }
   });
   function lqAlert(I, D, R) { if (!I.alr || I.alr === "Off" || !raw.length) return; var n = D.C.length, sig = sym.id + "|" + tf[0] + "|" + I._u, st = LQA[sig], first = !st; if (first) st = LQA[sig] = {};
     var nm = function (e) { return LQTF[e.tf][0] + (e.side > 0 ? " BSL " : " SSL ") + fmt(e.p); };
@@ -4484,7 +4486,7 @@
     if (I.pk === "yes") lastN(R.pk, 60).forEach(function (t) { z.push({ k: "mark", t: T[t.b], p: t.p, up: t.d < 0, txt: "Max " + fmt(t.g) + " (" + t.pc.toFixed(2) + "%)", c: "pk" }); });
     R.sg.forEach(function (g) { z.push({ k: "mark", t: T[g.i], p: g.d > 0 ? D.L[g.i] : D.H[g.i], up: g.d > 0, txt: g.d > 0 ? nm[0] : nm[1], c: g.d > 0 ? "bu" : "be" }); });
     if (I.alr !== "off") i7al(I, R.sg.filter(function (g) { return g.i === n - 2; }).map(function (g) { return ["s" + T[g.i], "trend signal " + (g.d > 0 ? nm[0] : nm[1]) + " at " + fmt(D.C[g.i])]; }).concat(I.alr === "all" ? R.ex.filter(function (e) { return e.i === n - 2; }).map(function (e) { return ["x" + T[e.i] + e.s, "trend tired, strength " + e.s + " (RSI 22)"]; }) : []));
-    return { _bc: I.bc === "yes" ? R.bc : null, _z: z }; }
+    return { _bc: I.bc === "yes" ? R.bc : null, _z: z, _sg: function () { return R.sg.map(function (x) { return [x.i, x.d]; }); } }; }
 
   /* FX market sessions: range boxes, open / close dots, average range table, opening range with targets */
   var FXS = [["ld", "London", "08:00", "17:00", "#26a6c9", "yes"], ["ny", "New York", "13:00", "22:00", "#f57c00", "yes"], ["tk", "Tokyo", "00:00", "09:00", "#9575cd", "yes"], ["sy", "Sydney", "20:00", "05:00", "#ec407a", "no"]];
@@ -4956,7 +4958,7 @@
 
     /* ---------- extra ICT / levels ---------- */
     ict_ar: { n: "ICT Asian Range + breakout levels", sh: "Asian Range", c: "ict", p: 0, ds: "High and low of the Asian session (20:00–00:00 New York) extended into London: London often sweeps one side first.", i: [["keep", "Days to show", 5, [1, 30, 1]]], o: [["b", "Asian range", "#7e57c2", 1, "z"], ["l", "Range levels", "#7e57c2", 1, "z"]],
-      f: function (I, D) { if (!smallTf()) return {}; var b = sessZ(D, "America/New_York", 1200, 0, "b", "Asian Range", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "Asia High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "Asia Low" }); }); return { _z: z }; } },
+      f: function (I, D) { if (!smallTf()) return {}; var b = sessZ(D, "America/New_York", 1200, 0, "b", "Asian Range", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "Asia High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 12 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "Asia Low" }); }); return { _z: z, _sg: function () { return rngOut(D, sessZ(D, "America/New_York", 1200, 0, "b", "", 1e9), 12); } }; } },
     crt: { n: "CRT – Candle Range Theory (+ MTF)", sh: "CRT", nmOnly: 1, c: "ict", p: 0, ds: "Candle 1 makes the range (CRH / CRL). Candle 2 sweeps one side with a wick and CLOSES back inside the range: CRT Buy after a low sweep (target CRH), CRT Sell after a high sweep (target CRL). Default: higher timeframe CRT (Auto = 1H on charts up to 5m, 4H on 15m and 30m, Daily on 1H to 4H, Weekly on Daily) drawn on your lower chart (MTF); choose Every CRT on this chart or Both in settings. The results box shows how past setups ended, with your own entry, filters, stop and target. Education only, not a signal service.",
       i: [["mode", "Show", "htf", [["htf", "Higher timeframe CRT (MTF)"], ["ctf", "Every CRT on this chart"], ["both", "Both"]]], ["htf", "Higher timeframe", "auto", [["auto", "Auto"], ["1H", "1 hour"], ["4H", "4 hours"], ["D", "Daily"], ["W", "Weekly"]]], ["keep", "CRTs to show (this chart)", 100, [1, 1000, 1]], ["hkeep", "CRTs to show (higher TF)", 20, [1, 300, 1]], ["mid", "Show 50% level", "yes", YN], ["ext", "Max line length (candles)", 20, [1, 300, 1]]],
       o: [["bu", "CRT Buy (low sweep)", "#089981", 1, "z"], ["be", "CRT Sell (high sweep)", "#f23645", 1, "z"], ["md", "50% level", "#787b86", 1, "z"], ["hb", "HTF CRT Buy", "#2962ff", 1.5, "z"], ["hs", "HTF CRT Sell", "#ff6d00", 1.5, "z"]],
@@ -5000,7 +5002,7 @@
     orb: { n: "Opening Range Breakout (ORB)", sh: "ORB", c: "ict", p: 0, ds: "High and low of the first minutes after the chosen open (New York time), extended for the day.", i: [["st", "Open (NY time)", "570", [["570", "09:30 New York (stocks)"], ["480", "08:00 New York (Gold / forex)"], ["180", "03:00 New York (London open)"]]], ["min", "Range minutes", 15, [1, 240, 1]], ["keep", "Days to show", 5, [1, 30, 1]]],
       o: [["b", "Opening range", "#ff9800", 1, "z"], ["l", "Levels", "#ff9800", 1, "z"]],
       f: function (I, D) { if (!smallTf()) return {}; var s0 = +I.st, b = sessZ(D, "America/New_York", s0, s0 + I.min, "b", "ORB", I.keep), z = []; b.forEach(function (x) { z.push(x); z.push({ k: "line", t1: x.t2, t2: x.t2 + 6 * 3600, p: x.p1, c: "l", dash: [4, 3], txt: "ORB High" }); z.push({ k: "line", t1: x.t2, t2: x.t2 + 6 * 3600, p: x.p2, c: "l", dash: [4, 3], txt: "ORB Low" }); });
-        return { _z: z, _sg: function () { var o = [], i = 0, n = D.C.length; sessZ(D, "America/New_York", s0, s0 + I.min, "b", "", 1e9).forEach(function (x) { while (i < n && D.T[i] < x.t2) i++; for (var q = i; q < n && D.T[q] < x.t2 + 6 * 3600; q++) { var d = D.C[q] > x.p1 ? 1 : D.C[q] < x.p2 ? -1 : 0; if (d) { o.push([q, d, d > 0 ? x.p2 : x.p1]); break; } } }); return o; } }; } },
+        return { _z: z, _sg: function () { return rngOut(D, sessZ(D, "America/New_York", s0, s0 + I.min, "b", "", 1e9), 6); } }; } },
     todhl: { n: "Today's High / Low / Mid", sh: "Today H/L", c: "snd", p: 0, ds: "Live high, low and 50% of the current trading day.", i: [], o: [["h", "High", "#f23645", 1, "z"], ["m", "Mid", "#787b86", 1, "z"], ["l", "Low", "#089981", 1, "z"]],
       f: function (I, D) { var P = periods(D, "D"); if (!P.length) return {}; var c = P[P.length - 1], t = D.T[c.a]; return { _z: [{ k: "line", t1: t, t2: null, p: c.h, c: "h", txt: "Today High" }, { k: "line", t1: t, t2: null, p: (c.h + c.l) / 2, c: "m", dash: [3, 3], txt: "50%" }, { k: "line", t1: t, t2: null, p: c.l, c: "l", txt: "Today Low" }] }; } },
     htfc: { n: "Higher Timeframe Candles (boxes)", sh: "HTF Candles", c: "snd", p: 0, ds: "Draws the 1H, 4H or daily candles as boxes behind your chart: top-down analysis on one screen.", i: [["per", "Timeframe", "240", [["60", "1 hour"], ["240", "4 hours"], ["D", "Daily"], ["W", "Weekly"]]], ["keep", "Candles to show", 30, [2, 300, 1]]], o: [["u", "Up candle", "#089981", 1, "z"], ["d", "Down candle", "#f23645", 1, "z"]],
@@ -5087,8 +5089,8 @@
   var stCost = 0, vkT = 0;
   /* ---------- Results box (1 Jan 2027): how the last setups of an indicator did. All of it is in /qft-results.js, loaded only when a visitor turns Results on ---------- */
   var RSOK = { tbr: 2, harm: 2, crt: 2 } /* the indicators with a card in qft-results.js; 2 = the box is on from the start */, RSZ = {}, RSHOT = 0;
-  "ac alli alma ao apo aroon aroonosc avwap bb bb2 cci cdl_3s cdl_doji cdl_engulf cdl_hammer cdl_hang cdl_harami cdl_invh cdl_maru cdl_outside cdl_pierce cdl_pin cdl_shoot cdl_star cdl_tweez cfo chand chosc cmf cmo copp crsi cyber dc decyc dem dema div dmi efi ehma ema ema4 eom fisher frama gann hat hma htr ichi imi itl kama kc kdj kst kvo lagf lrs lrsi lsma macd macross macx mavw mcg mfi mmed mom nwe orb ott pmax pmo ppo psar qqe rf ribbon rmi roc rsi rvi rwi sma sma4 smc_fvg smc_ifvg smc_ms smc_ob smc_sweep smi smma snd_z sqz srsi ssl ssm st st2 starc stc stoch swma t3 tema tmf trima trix trmag tsi turtle uo ut vfi vi vidya vstop vwap vwma wma wpr wt zlema".split(" ").forEach(function (k) { RSOK[k] = 1; });
-  function rsGo(force) { STD.forEach(function (s) { if (s.t === "crt" && !s.rs) s.rs = { on: s.inp.res !== "no", min: true }; }); /* CRT had its own table until 2 Jan 2027 */ var Q = window.QFTRS; if (Q && rsGo.r) { Q.run(force); return; } if (!force && !STD.some(function (s) { return s.rs && s.rs.on && RSOK[s.t]; })) return; if (rsGo.b) return; rsGo.b = 1; var sc = document.createElement("script"); sc.src = "/qft-results.min.js?v=9"; sc.async = true;
+  "ac alli alma ict_ar lqmtf qtr smc_obf vsa_sig ao apo aroon aroonosc avwap bb bb2 cci cdl_3s cdl_doji cdl_engulf cdl_hammer cdl_hang cdl_harami cdl_invh cdl_maru cdl_outside cdl_pierce cdl_pin cdl_shoot cdl_star cdl_tweez cfo chand chosc cmf cmo copp crsi cyber dc decyc dem dema div dmi efi ehma ema ema4 eom fisher frama gann hat hma htr ichi imi itl kama kc kdj kst kvo lagf lrs lrsi lsma macd macross macx mavw mcg mfi mmed mom nwe orb ott pmax pmo ppo psar qqe rf ribbon rmi roc rsi rvi rwi sma sma4 smc_fvg smc_ifvg smc_ms smc_ob smc_sweep smi smma snd_z sqz srsi ssl ssm st st2 starc stc stoch swma t3 tema tmf trima trix trmag tsi turtle uo ut vfi vi vidya vstop vwap vwma wma wpr wt zlema".split(" ").forEach(function (k) { RSOK[k] = 1; });
+  function rsGo(force) { STD.forEach(function (s) { if (s.t === "crt" && !s.rs) s.rs = { on: s.inp.res !== "no", min: true }; }); /* CRT had its own table until 2 Jan 2027 */ var Q = window.QFTRS; if (Q && rsGo.r) { Q.run(force); return; } if (!force && !STD.some(function (s) { return s.rs && s.rs.on && RSOK[s.t]; })) return; if (rsGo.b) return; rsGo.b = 1; var sc = document.createElement("script"); sc.src = "/qft-results.min.js?v=10"; sc.async = true;
     sc.onload = function () { rsGo.b = 0; if (!window.QFTRS) return; rsGo.r = 1; window.QFTRS.init({ box: box, std: STD, get sym() { return sym; }, get tf() { return tf; }, get lang() { return lang; }, get res() { return stRes; }, sdef: SDEF, z: RSZ, ico: svg("set"), D: function () { return D_last; }, calc: stCalc, core: { ob: obCore, fvg: fvgCore, ms: msCore, cdl: cdl }, lot: function () { return lotDef(); }, brk: function () { return !!BRKON; }, dark: dark, name: stName, tz: function (t) { return tzOff(TZ(), t); }, paneW: paneW, xo: XO, dirty: function () { dirty = true; }, save: function () { stSave(); stLegRender(); stLeg(-1); }, open: function (s) { sdOpen(s); eTab = "res"; edRender(); }, form: function () { if (!edlg.hidden && eTab === "res") { var p = edlg.querySelector(".qlc-dpane"), y = p ? p.scrollTop : 0; edRender(); p = edlg.querySelector(".qlc-dpane"); if (p) p.scrollTop = y; } }, cur: function () { return edlg.hidden ? null : eCur; }, more: function () { return hxMore(); }, can: function () { return !!HX && !HX.end && raw.length < hxMax(); }, ts: function () { return chart.timeScale(); }, ps: function () { return cs.priceScale(); }, pf: function (v) { return fmt(v); },
       /* closed candles of a bigger timeframe for the filter: one request, only when a visitor turns that filter on. -> [[open time, close], ...] or null */
       htf: function (sec) { var P = { 900: [7, "15m"], 3600: [9, "1h"], 14400: [10, "4h"], 86400: [12, "1d"], 604800: [13, "1w"] }[sec], o = off; if (!P || sym.tv) return Promise.resolve(null);

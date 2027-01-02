@@ -55,6 +55,11 @@
     snd_z: { zn: "Beyond the zone", wk: "the first candle of the base", zo: function (o) { return o._zn || []; } },
     div: { zn: "Beyond the swing", sc: "The signal comes when the second swing is confirmed, a few candles after it (Swing length in Inputs).", d: { sl: "zone" } },
     orb: { zn: "Beyond the other side of the range", sc: "The signal candle is the first one that closes outside the opening range, up to 6 hours after it. One setup a day." },
+    ict_ar: { zn: "Beyond the other side of the range", sc: "The signal candle is the first one that closes outside the Asian range, up to 12 hours after it. One setup a day." },
+    smc_obf: { zn: "Beyond the order block", wk: "the order block candle", zo: function (o) { return o._zn ? o._zn() : []; } },
+    lqmtf: { sc: "The signal candle is the one marked BUY or SELL: the first opposite close after a sweep on the timeframe chosen in Inputs." },
+    qtr: { sc: "The signal candle is the one marked BUY or SELL (supertrend change with the filter agreeing)." },
+    vsa_sig: { sc: "The signal candle is the marked one: SC, SV, NS and T for buy, BC, UT and ND for sell." },
     /* averages and lines on the chart */
     vwap: SIDE("v", "VWAP"), avwap: SIDE("v", "VWAP"),
     macx: PAIR("a", "b", "the two averages cross", ["Fast line", "Slow line"]), ema4: PAIR("a", "b", "the first average crosses the second (9 and 21)", ["Average 1", "Average 2"]), sma4: PAIR("a", "b", "the first average crosses the second (20 and 50)", ["Average 1", "Average 2"]), ribbon: PAIR("a", "b", "MA 1 crosses MA 2", ["MA 1", "MA 2"]),
