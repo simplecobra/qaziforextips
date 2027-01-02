@@ -555,7 +555,7 @@ html{scroll-behavior:smooth}#challenge{scroll-margin-top:90px}
 <link rel="manifest" href="academy.webmanifest">
 <link rel="apple-touch-icon" href="img/pwa-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="academy-core.js?v=9"></script>
+<script src="academy-core.js?v=10"></script>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
 </head>
 <body>
@@ -763,8 +763,8 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
         </form>
         <form id="fRs" hidden autocomplete="on">
           <h3 style="margin:10px 0 4px"><span class="L-en">Reset your password</span><span class="L-ur" lang="ur">پاس ورڈ ری سیٹ کریں</span></h3>
-          <p class="ac-muted"><span class="L-en">Type the email of your account. We send a link to make a new password.</span><span class="L-ur" lang="ur">اپنے اکاؤنٹ والی ای میل لکھیں۔ ہم نیا پاس ورڈ بنانے کا لنک بھیجیں گے۔</span></p>
-          <label for="rsEmail"><span class="L-en">Email</span><span class="L-ur" lang="ur">ای میل</span></label><input id="rsEmail" type="text" inputmode="email" autocomplete="username" required>
+          <p class="ac-muted"><span class="L-en">Type the email of your account. PAM students: type your broker account number. We send a link to make a new password.</span><span class="L-ur" lang="ur">اپنے اکاؤنٹ والی ای میل لکھیں۔ پی اے ایم سٹوڈنٹس اپنا بروکر اکاؤنٹ نمبر لکھیں۔ ہم نیا پاس ورڈ بنانے کا لنک بھیجیں گے۔</span></p>
+          <label for="rsEmail"><span class="L-en">Email or account number</span><span class="L-ur" lang="ur">ای میل یا اکاؤنٹ نمبر</span></label><input id="rsEmail" type="text" inputmode="email" autocomplete="username" required>
           <button class="btn gold full" type="submit"><span class="L-en">Send reset link</span><span class="L-ur" lang="ur">ری سیٹ لنک بھیجیں</span></button>
           <button class="link" type="button" id="rsBack"><span class="L-en">Back to log in</span><span class="L-ur" lang="ur">واپس لاگ ان پر</span></button>
         </form>
@@ -867,7 +867,8 @@ html[data-ql=en] .np-arr svg{transform:scaleX(-1)}
   $("forgot").addEventListener("click", function(){ rsOpen(true); });
   $("rsBack").addEventListener("click", function(){ rsOpen(false); });
   $("fRs").addEventListener("submit", function(e){ e.preventDefault(); var f = this, em = $("rsEmail").value.trim();
-    if (QA.isPam(em)) return msg(/^[\d\s]+$/.test(em) || /@pam\./i.test(em) ? T("PAM students: send your account number to your teacher on WhatsApp (+92-323-6700010). He will set a new password.", "پی اے ایم سٹوڈنٹس: اپنا اکاؤنٹ نمبر ٹیچر کو واٹس ایپ (+92-323-6700010) کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") : T("Please type your full email, like name@gmail.com.", "پوری ای میل لکھیں، مثلاً name@gmail.com۔"));
+    if (QA.isPam(em)) { var ac = em.split("@")[0].replace(/\s/g, ""); if (!/^(?=.*\d)[0-9A-Za-z-]{4,20}$/.test(ac)) return msg(T("Please type your full email, like name@gmail.com.", "پوری ای میل لکھیں، مثلاً name@gmail.com۔"));
+      busy(f, true); QA.pamFn({ action: "forgot", account: ac }).then(function(d){ if (d.error) { busy(f, false); return msg(QA.err(d.error)); } rest(f); msg(QA.pamSent(), true); }, function(x){ busy(f, false); msg(QA.err(x)); }); return; }
     busy(f, true); QA.sendReset(em).then(function(r){ if (r.error) { busy(f, false); return msg(QA.err(r.error)); } rest(f);
       msg(T("If this email has an account, a reset link is on its way. Open the newest email and check Spam too.", "اگر اس ای میل سے اکاؤنٹ ہے تو ری سیٹ کا لنک آ رہا ہے۔ سب سے نئی ای میل کھولیں اور سپیم فولڈر بھی دیکھیں۔"), true); }, function(x){ busy(f, false); msg(QA.err(x)); }); });
   if (location.hash === "#forgot") { rsOpen(true); setTimeout(function(){ if (!IN) $("authCard").scrollIntoView({ behavior: "smooth", block: "center" }); }, 200); }

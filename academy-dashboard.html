@@ -506,7 +506,7 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
 <link rel="manifest" href="academy.webmanifest">
 <link rel="apple-touch-icon" href="img/pwa-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="academy-core.js?v=9"></script>
+<script src="academy-core.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="academy-chart.js?v=7"></script>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
@@ -839,7 +839,7 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
           <h2><span class="L-en">Change password</span><span class="L-ur" lang="ur">پاس ورڈ بدلیں</span></h2>
           <form id="fPw"><input type="text" id="pwUser" autocomplete="username" hidden><label for="pwOld"><span class="L-en">Current password</span><span class="L-ur" lang="ur">موجودہ پاس ورڈ</span></label><input id="pwOld" type="password" autocomplete="current-password" required><label for="pwNew"><span class="L-en">New password (8+ characters)</span><span class="L-ur" lang="ur">نیا پاس ورڈ (کم از کم 8 حروف)</span></label><input id="pwNew" type="password" minlength="8" autocomplete="new-password" required><label for="pwNew2"><span class="L-en">Type the new password again</span><span class="L-ur" lang="ur">نیا پاس ورڈ دوبارہ لکھیں</span></label><input id="pwNew2" type="password" minlength="8" autocomplete="new-password" required><label class="chk"><input id="pwShow" type="checkbox"> <span class="L-en">Show password</span><span class="L-ur" lang="ur">پاس ورڈ دکھائیں</span></label>
           <button class="btn gold full" type="submit"><span class="L-en">Save new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ محفوظ کریں</span></button>
-          <button class="link" type="button" id="pwForgot"><span class="L-en">I do not remember my current password</span><span class="L-ur" lang="ur">موجودہ پاس ورڈ یاد نہیں</span></button><div id="pwMsg" class="ac-msg" hidden aria-live="polite"></div></form>
+          <button class="link" type="button" id="pwForgot"><span class="L-en">I do not remember my current password</span><span class="L-ur" lang="ur">موجودہ پاس ورڈ یاد نہیں</span></button><div id="pwMsg" class="ac-msg" hidden aria-live="polite"></div></form><p id="pwMail" hidden style="margin:10px 0 0"><a href="academy-lectures.html?email=1"><span class="L-en">Add or change the email for password reset</span><span class="L-ur" lang="ur">پاس ورڈ ری سیٹ والی ای میل شامل کریں یا بدلیں</span></a></p>
         </div>
       </div><div>
         <div class="ac-card"><h2><span class="L-en">PAM batch students</span><span class="L-ur" lang="ur">پی اے ایم بیچ کے سٹوڈنٹس</span></h2><p class="ac-muted" style="font-size:14px"><span class="L-en">Lecture quizzes, marks, pass or fail and the course certificate are in the batch portal.</span><span class="L-ur" lang="ur">لیکچر کوئز، نمبر، پاس یا فیل اور کورس سرٹیفکیٹ بیچ پورٹل میں ہیں۔</span></p><a class="btn gold full" href="academy-lectures.html">📝 <span class="L-en">PAM lecture quizzes</span><span class="L-ur" lang="ur">پی اے ایم لیکچر کوئز</span></a></div>
@@ -1288,13 +1288,13 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   var PWU = null;
   function pwCard(s){ var u = s && s.user; if (!u) return; var pr = (u.app_metadata && u.app_metadata.providers) || [], ids = (u.identities || []).map(function(x){ return x.provider; });
     if (pr.concat(ids).indexOf("email") < 0) return; /* Google only: there is no password */
-    PWU = u.email; $("pwUser").value = u.email; $("pwCard").hidden = false; }
+    PWU = u.email; $("pwUser").value = u.email; $("pwMail").hidden = !QA.isPam(u.email); $("pwCard").hidden = false; }
   $("fPw").addEventListener("submit", function(e){ e.preventDefault(); if (!PWU || !pwSame("pwNew", "pwNew2", "pwMsg")) return; var b = this.querySelector("[type=submit]"); b.disabled = true;
     sb.auth.signInWithPassword({ email: PWU, password: $("pwOld").value }).then(function(r){
       if (r.error) { b.disabled = false; return setMsg($("pwMsg"), /invalid login/i.test(r.error.message || "") ? T("Your current password is wrong.", "موجودہ پاس ورڈ غلط ہے۔") : QA.err(r.error)); }
       return sb.auth.updateUser({ password: $("pwNew").value }).then(function(q){ b.disabled = false; if (q.error) return setMsg($("pwMsg"), QA.err(q.error)); ["pwOld", "pwNew", "pwNew2"].forEach(function(i){ $(i).value = ""; }); setMsg($("pwMsg"), T("Password changed. Use the new one from now on.", "پاس ورڈ بدل گیا۔ اب سے نیا پاس ورڈ استعمال کریں۔"), true); });
     }).catch(function(x){ b.disabled = false; setMsg($("pwMsg"), QA.err(x)); }); });
-  $("pwForgot").addEventListener("click", function(){ var b = this; if (QA.isPam(PWU)) return setMsg($("pwMsg"), T("PAM students: send your account number to your teacher on WhatsApp (+92-323-6700010). He will set a new password.", "پی اے ایم سٹوڈنٹس: اپنا اکاؤنٹ نمبر ٹیچر کو واٹس ایپ (+92-323-6700010) کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔"));
+  $("pwForgot").addEventListener("click", function(){ var b = this; if (QA.isPam(PWU)) { b.disabled = true; QA.pamFn({ action: "forgot", account: PWU.split("@")[0] }).then(function(r){ setTimeout(function(){ b.disabled = false; }, 60000); setMsg($("pwMsg"), r.error ? QA.err(r.error) : QA.pamSent(), !r.error); }, function(x){ b.disabled = false; setMsg($("pwMsg"), QA.err(x)); }); return; }
     b.disabled = true; QA.sendReset(PWU).then(function(r){ if (r.error) { b.disabled = false; return setMsg($("pwMsg"), QA.err(r.error)); } setTimeout(function(){ b.disabled = false; }, 60000); setMsg($("pwMsg"), T("We sent a link to your email. Open it to set a new password. Check Spam too.", "آپ کی ای میل پر لنک بھیج دیا ہے، اسے کھول کر نیا پاس ورڈ بنائیں۔ سپیم فولڈر بھی دیکھیں۔"), true); }); });
   $("logout").addEventListener("click", function(){ QA.recovDone(); sb.auth.signOut({ scope: "local" }).then(function(){ location.href = "academy.html"; }); });
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });

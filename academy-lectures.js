@@ -21,6 +21,9 @@
     if (/already registered/i.test(m)) return T("This account number is already registered. Log in, or ask your teacher to reset your password.", "یہ اکاؤنٹ نمبر پہلے سے رجسٹرڈ ہے۔ لاگ ان کریں، یا پاس ورڈ ری سیٹ کے لیے ٹیچر سے رابطہ کریں۔");
     if (/broker account number/i.test(m)) return T("Enter your broker account number.", "اپنا بروکر اکاؤنٹ نمبر لکھیں۔");
     if (/as on your broker/i.test(m)) return T("Enter your full name exactly as on your broker account.", "اپنا پورا نام بالکل ویسا لکھیں جیسا بروکر اکاؤنٹ پر ہے۔");
+    if (/valid email or leave/i.test(m)) return T("Type a valid email, or leave it empty.", "ای میل درست لکھیں، یا یہ خانہ خالی چھوڑ دیں۔");
+    if (/type a valid email/i.test(m)) return T("Type a valid email, like name@gmail.com.", "درست ای میل لکھیں، مثلاً name@gmail.com۔");
+    if (/does not belong to this account/i.test(m)) return T("This email is not saved with this account number. Please message your teacher.", "یہ ای میل اس اکاؤنٹ نمبر کے ساتھ محفوظ نہیں ہے۔ ٹیچر سے رابطہ کریں۔");
     if (/at least 6/i.test(m)) return T("Password should be at least 6 characters.", "پاس ورڈ کم از کم 6 حروف کا ہو۔");
     if (/paused/i.test(m)) return T("Your access is paused. Please contact your teacher.", "آپ کی رسائی روکی گئی ہے، ٹیچر سے رابطہ کریں۔");
     if (/invalid login/i.test(m)) return T("Account number or password is wrong. If you use the portal with Google, use the Google link below.", "اکاؤنٹ نمبر یا پاس ورڈ غلط ہے۔ اگر پورٹل گوگل سے استعمال کرتے ہیں تو نیچے گوگل والا لنک استعمال کریں۔");
@@ -29,7 +32,7 @@
 
   /* ---------- shared form pieces ---------- */
   var LIC = {
-    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 7 9 6 9-6"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', card: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
     bank: '<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6z"/>', phone: '<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
     key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', check: '<path d="M20 6 9 17l-5-5"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', video: '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>'
@@ -62,7 +65,10 @@
       fld("lqAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", ac: "username", ltr: true, req: true, hint: T("Already use the portal with email? Type your email here.", "اگر پورٹل ای میل سے استعمال کرتے ہیں تو یہاں ای میل لکھیں۔") }) +
       fld("lqPw", "lock", T("Password", "پاس ورڈ"), { type: "password", ac: "current-password", req: true }) +
       '<button class="lq-go" type="submit">' + T("Log in", "لاگ ان") + "</button>" +
-      '<p class="lq-small">' + T("Forgot your password? Message your teacher on WhatsApp; he will set a new one for you.", "پاس ورڈ بھول گئے؟ ٹیچر کو واٹس ایپ کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔") + "</p></form>" +
+      '<p class="lq-small"><button class="link" type="button" id="lqFg">' + T("Forgot your password?", "پاس ورڈ بھول گئے؟") + "</button></p></form>" +
+      '<form id="lqRs" hidden><h3>' + T("Reset your password", "پاس ورڈ ری سیٹ کریں") + '</h3><p class="lq-sub">' + T("Type your account number. We send a link to the email you saved with it.", "اپنا اکاؤنٹ نمبر لکھیں۔ جو ای میل آپ نے ساتھ محفوظ کی تھی، اس پر لنک آئے گا۔") + "</p>" +
+      fld("rAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", max: 60, ltr: true, req: true }) +
+      '<button class="lq-go" type="submit">' + T("Send reset link", "ری سیٹ لنک بھیجیں") + '</button><p class="lq-small"><button class="link" type="button" id="rBack">' + T("Back to log in", "واپس لاگ ان پر") + "</button></p></form>" +
       '<form id="lqUp" hidden><h3>' + T("Make your login", "اپنا لاگ ان بنائیں") + '</h3><p class="lq-sub">' + T("Only once. Use the batch code from your batch WhatsApp group.", "صرف ایک بار۔ بیچ کے واٹس ایپ گروپ والا بیچ کوڈ استعمال کریں۔") + "</p>" +
       '<ol class="lq-steps"><li>' + T("Get the batch code from your batch WhatsApp group (e.g. PAM67-XXXX).", "بیچ کوڈ اپنے بیچ کے واٹس ایپ گروپ سے لیں (مثلاً PAM67-XXXX)۔") + "</li><li>" +
       T("Fill the form: full name exactly as on your broker account, account number, broker, WhatsApp, batch code and a new password.", "فارم بھریں: پورا نام بالکل بروکر اکاؤنٹ والا، اکاؤنٹ نمبر، بروکر، واٹس ایپ، بیچ کوڈ اور نیا پاس ورڈ۔") + "</li><li>" +
@@ -70,6 +76,7 @@
       fld("uName", "user", T("Full name exactly as on your broker account", "پورا نام، بالکل ویسا جیسا بروکر اکاؤنٹ پر ہے"), { ph: "e.g. Muhammad Ali", max: 60, req: true }) +
       '<div class="lq-2">' + fld("uAcc", "card", T("Broker account number", "بروکر اکاؤنٹ نمبر"), { ph: "e.g. 86152815", max: 20, mode: "numeric", ltr: true, req: true }) + brokerFld("uBroker") + "</div>" +
       '<div class="lq-2">' + fld("uPhone", "phone", T("WhatsApp number", "واٹس ایپ نمبر"), { ph: "03xx xxxxxxx", max: 20, mode: "tel", ltr: true }) + fld("uCode", "key", T("Batch code", "بیچ کوڈ"), { ph: "PAM66-XXXX", max: 20, ltr: true, req: true }) + "</div>" +
+      fld("uMail", "mail", T("Email (optional)", "ای میل (اختیاری)"), { ph: "name@gmail.com", max: 120, mode: "email", ac: "email", ltr: true, hint: T("Only to reset your password yourself. You still log in with your account number.", "صرف اس لیے کہ پاس ورڈ بھول جائیں تو خود ری سیٹ کر سکیں۔ لاگ ان اکاؤنٹ نمبر سے ہی ہو گا۔") }) +
       fld("uPw", "lock", T("Make a password (6+ characters)", "پاس ورڈ بنائیں (کم از کم 6 حروف)"), { type: "password", min: 6, ac: "new-password", req: true }) +
       '<p class="lq-note">⚠️ ' + T("Never type your MT4/MT5 or broker password here. Make a new password only for this portal.", "یہاں اپنا MT4/MT5 یا بروکر کا پاس ورڈ کبھی نہ لکھیں۔ صرف اس پورٹل کے لیے نیا پاس ورڈ بنائیں۔") + "</p>" +
       '<button class="lq-go" type="submit">' + T("Make my login", "میرا لاگ ان بنائیں") + "</button></form>" +
@@ -77,15 +84,24 @@
       '<p class="lq-small lq-alt">' + T('Use the Student Portal with Google? <a href="academy.html?next=/academy-lectures.html">Log in there</a>, then come back and join your batch.', 'سٹوڈنٹ پورٹل گوگل سے استعمال کرتے ہیں؟ <a href="academy.html?next=/academy-lectures.html">وہاں لاگ ان کریں</a>، پھر واپس آ کر اپنا بیچ جوائن کریں۔') + "</p></div></div>";
     wireEyes();
     var tabs = root.querySelectorAll(".lq-seg button");
-    tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); }); $("lqIn").hidden = b.dataset.t !== "in"; $("lqUp").hidden = b.dataset.t !== "up"; $("lqMsg").hidden = true; }; });
+    tabs.forEach(function (b) { b.onclick = function () { tabs.forEach(function (x) { x.setAttribute("aria-selected", x === b); }); $("lqIn").hidden = b.dataset.t !== "in"; $("lqUp").hidden = b.dataset.t !== "up"; $("lqRs").hidden = true; $("lqMsg").hidden = true; }; });
     try { if (new URLSearchParams(location.search).get("tab") === "new") root.querySelector('.lq-seg button[data-t="up"]').click(); } catch (e) {}
+    if (QA.linkErr) msgBox($("lqMsg"), QA.linkErrText());
+    $("lqFg").onclick = function () { $("lqIn").hidden = true; $("lqRs").hidden = false; $("lqMsg").hidden = true; $("rAcc").value = $("lqAcc").value.trim(); $("rAcc").focus(); };
+    $("rBack").onclick = function () { $("lqRs").hidden = true; $("lqIn").hidden = false; $("lqMsg").hidden = true; };
+    $("lqRs").onsubmit = function (e) {
+      e.preventDefault(); var v = $("rAcc").value.replace(/\s/g, ""), bt = this.querySelector(".lq-go"); bt.disabled = true;
+      var fail = function (x) { bt.disabled = false; msgBox($("lqMsg"), err(x)); }, sent = function () { setTimeout(function () { bt.disabled = false; }, 60000); msgBox($("lqMsg"), QA.pamSent(), true); };
+      if (!QA.isPam(v)) return QA.sendReset(v).then(function (r) { if (r.error) return fail(r.error); sent(); }, fail); /* portal login made with a real email */
+      QA.pamFn({ action: "forgot", account: v.split("@")[0] }).then(function (d) { if (d.error) return fail(d); sent(); }, fail);
+    };
     $("lqIn").onsubmit = function (e) {
       e.preventDefault(); var v = $("lqAcc").value.trim(), em = v.indexOf("@") > 0 ? v : v.replace(/\s/g, "").toLowerCase() + ACC_DOMAIN, bt = this.querySelector(".lq-go"); bt.disabled = true;
       sb.auth.signInWithPassword({ email: em, password: $("lqPw").value }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
     };
     $("lqUp").onsubmit = function (e) {
       e.preventDefault(); var f = this, bt = f.querySelector(".lq-go"); bt.disabled = true;
-      var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: ncode($("uCode").value), password: $("uPw").value };
+      var body = { action: "signup", name: $("uName").value.trim(), account: $("uAcc").value.trim(), broker: $("uBroker").value.trim(), phone: $("uPhone").value.trim(), code: ncode($("uCode").value), password: $("uPw").value, contact: $("uMail").value.trim() };
       fetch(FN, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (d) {
         if (d.error) { bt.disabled = false; return msgBox($("lqMsg"), err(d)); }
         return sb.auth.signInWithPassword({ email: d.email, password: body.password }).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("lqMsg"), err(r.error)); load(); });
@@ -98,6 +114,43 @@
     v = v.replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); }).replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
       .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D_]/g, "-").replace(/[^0-9A-Za-z-]/g, "").toUpperCase();
     var m = v.match(/^PAM(\d{2,3})-?([0-9A-F]{4})$/); return m ? "PAM" + m[1] + "-" + m[2] : v; }
+
+  /* ---------- back from the reset email: a new password for the account number ---------- */
+  function resetAcc() { try { var a = new URLSearchParams(location.search).get("reset") || ""; return /^[0-9A-Za-z-]{4,20}$/.test(a) ? a : ""; } catch (e) { return ""; } }
+  function dropQ() { try { history.replaceState(history.state, "", location.pathname); } catch (e) {} }
+  function resetView(acc, ses) {
+    root.innerHTML = '<div class="lq-login">' + side() + '<div class="lq-box"><form id="lqNew"><h3>' + T("Set a new password", "نیا پاس ورڈ بنائیں") + '</h3><p class="lq-sub">' + T("Account number: ", "اکاؤنٹ نمبر: ") + '<b dir="ltr">' + esc(acc) + "</b></p>" +
+      fld("nPw", "lock", T("New password (6+ characters)", "نیا پاس ورڈ (کم از کم 6 حروف)"), { type: "password", min: 6, ac: "new-password", req: true }) +
+      fld("nPw2", "lock", T("Type the new password again", "نیا پاس ورڈ دوبارہ لکھیں"), { type: "password", min: 6, ac: "new-password", req: true }) +
+      '<button class="lq-go" type="submit">' + T("Save new password", "نیا پاس ورڈ محفوظ کریں") + '</button><p class="lq-small"><button class="link" type="button" id="nBack">' + T("Cancel", "رہنے دیں") + '</button></p></form><div id="lqMsg" class="ac-msg" hidden aria-live="polite"></div></div></div>';
+    wireEyes();
+    var leave = function () { QA.recovDone(); dropQ(); return sb.auth.signOut({ scope: "local" }); };
+    $("nBack").onclick = function () { leave().then(load, load); };
+    $("lqNew").onsubmit = function (e) {
+      e.preventDefault(); var p = $("nPw").value, bt = this.querySelector(".lq-go"); if (p !== $("nPw2").value) return msgBox($("lqMsg"), T("The two new passwords do not match.", "دونوں نئے پاس ورڈ ایک جیسے نہیں ہیں۔")); bt.disabled = true;
+      QA.pamFn({ action: "claim", account: acc, password: p }, ses.access_token).then(function (d) {
+        if (d.error) { bt.disabled = false; return msgBox($("lqMsg"), err(d)); }
+        var go = function () { return sb.auth.signInWithPassword({ email: d.email, password: p }).then(load); }; return leave().then(go, go);
+      }).catch(function (x) { bt.disabled = false; msgBox($("lqMsg"), err(x)); });
+    };
+  }
+
+  /* ---------- email for password reset: asked once from students who log in with an account number ---------- */
+  function mailCard() {
+    var ask = false; try { ask = new URLSearchParams(location.search).get("email") === "1"; } catch (e) {}
+    try { if (!ask && Date.now() - (+localStorage.getItem("lq-mailx") || 0) < 1209600000) return; } catch (e) {}
+    sb.auth.getSession().then(function (s) { s = s.data && s.data.session; if (!s || !QA.isPam(s.user.email)) return;
+      return QA.pamFn({ action: "contact" }, s.access_token).then(function (d) { if (d.error || (d.contact && !ask) || $("lqMail")) return;
+        var el = document.createElement("form"); el.id = "lqMail"; el.className = "ac-card"; el.innerHTML = '<h3 style="margin:0 0 4px">' + T("Email for password reset", "پاس ورڈ ری سیٹ کے لیے ای میل") + '</h3><p class="lq-sub">' +
+          T("Save your email once. If you forget your password, you can reset it yourself. You still log in with your account number.", "ایک بار اپنی ای میل محفوظ کر دیں۔ پاس ورڈ بھول گئے تو خود ری سیٹ کر سکیں گے۔ لاگ ان اکاؤنٹ نمبر سے ہی ہو گا۔") + '</p><div class="lq-2">' +
+          fld("mMail", "mail", T("Email", "ای میل"), { ph: "name@gmail.com", max: 120, mode: "email", ac: "email", ltr: true, req: true }) + fld("mPw", "lock", T("Portal password", "پورٹل والا پاس ورڈ"), { type: "password", ac: "current-password", req: true }) + "</div>" +
+          '<button class="lq-go" type="submit">' + T("Save email", "ای میل محفوظ کریں") + '</button> <button class="link" type="button" id="mX">' + T("Not now", "ابھی نہیں") + '</button><div id="mMsg" class="ac-msg" hidden aria-live="polite"></div>';
+        var h = root.querySelector(".lq-hero"); if (h && h.parentNode) h.parentNode.insertBefore(el, h.nextSibling); else root.insertBefore(el, root.firstChild); wireEyes(); $("mMail").value = d.contact || ""; if (ask) { dropQ(); el.scrollIntoView({ block: "center" }); }
+        $("mX").onclick = function () { try { localStorage.setItem("lq-mailx", Date.now()); } catch (e) {} el.remove(); };
+        el.onsubmit = function (e) { e.preventDefault(); var bt = el.querySelector(".lq-go"); bt.disabled = true;
+          QA.pamFn({ action: "contact", contact: $("mMail").value.trim(), password: $("mPw").value }, s.access_token).then(function (r) { bt.disabled = false; if (r.error) return msgBox($("mMsg"), /invalid login/i.test(r.error) ? T("The password is wrong.", "پاس ورڈ غلط ہے۔") : err(r));
+            el.innerHTML = '<div class="ac-msg ok">' + T("Saved: ", "محفوظ ہو گئی: ") + '<bdi dir="ltr">' + esc(r.contact) + "</bdi></div>"; }).catch(function (x) { bt.disabled = false; msgBox($("mMsg"), err(x)); }); }; }); }).catch(function () {});
+  }
 
   /* ---------- logged in but not in a batch: join form ---------- */
   function joinView() {
@@ -317,10 +370,11 @@
 
   function load() {
     sb.auth.getSession().then(function (s) {
-      if (!s.data || !s.data.session) return authView();
+      if (!s.data || !s.data.session) { QA.recovDone(); return authView(); }
+      if (QA.recov() && resetAcc()) return resetView(resetAcc(), s.data.session);
       Promise.all([sb.rpc("lq_overview"), sb.rpc("lq_my_review")]).then(function (rr) {
         var r = rr[0]; if (r.error) { root.innerHTML = '<div class="ac-card"><div class="ac-msg no">' + esc(err(r.error)) + "</div></div>"; return; }
-        OV = r.data; RV = (rr[1] && rr[1].data) || []; if (!OV.joined) return joinView(); homeView();
+        OV = r.data; RV = (rr[1] && rr[1].data) || []; if (!OV.joined) return joinView(); homeView(); mailCard();
       });
     });
   }

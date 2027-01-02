@@ -9,6 +9,8 @@ window.QA = (function () {
   function recovDone() { recov = false; try { sessionStorage.removeItem("qa-recov"); } catch (e) {} }
   /* PAM students log in with a broker account number, so there is no real email to send a link to */
   function isPam(em) { em = String(em || "").trim(); return em.indexOf("@") < 0 || /@pam\.qaziforextips\.com$/i.test(em); }
+  function pamFn(body, tok) { var h = { "content-type": "application/json" }; if (tok) h.authorization = "Bearer " + tok; return fetch(URL + "/functions/v1/pam-auth", { method: "POST", headers: h, body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  function pamSent() { return t("If an email is saved with this account number, a reset link is on its way (check Spam too). No email saved? Message your teacher on WhatsApp: +92-323-6700010.", "اگر اس اکاؤنٹ نمبر کے ساتھ ای میل محفوظ ہے تو ری سیٹ لنک آ رہا ہے (سپیم فولڈر بھی دیکھیں)۔ ای میل محفوظ نہیں کی تھی؟ ٹیچر کو واٹس ایپ کریں: ⁦+92‑323‑6700010⁩۔"); }
   function sendReset(em) { return sb.auth.resetPasswordForEmail(em, { redirectTo: "https://qaziforextips.com/academy-dashboard.html#reset" }); }
   /* the client logs a signed-in student out when it sees such an error in the address, so clean the address first */
   if (linkErr) { try { var CL = new URLSearchParams(location.search); ["error", "error_code", "error_description", "sb"].forEach(function (k) { CL.delete(k); }); CL = CL.toString(); history.replaceState(history.state, "", location.pathname + (CL ? "?" + CL : "")); } catch (e) {} }
@@ -91,5 +93,5 @@ window.QA = (function () {
     });
   }
 
-  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true, linkErr: linkErr, linkErrText: linkErrText, recov: function () { return recov; }, recovDone: recovDone, isPam: isPam, sendReset: sendReset };
+  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true, linkErr: linkErr, linkErrText: linkErrText, recov: function () { return recov; }, recovDone: recovDone, isPam: isPam, sendReset: sendReset, pamFn: pamFn, pamSent: pamSent };
 })();
