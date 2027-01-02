@@ -274,7 +274,10 @@
   };
 
   Object.assign(ICON, {
-    demo: '<path d="M6 3l12 7-5 1.5L11 17z"/><circle cx="16" cy="17" r="4" fill="currentColor" opacity=".3"/>',
+    demo: '<circle cx="12" cy="12" r="9.5"/><path d="M9 7.5l7.5 4.6-3.9 1-1.6 3.7z"/>',
+    hcur: '<path d="M2.5 12h5M9.5 12h5M16.5 12h5"/>',
+    vcur: '<path d="M12 2.5v5M12 9.5v5M12 16.5v5"/>',
+    magic: '<path d="M3.5 20.5l9-9 2 2-9 9zM17 2.5l1.3 3.2 3.2 1.3-3.2 1.3L17 11.500l-1.300-3.200L12.500 7l3.200-1.300z"/>',
     trendangle: '<path d="M4 18L18 6M4 18h16"/><path d="M11 18a7 7 0 00-1.6-4.5"/>',
     regression: '<path d="M3 11L21 3M3 21L21 13"/><path d="M3 16L21 8" stroke-dasharray="2 2"/>',
     flattop: '<path d="M3 6h18M3 20L21 11"/>',
@@ -373,7 +376,7 @@
   function qsHTML(i) { var q = QS[i]; return q[0] === "logo" ? '<img src="/img/pwa-192.png" alt="" style="width:26px;height:26px;border-radius:50%">' : '<span style="display:inline-block;background:' + q[2] + ";color:" + q[3] + ';border-radius:5px;padding:2px 5px;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap">' + (q[0] === "QFT" ? "QFT" : q[0]) + "</span>"; }
   /* drawing tools in TradingView-style groups: [group, [[tool, name, shortcut], ...]] */
   var GROUPS = [
-    ["cursor", [["cross", "Cross"], ["dot", "Dot"], ["arrowc", "Arrow"], ["demo", "Demonstration"], ["eraser", "Eraser"]]],
+    ["cursor", [["cross", "Cross"], ["hcur", "Horizontal cursor"], ["vcur", "Vertical cursor"], ["dot", "Dot"], ["arrowc", "Arrow"], ["demo", "Demonstration"], ["magic", "Magic"], ["eraser", "Eraser"]]],
     ["lines", [["#", "Lines"], ["trend", "Trend line", "Alt+T"], ["ray", "Ray"], ["info", "Info line"], ["extline", "Extended line"], ["trendangle", "Trend angle"], ["hline", "Horizontal line", "Alt+H"], ["hray", "Horizontal ray", "Alt+J"], ["vline", "Vertical line", "Alt+V"], ["crossline", "Cross line", "Alt+C"],
       ["#", "Channels"], ["channel", "Parallel channel"], ["regression", "Regression trend"], ["flattop", "Flat top/bottom"], ["disjoint", "Disjoint channel"],
       ["#", "Pitchforks"], ["pitchfork", "Pitchfork"], ["schiff", "Schiff pitchfork"], ["mschiff", "Modified Schiff pitchfork"], ["inside", "Inside pitchfork"]]],
@@ -1789,7 +1792,6 @@
     if (magPt && magNow() && tool !== "cursor") { var mx = t2x(magPt.t), my = p2y(magPt.p); if (mx !== null && my !== null) { cx.save(); cx.setLineDash([]); cx.lineWidth = 1.5; cx.strokeStyle = "#2962ff"; cx.fillStyle = dark() ? "#131722" : "#ffffff"; cx.beginPath(); cx.arc(mx, my, 4.5, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.restore(); } }
     if (TC && tool !== "cursor" && !tcSkip()) { var tq = TP || TC, tcc = tcSn ? "#089981" : "#2962ff"; cx.save(); cx.setLineDash([]); cx.lineWidth = tcSn ? 2 : 1.5; cx.strokeStyle = tcc; cx.fillStyle = tcSn ? "rgba(8,153,129,.16)" : "rgba(41,98,255,.12)"; cx.beginPath(); cx.arc(tq.x, tq.y, tcSn ? 13 : 11, 0, Math.PI * 2); cx.fill(); cx.stroke(); cx.fillStyle = tcc; cx.beginPath(); cx.arc(tq.x, tq.y, 2.5, 0, Math.PI * 2); cx.fill();
       if (tcSn) { cx.strokeStyle = "rgba(8,153,129,.5)"; cx.lineWidth = 1; cx.setLineDash([3, 3]); cx.beginPath(); cx.moveTo(TC.x, TC.y); cx.lineTo(tq.x, tq.y); cx.stroke(); } cx.restore(); }
-    if (mq && tool === "cursor" && cmode === "demo") { cx.fillStyle = "rgba(242,54,69,.22)"; cx.strokeStyle = "rgba(242,54,69,.8)"; cx.lineWidth = 2; cx.beginPath(); cx.arc(mq.x, mq.y, 16, 0, Math.PI * 2); cx.fill(); cx.stroke(); }
     cx.restore();
     if (!hideAll || (temp && temp.pn)) { var PCs = null; drawings.concat(temp && temp.pn ? [temp] : []).forEach(function (d, i) { if (!d.pn || d.hid || (d !== temp && (hideAll || !visOK(d)))) return; PCs = PCs || paneCtxs(); var c = PCs[d.pn]; if (!c) return;
       cx.save(); cx.translate(XO(), c.top); cx.beginPath(); cx.rect(0, 0, pw, c.h); cx.clip(); PC = c; try { paint(d, d === temp || i === sel || i === HND); } catch (e) {} PC = null; cx.restore(); }); }
@@ -2067,6 +2069,7 @@
         temp = applyDef(s); temp._x = q.x; temp._y = q.y; lockChart(true); try { box.setPointerCapture(e.pointerId); } catch (x) {} if (e.pointerType === "touch") { magStart(); lastQ = q; magDraw(q); } }
       dirty = true; return;
     }
+    if (cmode === "demo" && (e.altKey || e.pointerType === "touch")) return; /* Demonstration cursor: this press draws a fading mark (qft-cursor.js) */
     if (alBell(q)) { e.preventDefault(); e.stopPropagation(); PICK = null; alOpen(); return; }
     var h = hit(q.x, q.y);
     if (h && cmode === "eraser") { e.preventDefault(); e.stopPropagation(); snap(); drawings.splice(h.i, 1); sel = -1; saveDrawings(); dirty = true; return; }
@@ -2081,7 +2084,7 @@
   }, true);
   box.addEventListener("pointermove", pmH = function (e) {
     var q = pos(e), tm = x2t(q.x), p = y2p(q.y); if (tm === null || p === null) return;
-    mq = q; if (cmode === "demo" && tool === "cursor") dirty = true;
+    mq = q;
     magKey = !!(e.ctrlKey || e.metaKey) && !(drag && drag.part === "body"); magPt = null;
     if (((temp && MAGT(temp.type)) || (drag && drag.part !== "body") || (!temp && !drag && tool !== "cursor" && MAGT(tool)))) { var sq = snapQ(q.x, q.y, tm, p); if (sq) { if (temp || drag) { tm = sq.t; p = sq.p; } magPt = sq; } if (!temp && !drag) dirty = true; }
     shE = { x: e.clientX, y: e.clientY }; var sh = temp || drag ? shSnap(e, q) : null; if (sh) { tm = sh.t; p = sh.p; magPt = null; }
@@ -2112,7 +2115,7 @@
         try { var cp = drag.part === "tp" ? d.tp : drag.part === "sl" ? d.sl : drag.part === "entry" ? d.p1 : p, ct = chart.timeScale().coordinateToTime(q.x); if (ct == null && raw.length) ct = raw[raw.length - 1].time; if (ct != null && !PC) chart.setCrosshairPosition(cp, ct, cs); } catch (x) {} }
       dirty = true; return;
     }
-    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = alBell(q) ? "pointer" : !hh ? "" : cmode === "eraser" ? "pointer" : hh.i === sel ? curFor(hh) : inFill(hh, q) ? "" : isDot(hh) && !lockAll && !drawings[hh.i].lock ? curFor(hh) : "pointer";
+    if (tool === "cursor") { var hh = hit(q.x, q.y); box.style.cursor = alBell(q) ? "pointer" : !hh || cmode === "eraser" ? "" : hh.i === sel ? curFor(hh) : inFill(hh, q) ? "" : isDot(hh) && !lockAll && !drawings[hh.i].lock ? curFor(hh) : "pointer";
       var nd = hh && hh.i !== sel && e.pointerType === "mouse" && !e.buttons && cmode !== "eraser" && !lockAll && !drawings[hh.i].lock && !inFill(hh, q) ? hh.i : -1; if (nd !== HND) { HND = nd; dirty = true; }
       var nh = hh ? hh.i : -1; if (nh !== HOV) { HOV = nh; dirty = true; } }
   }, true);
@@ -2251,17 +2254,18 @@
   function dwToggle(on) { dwOpen = on === undefined ? !dwOpen : on; store("qlc-dwopen", dwOpen ? "1" : "0"); if (dwOpen && window.__qlcCmHide) window.__qlcCmHide(); if (dwOpen && window.__qlcNwHide) window.__qlcNwHide(); if (dwOpen && typeof wlOpen !== "undefined" && wlOpen) wlToggle(false); dwp.hidden = !dwOpen; if (dwOpen) dwRender();
     root.querySelectorAll('[data-rs="dw"]').forEach(function (b) { b.classList.toggle("on2", dwOpen); }); }
   function rawIdxAt(t) { var lo = 0, hi = raw.length - 1; if (hi < 0 || t < raw[0].time) return -1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (raw[m].time <= t) lo = m; else hi = m - 1; } return lo; }
-  function dwRender() { if (!dwOpen || dwp.hidden) return; var n = raw.length; if (!n) { dwp.innerHTML = '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" aria-label="Close">×</button></span></div>'; return; }
+  function dwRender() { if (!dwOpen || dwp.hidden) return; dwp.innerHTML = dwHtml(); }
+  function dwHtml(tip) { var n = raw.length; if (!n) return tip ? "" : '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" aria-label="Close">×</button></span></div>';
     var i = dwI >= 0 && dwI < n ? dwI : n - 1, b = raw[i], pv = i > 0 ? raw[i - 1] : null, o = b.open + off, h = b.high + off, l = b.low + off, c = b.close + off, ch = pv ? c - (pv.close + off) : 0, chp = pv ? ch / (pv.close + off) * 100 : 0, cl = ch > 0 ? "up" : ch < 0 ? "dn" : "";
     var dt = ""; try { dt = new Date(b.time * 1000).toLocaleString("en-GB", { timeZone: tz, weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: SET.h12 === "1" }); } catch (e) { dt = new Date(b.time * 1000).toUTCString(); }
     var row = function (k, v, c2) { return '<div class="rw"><span>' + k + "</span><b" + (c2 ? ' class="' + c2 + '"' : "") + ">" + v + "</b></div>"; };
-    var h2 = '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" title="Hide data window" aria-label="Hide data window">×</button></span></div><div class="qlc-dwt">' + dt + "</div><div class=\"qlc-dwb\">" +
-      '<h4><i style="background:' + (c >= o ? "#089981" : "#f23645") + '"></i>' + symLbl(sym.id) + " · " + tf[2] + "</h4>" + row("Open", fmt(o)) + row("High", fmt(h)) + row("Low", fmt(l)) + row("Close", fmt(c), cl) + (SET.dwX !== false ? row("Change", (ch > 0 ? "+" : "") + fmt(ch) + " (" + (ch > 0 ? "+" : "") + chp.toFixed(2) + "%)", cl) + row("Range (H − L)", fmt(h - l)) : "") + (b.vol && SET.dwV !== false ? row("Volume", Math.round(b.vol).toLocaleString("en-US")) : "") + (SET.dwS !== false && typeof sentCard === "function" ? '<div class="qlc-dws">' + sentCard(sym.id) + "</div>" : ""); /* trader sentiment lives in the data window (Qazi 21 Dec 2026: the watchlist keeps its space) */
+    var h2 = (tip ? "" : '<div class="qlc-wlh"><b>Data window</b><span><button type="button" data-dw="x" title="Hide data window" aria-label="Hide data window">×</button></span></div>') + '<div class="qlc-dwt">' + dt + "</div><div class=\"qlc-dwb\">" +
+      '<h4><i style="background:' + (c >= o ? "#089981" : "#f23645") + '"></i>' + symLbl(sym.id) + " · " + tf[2] + "</h4>" + row("Open", fmt(o)) + row("High", fmt(h)) + row("Low", fmt(l)) + row("Close", fmt(c), cl) + (SET.dwX !== false ? row("Change", (ch > 0 ? "+" : "") + fmt(ch) + " (" + (ch > 0 ? "+" : "") + chp.toFixed(2) + "%)", cl) + row("Range (H − L)", fmt(h - l)) : "") + (b.vol && SET.dwV !== false ? row("Volume", Math.round(b.vol).toLocaleString("en-US")) : "") + (!tip && SET.dwS !== false && typeof sentCard === "function" ? '<div class="qlc-dws">' + sentCard(sym.id) + "</div>" : ""); /* trader sentiment lives in the data window (Qazi 21 Dec 2026: the watchlist keeps its space) */
     if (SET.dwI !== false) STD.forEach(function (s0) { var d = SDEF[s0.t], r = stRes[s0.u]; if (!d || !r || s0.hid) return; var lines = [];
       d.o.forEach(function (pl) { var a = r[pl[0]]; if (pl[4] === "z" || !Array.isArray(a)) return; var v = a[i]; if (v === null || v === undefined || (typeof v === "number" && !isFinite(v))) v = null;
         lines.push(row(pl[1], v === null ? "∅" : typeof v === "number" ? (Math.abs(v) >= 1000 || /^(close|open|high|low|ma|ema|sma|basis|upper|lower|mid|vwap|st|sar|line|plot)/i.test(pl[0]) ? fmt(v) : (+v.toFixed(Math.abs(v) < 1 ? 4 : 2)).toString()) : String(v))); });
-      if (lines.length) h2 += '<h4><i style="background:' + ((s0.c && s0.c[0]) || (d.o[0] && d.o[0][2]) || "#2962ff") + '"></i>' + stName(s0) + "</h4>" + lines.join(""); });
-    dwp.innerHTML = h2 + "</div>"; }
+      if (lines.length) h2 += '<h4><i style="background:' + ((d.o[0] && ((s0.pl && s0.pl[d.o[0][0]] || {}).c || d.o[0][2])) || "#2962ff") + '"></i>' + stName(s0) + "</h4>" + lines.join(""); });
+    return h2 + "</div>"; }
   dwp.addEventListener("click", function (e) { if (e.target.closest('[data-dw="x"]')) dwToggle(false); });
   chart.subscribeCrosshairMove(function (pr) { var i = -1; if (pr && pr.time !== undefined && pr.point) i = rawIdxAt(typeof pr.time === "number" ? pr.time : -1); dwI = i;
     if (SLOT) { if (pr && pr.time !== undefined && pr.point) gsSend({ k: "xh", t: pr.time }); else gsSend({ k: "xh0" }); }
@@ -2340,7 +2344,7 @@
   (function () { var st = document.createElement("style"); st.textContent = ".qlc-gsync{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:400 12px var(--f-body,Arial)}.qlc-gsync b{font-weight:600}.qlc-gsync label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap}"; document.head.appendChild(st); })();
   /* ---------- toolbar ---------- */
   function setTool(n) {
-    if (n !== "cursor" && TGRP[n] === "cursor") { cmode = n; store("qlc-cm", n); n = "cursor"; applyCursor(); }
+    if (n !== "cursor" && TGRP[n] === "cursor") { if (n === "demo" && cmode !== n) toastMsg(matchMedia("(pointer:coarse)").matches ? "Draw with one finger. The marks fade by themselves. Pick Cross to move the chart again." : "Hold Alt and drag to draw. The marks fade by themselves."); cmode = n; store("qlc-cm", n); n = "cursor"; applyCursor(); }
     tool = n; temp = null; if (n !== "cursor" && TGRP[n]) { GSEL[TGRP[n]] = n; store("qlc-gsel", JSON.stringify(GSEL)); }
     paintTools(); box.classList.toggle("drawing", n !== "cursor");
   }
@@ -6261,9 +6265,11 @@
     if (Math.abs(z.p2 - z.p1) > 0) { try { chart.priceScale(SID()).setVisibleRange({ from: Math.min(z.p1, z.p2), to: Math.max(z.p1, z.p2) }); } catch (e) {} }
   }
   function applyCursor() {
-    var hideL = cmode !== "cross", lab = cmode === "dot";
-    chart.applyOptions({ crosshair: { vertLine: { visible: !hideL, labelVisible: !hideL || lab }, horzLine: { visible: !hideL, labelVisible: !hideL || lab } } });
+    var o = { crosshair: { vertLine: { visible: cuV(), labelVisible: cuV() }, horzLine: { visible: cuH(), labelVisible: cuH() } } }; chart.applyOptions(o); if (brk2) brk2.applyOptions(o); box.setAttribute("data-cu", cmode);
+    if ((cmode === "demo" || cmode === "magic") && !applyCursor.on) { applyCursor.on = 1; var sc = document.createElement("script"); sc.src = "/qft-cursor.min.js?v=1"; sc.async = true; sc.onload = function () { window.QFTCU({ box: box, lock: lockChart, mode: function () { return tool === "cursor" && !sym.tv ? cmode : ""; }, inside: function (e) { var b = box.getBoundingClientRect(), x = e.clientX - b.left - XO(); return x >= 0 && x <= paneW(); } }); }; sc.onerror = function () { applyCursor.on = 0; }; document.head.appendChild(sc); }
   }
+  function cuV() { return cmode === "cross" || cmode === "dot" || cmode === "vcur"; }
+  function cuH() { return cmode === "cross" || cmode === "dot" || cmode === "hcur"; }
   function textIn(q, tm, p, idx, fresh) {
     var old = box.querySelector(".qlc-txt"); if (old) old.remove();
     var inp = document.createElement("input"), done = false; inp.className = "qlc-txt"; inp.type = "text"; inp.maxLength = idx >= 0 && drawings[idx] && drawings[idx].type === "table" ? 400 : 160; inp.placeholder = "Type, then Enter"; inp.setAttribute("aria-label", "Text on chart");
@@ -6332,7 +6338,8 @@
     /* smooth cursor (Qazi 23 Dec 2026, "aik aik step move hoti hy"): the chart's own vertical line jumps from candle to candle, so while the tap-cursor is on
        we hide it and draw our own thin line exactly under the finger's movement; the time label and the legend still show the candle under it */
     var xhV = null;
-    function xhVL() { try { if (!xhP) { if (xhV) xhV.hidden = true; chart.applyOptions({ crosshair: { vertLine: { visible: true } } }); return; }
+    function xhVL() { try { if (!xhP) { if (xhV) xhV.hidden = true; chart.applyOptions({ crosshair: { vertLine: { visible: cuV() } } }); return; }
+      if (!cuV()) return;
       if (!xhV) { xhV = document.createElement("div"); xhV.className = "qlc-xhv"; xhV.style.cssText = "position:absolute;top:0;width:0;pointer-events:none;z-index:6"; box.appendChild(xhV); }
       var vl = chart.options().crosshair.vertLine; xhV.style.borderLeft = "1px dashed " + (vl.color || "#758696"); xhV.hidden = false; xhV.style.left = Math.round(xhP.x) + "px"; xhV.style.height = paneH() + "px";
       chart.applyOptions({ crosshair: { vertLine: { visible: false, labelVisible: true } } }); } catch (x) {} }
@@ -6662,6 +6669,7 @@
   }
   /* toolbar groups and flyout menus */
   var fly = $(".qlc-fly"), flyFor = null, tbar = $(".qlc-tools");
+  var lptOK = !matchMedia("(pointer:coarse)").matches; function lptOn() { return store("qlc-lpt") !== "0"; }
   function grpTool(g) { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], L = G[1].filter(function (x) { return x[0] !== "#"; }); var cur = g === "cursor" ? cmode : GSEL[g]; return L.some(function (x) { return x[0] === cur; }) ? cur : L[0][0]; }
   var FAV = []; try { FAV = JSON.parse(store("qlc-fav") || "[]") || []; } catch (e) { FAV = []; }
   var FAVSHOW = store("qlc-favshow") !== "0"; /* star at the bottom of the toolbar shows/hides the favourites bar, like TradingView */
@@ -6688,7 +6696,8 @@
     else if (g === "icons") html = '<p>Qazi Forex Tips</p><div class="qlc-icg qlc-stg">' + QS.map(function (q, i) { return '<button type="button" data-ft="qs' + i + '" title="' + q[1] + '">' + qsHTML(i) + "</button>"; }).join("") + "</div>" +
       '<p>Emojis</p><div class="qlc-icg">' + ICH.map(function (c, i) { return '<button type="button" data-ft="ic' + i + '" title="' + c + '">' + c + "</button>"; }).join("") + "</div>";
     else { var G = GROUPS.filter(function (x) { return x[0] === g; })[0], cur = grpTool(g);
-      html = G[1].map(function (x) { if (x[0] === "#") return "<p>" + x[1] + "</p>"; var fv = FAV.indexOf(x[0]) >= 0; return '<button type="button" data-ft="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + svg(x[0]) + "<span>" + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + '<i class="qlc-star' + (fv ? " on" : "") + '" data-fav="' + x[0] + '" title="' + (fv ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + "</i></button>"; }).join(""); }
+      html = G[1].map(function (x) { if (x[0] === "#") return "<p>" + x[1] + "</p>"; var fv = FAV.indexOf(x[0]) >= 0; return '<button type="button" data-ft="' + x[0] + '"' + (x[0] === cur ? ' class="on"' : "") + ">" + svg(x[0]) + "<span>" + x[1] + "</span>" + (x[2] ? "<kbd>" + x[2] + "</kbd>" : "") + '<i class="qlc-star' + (fv ? " on" : "") + '" data-fav="' + x[0] + '" title="' + (fv ? "Remove from favorites" : "Add to favorites") + '">' + svg("star") + "</i></button>"; }).join("");
+      if (g === "cursor") html = html.replace('<button type="button" data-ft="eraser"', "<hr>$&") + (lptOK ? '<hr><button type="button" role="switch" data-lpt aria-checked="' + lptOn() + '"><span>Values tooltip on long press</span><i class="qlc-swt"></i></button>' : ""); }
     fly.innerHTML = html; fly.hidden = false;
     var body = $(".qlc-body"), r = btn.getBoundingClientRect(), br = body.getBoundingClientRect(), vert = tbar.offsetHeight > tbar.offsetWidth;
     var L0 = vert ? r.right - br.left + 6 : r.left - br.left, T0 = vert ? r.top - br.top : r.bottom - br.top + 4;
@@ -6767,6 +6776,22 @@
   });
   document.addEventListener("click", function (e) { if (!fly.hidden && !fly.contains(e.target)) flyClose(); });
   applyCursor(); paintTools();
+  /* pointer shapes (Qazi 2 Jan 2027): the real cross of TradingView instead of the arrow. Plain CSS, so moving the mouse costs nothing. Scales, menus and drawings keep their own pointer */
+  (function () { var st = document.createElement("style"), B = "#qlc .qlc-chart:not(.drawing)[data-cu="; st.textContent = B + "cross]," + B + "hcur]," + B + "vcur]{cursor:crosshair}" + B + "arrowc]{cursor:default}" + B + "dot]{cursor:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='4' fill='%23131722' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E\") 8 8,crosshair}" + B + "demo]{cursor:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f23645' fill-opacity='.22' stroke='%23f23645' stroke-opacity='.85' stroke-width='1.500'/%3E%3Cpath d='M16 16l10 4-4.300 1.700L20 26z' fill='%23fff' stroke='%23131722' stroke-width='1.200' stroke-linejoin='round'/%3E%3C/svg%3E\") 16 16,crosshair}" + B + "magic]{cursor:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M11 9l15 15-3 3L8 12z' fill='%232962ff' stroke='%23131722' stroke-width='1.200' stroke-linejoin='round'/%3E%3Cpath d='M8 1l2.200 4.800L15 8l-4.800 2.200L8 15l-2.200-4.800L1 8l4.800-2.200z' fill='%23f5c542' stroke='%23131722' stroke-width='1.100' stroke-linejoin='round'/%3E%3C/svg%3E\") 8 8,crosshair}" + B + "eraser]{cursor:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M3 15L14 4l8 8-11 11H8z' fill='%23fff' stroke='%23131722' stroke-width='1.500' stroke-linejoin='round'/%3E%3Cpath d='M8.500 9.500l8 8' stroke='%23131722' stroke-width='1.500'/%3E%3Cpath d='M3 15l5.500-5.500 8 8L11 23H8z' fill='%23f7a1aa' stroke='%23131722' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E\") 5 20,crosshair}" +
+      ":where(#qlc .qlc-chart>*:not(.tv-lightweight-charts,canvas)){cursor:default}" +
+      "#qlc .qlc-fly hr{border:0;border-top:1px solid var(--line);margin:5px 0;width:100%}.qlc-swt{flex:none;width:32px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--ink) 30%,transparent);position:relative;margin-inline-start:auto}.qlc-swt:after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--surface)}[aria-checked=true]>.qlc-swt{background:var(--ink)}[aria-checked=true]>.qlc-swt:after{transform:translateX(14px)}" +
+      "#qlc .qlc-lpt{position:absolute;z-index:11;width:216px;max-height:calc(100% - 16px);overflow:hidden;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18)}#qlc .qlc-lpt[hidden]{display:none}"; document.head.appendChild(st);
+    window.addEventListener("storage", function (e) { if (e.key === "qlc-cm" && e.newValue && e.newValue !== cmode && TGRP[e.newValue] === "cursor") { cmode = e.newValue; applyCursor(); paintTools(); } }); /* the other charts of a layout follow */
+    fly.addEventListener("click", function (e) { var b = e.target.closest("[data-lpt]"); if (!b) return; e.stopImmediatePropagation(); store("qlc-lpt", lptOn() ? "0" : "1"); b.setAttribute("aria-checked", lptOn()); }, true);
+    /* hold the left button: every value of that candle next to the pointer; keep holding and move to read other candles */
+    var tp = null, T = 0, D = null;
+    function put() { if (!tp || tp.hidden || !D) return; tp.innerHTML = dwHtml(true); var w = tp.offsetWidth, h = tp.offsetHeight, W = box.clientWidth, H = box.clientHeight; tp.style.left = (D.x + 18 + w > W - 60 ? Math.max(4, D.x - w - 18) : D.x + 18) + "px"; tp.style.top = Math.max(4, Math.min(H - h - 8, D.y - 20)) + "px"; }
+    function off() { clearTimeout(T); D = null; if (tp && !tp.hidden) { tp.hidden = true; lockChart(false); } }
+    box.addEventListener("pointerdown", function (e) { off(); if (e.pointerType === "touch" || e.button !== 0 || e.altKey || e.shiftKey || tool !== "cursor" || cmode === "eraser" || sym.tv || !lptOn() || !e.target || e.target.tagName !== "CANVAS") return;
+      var b = box.getBoundingClientRect(), x = e.clientX - b.left; if (x < XO() || x > XO() + paneW()) return; D = { x: x, y: e.clientY - b.top, id: e.pointerId };
+      T = setTimeout(function () { if (!D || drag || temp || dwI < 0) return; if (!tp) { tp = document.createElement("div"); tp.className = "qlc-dw qlc-lpt"; tp.setAttribute("role", "tooltip"); box.appendChild(tp); } tp.hidden = false; lockChart(true); put(); }, 350); }, true);
+    box.addEventListener("pointermove", function (e) { if (!D || e.pointerId !== D.id) return; var b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (!tp || tp.hidden) { if (Math.hypot(x - D.x, y - D.y) > 4) off(); return; } D.x = x; D.y = y; requestAnimationFrame(put); }, true);
+    window.addEventListener("pointerup", off, true); window.addEventListener("pointercancel", off, true); window.addEventListener("blur", off); })();
 
   /* ---------- frame loop ---------- */
   var cdT = 0, lastQ = null, lastVk = "", anZ = null;
@@ -6969,7 +6994,7 @@
     var t = BRKON, fk = sym.id + "|" + tf[0] + "|" + t; if (RP && !(BRKS.box[t] > 0) && (!brkFz || brkFz[0] !== fk)) brkFz = [fk, brkAtr()]; brkBox = BRKS.box[t] > 0 ? +BRKS.box[t] : RP ? brkFz[1] : brkAtr(); brkData = brkCalc(t, brkBox);
     brkRaw = brkData.map(function (x) { return x.value !== undefined ? { time: x.time, open: x.value, high: x.value, low: x.value, close: x.value, vol: 0 } : { time: x.time, open: x.open, high: x.high, low: x.low, close: x.close, vol: 0 }; }); dirty = true;
     if (!brk2) { var o = chart.options(); brk2 = LC.createChart(brkEl.querySelector(".bc"), { autoSize: true, layout: { background: o.layout.background, textColor: o.layout.textColor, fontFamily: o.layout.fontFamily, attributionLogo: true }, grid: o.grid, rightPriceScale: { borderColor: o.rightPriceScale.borderColor }, timeScale: { borderColor: o.timeScale.borderColor, timeVisible: true, secondsVisible: false, rightOffset: 6, tickMarkFormatter: o.timeScale.tickMarkFormatter, shiftVisibleRangeOnNewBar: !RP }, localization: o.localization, crosshair: { mode: LC.CrosshairMode.Normal } });
-      brk2.timeScale().subscribeVisibleLogicalRangeChange(function () { brkPnf(); dirty = true; });
+      applyCursor(); brk2.timeScale().subscribeVisibleLogicalRangeChange(function () { brkPnf(); dirty = true; });
       var bcEl = brkEl.querySelector(".bc"), bdn = null; bcEl.addEventListener("pointerdown", function (e) { bdn = [e.clientX, e.clientY]; }, true);
       bcEl.addEventListener("pointerup", function (e) { if (!brkAdd || !bdn || Math.hypot(e.clientX - bdn[0], e.clientY - bdn[1]) > 6) return; var r = bcEl.getBoundingClientRect(); brkPlace({ point: { x: e.clientX - r.left, y: e.clientY - r.top } }); }, true);
       function brkPlace(pm) { if (!brkAdd || !pm || !pm.point) return; var se0 = brkC || brkL, p = se0 && se0.coordinateToPrice(pm.point.y); if (p === null || p === undefined || isNaN(p)) return; (BRKS.hl[sym.id] = BRKS.hl[sym.id] || []).push(+(+p).toFixed(DP())); brkAdd = false; brkSave(); brkKey = ""; brkBuild(); toastMsg("Line added at " + fmt(p) + ". Lines stay on this symbol's price-only charts."); } }
@@ -7171,7 +7196,7 @@
   /* ---------- What's new (2 Jan 2027): the list is inside /qft-whatsnew.js, loaded on the first press. WNT = time of the newest update, written by .github/scripts/build-updates.py ---------- */
   (function () {
     if (SLOT || !root.getAttribute("data-home")) return;
-    var WNT = 1798866720, WO = false, bodyEl = $(".qlc-body"), rs = bodyEl.querySelector(".qlc-rstrip"), wp = document.createElement("aside"); wp.className = "qlc-nw qlc-wn"; wp.hidden = true; bodyEl.insertBefore(wp, rs);
+    var WNT = 1798868400, WO = false, bodyEl = $(".qlc-body"), rs = bodyEl.querySelector(".qlc-rstrip"), wp = document.createElement("aside"); wp.className = "qlc-nw qlc-wn"; wp.hidden = true; bodyEl.insertBefore(wp, rs);
     var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h3l9 4.5v-15L8 9H5a1 1 0 0 0-1 1zM8 15l1.5 5H12l-1.3-3.7M20 10.5v3"/></svg><i></i>';
     var L = [rs, $(".qlc-nwb")].map(function (at, i) { if (!at) return null; var b = document.createElement("button"); b.type = "button"; b.title = "What's new on the live chart"; b.setAttribute("aria-label", "What's new"); b.setAttribute("aria-pressed", "false"); b.innerHTML = ICO; if (i) { b.className = "qlc-nwb qlc-wnb"; at.parentNode.insertBefore(b, at.nextSibling); } else { b.setAttribute("data-rs", "wn"); b.className = "qlc-wnb"; at.insertBefore(b, at.querySelector('[data-rs="full"]')); } b.addEventListener("click", function (e) { e.stopPropagation(); show(!WO); }); return b; });
     var st = document.createElement("style"); st.textContent = "#qlc .qlc-wnb{position:relative}#qlc .qlc-wnb>i{display:none;position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#f23645;box-shadow:0 0 0 2px var(--surface)}#qlc .qlc-wnb.un>i{display:block}"; document.head.appendChild(st);
