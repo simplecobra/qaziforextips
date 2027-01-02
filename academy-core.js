@@ -4,6 +4,12 @@ window.QA = (function () {
   var KEY = "sb_publishable_6fYYgI-cQvH_bLNZifY-ug_sEi2nP5F"; /* publishable key: safe in the browser, tables are locked by RLS */
   /* came back from an email link or Google with an error? remember it before the client reads the address */
   var BACK = location.hash + "&" + location.search, linkErr = /[#?&]error(_code|_description)?=/.test(BACK) ? (/otp_expired|email.link|one.time/i.test(BACK) ? "email" : "google") : "";
+  /* opened from the "reset password" email? remembered in this tab until the new password is saved */
+  var recov = /[#?&]type=recovery(&|$)/.test(BACK) && /access_token=/.test(BACK); try { if (recov) sessionStorage.setItem("qa-recov", "1"); else recov = sessionStorage.getItem("qa-recov") === "1"; } catch (e) {}
+  function recovDone() { recov = false; try { sessionStorage.removeItem("qa-recov"); } catch (e) {} }
+  /* PAM students log in with a broker account number, so there is no real email to send a link to */
+  function isPam(em) { em = String(em || "").trim(); return em.indexOf("@") < 0 || /@pam\.qaziforextips\.com$/i.test(em); }
+  function sendReset(em) { return sb.auth.resetPasswordForEmail(em, { redirectTo: "https://qaziforextips.com/academy-dashboard.html#reset" }); }
   /* the client logs a signed-in student out when it sees such an error in the address, so clean the address first */
   if (linkErr) { try { var CL = new URLSearchParams(location.search); ["error", "error_code", "error_description", "sb"].forEach(function (k) { CL.delete(k); }); CL = CL.toString(); history.replaceState(history.state, "", location.pathname + (CL ? "?" + CL : "")); } catch (e) {} }
   var sb = window.supabase.createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
@@ -44,6 +50,7 @@ window.QA = (function () {
       [/email not confirmed/i, "Please confirm your email first: open the link we sent you.", "پہلے اپنی ای میل میں آیا ہوا لنک کھول کر ای میل کنفرم کریں۔"],
       [/already registered|already been registered/i, "This email already has an account. Please log in.", "اس ای میل سے اکاؤنٹ پہلے سے موجود ہے، لاگ ان کریں۔"],
       [/password should be at least|weak password/i, "Password must be at least 8 characters.", "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔"],
+      [/should be different from the old/i, "The new password must be different from the old one.", "نیا پاس ورڈ پرانے پاس ورڈ سے مختلف ہونا چاہیے۔"],
       [/only request this after (\d+) sec/i, "We have already sent the link to your email. Please check Inbox and Spam. If it has not arrived, try again after {1} seconds.", "لنک آپ کی ای میل پر بھیجا جا چکا ہے۔ اِن باکس اور سپیم دونوں دیکھیں۔ نہ ملے تو {1} سیکنڈ بعد دوبارہ کوشش کریں۔"],
       [/rate limit|too many/i, "Too many tries right now. Please wait a few minutes and try again.", "ابھی بہت زیادہ کوششیں ہو گئی ہیں، کچھ منٹ بعد دوبارہ کوشش کریں۔"],
       [/already answered/i, "You have already answered this chart.", "آپ یہ چارٹ پہلے ہی کر چکے ہیں۔"],
@@ -84,5 +91,5 @@ window.QA = (function () {
     });
   }
 
-  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true, linkErr: linkErr, linkErrText: linkErrText };
+  return { sb: sb, t: t, lang: function () { return LANG; }, setLang: setLang, langSwitch: langSwitch, esc: esc, fmt: fmt, pts: pts, err: err, board: board, google: true, linkErr: linkErr, linkErrText: linkErrText, recov: function () { return recov; }, recovDone: recovDone, isPam: isPam, sendReset: sendReset };
 })();

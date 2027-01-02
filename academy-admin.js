@@ -43,7 +43,7 @@
       '<form id="adLogin" class="ad-lf"><label>Email<input class="ad-in" id="adEm" type="email" autocomplete="username" required></label>' +
       '<label>Password<input class="ad-in" id="adPw" type="password" autocomplete="current-password" required></label>' +
       '<button class="ad-btn pri lg" type="submit" id="adSub">Sign in</button><p class="ad-err" id="adErr" role="alert" hidden></p>' +
-      '<p class="ad-help">Use the same email the owner added as a teacher. Forgot the password? <a href="academy.html#join">Reset it here</a>.</p></form>');
+      '<p class="ad-help">Use the same email the owner added as a teacher. Forgot the password? <a href="academy.html#forgot">Reset it here</a>.</p></form>');
     $("adG").onclick = function () {
       try { localStorage.setItem("qa-next", JSON.stringify({ u: "/academy-admin.html", t: Date.now() })); } catch (e) {}
       sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "https://qaziforextips.com/academy-dashboard.html" } }).then(function (r) { if (r.error) showErr(QA.err ? QA.err(r.error) : r.error.message); });

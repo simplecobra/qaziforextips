@@ -506,7 +506,7 @@ html:not([data-ql=en]) .ac .ac-hist th,html:not([data-ql=en]) .ac .ac-hist td{te
 <link rel="manifest" href="academy.webmanifest">
 <link rel="apple-touch-icon" href="img/pwa-192.png">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="academy-core.js?v=8"></script>
+<script src="academy-core.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script src="academy-chart.js?v=7"></script>
 <style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
@@ -691,6 +691,13 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
 <section class="ac"><div class="wrap ac-wide">
   <div class="ac-topbar"><div class="crumb"><a href="index.html"><span class="L-en">Home</span><span class="L-ur" lang="ur">ہوم</span></a> › <a href="academy.html"><span class="L-en">QFT Academy</span><span class="L-ur" lang="ur">کیو ایف ٹی اکیڈمی</span></a> › <span class="L-en">My dashboard</span><span class="L-ur" lang="ur">میرا ڈیش بورڈ</span></div><div class="ac-seg qa-lang" role="group" aria-label="Language / زبان"></div></div>
   <div id="gate" class="ac-card"><p class="ac-muted"><span class="L-en">Loading your account…</span><span class="L-ur" lang="ur">آپ کا اکاؤنٹ کھل رہا ہے…</span></p></div>
+  <div id="resetCard" class="ac-card" hidden style="max-width:520px;margin-inline:auto">
+    <h2><span class="L-en">Set a new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ بنائیں</span></h2>
+    <p class="ac-muted"><span class="L-en">Account:</span><span class="L-ur" lang="ur">اکاؤنٹ:</span> <b id="rEmail" dir="ltr"></b></p>
+    <form id="fReset"><input type="text" id="rUser" autocomplete="username" hidden><label for="np"><span class="L-en">New password (8+ characters)</span><span class="L-ur" lang="ur">نیا پاس ورڈ (کم از کم 8 حروف)</span></label><input id="np" type="password" minlength="8" autocomplete="new-password" required><label for="np2"><span class="L-en">Type the new password again</span><span class="L-ur" lang="ur">نیا پاس ورڈ دوبارہ لکھیں</span></label><input id="np2" type="password" minlength="8" autocomplete="new-password" required><label class="chk"><input id="npShow" type="checkbox"> <span class="L-en">Show password</span><span class="L-ur" lang="ur">پاس ورڈ دکھائیں</span></label>
+    <button class="btn gold full" type="submit"><span class="L-en">Save new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ محفوظ کریں</span></button>
+    <button class="link" type="button" id="rSkip"><span class="L-en">Not now, open my portal</span><span class="L-ur" lang="ur">ابھی نہیں، میرا پورٹل کھولیں</span></button><div id="rmsg" class="ac-msg" hidden aria-live="polite"></div></form>
+  </div>
 <div id="app" hidden>
     <div class="ac-head"><h1 id="hello"><span class="L-en">Assalam o Alaikum</span><span class="L-ur" lang="ur">السلامُ علیکم</span></h1><button class="btn sm" type="button" id="logout"><span class="L-en">Log out</span><span class="L-ur" lang="ur">لاگ آؤٹ</span></button></div>
     <a class="ac-card" href="forex-app.html" style="display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;border:1px solid var(--gold);margin-bottom:14px"><img src="img/pwa-192.png" alt="" width="44" height="44" style="border-radius:50%"><span style="flex:1"><b><span class="L-en">New: free Qazi Forex Tips app + live chart on real broker prices</span><span class="L-ur" lang="ur">نیا: قاضی فاریکس ٹپس کی فری ایپ اور اصل بروکر پرائسز پر لائیو چارٹ</span></b><br><small class="ac-muted"><span class="L-en">Practise your assignments on the live chart and install the app in 2 taps.</span><span class="L-ur" lang="ur">اپنی اسائنمنٹس لائیو چارٹ پر پریکٹس کریں اور ایپ دو ٹیپ میں انسٹال کریں۔</span></small></span><span class="btn gold sm"><span class="L-en">Get the app</span><span class="L-ur" lang="ur">ایپ لیں</span></span></a>
@@ -828,10 +835,11 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
             <div id="pmsg" class="ac-msg" hidden></div>
           </form>
         </div>
-        <div class="ac-card" id="resetCard" hidden>
-          <h2><span class="L-en">Set a new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ بنائیں</span></h2>
-          <form id="fReset"><label for="np"><span class="L-en">New password (8+ characters)</span><span class="L-ur" lang="ur">نیا پاس ورڈ (کم از کم 8 حروف)</span></label><input id="np" type="password" minlength="8" autocomplete="new-password" required>
-          <button class="btn gold full" type="submit"><span class="L-en">Save new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ محفوظ کریں</span></button><div id="rmsg" class="ac-msg" hidden></div></form>
+        <div class="ac-card" id="pwCard" hidden>
+          <h2><span class="L-en">Change password</span><span class="L-ur" lang="ur">پاس ورڈ بدلیں</span></h2>
+          <form id="fPw"><input type="text" id="pwUser" autocomplete="username" hidden><label for="pwOld"><span class="L-en">Current password</span><span class="L-ur" lang="ur">موجودہ پاس ورڈ</span></label><input id="pwOld" type="password" autocomplete="current-password" required><label for="pwNew"><span class="L-en">New password (8+ characters)</span><span class="L-ur" lang="ur">نیا پاس ورڈ (کم از کم 8 حروف)</span></label><input id="pwNew" type="password" minlength="8" autocomplete="new-password" required><label for="pwNew2"><span class="L-en">Type the new password again</span><span class="L-ur" lang="ur">نیا پاس ورڈ دوبارہ لکھیں</span></label><input id="pwNew2" type="password" minlength="8" autocomplete="new-password" required><label class="chk"><input id="pwShow" type="checkbox"> <span class="L-en">Show password</span><span class="L-ur" lang="ur">پاس ورڈ دکھائیں</span></label>
+          <button class="btn gold full" type="submit"><span class="L-en">Save new password</span><span class="L-ur" lang="ur">نیا پاس ورڈ محفوظ کریں</span></button>
+          <button class="link" type="button" id="pwForgot"><span class="L-en">I do not remember my current password</span><span class="L-ur" lang="ur">موجودہ پاس ورڈ یاد نہیں</span></button><div id="pwMsg" class="ac-msg" hidden aria-live="polite"></div></form>
         </div>
       </div><div>
         <div class="ac-card"><h2><span class="L-en">PAM batch students</span><span class="L-ur" lang="ur">پی اے ایم بیچ کے سٹوڈنٹس</span></h2><p class="ac-muted" style="font-size:14px"><span class="L-en">Lecture quizzes, marks, pass or fail and the course certificate are in the batch portal.</span><span class="L-ur" lang="ur">لیکچر کوئز، نمبر، پاس یا فیل اور کورس سرٹیفکیٹ بیچ پورٹل میں ہیں۔</span></p><a class="btn gold full" href="academy-lectures.html">📝 <span class="L-en">PAM lecture quizzes</span><span class="L-ur" lang="ur">پی اے ایم لیکچر کوئز</span></a></div>
@@ -1268,9 +1276,27 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   $("fProf").addEventListener("submit", function(e){ e.preventDefault();
     sb.rpc("update_profile", { p_name: $("pName").value, p_city: $("pCity").value, p_show: $("pShow").checked }).then(function(r){
       if (r.error) return setMsg($("pmsg"), QA.err(r.error)); setMsg($("pmsg"), T("Saved.", "محفوظ ہو گیا۔"), true); loadStats(); loadBoard(); }); });
-  $("fReset").addEventListener("submit", function(e){ e.preventDefault();
-    sb.auth.updateUser({ password: $("np").value }).then(function(r){ if (r.error) return setMsg($("rmsg"), QA.err(r.error)); setMsg($("rmsg"), T("Password changed.", "پاس ورڈ بدل گیا۔"), true); }); });
-  $("logout").addEventListener("click", function(){ sb.auth.signOut({ scope: "local" }).then(function(){ location.href = "academy.html"; }); });
+  /* ---------- password: new one from the email link, or change it while logged in ---------- */
+  function pwSame(a, b, m){ if ($(a).value.length < 8) { setMsg($(m), T("Password must be at least 8 characters.", "پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔")); return false; } if ($(a).value === $(b).value) return true; setMsg($(m), T("The two new passwords do not match.", "دونوں نئے پاس ورڈ ایک جیسے نہیں ہیں۔")); return false; }
+  function pwEye(box, ids){ $(box).addEventListener("change", function(){ var on = this.checked; ids.forEach(function(i){ $(i).type = on ? "text" : "password"; }); }); }
+  pwEye("npShow", ["np", "np2"]); pwEye("pwShow", ["pwOld", "pwNew", "pwNew2"]);
+  function resetOpen(s){ $("rEmail").textContent = $("rUser").value = (s.user && s.user.email) || ""; $("gate").hidden = true; $("resetCard").hidden = false; }
+  function resetEnd(){ QA.recovDone(); $("resetCard").hidden = true; start(); }
+  $("rSkip").addEventListener("click", resetEnd);
+  $("fReset").addEventListener("submit", function(e){ e.preventDefault(); if (!pwSame("np", "np2", "rmsg")) return; var b = this.querySelector("[type=submit]"); b.disabled = true;
+    sb.auth.updateUser({ password: $("np").value }).then(function(r){ b.disabled = false; if (r.error) return setMsg($("rmsg"), QA.err(r.error)); $("np").value = $("np2").value = ""; resetEnd(); toast(T("Password changed. Use the new one from now on.", "پاس ورڈ بدل گیا۔ اب سے نیا پاس ورڈ استعمال کریں۔"), 7000); }, function(x){ b.disabled = false; setMsg($("rmsg"), QA.err(x)); }); });
+  var PWU = null;
+  function pwCard(s){ var u = s && s.user; if (!u) return; var pr = (u.app_metadata && u.app_metadata.providers) || [], ids = (u.identities || []).map(function(x){ return x.provider; });
+    if (pr.concat(ids).indexOf("email") < 0) return; /* Google only: there is no password */
+    PWU = u.email; $("pwUser").value = u.email; $("pwCard").hidden = false; }
+  $("fPw").addEventListener("submit", function(e){ e.preventDefault(); if (!PWU || !pwSame("pwNew", "pwNew2", "pwMsg")) return; var b = this.querySelector("[type=submit]"); b.disabled = true;
+    sb.auth.signInWithPassword({ email: PWU, password: $("pwOld").value }).then(function(r){
+      if (r.error) { b.disabled = false; return setMsg($("pwMsg"), /invalid login/i.test(r.error.message || "") ? T("Your current password is wrong.", "موجودہ پاس ورڈ غلط ہے۔") : QA.err(r.error)); }
+      return sb.auth.updateUser({ password: $("pwNew").value }).then(function(q){ b.disabled = false; if (q.error) return setMsg($("pwMsg"), QA.err(q.error)); ["pwOld", "pwNew", "pwNew2"].forEach(function(i){ $(i).value = ""; }); setMsg($("pwMsg"), T("Password changed. Use the new one from now on.", "پاس ورڈ بدل گیا۔ اب سے نیا پاس ورڈ استعمال کریں۔"), true); });
+    }).catch(function(x){ b.disabled = false; setMsg($("pwMsg"), QA.err(x)); }); });
+  $("pwForgot").addEventListener("click", function(){ var b = this; if (QA.isPam(PWU)) return setMsg($("pwMsg"), T("PAM students: send your account number to your teacher on WhatsApp (+92-323-6700010). He will set a new password.", "پی اے ایم سٹوڈنٹس: اپنا اکاؤنٹ نمبر ٹیچر کو واٹس ایپ (+92-323-6700010) کریں، وہ نیا پاس ورڈ سیٹ کر دیں گے۔"));
+    b.disabled = true; QA.sendReset(PWU).then(function(r){ if (r.error) { b.disabled = false; return setMsg($("pwMsg"), QA.err(r.error)); } setTimeout(function(){ b.disabled = false; }, 60000); setMsg($("pwMsg"), T("We sent a link to your email. Open it to set a new password. Check Spam too.", "آپ کی ای میل پر لنک بھیج دیا ہے، اسے کھول کر نیا پاس ورڈ بنائیں۔ سپیم فولڈر بھی دیکھیں۔"), true); }); });
+  $("logout").addEventListener("click", function(){ QA.recovDone(); sb.auth.signOut({ scope: "local" }).then(function(){ location.href = "academy.html"; }); });
   window.addEventListener("resize", function(){ panes.forEach(function(p){ p.theme(); }); });
 
   /* ---------- XP, level, certificate ---------- */
@@ -1443,11 +1469,11 @@ html:not([data-ql=en]) .dz-h,html:not([data-ql=en]) .dz-cert h3,html:not([data-q
   $("rcWk").querySelectorAll("button").forEach(function(bt){ bt.addEventListener("click", function(){ RB = +bt.dataset.b; $("rcWk").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === bt); }); loadReport(); }); });
 
   var started = false;
-  function start(){ if (started) return; try { var nx = JSON.parse(localStorage.getItem("qa-next") || "null"); localStorage.removeItem("qa-next"); if (nx && nx.u && Date.now() - nx.t < 3600000 && /^\/[A-Za-z0-9._~\-\/?=&%]*$/.test(nx.u) && nx.u.indexOf("//") !== 0) { location.href = nx.u; return; } } catch (e) {} started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadBrief(); loadReport(); var t0 = "today"; try { t0 = sessionStorage.getItem("qa-tab") || "today"; } catch (e) {} if (/^#(rank|stats|prof)$/.test(location.hash)) t0 = location.hash.slice(1); showTab(t0); }
-  sb.auth.onAuthStateChange(function(ev, s){ if (ev === "PASSWORD_RECOVERY") $("resetCard").hidden = false; if (s) start(); });
+  function start(){ if (started) return; try { var nx = JSON.parse(localStorage.getItem("qa-next") || "null"); localStorage.removeItem("qa-next"); if (nx && nx.u && Date.now() - nx.t < 3600000 && /^\/[A-Za-z0-9._~\-\/?=&%]*$/.test(nx.u) && nx.u.indexOf("//") !== 0) { location.href = nx.u; return; } } catch (e) {} started = true; $("gate").hidden = true; $("app").hidden = false; loadStats(); load(); loadStreak(); pushInit(); loadQuiz(); loadLevel(); loadBrief(); loadReport(); var t0 = "today"; try { t0 = sessionStorage.getItem("qa-tab") || "today"; } catch (e) {} if (/^#(rank|stats|prof)$/.test(location.hash)) t0 = location.hash.slice(1); if (location.hash === "#password") t0 = "prof"; showTab(t0); if (location.hash === "#password") setTimeout(function(){ if (!$("pwCard").hidden) $("pwCard").scrollIntoView({ behavior: "smooth", block: "center" }); }, 600); }
+  sb.auth.onAuthStateChange(function(ev, s){ if (s && (QA.recov() || ev === "PASSWORD_RECOVERY")) { if (!started) resetOpen(s); } else if (s) start(); });
   sb.auth.getSession().then(function(r){
-    if (r.data && r.data.session) { start(); if (QA.linkErr) toast(T("That link is old or was already used, but you are already logged in.", "یہ لنک پرانا ہے یا پہلے استعمال ہو چکا ہے، لیکن آپ پہلے سے لاگ ان ہیں۔")); if (/reset/.test(location.hash)) $("resetCard").hidden = false; }
-    else setTimeout(function(){ if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2>' + (QA.linkErr ? '<p class="ac-msg no">' + QA.linkErrText() + "</p>" : "") + '<p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html#join">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>"; }, 1200);
+    if (r.data && r.data.session) { pwCard(r.data.session); if (QA.recov()) { resetOpen(r.data.session); return; } start(); if (QA.linkErr) toast(T("That link is old or was already used, but you are already logged in.", "یہ لنک پرانا ہے یا پہلے استعمال ہو چکا ہے، لیکن آپ پہلے سے لاگ ان ہیں۔")); }
+    else setTimeout(function(){ QA.recovDone(); if (!started) $("gate").innerHTML = "<h2>" + T("Please log in", "پہلے لاگ ان کریں") + '</h2>' + (QA.linkErr ? '<p class="ac-msg no">' + QA.linkErrText() + "</p>" : "") + '<p class="ac-muted">' + T("Your dashboard opens after you log in or sign up free.", "لاگ ان یا فری سائن اپ کے بعد آپ کا ڈیش بورڈ کھلے گا۔") + '</p><a class="btn gold full" href="academy.html#join">' + T("Go to QFT Academy", "کیو ایف ٹی اکیڈمی پر جائیں") + "</a>" + (QA.linkErr === "email" ? '<p style="margin-top:12px"><a href="academy.html#forgot">' + T("Forgot your password? Get a new link", "پاس ورڈ بھول گئے؟ نیا لنک منگوائیں") + "</a></p>" : ""); }, 1200);
   });
 })();
 </script>
