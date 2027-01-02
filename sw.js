@@ -2,7 +2,7 @@
    - push: QFT Academy results/streaks, live-chart price / indicator alerts and QFT Notifications (notices, new videos)
    - offline: if a page cannot load (no internet), show /offline.html instead of the browser error
    Pages are loaded fresh from the network, so site updates show at once (app tabs and the chart: last good copy after 3 seconds without an answer). The heavy chart files (library, chart part 1 and part 2) are kept on the device, checked by hash (see BIG below). */
-var CACHE = "qft-shell-v19", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
+var CACHE = "qft-shell-v20", LAST = "qft-last-v1"; /* LAST = last good copy of the app tabs and their data, for offline use */
 var SHELL = ["/offline.html", "/logo.png", "/img/pwa-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -12,7 +12,7 @@ self.addEventListener("activate", function (e) {
 });
 /* App tabs (Home, News, Learn, Portal) and the data they show: always try the network first (updates show at once),
    keep the last good copy, and use it when there is no internet, so the app opens with the last prices / news instead of an error page. */
-var KEEP = /^\/(qft-app(-news|-learn|-portal|-markets|-alerts|-setups)?\.html|qft-app\.(css|js)|app-shell\.js|data\/(rates|calendar|forex-basics|calendar-lessons-(en|ur))\.json|logo-128\.webp)$/;
+var KEEP = /^\/(qft-app(-news|-learn|-portal|-markets|-alerts|-setups)?\.html|qft-app\.(css|js)|app-shell\.js|data\/(rates|calendar|forex-basics|calendar-lessons-(en|ur)|app-symbols|crypto-pairs)\.json|logo-128\.webp)$/;
 /* The two heavy chart files: kept on the device, so they are not downloaded again after every automatic site update.
    Safe by design: the page's address carries the file's SHA-256 (?h=, written by .github/scripts/stamp-chart.py) and a copy is kept
    only when its content really matches. New version = new hash = new address, so it loads at once. Any problem = normal download.

@@ -38,6 +38,7 @@
 .addh{display:flex;gap:9px;align-items:center;padding:11px 0}
 .addh input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card2);color:var(--ink)}
 .addh button{flex:none;font-weight:700;font-size:14px;padding:9px 15px;border-radius:10px;background:var(--m);color:#fff}
+.mr{content-visibility:auto;contain-intrinsic-size:auto 61px}
 .gh{font-size:12.5px;font-weight:700;color:var(--mu);padding:12px 0 6px;border-top:1px solid var(--ln)}.gh+.mr{border-top:0}
 .lv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 1.6s ease-in-out infinite}
 @keyframes lvp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.lv{animation:none}}
@@ -68,7 +69,7 @@
 </main>
 <script>
 window.QFT_UR={title:"مارکیٹس",sub:"لائیو قیمتیں · چارٹ کے لیے ٹیپ کریں",g_fav:"★ میری لسٹ",g_fx:"فاریکس",g_mt:"میٹلز اور آئل",g_ix:"انڈیکس",g_cr:"کرپٹو",
-add:"+ مارکیٹ شامل کریں",done:"ہو گیا",find:"تلاش کریں، مثلاً EURUSD",none:"یہ مارکیٹ نہیں ملی۔",hintfav:"نئی مارکیٹ کے لیے + والا بٹن دبائیں۔ ہٹانے کے لیے ★ دبائیں۔",
+add:"+ مارکیٹ شامل کریں",more:"سب دکھائیں",nop:"چارٹ کھولیں",h_ag:"ایگریکلچر",h_bd:"بانڈز",h_btc:"بٹ کوائن میں قیمت",h_pp:"کرپٹو پرپیچوئل",done:"ہو گیا",find:"تلاش کریں، مثلاً EURUSD",none:"یہ مارکیٹ نہیں ملی۔",hintfav:"نئی مارکیٹ کے لیے + والا بٹن دبائیں۔ ہٹانے کے لیے ★ دبائیں۔",
 hint:"کسی مارکیٹ کو میری لسٹ میں ڈالنے کے لیے ☆ دبائیں۔ لائیو چارٹ کے لیے مارکیٹ پر ٹیپ کریں۔",
 note:"قیمتیں بروکر فیڈ سے ہیں اور آپ کے بروکر سے تھوڑی مختلف ہو سکتی ہیں۔ تبدیلی پچھلے دن کے کلوز کے مقابلے میں ہے۔",
 live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ): آخری قیمتیں",wait:"قیمتیں آ رہی ہیں…",empty:"آپ کی لسٹ خالی ہے۔ نیچے والے بٹن سے مارکیٹ شامل کریں۔",off:"انٹرنیٹ یا فیڈ نہیں مل رہی، دوبارہ کوشش ہو رہی ہے…"};
@@ -92,61 +93,95 @@ live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ
     ["BTCUSD","Bitcoin","BTC / USD","cr","₿","m","BTCUSDT"],["ETHUSD","Ethereum","ETH / USD","cr","ETH","m","ETHUSDT"],["SOLUSD","Solana","SOL / USD","cr","SOL","","SOLUSDT"],
     ["XRPUSD","XRP","XRP / USD","cr","XRP","","XRPUSDT"],["BNBUSD","BNB","BNB / USD","cr","BNB","","BNBUSDT"],["DOGEUSD","Dogecoin","DOGE / USD","cr","DOGE","","DOGEUSDT"]
   ];
-  var BY={};M.forEach(function(m){BY[m[0]]=m;});
+  /* m = [id, name, small text, group, icon, colour, Binance symbol, section, kind ("f" = Binance perpetual), decimals].
+     The list above is the start; the rest (every market of the live chart) comes from data/app-symbols.json + data/crypto-pairs.json */
+  var BY={};function put(m){if(BY[m[0]])return;BY[m[0]]=m;M.push(m);}
+  M.forEach(function(m){BY[m[0]]=m;m[7]=m[3];});
+  var BASE=M.length;
+  var ALIAS={XAUUSDSPOT:"XAUUSD GOLD",USOIL:"WTI XTIUSD CRUDE CL",UKOIL:"BRENT XBRUSD CRUDE",NATGAS:"XNGUSD NG",US30:"DJ30 WS30 DJI",NAS100:"US100 USTEC NDX",SPX500:"US500 SP500",GER40:"DE40 DE30 DAX",UK100:"FTSE",JPN225:"JP225 NIKKEI",DXY:"USDX USDOLLAR"};
+  var COL={fx:"b",metal:"",energy:"m",index:"",agri:"g",bond:""},TAB={fx:"fx",metal:"mt",energy:"mt",agri:"mt",index:"ix",bond:"ix"};
+  function addSyms(j){(j.symbols||[]).forEach(function(x){var id=x[0],fx=x[2]==="fx",six=/^[A-Z]{6}$/.test(id)&&(fx||x[2]==="metal");
+      put([id,fx?id.slice(0,3)+" / "+id.slice(3):x[1].replace(" / US Dollar",""),fx?x[1].replace(" / "," · "):six?id.slice(0,3)+" / "+id.slice(3):id,TAB[x[2]]||"ix",six?(fx?id[0]+id[3]:id.slice(0,3)):id.slice(0,id.length>4?3:4),COL[x[2]]||"",null,x[2]==="agri"?"ag":x[2]==="bond"?"bd":TAB[x[2]]||"ix"]);});}
+  function addCoins(j,nm){function n(b){var q=b.match(/^(1000000|1000|1M)([A-Z].*)$/);return nm[b]||(q?(nm[q[2]]||q[2])+" x"+q[1]:b);}
+    put(["XAUUSD","Gold 24/7","XAU / USD · weekends too","mt","24/7","g","PAXGUSDT","mt","",2]);
+    (j.pairs||[]).forEach(function(p){var b=BY[p[0]+"USD"];if(b)b[9]=p[1];else put([p[0]+"USD",n(p[0]),p[0]+" / USD","cr",p[0].slice(0,4),"",p[0]+"USDT","cr","",p[1]]);});
+    (j.btc||[]).forEach(function(p){put([p[0]+"BTC",n(p[0])+" / Bitcoin",p[0]+" / BTC","cr",p[0].slice(0,4),"",p[0]+"BTC","btc","",p[1]]);});
+    (j.fut||[]).forEach(function(p){put([p[0]+"USD",n(p[0])+" (Perp)",p[0]+" / USD perpetual","cr",p[0].slice(0,4),"",p[0]+"USDT","pp","f",p[1]]);});}
+  /* markets starred earlier are kept with their details, so My list opens at once */
+  try{JSON.parse(A.ls.get("qft-mk-favm")||"[]").forEach(function(m){if(Array.isArray(m)&&typeof m[0]==="string"&&/^[A-Z0-9]+$/.test(m[0]))put(m);});}catch(e){}
   var DEF=["XAUUSDSPOT","XAGUSD","EURUSD","GBPUSD","USDJPY","DXY","US30","BTCUSD"];
   var FAV;try{FAV=JSON.parse(A.ls.get("qft-mk-fav")||"null");}catch(e){}if(!Array.isArray(FAV))FAV=DEF.slice();
   var G=A.ls.get("qft-mk-grp")||"fav",Q={},seen={},lastTick=0,es=null,ws=null,miss={};
-  function saveFav(){A.ls.set("qft-mk-fav",JSON.stringify(FAV));}
-  function dp(id,d){if(BY[id]&&BY[id][3]==="cr")return /^(DOGE|XRP)/.test(id)?4:2;if(d!=null&&d>=0)return Math.min(d,5);if(/JPY$/.test(id))return 3;if(/^(DOGE|XRP)/.test(id))return 4;if(/USD$/.test(id)&&id.length===6&&!/^X/.test(id))return 5;return 2;}
+  function saveFav(){A.ls.set("qft-mk-fav",JSON.stringify(FAV));A.ls.set("qft-mk-favm",JSON.stringify(FAV.filter(function(k){return BY[k]&&M.indexOf(BY[k])>=BASE;}).map(function(k){return BY[k];})));}
+  function dp(id,d){if(BY[id]&&BY[id][9]!=null)return BY[id][9];if(BY[id]&&BY[id][3]==="cr")return /^(DOGE|XRP)/.test(id)?4:2;if(d!=null&&d>=0)return Math.min(d,5);if(/JPY$/.test(id))return 3;if(/^(DOGE|XRP)/.test(id))return 4;if(/USD$/.test(id)&&id.length===6&&!/^X/.test(id))return 5;return 2;}
   function fmt(v,n){return(+v).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});}
   var ADD=false; /* ADD = the "Add market" view inside My list: every market with its star, and a search box */
   function row(id){var m=BY[id],on=FAV.indexOf(id)>=0;
     return '<div class="mr" data-id="'+id+'"><a href="/chart.html?symbol='+id+'"><span class="ic '+m[5]+'">'+A.esc(m[4])+'</span><span class="n"><b>'+A.esc(m[1])+'</b><small>'+A.esc(m[2])+'</small></span>'+
       '<span class="v"><b class="num" data-p>—</b><span data-c></span></span></a><button type="button" class="mkst'+(on?' on':'')+'" data-st="'+id+'" aria-label="'+(on?"Remove from My list":"Add to My list")+'">'+(on?"★":"☆")+'</button></div>';}
   function hint(){$("hint").textContent=G==="fav"&&!ADD?A.t("hintfav","Tap + Add market to add a pair, or ★ to remove one. Tap a market to open its live chart."):A.t("hint","Tap ☆ to add a market to My list. Tap a market to open its live chart.");}
-  function addList(f){f=(f||"").toUpperCase().replace(/[^A-Z0-9]/g,"");var h="";
-    [["fx","g_fx","Forex"],["mt","g_mt","Metals & Energy"],["ix","g_ix","Indices"],["cr","g_cr","Crypto"]].forEach(function(g){
-      var x=M.filter(function(m){return m[3]===g[0]&&(!f||(m[0]+"|"+m[1]+"|"+m[2]).toUpperCase().replace(/[^A-Z0-9|]/g,"").indexOf(f)>=0);});
-      if(x.length)h+='<div class="gh">'+A.esc(A.t(g[1],g[2]))+'</div>'+x.map(function(m){return row(m[0]);}).join("");});
-    $("adl").innerHTML=h||'<div class="empty">'+A.t("none","No market found.")+'</div>';M.forEach(function(m){paint(m[0]);});}
+  var SEC=[["fx","g_fx","Forex"],["mt","g_mt","Metals & Energy"],["ag","h_ag","Agriculture"],["ix","g_ix","Indices"],["bd","h_bd","Bonds"],["cr","g_cr","Crypto"],["btc","h_btc","Priced in Bitcoin"],["pp","h_pp","Crypto perpetuals"]],LIM=40,open={};
+  function norm(x){return String(x).toUpperCase().replace(/[^A-Z0-9|]/g,"");}
+  function addList(f){var all=G==="fav",h="",n=0;f=norm(f||"").replace(/\|/g,"");
+    SEC.forEach(function(g){var x=M.filter(function(m){return m[7]===g[0]&&(f?norm(m[0]+"|"+m[1]+"|"+m[2]+"|"+(m[6]||"")+"|"+(ALIAS[m[0]]||"").replace(/ /g,"|")).indexOf(f)>=0:all||m[3]===G);});
+      if(!x.length)return;if(f){var st=function(m){return m[0].indexOf(f)===0||norm(m[1]).indexOf(f)===0?0:1;};x=x.map(function(m,i){return[st(m),i,m];}).sort(function(p,q){return p[0]-q[0]||p[1]-q[1];}).map(function(y){return y[2];});}
+      var cut=!open[g[0]]&&(g[0]==="cr"||g[0]==="pp")&&x.length>LIM+10?x.slice(0,LIM):x;n+=x.length;
+      h+='<div class="gh">'+A.esc(A.t(g[1],g[2]))+' · '+x.length+'</div>'+cut.map(function(m){return row(m[0]);}).join("")+(cut.length<x.length?'<button type="button" class="addb" data-more="'+g[0]+'">'+A.t("more","Show all")+' ('+x.length+')</button>':"");});
+    $("adl").innerHTML=h||'<div class="empty">'+A.t("none","No market found.")+'</div>';after();}
   function rows(){hint();
-    if(G==="fav"&&ADD){$("list").innerHTML='<div class="addh"><input type="search" id="adq" autocomplete="off" aria-label="Search markets" placeholder="'+A.esc(A.t("find","Search, e.g. EURUSD"))+'"><button type="button" data-done>'+A.t("done","Done")+'</button></div><div id="adl"></div>';
+    if(G!=="fav"||ADD){$("list").innerHTML='<div class="addh"><input type="search" id="adq" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Search markets" placeholder="'+A.esc(A.t("find","Search, e.g. EURUSD"))+'">'+(ADD?'<button type="button" data-done>'+A.t("done","Done")+'</button>':"")+'</div><div id="adl"></div>';
       $("adq").addEventListener("input",function(){addList(this.value);});addList("");return;}
-    var ids=G==="fav"?FAV.filter(function(k){return BY[k];}):M.filter(function(m){return m[3]===G;}).map(function(m){return m[0];});
-    $("list").innerHTML=(G==="fav"&&!ids.length?'<div class="empty">'+A.t("empty","Your list is empty. Use the button below to add a market.")+'</div>':ids.map(row).join(""))+
-      (G==="fav"?'<button type="button" class="addb" data-add>'+A.t("add","+ Add market")+'</button>':"");
-    ids.forEach(paint0);
+    var ids=FAV.filter(function(k){return BY[k];});
+    $("list").innerHTML=(!ids.length?'<div class="empty">'+A.t("empty","Your list is empty. Use the button below to add a market.")+'</div>':ids.map(row).join(""))+
+      '<button type="button" class="addb" data-add>'+A.t("add","+ Add market")+'</button>';
+    after();
   }
-  function paint0(id){paint(id);}
+  /* only the rows on the screen ask for prices */
+  var VIS={},visT=0,io=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){var k=e.target.getAttribute("data-id");if(e.isIntersecting)VIS[k]=1;else delete VIS[k];});clearTimeout(visT);visT=setTimeout(need,250);},{rootMargin:"120px 0px"}):null;
+  function after(){if(io)io.disconnect();VIS={};$("list").querySelectorAll(".mr").forEach(function(r,i){var k=r.getAttribute("data-id");paint(k);if(io)io.observe(r);else if(i<30)VIS[k]=1;});if(!io)need();}
   function paint(id,fl){var r=$("list").querySelector('.mr[data-id="'+id+'"]');if(!r)return;var q=Q[id];if(!q||!q.p)return;
     var b=r.querySelector("[data-p]"),c=r.querySelector("[data-c]"),n=dp(id,q.d);b.textContent=fmt(q.p,n);
     if(fl){b.classList.remove("fu","fd");void b.offsetWidth;b.classList.add(fl>0?"fu":"fd");setTimeout(function(){b.classList.remove("fu","fd");},650);}
     if(q.ch!=null&&isFinite(q.ch)){c.textContent=(q.ch>=0?"+":"")+q.ch.toFixed(2)+"%";c.className=q.ch>=0?"up":"dn";}}
   function set(id,p,ref,d,ch){var q=Q[id]=Q[id]||{},old=q.p;q.p=+p;if(ref)q.ref=+ref;if(d!=null)q.d=d;q.ch=ch!=null?ch:(q.ref?(q.p/q.ref-1)*100:null);
     paint(id,old&&q.p!==old?(q.p>old?1:-1):0);}
-  $("list").addEventListener("click",function(e){var ad=e.target.closest("[data-add],[data-done]");if(ad){ADD=ad.hasAttribute("data-add");rows();window.scrollTo(0,0);return;}var s=e.target.closest("[data-st]");if(!s)return;e.preventDefault();var id=s.getAttribute("data-st"),i=FAV.indexOf(id);
+  $("list").addEventListener("click",function(e){var ad=e.target.closest("[data-add],[data-done]");var mo=e.target.closest("[data-more]");if(mo){open[mo.getAttribute("data-more")]=1;addList($("adq").value);return;}if(ad){ADD=ad.hasAttribute("data-add");rows();window.scrollTo(0,0);return;}var s=e.target.closest("[data-st]");if(!s)return;e.preventDefault();var id=s.getAttribute("data-st"),i=FAV.indexOf(id);
     if(i>=0)FAV.splice(i,1);else FAV.push(id);saveFav();if(navigator.vibrate)try{navigator.vibrate(8);}catch(x){}
     if(G==="fav"&&!ADD)rows();else{var on=i<0;s.setAttribute("aria-label",on?"Remove from My list":"Add to My list");s.classList.toggle("on",on);s.textContent=on?"★":"☆";}});
   $("grp").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;ADD=false;G=b.getAttribute("data-g");A.ls.set("qft-mk-grp",G);
     $("grp").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});rows();});
   $("grp").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-g")===G);});
 
-  /* broker feed: one quote call for all + one tick stream */
-  var BK=M.filter(function(m){return !m[6];}).map(function(m){return m[0];}),tries=0;
-  function quotes(){fetch(FEED+"/wq?s="+encodeURIComponent(BK.join(",")),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
-      var q=j&&j.q||{};Object.keys(q).forEach(function(k){var x=q[k];if(x&&x.p)set(k,x.p,x.ref,x.d);});
-      var lack=BK.filter(function(k){return !q[k];});if(lack.length&&tries++<5)setTimeout(quotes,4000);status();
-    }).catch(function(){if(tries++<5)setTimeout(quotes,5000);status(true);});}
-  function stream(){if(es||document.hidden||!window.EventSource)return;try{es=new EventSource(FEED+"/sse?s="+encodeURIComponent(BK.join(",")));}catch(e){es=null;return;}
-    es.onmessage=function(e){var d;try{d=JSON.parse(e.data);}catch(x){return;}if(!d||!d.s||!d.b||!BY[d.s])return;lastTick=Date.now();set(d.s,d.b);};
-    es.onerror=function(){if(es&&es.readyState===2){es=null;setTimeout(stream,5000);}};}
-  /* crypto: Binance 24h ticker, then live mini-ticker */
-  var CR=M.filter(function(m){return m[6];});
-  function crypto(){fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(CR.map(function(m){return m[6];}))),{cache:"no-store"}).then(function(r){return r.json();}).then(function(a){
-      (a||[]).forEach(function(t){var m=CR.filter(function(x){return x[6]===t.symbol;})[0];if(m)set(m[0],t.lastPrice,null,null,+t.priceChangePercent);});}).catch(function(){});}
-  function cstream(){if(ws||document.hidden||!window.WebSocket)return;try{ws=new WebSocket("wss://stream.binance.com:9443/stream?streams="+CR.map(function(m){return m[6].toLowerCase()+"@miniTicker";}).join("/"));}catch(e){ws=null;return;}
-    ws.onmessage=function(e){var d;try{d=JSON.parse(e.data).data;}catch(x){return;}if(!d)return;var m=CR.filter(function(x){return x[6]===d.s;})[0];if(!m)return;var o=+d.o,c=+d.c;set(m[0],c,null,null,o?(c/o-1)*100:null);};
-    ws.onclose=function(){ws=null;if(!document.hidden)setTimeout(cstream,5000);};}
+  /* prices for the rows on the screen: broker feed = /wq (price + previous close) and one /sse tick stream of up to 30 symbols;
+     crypto = Binance 24h ticker and one live stream; Binance perpetuals = a small request every 10 seconds */
+  var NOFEED={USDPKR:1,USDINR:1,USDTRY:1,USDBRL:1},T={},busy=0,fails=0,SUB=[],CSUB=[];
+  function vis(t){return Object.keys(VIS).filter(function(k){var m=BY[k];return m&&(t==="b"?!m[6]&&!NOFEED[k]:t==="c"?m[6]&&m[8]!=="f":m[8]==="f");});}
+  function need(){if(document.hidden)return;quotes();stream();crypto();cstream();perps();Object.keys(NOFEED).forEach(function(k){if(!VIS[k])return;var c=$("list").querySelector('.mr[data-id="'+k+'"]');if(c){c.querySelector("[data-p]").style.display="none";c.querySelector("[data-c]").textContent=A.t("nop","Open chart");}});}
+  function quotes(){if(busy>1)return;var now=Date.now(),ids=vis("b").filter(function(k){return !T[k]||now-T[k]>55000;}).slice(0,6);if(!ids.length)return;
+    ids.forEach(function(k){T[k]=now;});busy++;
+    fetch(FEED+"/wq?s="+encodeURIComponent(ids.join(",")),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+      var q=j&&j.q||{};fails=0;ids.forEach(function(k){var x=q[k];if(x&&x.p)set(k,x.p,x.ref,x.d);else T[k]=Date.now()-50000;});busy--;status();quotes();
+    }).catch(function(){busy--;fails++;ids.forEach(function(k){T[k]=Date.now()-55000+Math.min(30000,5000*fails);});status(true);});
+    quotes();}
+  function stream(){var v=vis("b").slice(0,30);if(document.hidden||!window.EventSource||!v.length)return;
+    if(es&&v.every(function(k){return SUB.indexOf(k)>=0;}))return;
+    SUB=v.concat(SUB.filter(function(k){return v.indexOf(k)<0;})).slice(0,30);if(es)try{es.close();}catch(x){}
+    var me;try{me=es=new EventSource(FEED+"/sse?s="+encodeURIComponent(SUB.join(",")));}catch(e){es=null;return;}
+    me.onmessage=function(e){var d;try{d=JSON.parse(e.data);}catch(x){return;}if(!d||!d.s||!d.b||!BY[d.s])return;lastTick=Date.now();set(d.s,d.b);};
+    me.onerror=function(){if(es===me&&me.readyState===2){es=null;setTimeout(stream,5000);}};}
+  function bin(id){return BY[id][6];}
+  function byBin(b,ids){return ids.filter(function(k){return bin(k)===b;})[0];}
+  function crypto(){var now=Date.now(),ids=vis("c").filter(function(k){return !T[k]||now-T[k]>55000;}).slice(0,60);if(!ids.length)return;ids.forEach(function(k){T[k]=now;});
+    fetch("https://data-api.binance.vision/api/v3/ticker/24hr?symbols="+encodeURIComponent(JSON.stringify(ids.map(bin))),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(a){
+      a.forEach(function(t){var k=byBin(t.symbol,ids);if(k)set(k,t.lastPrice,null,null,+t.priceChangePercent);});status();}).catch(function(){ids.forEach(function(k){T[k]=Date.now()-45000;});});}
+  function cstream(){var v=vis("c").slice(0,60);if(document.hidden||!window.WebSocket||!v.length)return;
+    if(ws&&v.every(function(k){return CSUB.indexOf(k)>=0;}))return;
+    CSUB=v.concat(CSUB.filter(function(k){return v.indexOf(k)<0;})).slice(0,60);if(ws)try{ws.onclose=null;ws.close();}catch(x){}
+    var sub=CSUB,me;try{me=ws=new WebSocket("wss://stream.binance.com:9443/stream?streams="+sub.map(function(k){return bin(k).toLowerCase()+"@miniTicker";}).join("/"));}catch(e){ws=null;return;}
+    me.onmessage=function(e){var d;try{d=JSON.parse(e.data).data;}catch(x){return;}if(!d)return;var k=byBin(d.s,sub);if(!k)return;var o=+d.o,c=+d.c;set(k,c,null,null,o?(c/o-1)*100:null);};
+    me.onclose=function(){if(ws===me){ws=null;if(!document.hidden)setTimeout(cstream,5000);}};}
+  function perps(){var now=Date.now();vis("f").slice(0,15).forEach(function(k){if(T[k]&&now-T[k]<9500)return;T[k]=now;
+    fetch("https://fapi.binance.com/fapi/v1/ticker/24hr?symbol="+bin(k),{cache:"no-store"}).then(function(r){return r.json();}).then(function(t){if(t&&t.lastPrice)set(k,t.lastPrice,null,null,+t.priceChangePercent);}).catch(function(){});});}
   function stop(){if(es){try{es.close();}catch(x){}es=null;}if(ws){try{ws.onclose=null;ws.close();}catch(x){}ws=null;}}
   function weekend(){var p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/New_York",weekday:"short",hour:"2-digit",hour12:false}).formatToParts(new Date()),o={};p.forEach(function(x){o[x.type]=x.value;});
     var h=+o.hour%24;return o.weekday==="Sat"||(o.weekday==="Sun"&&h<17)||(o.weekday==="Fri"&&h>=17);}
@@ -155,10 +190,13 @@ live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ
     if(weekend()&&!(lastTick&&Date.now()-lastTick<120000)){el.textContent=A.t("closed","Forex market closed (weekend): last prices");return;}
     el.innerHTML='<span class="lv"></span>'+A.t("live","Live");}
   setInterval(function(){status();$("mtm").textContent=A.pkTime(new Date())+" PKT";},5000);
-  function start(){quotes();stream();crypto();cstream();}
-  document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else{tries=0;start();}});
-  setInterval(function(){if(!document.hidden){tries=0;quotes();}},60000);
-  rows();status();$("mtm").textContent=A.pkTime(new Date())+" PKT";start();
+  document.addEventListener("visibilitychange",function(){if(document.hidden)stop();else{T={};need();}});
+  setInterval(need,5000);
+  rows();status();$("mtm").textContent=A.pkTime(new Date())+" PKT";
+  /* the full list of the live chart's markets */
+  var got=0;function full(){Promise.all(["/data/app-symbols.json","/data/crypto-pairs.json"].map(function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();});})).then(function(a){
+      addSyms(a[0]);addCoins(a[1],a[0].coins||{});saveFav();if($("adq"))addList($("adq").value);else rows();}).catch(function(){if(got++<5)setTimeout(full,4000);});}
+  full();
   A.onLang.push(function(){rows();status();});
 })();
 </script>
