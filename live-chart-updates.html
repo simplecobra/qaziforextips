@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{var t=localStorage.getItem("qft-theme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","light");}</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="logo.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Live Chart Updates: New Indicators, Tools and Fixes | QFT</title>
+<meta name="description" content="Every update to the free QFT live chart with date and time: new indicators, drawing tools, Bar Replay, alerts and bug fixes. Try each one on the chart.">
+<link rel="canonical" href="https://qaziforextips.com/live-chart-updates.html">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Dr. Qazi Abdul Basit">
+<meta name="theme-color" content="#7a1426">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Qazi Forex Tips">
+<meta property="og:title" content="Live Chart Updates: New Indicators, Tools and Fixes | QFT">
+<meta property="og:description" content="Every update to the free QFT live chart with date and time: new indicators, drawing tools, Bar Replay, alerts and bug fixes. Try each one on the chart.">
+<meta property="og:url" content="https://qaziforextips.com/live-chart-updates.html">
+<meta property="og:image" content="https://qaziforextips.com/img/live-chart-updates.png">
+<meta name="twitter:image" content="https://qaziforextips.com/img/live-chart-updates.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://qaziforextips.com/live-chart-updates.html", "name": "Live chart updates", "description": "Every update to the free QFT live chart with date and time: new indicators, drawing tools, Bar Replay, alerts and bug fixes. Try each one on the chart.", "url": "https://qaziforextips.com/live-chart-updates.html", "inLanguage": "en", "datePublished": "2027-01-02T11:00:00+05:00", "dateModified": "2027-01-02T10:12:00+05:00", "isPartOf": {"@id": "https://qaziforextips.com/#site"}, "publisher": {"@id": "https://qaziforextips.com/#org"}, "primaryImageOfPage": "https://qaziforextips.com/img/live-chart-updates.png", "about": {"@type": "WebApplication", "name": "QFT Live Chart", "url": "https://qaziforextips.com/chart.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://qaziforextips.com/"}, {"@type": "ListItem", "position": 2, "name": "Live Chart", "item": "https://qaziforextips.com/xauusd-live-chart.html"}, {"@type": "ListItem", "position": 3, "name": "Live chart updates", "item": "https://qaziforextips.com/live-chart-updates.html"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the QFT live chart free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The chart, all its indicators, the drawing tools, alerts and Bar Replay are free. A free account is only needed to keep your drawings and indicators on every device."}}, {"@type": "Question", "name": "How do I see new features on the chart itself?", "acceptedAnswer": {"@type": "Answer", "text": "Press the megaphone button in the bar on the right side of the chart (on phones it is in the top toolbar). It lists the newest updates, and a red dot appears when there is something you have not seen."}}, {"@type": "Question", "name": "I do not see a new feature. What should I do?", "acceptedAnswer": {"@type": "Answer", "text": "Refresh the chart page once. If you use the app, close it fully and open it again. The newest version loads by itself."}}, {"@type": "Question", "name": "Can I ask for an indicator or report a problem?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Send it on the feedback page or on WhatsApp with a picture of your chart. Several indicators and fixes on this page came from our members."}}]}]}</script>
+<!--FONTS--><link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/saira-condensed-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/saira-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/saira-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Saira Condensed';font-style:normal;font-display:swap;font-weight:800;src:url(/fonts/saira-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/source-sans-3-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/source-sans-3-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/source-sans-3-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Source Sans 3';font-style:normal;font-display:swap;font-weight:700;src:url(/fonts/source-sans-3-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:500;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'IBM Plex Mono';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:400;src:url(/fonts/noto-nastaliq-urdu-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Noto Nastaliq Urdu';font-style:normal;font-display:swap;font-weight:600;src:url(/fonts/noto-nastaliq-urdu-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}@font-face{font-family:'Saira FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:71.5%}@font-face{font-family:'Saira FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:71.5%}@font-face{font-family:'Saira FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:76.7%}@font-face{font-family:'Saira FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:76.7%}@font-face{font-family:'Source FB';font-weight:100 599;src:local('Arial'),local('ArialMT'),local('Liberation Sans');size-adjust:86.1%}@font-face{font-family:'Source FB';font-weight:600 900;src:local('Arial Bold'),local('Arial-BoldMT'),local('Liberation Sans Bold');size-adjust:86.1%}@font-face{font-family:'Source FBR';font-weight:100 599;src:local('Roboto'),local('Roboto-Regular');size-adjust:91.1%}@font-face{font-family:'Source FBR';font-weight:600 900;src:local('Roboto Bold'),local('Roboto-Bold');size-adjust:91.1%}</style>
+<style>
+/* Layout: a trader's desk at night — dark ground, one live chart as the hero, gold only where you act, maroon as the brand glow */
+:root{
+  color-scheme:dark;
+  --bg:#0d1220; --bg2:#111829; --surface:#151d30; --line:#26304a;
+  --ink:#eef1f7; --muted:#9aa4ba;
+  --gold:#e7b94f; --gold-ink:#1c1405; --wine:#c23b55;
+  --f-display:"Saira Condensed","Saira FB","Saira FBR","Arial Narrow",Arial,sans-serif;
+  --f-body:"Source Sans 3","Source FB","Source FBR","Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,monospace;
+  --f-ur:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;
+  --r:12px;
+}
+
+:root[data-theme="light"]{
+  color-scheme:light; --gold-t:#7d5806;
+  --bg:#f5f3ee; --bg2:#ece8e0; --surface:#ffffff; --line:#ddd6ca;
+  --ink:#161a26; --muted:#5b6274;
+  --gold:#c4911f; --gold-ink:#1c1405; --wine:#a8233f;
+}
+:root[data-theme="light"] .top{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .shot{box-shadow:0 24px 60px rgba(30,25,15,.14)}
+:root[data-theme="light"] .eyebrow{color:#7d5806}
+:root[data-theme="light"] .step .go,:root[data-theme="light"] .plan .k,:root[data-theme="light"] .tool .tag{color:#7d5806}
+:root[data-theme="light"] .photo .badge b{color:#7d5806}
+:root[data-theme="light"] .cta-band code{color:#7d5806}
+
+.theme-btn{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.theme-btn:hover{border-color:var(--gold)}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .i-moon{display:none}
+:root[data-theme="light"] .theme-btn .i-sun{display:none}
+:root[data-theme="light"] .theme-btn .i-moon{display:block}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px;overflow-x:clip}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block;height:auto}
+p{margin:0}
+h1,h2,h3{font-family:var(--f-display);font-weight:800;line-height:1;margin:0;text-wrap:balance;letter-spacing:.2px}
+h2{font-size:clamp(34px,4.6vw,52px);text-transform:uppercase}
+h3{font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:24px}
+@media (min-width:1500px){.wrap{max-width:1360px}}
+@media (max-width:520px){.wrap{padding-inline:16px}}
+.eyebrow{font:600 12px/1.3 var(--f-mono);letter-spacing:2px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:700 16px/1 var(--f-body);text-decoration:none;border-radius:8px;padding:15px 22px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);box-shadow:0 8px 30px color-mix(in srgb,var(--gold) 30%,transparent)}
+.btn.gold:hover{background:color-mix(in srgb,var(--gold) 88%,#fff)}
+.btn.sm{padding:10px 15px;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none}
+section{padding-block:88px}
+@media (max-width:760px){section{padding-block:60px}}
+.head{display:grid;gap:14px;max-width:760px;margin-bottom:40px}
+.head p{color:var(--muted);font-size:18px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:72px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto;min-width:0}
+.brand img{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 2px var(--gold);flex:none}
+.brand b{font:800 21px/1 var(--f-display);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+.nav{display:flex;gap:20px;font-weight:600;font-size:15px}
+.nav a{text-decoration:none;color:var(--muted);transition:color .15s}
+.nav a:hover{color:var(--ink)}
+.top .wrap{gap:12px}
+.menu{display:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.menu svg{width:22px;height:22px}
+@media (max-width:900px){
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open{display:flex}
+  .nav a{padding:14px 8px;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+  .menu{display:grid;place-items:center}
+  .top .wa-top{display:inline-flex;padding:9px 12px;font-size:13px;white-space:nowrap;min-height:40px}
+  @media (max-width:520px){.top .wrap{gap:6px}.top .brand{gap:8px;margin-right:auto;min-width:0}.top .brand b{font-size:15px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}.top .brand img{width:38px;height:38px}.top .theme-btn,.top .menu,.top .wrap>button{width:38px;height:38px}.top .wa-top{font-size:0;gap:0;padding:8px 10px;min-height:38px}.top .wa-top::after{content:"Portal";font-size:13px;font-weight:700}}
+  @media (max-width:370px){.top .brand b{display:none}}
+  .nav a.nav-m{order:-1;color:#ffd76a!important;font-weight:700}
+  .nav.open{max-height:calc(100vh - 80px);max-height:calc(100dvh - 80px);overflow-y:auto;overscroll-behavior:contain}
+}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding-block:72px 40px}
+.hero::before{content:"";position:absolute;inset:-30% -10% auto auto;width:780px;height:780px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 34%,transparent),transparent);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:auto auto -45% -15%;width:620px;height:620px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 12%,transparent),transparent);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;align-items:center}
+@media (max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:36px}}
+.hero h1{font-size:clamp(40px,6.4vw,84px);text-transform:uppercase;margin-top:16px;overflow-wrap:break-word}
+.hero h1 em{font-style:normal;color:var(--gold-t,var(--gold))}
+.hero .ur{font-family:var(--f-ur);direction:rtl;font-size:23px;line-height:2.3;margin-top:18px;color:color-mix(in srgb,var(--ink) 85%,var(--gold))}
+.hero .txt{font-size:19px;color:var(--muted);max-width:32em;margin-top:4px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* chart panel */
+.panel{background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,#fff 2%),var(--surface));border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);font:600 13px/1 var(--f-mono);letter-spacing:.6px}
+.panel-head b{color:var(--ink)}
+.panel-head .tf{color:var(--muted)}
+.panel-head .ill{margin-left:auto;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1.4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 22%,transparent)}
+#chart{display:block;width:100%;height:330px}
+@media (max-width:520px){#chart{height:240px}}
+.sessions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
+.ses{padding:12px 14px;display:grid;gap:4px;border-right:1px solid var(--line);min-width:0}
+.ses:last-child{border-right:0}
+.ses b{font:700 15px/1 var(--f-body)}
+.ses span{font:500 12px/1.2 var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.ses i{font:600 10px/1 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;font-style:normal;color:var(--muted)}
+.ses.open i{color:var(--gold-t,var(--gold))}
+.ses.open b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:7px;vertical-align:middle}
+@media (max-width:520px){.sessions{grid-template-columns:repeat(2,minmax(0,1fr))}.ses:nth-child(2){border-right:0}.ses:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.ses-note{padding:9px 14px;border-top:1px solid var(--line);font:500 12px/1.4 var(--f-mono);color:var(--muted)}
+
+/* stats */
+.stats{border-block:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:30px 22px;display:grid;gap:6px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font:800 clamp(38px,4.4vw,54px)/1 var(--f-display);color:var(--ink)}
+.stat span{font:600 12px/1.3 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+@media (max-width:760px){.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* learning path */
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:step}
+@media (max-width:1000px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.path{grid-template-columns:1fr}}
+.step{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:26px 22px 22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);text-decoration:none;transition:border-color .2s,transform .2s}
+.step:hover{border-color:var(--gold);transform:translateY(-3px)}
+.step .n{font:800 46px/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px var(--gold)}
+.step p{color:var(--muted);font-size:16px}
+.step .go{font:700 15px/1 var(--f-body);color:var(--gold-t,var(--gold))}
+.path-line{height:2px;margin:0 0 22px;background:linear-gradient(90deg,var(--gold),var(--wine),transparent);border-radius:2px;opacity:.7}
+
+/* about */
+.about{background:var(--bg2);border-block:1px solid var(--line)}
+.about .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:60px;align-items:center}
+@media (max-width:900px){.about .wrap{grid-template-columns:1fr;gap:34px}}
+.photo{position:relative;aspect-ratio:4/5;max-width:440px;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--wine) 45%,var(--surface)),var(--surface) 70%);border:1px solid var(--line);display:grid;place-items:center}
+.photo img.p{width:100%;height:100%;object-fit:cover}
+.photo img.l{width:52%;border-radius:50%;box-shadow:0 0 0 3px var(--gold),0 20px 50px rgba(0,0,0,.5)}
+.photo .badge{position:absolute;left:16px;bottom:16px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;gap:2px}
+.photo .badge b{font:800 26px/1 var(--f-display);color:var(--gold-t,var(--gold))}
+.photo .badge span{font:600 11px/1.2 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.story{display:grid;gap:16px;max-width:620px}
+.story h2{margin-top:6px}
+.story .role{font:600 14px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.5px}
+.story p{color:color-mix(in srgb,var(--ink) 82%,var(--muted));font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{font:600 13px/1 var(--f-body);padding:9px 13px;border-radius:30px;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+
+/* simulator showcase */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:center}
+@media (max-width:960px){.sim{grid-template-columns:1fr;gap:34px}}
+.sim ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:14px}
+.sim li{display:grid;grid-template-columns:22px 1fr;gap:12px;color:var(--muted)}
+.sim li b{color:var(--ink);display:block}
+.sim li::before{content:"";width:10px;height:10px;margin-top:8px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.shot{border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);background:var(--surface)}
+.shot .bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.tool{display:grid;gap:12px;align-content:start;padding:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.tool .tag{justify-self:start;font:600 11px/1 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-t,var(--gold));border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);padding:6px 9px;border-radius:5px}
+.tool p{color:var(--muted);font-size:16px}
+.tool ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.tool li::before{content:"▸ ";color:var(--gold-t,var(--gold))}
+.tool .btn{justify-self:start;margin-top:6px}
+
+/* videos */
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:34px}
+.vhead .head{margin:0}
+.vids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.vids{grid-template-columns:1fr}}
+.vid{display:grid;gap:12px;text-decoration:none}
+.vid .th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--surface);border:1px solid var(--line)}
+.vid .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.vid:hover .th img{transform:scale(1.05)}
+.vid .th i{position:absolute;left:50%;top:50%;width:58px;height:40px;margin:-20px 0 0 -29px;border-radius:10px;background:rgba(10,10,12,.72);display:grid;place-items:center;transition:background .15s}
+.vid:hover .th i{background:#d81f26}
+.vid .th i::after{content:"";border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:3px}
+.vid .th span{position:absolute;right:8px;bottom:8px;font:600 12px/1 var(--f-mono);background:rgba(0,0,0,.8);color:#fff;padding:4px 6px;border-radius:4px}
+.vid b{font-size:17px;line-height:1.35;max-height:2.7em;align-self:start;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* faq */
+.faq-wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+@media (max-width:900px){.faq-wrap{grid-template-columns:1fr;gap:20px}}
+.faq{display:grid;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:20px 2px;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 26px/0.8 var(--f-body);color:var(--gold-t,var(--gold));transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 2px 22px;color:var(--muted);max-width:60ch}
+
+/* community */
+.cta-band{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);padding:56px 48px;background:radial-gradient(circle at 85% 20%,color-mix(in srgb,var(--wine) 40%,transparent),transparent 55%),radial-gradient(circle at 10% 100%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 50%),var(--surface);display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:center}
+@media (max-width:860px){.cta-band{grid-template-columns:1fr;padding:36px 22px}}
+.cta-band .acts{display:grid;gap:12px}
+.cta-band .num{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:18px}
+.cta-band code{font:600 24px/1 var(--f-mono);color:var(--gold-t,var(--gold));user-select:all}
+
+footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);font-size:14px}
+footer .wrap{display:grid;gap:18px}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+.disc{font-size:13px;line-height:1.6;max-width:90ch}
+
+/* floating whatsapp */
+.wa-float{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;width:58px;height:58px;border-radius:50%;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .15s}
+.wa-float:hover{transform:scale(1.07)}
+.wa-float svg{width:30px;height:30px}
+
+
+/* gentle entrance; content is visible at rest */
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+  .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.16s}.rise.d3{animation-delay:.24s}.rise.d4{animation-delay:.32s}
+  @keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+}
+
+/* trade assistant page */
+.ta-hero{position:relative;overflow:hidden;padding-block:64px 56px}
+.ta-hero::before{content:"";position:absolute;inset:-35% -10% auto auto;width:760px;height:760px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 32%,transparent),transparent);pointer-events:none}
+.ta-hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:52px;align-items:center}
+@media (max-width:960px){.ta-hero .wrap{grid-template-columns:minmax(0,1fr);gap:34px}}
+.ta-hero h1{font-size:clamp(42px,5.6vw,76px);text-transform:uppercase;margin-top:14px}
+.ta-hero h1 em{font-style:normal;color:var(--gold-t,var(--gold))}
+.ta-hero .lead{font-size:19px;color:var(--muted);max-width:34em;margin-top:18px}
+.ta-hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ta-facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font:600 13px/1.3 var(--f-mono);color:var(--muted)}
+.ta-facts b{color:var(--ink);font-weight:600}
+.ta-visual{position:relative}
+.ta-visual .shot{margin:0}
+.ta-visual canvas{display:block;width:100%;height:360px}
+@media (max-width:520px){.ta-visual canvas{height:260px}}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:960px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.feat{grid-template-columns:minmax(0,1fr)}}
+.feat article{display:grid;gap:10px;align-content:start;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.feat article p{color:var(--muted);font-size:16px}
+.feat .ic{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold-t,var(--gold));font:800 16px/1 var(--f-display)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{padding:24px;border-top:2px solid var(--gold);background:var(--surface);border-radius:0 0 var(--r) var(--r);display:grid;gap:10px}
+.how b{font:800 40px/1 var(--f-display);color:transparent;-webkit-text-stroke:1.4px var(--gold)}
+.how p{color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.gallery{grid-template-columns:minmax(0,1fr)}}
+.gallery figure{margin:0;display:grid;gap:10px}
+.gallery a{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top left;transition:transform .3s}
+.gallery a:hover img{transform:scale(1.03)}
+.gallery figcaption{font-size:15px;color:var(--muted)}
+.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:960px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.plans{grid-template-columns:minmax(0,1fr)}}
+.plan{padding:24px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);display:grid;gap:10px;align-content:start}
+.plan.hl{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.plan .k{font:600 12px/1 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--gold-t,var(--gold))}
+.plan p{color:var(--muted);font-size:16px}
+.video{aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.video iframe{width:100%;height:100%;border:0;display:block}
+/* what's new */
+.up-hero{position:relative;overflow:hidden;padding-block:60px 36px}
+.up-hero::before{content:"";position:absolute;inset:-40% -12% auto auto;width:680px;height:680px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 28%,transparent),transparent);pointer-events:none}
+.up-hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:end}
+@media (max-width:880px){.up-hero .wrap{grid-template-columns:minmax(0,1fr);gap:26px}}
+.up-hero h1{font-size:clamp(40px,5.4vw,70px);text-transform:uppercase;margin-top:12px}
+.up-hero h1 em{font-style:normal;color:var(--gold-t,var(--gold))}
+.up-hero .lead{font-size:19px;color:var(--muted);max-width:34em;margin-top:14px}
+.latest{padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--surface);display:grid;gap:12px}
+.latest .k{font:600 12px/1 var(--f-mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+.latest a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-decoration:none;color:var(--ink);font-weight:700}
+.latest a:hover{border-color:var(--gold)}
+.latest a span{font:600 13px/1 var(--f-mono);color:var(--gold-t,var(--gold));white-space:nowrap}
+.ufil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.ufil button{font:600 14px/1 var(--f-body);padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.ufil button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+.tl::before{content:"";position:absolute;left:150px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--gold),var(--line) 30%,var(--line))}
+.tl li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:40px;padding-bottom:22px;position:relative}
+.tl li::before{content:"";position:absolute;left:144px;top:24px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.tl li.old::before{border-color:var(--line)}
+.tl .when{padding-top:20px;text-align:right;font:600 13px/1.4 var(--f-mono);color:var(--muted);letter-spacing:.4px}
+.tl .when b{display:block;color:var(--ink);font-size:15px}
+.uc{padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:10px;align-content:start}
+.uc .lbls{display:flex;flex-wrap:wrap;gap:6px}
+.lb{font:600 11px/1 var(--f-mono);letter-spacing:1.2px;text-transform:uppercase;padding:6px 9px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.lb.new{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.lb.improved{border-color:var(--gold);color:var(--gold-t,var(--gold))}
+.lb.fixed{border-color:var(--muted);color:var(--ink)}
+.uc h3{font-size:24px;line-height:1.1}
+.uc p{color:var(--muted);font-size:16px;line-height:1.6}
+.uc .btn{justify-self:start;margin-top:4px}
+@media (max-width:700px){
+  .tl::before{left:7px}
+  .tl li{grid-template-columns:minmax(0,1fr);gap:8px;padding-left:30px}
+  .tl li::before{left:1px;top:3px}
+  .tl .when{padding-top:0;text-align:left}
+  .tl .when b{display:inline;margin-right:8px}
+}
+.up-cta{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+</style>
+<style id="qft-theme-e">
+/* Default light theme "Brand Maroon & Gold": white page, logo maroon header/footer, gold buttons */
+:root[data-theme="light"]{--bg:#ffffff;--bg2:#fbf6f0;--surface:#ffffff;--line:#eadfd3;--ink:#1a1214;--muted:#5e5457;--gold:#d4a017;--gold-t:#8a6100;--gold-ink:#1a1214;--wine:#8e1b2e}
+:root[data-theme="light"] .ann{background:#fbf3df}
+:root[data-theme="light"] .top{background:#7a1426;color:#fff;border-bottom:3px solid #d4a017;--ink:#fff;--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.22);--bg2:#6a1121;backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-theme="light"] .top .nav a:hover{color:#ffd76a}
+:root[data-theme="light"] .top .theme-btn,:root[data-theme="light"] .top .menu,:root[data-theme="light"] .top button{color:#fff;border-color:rgba(255,255,255,.3)}
+:root[data-theme="light"] .top .btn.gold{background:#d4a017;border-color:#d4a017;color:#1a1214}
+/* WCAG AA contrast fixes (2 Dec 2026), so pages from every builder pass axe-core in both themes */
+:root:not([data-theme="light"]){--gold-t:var(--gold)}
+:root:not([data-theme="light"]) .call.warn b.k{color:#f07086}
+.outline li span{opacity:1}
+:root:not([data-theme="light"]) .outline li span,:root:not([data-theme="light"]) .outline .n{color:#8b95aa}
+:root[data-theme="light"] .outline li span,:root[data-theme="light"] .outline .n{color:#6f686a}
+:root[data-theme="light"] .call.ex b.k{color:#2563b8}
+/* Header fit: the 11-item menu (with Sawal Jawab) overlapped the logo at 1181-1519px */
+@media (max-width:1519px) and (min-width:1181px){.nav:has(a[href$="group-qa.html"]){gap:11px;font-size:13.8px;margin-left:auto}.top .brand:has(~ .nav a[href$="group-qa.html"]){margin-right:18px}}
+:root[data-theme="light"] h1 em,:root[data-theme="light"] h1 span{color:#8e1b2e}
+:root[data-theme="light"] .panel,:root[data-theme="light"] .shot{box-shadow:0 20px 50px rgba(122,20,38,.12);border-color:#eadfd3}
+:root[data-theme="light"] .btn.gold{background:#d4a017;border-color:#d4a017;color:#1a1214}
+:root[data-theme="light"] .btn:not(.gold){border-color:#7a1426;color:#7a1426}
+:root[data-theme="light"] .step,:root[data-theme="light"] .tool,:root[data-theme="light"] .rl-card,:root[data-theme="light"] .stat,:root[data-theme="light"] .path{box-shadow:0 6px 20px rgba(122,20,38,.06)}
+:root[data-theme="light"] .cta-band{background:linear-gradient(135deg,#7a1426,#4a0c17);color:#fff;--ink:#fff;--muted:#e9c9cf;--line:#5c1020}
+:root[data-theme="light"] .cta-band .btn:not(.gold){border-color:#fff;color:#fff}
+:root[data-theme="light"] footer{background:#2a0a10;color:#d9b9be;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
+:root[data-theme="light"] footer a{color:#fff}
+</style>
+<style id="qft-nav-fit">
+.nav a{white-space:nowrap}
+@media (max-width:1520px) and (min-width:1181px){.nav{gap:14px;font-size:14.5px}}
+@media (max-width:1180px){
+  .nav{display:none;position:absolute;left:0;right:0;top:72px;flex-direction:column;gap:0;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 16px}
+  .nav.open{display:flex}
+  .nav a{padding:14px 8px;border-bottom:1px solid var(--line);font-size:17px;color:var(--ink)}
+  .menu{display:grid;place-items:center}
+}
+</style>
+<style id="qft-a11y">/* WCAG AA contrast fixes, 2 Dec 2026 */
+:root:not([data-theme="light"]){--gold-t:var(--gold)}
+:root:not([data-theme="light"]) .call.warn b.k{color:#f07086}
+.outline li span{opacity:1}
+:root:not([data-theme="light"]) .outline li span,:root:not([data-theme="light"]) .outline .n{color:#8b95aa}
+:root[data-theme="light"] .outline li span,:root[data-theme="light"] .outline .n{color:#6f686a}
+:root[data-theme="light"] .call.ex b.k{color:#2563b8}
+</style>
+<style>@media (min-width:901px){.nav a.nav-m{display:none}}</style>
+<style id="qft-navdd">.nav-dd{position:relative;display:inline-flex;align-items:center}.nav-dd>a::after{content:" \25BE";font-size:.8em}.dd-m{display:none;position:absolute;top:calc(100% + 12px);left:-14px;min-width:250px;flex-direction:column;gap:2px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:80}.dd-m::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}.nav-dd:hover .dd-m,.nav-dd:focus-within .dd-m{display:flex}.nav .dd-m a{padding:9px 12px;border-radius:8px;color:var(--ink);white-space:nowrap}.nav .dd-m a:hover{background:color-mix(in srgb,var(--gold) 14%,transparent)}.dd-m small{background:var(--gold);color:#1a1204;border-radius:5px;padding:0 6px;font-size:11px;margin-left:6px;font-weight:800}@media (max-width:900px){.nav-dd{display:block}.nav-dd>a{display:block}.nav-dd>a::after{content:none}.dd-m{display:flex;position:static;border:0;box-shadow:none;background:none;padding:0 0 0 18px;min-width:0}.dd-m::before{content:none}.nav .dd-m a{border-radius:0;font-size:16px}}</style>
+<style id="qftVT">@media (display-mode:standalone){@view-transition{navigation:auto}}</style>
+<style id="lu-css">
+.lu-hero{padding-block:48px 26px}.lu-crumb{font-size:14px;color:var(--muted);margin-bottom:16px}.lu-crumb a{color:inherit}
+.lu-hero h1{font-size:clamp(38px,5vw,62px);max-width:16ch}.lu-hero .lead{font-size:19px;color:var(--muted);max-width:36em;margin-top:14px;text-wrap:pretty}
+.lu-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.lu-n{color:var(--muted);font-size:15px;margin-top:16px}
+.lu-bar{position:sticky;top:75px;z-index:5;background:var(--bg);border-block:1px solid var(--line);padding:12px 0}.lu-bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lu-bar input{flex:1 1 220px;min-width:0;font:400 16px/1.3 var(--f-body);padding:10px 13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink)}
+.lu-f{display:flex;gap:6px;flex-wrap:wrap}.lu-bar button{font:600 15px/1.2 var(--f-body);padding:10px 14px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.lu-bar button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.lu-bar :is(input,button):focus-visible,.lu-a a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.lu-m{margin-top:38px;padding:0}.lu-q{padding:0}.lu-m h2{font-size:30px;margin-bottom:4px}.lu-m ol{list-style:none;margin:0;padding:0}
+.lu-m li{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 28px;padding:20px 0;border-top:1px solid var(--line);scroll-margin-top:160px}
+.lu-w{font-size:15px;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}.lu-w b{display:block;color:var(--ink);font-weight:700}.lu-w b.same{font-weight:400;color:var(--muted)}
+.lu-m article{max-width:44em}.lu-k{display:inline-block;font:700 13px/1.3 var(--f-body);padding:3px 9px;border-radius:6px;color:var(--ink);background:color-mix(in srgb,#089981 22%,var(--surface))}.lu-k.improved{background:color-mix(in srgb,#2962ff 20%,var(--surface))}.lu-k.fixed{background:color-mix(in srgb,#f7931a 26%,var(--surface))}
+.lu-m h3{font:700 20px/1.3 var(--f-body);margin:8px 0 5px;letter-spacing:0;text-transform:none}.lu-m p{color:var(--muted);font-size:17px;line-height:1.55;text-wrap:pretty}
+.lu-a{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:11px;font-size:16px}.lu-a a{color:var(--ink);text-underline-offset:3px}.lu-a .lu-try{text-decoration:none;font-weight:700;border:1px solid var(--gold);border-radius:9px;padding:8px 14px}.lu-a .lu-try:hover{background:var(--gold);color:var(--gold-ink)}
+.lu-ur h3,.lu-ur p{font-family:'Noto Nastaliq Urdu','Source Sans 3',serif;line-height:2.15;direction:rtl;text-align:right}.lu-ur article{margin-inline-start:auto}.lu-ur .lu-a{direction:rtl}.lu-none{padding:34px 0;color:var(--muted);font-size:17px}
+.lu-q{margin-top:56px;max-width:46em}.lu-q h2{font-size:30px}.lu-q details{border-top:1px solid var(--line);padding:15px 0}.lu-q summary{cursor:pointer;font:700 18px/1.4 var(--f-body)}.lu-q p{color:var(--muted);font-size:17px;line-height:1.6;margin-top:8px}
+@media (max-width:700px){.lu-hero{padding-block:30px 20px}.lu-m li{grid-template-columns:minmax(0,1fr)}.lu-w b{display:inline;margin-right:8px}.lu-bar{position:static}.lu-bar button{padding:12px 13px}.lu-cta .btn{flex:1 1 100%;justify-content:center}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><img src="logo-128.webp" alt="Qazi Forex Tips logo" width="128" height="128"><b>Qazi Forex Tips</b></a>
+  <nav class="nav" id="nav" aria-label="Main"><a href="index.html">Home</a><a href="xauusd-live-chart.html">Live Market</a><a href="forex-calendar-en.html">News</a><span class="nav-dd"><a href="youtube.html">Courses</a><span class="dd-m"><a href="smc-course.html">Best SMC Course <small>FREE</small></a><a href="supply-demand-course.html">Best Supply &amp; Demand Course <small>NEW</small></a><a href="forex-basics-course.html">Forex Basics: Zero to Hero</a><a href="course-price-action-basic.html">Price Action Course</a><a href="forex-roadmap.html">Forex Roadmap</a><a href="youtube.html">All Video Courses</a></span></span><span class="nav-dd"><a href="free-mt5-tools.html">Free Tools</a><span class="dd-m"><a href="simulator.html">Replay Simulator <small>DEMO</small></a><a href="trade-assistant.html">Trade Assistant <small>DEMO</small></a><a href="forex-calculators.html">Forex Calculators <small>NEW</small></a><a href="smc-market-scanner.html">SMC Market Scanner <small>NEW</small></a><a href="lot-size-calculator.html">Lot Size Calculator</a><a href="free-mt5-tools.html">Free MT4/MT5 Indicators <small>FREE</small></a><a href="xauusd-live-chart.html">Live Chart</a><a href="forex-app.html">Free App <small>NEW</small></a><a href="free-trading-journal-mt5.html">Free Trading Journal</a></span></span><a href="academy.html" class="nav-m">Student Portal</a><a href="simulator.html">Simulator</a><a href="trade-assistant.html">Trade Assistant</a><a href="feedback.html">Feedback</a><a href="about.html">About</a><a href="index.html#faq">FAQ</a></nav>
+  <a class="btn gold sm wa-top" href="academy.html">Student Portal</a>
+  <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch to light mode" title="Light / dark"><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg></button>
+  <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></header>
+
+<main id="top">
+<section class="lu-hero"><div class="wrap">
+  <nav class="lu-crumb" aria-label="Breadcrumb"><a href="index.html">Home</a> / <a href="xauusd-live-chart.html">Live Chart</a> / Updates</nav>
+  <h1>Live chart updates</h1>
+  <p class="lead">Every new indicator, tool and fix on the free QFT live chart, newest first. Times are in Pakistan time.</p>
+  <div class="lu-cta"><a class="btn gold" href="chart.html">Open the live chart</a></div>
+  <p class="lu-n"><!--LUN-->65 updates since 30 November 2026. Last one: 2 January 2027.<!--/LUN--></p>
+</div></section>
+<div class="lu-bar"><div class="wrap"><input type="search" id="luq" placeholder="Search updates, e.g. order block" aria-label="Search updates"><div class="lu-f" id="luf" role="group" aria-label="Filter updates"><button type="button" data-f="" aria-pressed="true">All</button><button type="button" data-f="new" aria-pressed="false">New</button><button type="button" data-f="improved" aria-pressed="false">Improved</button><button type="button" data-f="fixed" aria-pressed="false">Fixed</button></div><button type="button" id="lul" lang="ur" aria-pressed="false">اردو</button></div></div>
+<div class="wrap" style="padding-bottom:60px">
+<div id="lul-list"><!--LU--><section class="lu-m"><h2>January 2027</h2><ol>
+<li id="u1798866720" data-k="new"><div class="lu-w"><b>2 Jan 2027</b><time datetime="2027-01-02T10:12:00+05:00">10:12</time></div><article><span class="lu-k new">New</span><h3>What's new: every chart update in one place</h3><p>The megaphone button on the right side lists the latest changes, and a red dot tells you when something new has arrived. Press See all updates for the full history with date and time.</p></article></li>
+<li id="u1798864620" data-k="new"><div class="lu-w"><b class="same">2 Jan 2027</b><time datetime="2027-01-02T09:37:00+05:00">09:37</time></div><article><span class="lu-k new">New</span><h3>New indicator: Two Bar Reversal</h3><p>Marks two strong opposite candles at a fresh high or low, only after the second candle has closed. It never repaints, and the results box shows how past setups ended.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=tbr">Try it on the chart</a><a href="two-bar-reversal-indicator.html">Read the guide</a></div></article></li>
+<li id="u1798864560" data-k="new"><div class="lu-w"><b class="same">2 Jan 2027</b><time datetime="2027-01-02T09:36:00+05:00">09:36</time></div><article><span class="lu-k new">New</span><h3>New indicator: Harmonic Patterns</h3><p>Finds Gartley, Bat, Butterfly and Crab by their Fibonacci ratios and writes the time each one was confirmed. Patterns that failed are counted too.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=harm">Try it on the chart</a><a href="harmonic-pattern-indicator.html">Read the guide</a></div></article></li>
+<li id="u1798864500" data-k="improved"><div class="lu-w"><b class="same">2 Jan 2027</b><time datetime="2027-01-02T09:35:00+05:00">09:35</time></div><article><span class="lu-k improved">Improved</span><h3>CRT: the chart now says which timeframe the range is from</h3><p>A small label tells you that the marks are, for example, 4H ranges on your 15m chart, and how to see the ranges of the chart you have open.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=crt">Try it on the chart</a><a href="crt-indicator.html">Read the guide</a></div></article></li>
+<li id="u1798830300" data-k="improved"><div class="lu-w"><b class="same">2 Jan 2027</b><time datetime="2027-01-02T00:05:00+05:00">00:05</time></div><article><span class="lu-k improved">Improved</span><h3>MA Cross: easier Strategy tab and a better RSI filter</h3><p>RSI can now be set to Above or Below a level, starting at 55. A filter switches only when you press its own box, "Show results on chart" moved to the Inputs tab, and TP and SL are shown as round dots.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=macross">Try it on the chart</a></div></article></li>
+<li id="u1798823580" data-k="new"><div class="lu-w"><b>1 Jan 2027</b><time datetime="2027-01-01T22:13:00+05:00">22:13</time></div><article><span class="lu-k new">New</span><h3>Results by session, and any setup highlighted on the chart</h3><p>The results box shows the order of SL and TP for Asia, London and New York separately. Press a setup in the list and the chart goes there with Entry, SL and TP marked.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=macross">Try it on the chart</a></div></article></li>
+<li id="u1798822260" data-k="new"><div class="lu-w"><b class="same">1 Jan 2027</b><time datetime="2027-01-01T21:51:00+05:00">21:51</time></div><article><span class="lu-k new">New</span><h3>MA Cross: your own entry, filter and exit rules</h3><p>Choose how to enter (cross, break, pullback or ATR), add up to 3 filters such as the higher timeframe EMA, ADX or session, and set the stop and target. The results change at once.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=macross">Try it on the chart</a></div></article></li>
+<li id="u1798811280" data-k="fixed"><div class="lu-w"><b class="same">1 Jan 2027</b><time datetime="2027-01-01T18:48:00+05:00">18:48</time></div><article><span class="lu-k fixed">Fixed</span><h3>Settings that did nothing now work</h3><p>Line width, line style, background and text options of many drawing tools, decimal places, bar colours and crosshair dots now do what they say. Settings of the built-in EMA, Bollinger Bands and VWAP stay after a refresh.</p></article></li>
+<li id="u1798805340" data-k="improved"><div class="lu-w"><b class="same">1 Jan 2027</b><time datetime="2027-01-01T17:09:00+05:00">17:09</time></div><article><span class="lu-k improved">Improved</span><h3>New design for every settings window</h3><p>Indicators, drawings, chart settings and alerts share one clean design: one line per option, small colour buttons, and a window that opens from the bottom on phones.</p></article></li>
+<li id="u1798803420" data-k="new"><div class="lu-w"><b class="same">1 Jan 2027</b><time datetime="2027-01-01T16:37:00+05:00">16:37</time></div><article><span class="lu-k new">New</span><h3>Results box: how did the last 100 setups end?</h3><p>MA Cross, SMC Order Blocks and SMC Fair Value Gaps can show the TP rate, total R and losing runs of past setups, with your choice of stop loss and take profit.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=smc_ob">Try it on the chart</a></div></article></li>
+</ol></section><section class="lu-m"><h2>December 2026</h2><ol>
+<li id="u1798637940" data-k="new"><div class="lu-w"><b>30 Dec 2026</b><time datetime="2026-12-30T18:39:00+05:00">18:39</time></div><article><span class="lu-k new">New</span><h3>Drawing range on the price and time scales</h3><p>Select a drawing and its height and width are shown in blue on both scales, as on TradingView. Long and Short tools show their entry, target and stop prices in their own colours.</p></article></li>
+<li id="u1798631760" data-k="new"><div class="lu-w"><b class="same">30 Dec 2026</b><time datetime="2026-12-30T16:56:00+05:00">16:56</time></div><article><span class="lu-k new">New</span><h3>Alerts tab in the chart settings</h3><p>Alert lines, volume, sound, auto-hide, notifications and quiet hours are now in one place.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=alerts">Try it on the chart</a></div></article></li>
+<li id="u1798630620" data-k="fixed"><div class="lu-w"><b class="same">30 Dec 2026</b><time datetime="2026-12-30T16:37:00+05:00">16:37</time></div><article><span class="lu-k fixed">Fixed</span><h3>Drawings keep their place on every timeframe</h3><p>A drawing made on 15m stays at the same candles and prices on 4H, Daily and Weekly. Moving the chart no longer moves a drawing by mistake.</p></article></li>
+<li id="u1798627500" data-k="improved"><div class="lu-w"><b class="same">30 Dec 2026</b><time datetime="2026-12-30T15:45:00+05:00">15:45</time></div><article><span class="lu-k improved">Improved</span><h3>Rectangles behind the candles, with border opacity</h3><p>Boxes no longer cover the candles, and the border of a rectangle, circle, ellipse or triangle can be made lighter on its own.</p></article></li>
+<li id="u1798609920" data-k="new"><div class="lu-w"><b class="same">30 Dec 2026</b><time datetime="2026-12-30T10:52:00+05:00">10:52</time></div><article><span class="lu-k new">New</span><h3>Scales and lines settings</h3><p>Bid and ask lines, a plus button on the price scale, locked price-to-bar ratio, date format and smooth zoom.</p></article></li>
+<li id="u1798565400" data-k="new"><div class="lu-w"><b>29 Dec 2026</b><time datetime="2026-12-29T22:30:00+05:00">22:30</time></div><article><span class="lu-k new">New</span><h3>Drawing templates, one click to swap</h3><p>Save the look and text of a drawing as a template and use it again from the small bar above the drawing.</p></article></li>
+<li id="u1798563840" data-k="improved"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T22:04:00+05:00">22:04</time></div><article><span class="lu-k improved">Improved</span><h3>Measure tools show more</h3><p>Pips, percent, bars, time and volume in one label, and settings to choose what you want to see.</p></article></li>
+<li id="u1798563240" data-k="improved"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T21:54:00+05:00">21:54</time></div><article><span class="lu-k improved">Improved</span><h3>Symbol search with market tabs</h3><p>Forex, metals, indices, energy and crypto each have their own tab, in a smaller search window.</p></article></li>
+<li id="u1798561860" data-k="new"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T21:31:00+05:00">21:31</time></div><article><span class="lu-k new">New</span><h3>7 new indicators</h3><p>SMC Mapping + IDM, OB + Swing OB, SMC Structures + multi-timeframe FVG, Trend Signals, FX Market Sessions, Price Action Toolkit and ICT Toolkit.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=smc_map">Try it on the chart</a></div></article></li>
+<li id="u1798556340" data-k="new"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T19:59:00+05:00">19:59</time></div><article><span class="lu-k new">New</span><h3>Hold Shift for a straight line</h3><p>Shift keeps a trend line at 0, 45 or 90 degrees. You can also choose which stats the line shows and how clear it is.</p></article></li>
+<li id="u1798550220" data-k="improved"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T18:17:00+05:00">18:17</time></div><article><span class="lu-k improved">Improved</span><h3>Seconds charts with real tick volume</h3><p>Charts below 1 minute now show volume, and they work on every broker symbol.</p></article></li>
+<li id="u1798547460" data-k="new"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T17:31:00+05:00">17:31</time></div><article><span class="lu-k new">New</span><h3>Market news beside the chart</h3><p>Headlines that can move your pair, with the next high-impact event, in the right bar. In English and Urdu.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=news">Try it on the chart</a></div></article></li>
+<li id="u1798515480" data-k="new"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T08:38:00+05:00">08:38</time></div><article><span class="lu-k new">New</span><h3>Draw and replay on Renko, Range, Kagi and P&amp;F</h3><p>Drawings and Bar Replay now work on these chart types, and replay sessions are saved to your account.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=replay">Try it on the chart</a><a href="free-bar-replay.html">Read the guide</a></div></article></li>
+<li id="u1798486380" data-k="new"><div class="lu-w"><b class="same">29 Dec 2026</b><time datetime="2026-12-29T00:33:00+05:00">00:33</time></div><article><span class="lu-k new">New</span><h3>Bar Replay on up to 4 charts</h3><p>Replay several timeframes or pairs together on one clock, with trade labels on the price scale.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=layout">Try it on the chart</a><a href="free-bar-replay.html">Read the guide</a></div></article></li>
+<li id="u1798478580" data-k="new"><div class="lu-w"><b>28 Dec 2026</b><time datetime="2026-12-28T22:23:00+05:00">22:23</time></div><article><span class="lu-k new">New</span><h3>Bar Replay, free</h3><p>Go back to any candle or date and practise candle by candle, with practice trades, risk in dollars, an optional prop firm mode and a PDF report.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=replay">Try it on the chart</a><a href="free-bar-replay.html">Read the guide</a></div></article></li>
+<li id="u1798474980" data-k="new"><div class="lu-w"><b class="same">28 Dec 2026</b><time datetime="2026-12-28T21:23:00+05:00">21:23</time></div><article><span class="lu-k new">New</span><h3>Undo and bring back removed drawings</h3><p>Removed something by mistake? Press Undo, or open the object tree and choose Bring back.</p></article></li>
+<li id="u1798474260" data-k="new"><div class="lu-w"><b class="same">28 Dec 2026</b><time datetime="2026-12-28T21:11:00+05:00">21:11</time></div><article><span class="lu-k new">New</span><h3>500+ crypto pairs</h3><p>Many more coins, including futures-only ones and pairs priced in Bitcoin.</p></article></li>
+<li id="u1798444140" data-k="improved"><div class="lu-w"><b class="same">28 Dec 2026</b><time datetime="2026-12-28T12:49:00+05:00">12:49</time></div><article><span class="lu-k improved">Improved</span><h3>Long and Short tools show real lots</h3><p>Lot size is worked out with the real contract size of gold, silver and forex, and in your account currency.</p><div class="lu-a"><a href="lot-size-calculator.html">Read the guide</a></div></article></li>
+<li id="u1798395840" data-k="new"><div class="lu-w"><b>27 Dec 2026</b><time datetime="2026-12-27T23:24:00+05:00">23:24</time></div><article><span class="lu-k new">New</span><h3>New indicator: FGM SRC</h3><p>No Demand and No Supply candles with a 200-bar range, a results table and alerts.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=fgm">Try it on the chart</a></div></article></li>
+<li id="u1798383660" data-k="improved"><div class="lu-w"><b class="same">27 Dec 2026</b><time datetime="2026-12-27T20:01:00+05:00">20:01</time></div><article><span class="lu-k improved">Improved</span><h3>Faster start and up to 20,000 candles</h3><p>The first download is 39% smaller. Scroll back to load older candles: up to 20,000 on computers and 10,000 on phones.</p></article></li>
+<li id="u1798174380" data-k="new"><div class="lu-w"><b>25 Dec 2026</b><time datetime="2026-12-25T09:53:00+05:00">09:53</time></div><article><span class="lu-k new">New</span><h3>Market closed notice</h3><p>When a market is closed, the chart tells you why, the last price and when it opens again.</p></article></li>
+<li id="u1798045140" data-k="fixed"><div class="lu-w"><b>23 Dec 2026</b><time datetime="2026-12-23T21:59:00+05:00">21:59</time></div><article><span class="lu-k fixed">Fixed</span><h3>The chart opens even when the main price feed is down</h3><p>A backup feed takes over within seconds, and on slow internet the chart opens from its last saved copy.</p></article></li>
+<li id="u1798009320" data-k="new"><div class="lu-w"><b class="same">23 Dec 2026</b><time datetime="2026-12-23T12:02:00+05:00">12:02</time></div><article><span class="lu-k new">New</span><h3>Community beside the chart</h3><p>Ask a question, share an analysis or a lesson with your chart and drawings, and open another member's drawings on your own chart.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=community">Try it on the chart</a></div></article></li>
+<li id="u1797995100" data-k="new"><div class="lu-w"><b class="same">23 Dec 2026</b><time datetime="2026-12-23T08:05:00+05:00">08:05</time></div><article><span class="lu-k new">New</span><h3>Movable crosshair on phones</h3><p>Tap once for the crosshair, then drag near its line to read any candle.</p></article></li>
+<li id="u1797872100" data-k="new"><div class="lu-w"><b>21 Dec 2026</b><time datetime="2026-12-21T21:55:00+05:00">21:55</time></div><article><span class="lu-k new">New</span><h3>New indicator: Liquidity Lines MTF</h3><p>Buy-side and sell-side liquidity from bigger timeframes, their sweeps, and alerts.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=lqmtf">Try it on the chart</a></div></article></li>
+<li id="u1797855360" data-k="new"><div class="lu-w"><b class="same">21 Dec 2026</b><time datetime="2026-12-21T17:16:00+05:00">17:16</time></div><article><span class="lu-k new">New</span><h3>21 chart layouts</h3><p>Open 1 to 8 charts together and drag the dividers to resize them.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=layout">Try it on the chart</a></div></article></li>
+<li id="u1797853800" data-k="new"><div class="lu-w"><b class="same">21 Dec 2026</b><time datetime="2026-12-21T16:50:00+05:00">16:50</time></div><article><span class="lu-k new">New</span><h3>Draw on RSI, MACD and other panels</h3><p>Trend lines and other tools now work inside every indicator panel.</p></article></li>
+<li id="u1797853020" data-k="new"><div class="lu-w"><b class="same">21 Dec 2026</b><time datetime="2026-12-21T16:37:00+05:00">16:37</time></div><article><span class="lu-k new">New</span><h3>New indicator: QFT Order Block Finder</h3><p>Internal and swing order blocks with a volume share, a size filter and alerts when one is mitigated.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=smc_obf">Try it on the chart</a></div></article></li>
+<li id="u1797844800" data-k="new"><div class="lu-w"><b class="same">21 Dec 2026</b><time datetime="2026-12-21T14:20:00+05:00">14:20</time></div><article><span class="lu-k new">New</span><h3>Trader sentiment</h3><p>See what share of traders is buying and selling your pair. Information only, not a signal.</p></article></li>
+<li id="u1797843360" data-k="new"><div class="lu-w"><b class="same">21 Dec 2026</b><time datetime="2026-12-21T13:56:00+05:00">13:56</time></div><article><span class="lu-k new">New</span><h3>Alert sounds, or upload your own</h3><p>8 built-in tones, your own sound, volume, repeat, and a different sound for each alert.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=alerts">Try it on the chart</a></div></article></li>
+<li id="u1797784740" data-k="new"><div class="lu-w"><b>20 Dec 2026</b><time datetime="2026-12-20T21:39:00+05:00">21:39</time></div><article><span class="lu-k new">New</span><h3>Candle colour presets</h3><p>Pick ready-made candle colours with one press or save your own.</p></article></li>
+<li id="u1797750780" data-k="new"><div class="lu-w"><b class="same">20 Dec 2026</b><time datetime="2026-12-20T12:13:00+05:00">12:13</time></div><article><span class="lu-k new">New</span><h3>Volume footprint for gold and forex</h3><p>Estimated from price ticks and marked as estimated. Crypto uses real buy and sell trades.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=vol_fp">Try it on the chart</a><a href="free-footprint-chart.html">Read the guide</a></div></article></li>
+<li id="u1797689160" data-k="improved"><div class="lu-w"><b>19 Dec 2026</b><time datetime="2026-12-19T19:06:00+05:00">19:06</time></div><article><span class="lu-k improved">Improved</span><h3>Drawing by touch, made easier</h3><p>The crosshair stays above your finger, so your thumb no longer hides the candle.</p></article></li>
+<li id="u1797676440" data-k="new"><div class="lu-w"><b class="same">19 Dec 2026</b><time datetime="2026-12-19T15:34:00+05:00">15:34</time></div><article><span class="lu-k new">New</span><h3>Stronger alerts and more watchlists</h3><p>Alerts for channels, percent moves, one line crossing another and candle close, with expiry, Telegram and WhatsApp. Several watchlists with flags and sections.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=alerts">Try it on the chart</a></div></article></li>
+<li id="u1797670500" data-k="new"><div class="lu-w"><b class="same">19 Dec 2026</b><time datetime="2026-12-19T13:55:00+05:00">13:55</time></div><article><span class="lu-k new">New</span><h3>Data window, chart sync and economic events</h3><p>All values under the cursor in one panel, linked charts in a layout, and news events with country flags on the chart.</p><div class="lu-a"><a href="forex-calendar.html">Read the guide</a></div></article></li>
+<li id="u1797660120" data-k="fixed"><div class="lu-w"><b class="same">19 Dec 2026</b><time datetime="2026-12-19T11:02:00+05:00">11:02</time></div><article><span class="lu-k fixed">Fixed</span><h3>Magnet snaps to the right candle</h3><p>Weak and strong magnet now snap to the open, high, low or close of the candle you point at. Hold Ctrl to switch it for a moment.</p></article></li>
+<li id="u1797576180" data-k="new"><div class="lu-w"><b>18 Dec 2026</b><time datetime="2026-12-18T11:43:00+05:00">11:43</time></div><article><span class="lu-k new">New</span><h3>Keyboard shortcuts</h3><p>Type a symbol or timeframe, press Ctrl+K to search everything, and use TradingView-style keys for the tools.</p><div class="lu-a"><a href="qft-live-chart-keyboard-shortcuts.html">Read the guide</a></div></article></li>
+<li id="u1797574500" data-k="new"><div class="lu-w"><b class="same">18 Dec 2026</b><time datetime="2026-12-18T11:15:00+05:00">11:15</time></div><article><span class="lu-k new">New</span><h3>Save and share chart pictures</h3><p>Download, copy or share a clean picture of your chart to WhatsApp and Facebook.</p></article></li>
+<li id="u1797525780" data-k="new"><div class="lu-w"><b>17 Dec 2026</b><time datetime="2026-12-17T21:43:00+05:00">21:43</time></div><article><span class="lu-k new">New</span><h3>Volume footprint for crypto</h3><p>Real buy and sell volume at every price inside a candle, with imbalance, POC and delta.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=vol_fp">Try it on the chart</a><a href="free-footprint-chart.html">Read the guide</a></div></article></li>
+<li id="u1797445620" data-k="improved"><div class="lu-w"><b>16 Dec 2026</b><time datetime="2026-12-16T23:27:00+05:00">23:27</time></div><article><span class="lu-k improved">Improved</span><h3>Set your own sessions and killzones</h3><p>Change the times, time zone, boxes, labels and high/low lines of Trading Sessions and ICT Killzones.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=ict_kz">Try it on the chart</a></div></article></li>
+<li id="u1797361320" data-k="new"><div class="lu-w"><b class="same">16 Dec 2026</b><time datetime="2026-12-16T00:02:00+05:00">00:02</time></div><article><span class="lu-k new">New</span><h3>New indicators: CRT and Volume Flow</h3><p>Candle Range Theory with bigger-timeframe ranges and a results table, and the full Volume Flow Indicator.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=crt">Try it on the chart</a><a href="crt-indicator.html">Read the guide</a></div></article></li>
+<li id="u1797277980" data-k="new"><div class="lu-w"><b>15 Dec 2026</b><time datetime="2026-12-15T00:53:00+05:00">00:53</time></div><article><span class="lu-k new">New</span><h3>Quick menu on phones</h3><p>Double tap the chart for a round menu with timeframes, tools, indicators and settings.</p></article></li>
+<li id="u1797260460" data-k="new"><div class="lu-w"><b>14 Dec 2026</b><time datetime="2026-12-14T20:01:00+05:00">20:01</time></div><article><span class="lu-k new">New</span><h3>Log in to keep your drawings</h3><p>With a free account, your drawings and indicators open on every device. The same account works in the Student Portal.</p></article></li>
+<li id="u1797259680" data-k="new"><div class="lu-w"><b class="same">14 Dec 2026</b><time datetime="2026-12-14T19:48:00+05:00">19:48</time></div><article><span class="lu-k new">New</span><h3>Gann indicators</h3><p>Square of 9 levels, automatic Gann Fan, Gann Time Cycles and the Gann Swing Chart.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=gsq9">Try it on the chart</a></div></article></li>
+<li id="u1797251100" data-k="new"><div class="lu-w"><b class="same">14 Dec 2026</b><time datetime="2026-12-14T17:25:00+05:00">17:25</time></div><article><span class="lu-k new">New</span><h3>61 more broker symbols</h3><p>Exotic forex pairs, gold and silver crosses, base metals, more indices, natural gas and farm commodities.</p></article></li>
+<li id="u1797245700" data-k="new"><div class="lu-w"><b class="same">14 Dec 2026</b><time datetime="2026-12-14T15:55:00+05:00">15:55</time></div><article><span class="lu-k new">New</span><h3>Live broker prices</h3><p>Gold, silver, forex, indices, oil and DXY now come from the FP Markets feed, so candles match MT5 closely.</p></article></li>
+<li id="u1797186360" data-k="new"><div class="lu-w"><b>13 Dec 2026</b><time datetime="2026-12-13T23:26:00+05:00">23:26</time></div><article><span class="lu-k new">New</span><h3>Volume Profile, TPO and Renko charts</h3><p>Visible range, session and fixed Volume Profile, Market Profile, unlimited alerts, and Renko, Range, Line Break, Kagi and Point &amp; Figure charts.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=vp_vr">Try it on the chart</a></div></article></li>
+<li id="u1797178680" data-k="new"><div class="lu-w"><b class="same">13 Dec 2026</b><time datetime="2026-12-13T21:18:00+05:00">21:18</time></div><article><span class="lu-k new">New</span><h3>SMC Teacher Mode</h3><p>Structure, liquidity and order blocks marked for you. Click any label for a short lesson about it.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=smc_tm">Try it on the chart</a></div></article></li>
+<li id="u1797060000" data-k="improved"><div class="lu-w"><b>12 Dec 2026</b><time datetime="2026-12-12T12:20:00+05:00">12:20</time></div><article><span class="lu-k improved">Improved</span><h3>Full settings for every drawing</h3><p>Double-click a drawing for its settings: Fibonacci levels, exact coordinates, timeframes where it shows, and text.</p></article></li>
+<li id="u1797045900" data-k="improved"><div class="lu-w"><b class="same">12 Dec 2026</b><time datetime="2026-12-12T08:25:00+05:00">08:25</time></div><article><span class="lu-k improved">Improved</span><h3>Long and Short position tools redesigned</h3><p>Target, stop and P&amp;L on the chart, drag handles, and account size and risk percent in the settings.</p></article></li>
+<li id="u1796907720" data-k="new"><div class="lu-w"><b>10 Dec 2026</b><time datetime="2026-12-10T18:02:00+05:00">18:02</time></div><article><span class="lu-k new">New</span><h3>Chart Analysis panel</h3><p>Trend, market structure, key levels, liquidity and FVG of the open chart in plain words, in English and Urdu. For learning, not a signal.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=analysis">Try it on the chart</a></div></article></li>
+<li id="u1796886480" data-k="new"><div class="lu-w"><b class="same">10 Dec 2026</b><time datetime="2026-12-10T12:08:00+05:00">12:08</time></div><article><span class="lu-k new">New</span><h3>SMC, ICT, VSA and 113 more indicators</h3><p>Smart Money, ICT, volume spread and supply-demand tools plus many popular favourites, all free.</p><div class="lu-a"><a class="lu-try" href="chart.html?symbol=XAUUSDSPOT&amp;tf=15m&amp;ind=smc_ms">Try it on the chart</a></div></article></li>
+<li id="u1796831880" data-k="new"><div class="lu-w"><b>9 Dec 2026</b><time datetime="2026-12-09T20:58:00+05:00">20:58</time></div><article><span class="lu-k new">New</span><h3>Several charts, layouts and templates</h3><p>Open up to 4 charts together, make your own timeframes, and save chart layouts and indicator sets.</p><div class="lu-a"><a class="lu-try" href="chart.html?go=layout">Try it on the chart</a></div></article></li>
+<li id="u1796816520" data-k="new"><div class="lu-w"><b class="same">9 Dec 2026</b><time datetime="2026-12-09T16:42:00+05:00">16:42</time></div><article><span class="lu-k new">New</span><h3>80+ drawing tools</h3><p>Lines, channels, pitchforks, Fibonacci, Gann, patterns, shapes and notes, with a favourites bar.</p></article></li>
+</ol></section><section class="lu-m"><h2>November 2026</h2><ol>
+<li id="u1796050260" data-k="new"><div class="lu-w"><b>30 Nov 2026</b><time datetime="2026-11-30T19:51:00+05:00">19:51</time></div><article><span class="lu-k new">New</span><h3>The free QFT live chart is online</h3><p>The first version: a free gold chart in the browser, with no sign-up needed.</p><div class="lu-a"><a href="xauusd-live-chart.html">Read the guide</a></div></article></li></ol></section><!--/LU--></div>
+<p class="lu-none" id="lun" hidden>No update matches. Try a shorter word.</p>
+<section class="lu-q"><h2>Questions</h2><details><summary>Is the QFT live chart free?</summary><p>Yes. The chart, all its indicators, the drawing tools, alerts and Bar Replay are free. A free account is only needed to keep your drawings and indicators on every device.</p></details><details><summary>How do I see new features on the chart itself?</summary><p>Press the megaphone button in the bar on the right side of the chart (on phones it is in the top toolbar). It lists the newest updates, and a red dot appears when there is something you have not seen.</p></details><details><summary>I do not see a new feature. What should I do?</summary><p>Refresh the chart page once. If you use the app, close it fully and open it again. The newest version loads by itself.</p></details><details><summary>Can I ask for an indicator or report a problem?</summary><p>Yes. Send it on the feedback page or on WhatsApp with a picture of your chart. Several indicators and fixes on this page came from our members.</p></details>
+<p style="margin-top:20px">See also: <a href="xauusd-live-chart.html">about the free live chart</a>, <a href="free-bar-replay.html">free Bar Replay</a>, <a href="free-tradingview-alternative-tutorial.html">video tutorial</a>, <a href="feedback.html">feedback page</a>, and <a href="updates.html">updates of the Replay Simulator and Trade Assistant</a>.</p></section>
+</div>
+</main>
+
+<footer class="qf"><div class="qf-in"><style id="qf-css">
+footer.qf{background:#2a0a10;color:#d9b9be;border-top:3px solid #e7b94f;padding:22px 0 0;font-size:13.5px;line-height:1.4;--ink:#fff;--muted:#d9b9be;--line:#4a1a22}
+footer.qf .qf-in{max-width:1200px;margin:0 auto;padding:0 20px 12px}
+footer.qf a{color:#f3e6e8;text-decoration:none}footer.qf a:hover{color:#e7b94f}
+.qf-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 1fr;gap:18px 22px}
+.qf-brand .qf-logo{display:inline-flex;align-items:center;gap:8px;color:#fff;font:800 17px/1 "Saira Condensed","Saira FB",Arial,sans-serif;letter-spacing:.3px;text-transform:uppercase}
+.qf-brand img{width:34px;height:34px;border-radius:50%}
+.qf-brand p{margin:8px 0 8px;color:#d9b9be;max-width:300px;font-size:13px}
+.qf-contact{display:grid;gap:3px;margin:0 0 9px;padding:0;list-style:none}
+.qf-contact a{display:inline-flex;align-items:center;gap:7px}
+.qf-contact svg,.qf-soc svg{width:14px;height:14px;fill:currentColor;flex:none}
+.qf-soc{display:flex;gap:7px}
+.qf-soc a{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.qf-soc a:hover{background:#e7b94f;color:#2a0a10;border-color:#e7b94f}
+.qf-col h3{margin:2px 0 8px;color:#e7b94f;font:700 12px/1.2 "Source Sans 3",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.qf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.qf-col a{color:#ecd9dc}
+.qf-disc{margin:16px 0 0;padding:9px 0;border-top:1px solid rgba(255,255,255,.1);color:#c9a6ac;font-size:12px}
+.qf-bot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 18px;padding:9px 0 0;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#c9a6ac}
+.qf-bot nav{display:flex;flex-wrap:wrap;gap:4px 14px}.qf-bot a{color:#d9b9be}
+footer.qf .legal{margin:5px 0 0!important;font-size:12px!important;line-height:1.4}
+@media(max-width:980px){.qf-grid{grid-template-columns:1fr 1fr 1fr}.qf-brand{grid-column:1/-1}}
+@media(max-width:600px){.qf-grid{grid-template-columns:1fr 1fr;gap:14px 14px}footer.qf{padding-top:18px}footer.qf .qf-in{padding-bottom:84px}.qf-bot{flex-direction:column;align-items:flex-start}}
+</style><div class="qf-grid"><div class="qf-brand"><a class="qf-logo" href="/"><img src="/logo-128.webp" alt="Qazi Forex Tips logo" width="46" height="46" loading="lazy">Qazi Forex Tips</a><p>Free forex and Gold (XAUUSD) trading education in Urdu and Hindi by Dr. Qazi Abdul Basit, since 2013.</p><ul class="qf-contact"><li><a href="https://wa.me/923236700010" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1.1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.5Z"/></svg>+92-323-6700010</a></li><li><a href="mailto:info@qaziforextips.com"><svg viewBox="0 0 24 24"><path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-13Zm2.2.5 7.8 6.2L19.8 6H4.2ZM20 7.9l-8 6.3-8-6.3V18h16V7.9Z"/></svg>info@qaziforextips.com</a></li></ul><div class="qf-soc"><a href="https://www.youtube.com/@QaziForexTips" rel="me noopener" target="_blank" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15V9l5.8 3-5.8 3Z"/></svg></a><a href="https://www.facebook.com/groups/qaziforextips" rel="me noopener" target="_blank" aria-label="Facebook group"><svg viewBox="0 0 24 24"><path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.6L14 1.5c-4 0-4.8 3-4.8 4.9v2.1H6.5v4h2.7V22.5H14V12.5h3.3l.4-4H14Z"/></svg></a><a href="https://x.com/qaziforextips" rel="me noopener" target="_blank" aria-label="X (Twitter) @qaziforextips"><svg viewBox="0 0 24 24"><path d="M17.8 2.5h3.3l-7.2 8.2 8.5 10.8h-6.6l-5.2-6.6-5.9 6.6H1.4l7.7-8.8L1 2.5h6.8l4.7 6 5.3-6Zm-1.2 17h1.8L6.6 4.3H4.7l11.9 15.2Z"/></svg></a><a href="https://www.linkedin.com/in/drqaziabdulbasit/" rel="me noopener" target="_blank" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.5h4v12H3v-12Zm6.5 0h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6v6.3h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.5-2.1 2.9v5.7h-4v-12Z"/></svg></a></div></div><div class="qf-col"><h3>Learn</h3><ul><li><a href="/youtube.html">All free courses</a></li><li><a href="/forex-basics-course.html">Forex course for beginners in Urdu</a></li><li><a href="/free-forex-course-price-action-batch.html">Best free forex course in Pakistan</a></li><li><a href="/smc-course.html">SMC course in Urdu</a></li><li><a href="/supply-demand-course.html">Supply and demand course in Urdu</a></li><li><a href="/forex-roadmap.html">Forex roadmap</a></li><li><a href="/group-qa.html">Forex Sawal Jawab</a></li></ul></div><div class="qf-col"><h3>Free tools</h3><ul><li><a href="/free-mt5-tools.html">Free MT4/MT5 indicators</a></li><li><a href="/forex-calculators.html">Forex calculators</a></li><li><a href="/smc-market-scanner.html">SMC market scanner</a></li><li><a href="/xauusd-live-chart.html">Gold live chart</a></li><li><a href="/forex-app.html">Free forex &amp; gold app</a></li><li><a href="/simulator.html">Replay Simulator</a></li><li><a href="/trade-assistant.html">Trade Assistant</a></li><li><a href="/academy.html">Student Portal</a></li></ul></div><div class="qf-col"><h3>Live rates in PKR</h3><ul><li><a href="/gold-rate-pakistan.html">Gold rate in Pakistan</a></li><li><a href="/silver-rate-pakistan.html">Silver rate</a></li><li><a href="/dollar-rate-pakistan.html">Dollar rate</a></li><li><a href="/bitcoin-price-pakistan.html">Bitcoin price</a></li><li><a href="/gold-rate-history-pakistan.html">Gold rate history</a></li><li><a href="/silver-rate-history-pakistan.html">Silver rate history</a></li><li><a href="/usd-to-pkr-history.html">Dollar rate history</a></li></ul></div><div class="qf-col"><h3>Qazi Forex Tips</h3><ul><li><a href="/about.html">About Dr. Qazi</a></li><li><a href="/best-forex-mentor-pakistan.html">Best forex mentor in Pakistan</a></li><li><a href="/forex-group-pakistan.html">Best forex group in Pakistan</a></li><li><a href="/feedback.html">Student feedback</a></li><li><a href="/updates.html">What's new</a></li><li><a href="/index.html#faq">FAQ</a></li><li><a href="/contact.html">Contact</a></li></ul></div></div><p class="qf-disc" id="disc">Trading forex and gold involves high risk. Content is for education only and is not financial advice. Past or backtest results do not guarantee future results.</p><div class="qf-bot"><span id="fname">© 2026 Qazi Forex Tips · WhatsApp +92-323-6700010 · info@qaziforextips.com</span><nav aria-label="Legal"><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/risk-disclaimer.html">Risk Disclaimer</a><a href="/licence-policy.html">Licence &amp; Refund Policy</a></nav></div><!--MENTOR--><p class="legal" style="font-size:13px;color:var(--muted);margin-top:6px">Learn with Dr. Qazi Abdul Basit: <a href="best-forex-mentor-pakistan.html" style="color:inherit">Best forex mentor in Pakistan</a> · <a href="forex-group-pakistan.html" style="color:inherit">Best forex group in Pakistan</a> · <a href="free-forex-course-price-action-batch.html" style="color:inherit">Best free forex course in Pakistan</a> · <a href="forex-basics-course.html" style="color:inherit">Forex course for beginners in Urdu</a></p><!--/MENTOR--></div></footer>
+
+<a class="wa-float" id="waFloat" href="#contact" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+
+<script src="content.js?v=20261224b"></script>
+<script>
+(function(){
+  var S = window.SITE || {}, B = S.brand || {};
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
+  var wa = "https://wa.me/" + String(B.whatsapp || "").replace(/\D/g, "");
+  ["waTop","waFloat"].forEach(function(id){ var e = $(id); if (e) e.href = wa; });
+  var nav = $("nav"), menu = $("menu");
+  menu.addEventListener("click", function(){ var o = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", o); });
+
+  /* search, filter and Urdu (the English list is in the page itself) */
+  var LI = [].slice.call(document.querySelectorAll(".lu-m li")), F = "", UR = null;
+  function show(){ var q = $("luq").value.trim().toLowerCase().split(/\s+/), n = 0;
+    LI.forEach(function(li){ var t = li.textContent.toLowerCase() + " " + (li._en || ""), ok = (!F || li.getAttribute("data-k") === F) && q.every(function(w){ return t.indexOf(w) >= 0; }); li.hidden = !ok; if (ok) n++; li.style.display = ok ? "" : "none"; });
+    document.querySelectorAll(".lu-m").forEach(function(m){ m.style.display = m.querySelector("li:not([hidden])") ? "" : "none"; }); $("lun").hidden = n > 0; }
+  $("luq").addEventListener("input", show);
+  $("luf").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; F = b.getAttribute("data-f"); [].forEach.call(this.children, function(x){ x.setAttribute("aria-pressed", String(x === b)); }); show(); });
+  function lang(on){ LI.forEach(function(li){ var h = li.querySelector("h3"), p = li.querySelector("p"), x = UR[li.id.slice(1)]; if (!li._h){ li._h = h.textContent; li._p = p.textContent; li._en = (li._h + " " + li._p).toLowerCase(); } if (!x) return; h.textContent = on ? x.hu : li._h; p.textContent = on ? x.du : li._p; }); $("lul-list").classList.toggle("lu-ur", on); $("lul").setAttribute("aria-pressed", String(on)); $("lul").textContent = on ? "English" : "اردو"; show(); }
+  $("lul").addEventListener("click", function(){ var on = !$("lul-list").classList.contains("lu-ur"); if (UR) { lang(on); return; } fetch("/data/chart-updates.json", { cache: "no-cache" }).then(function(r){ return r.json(); }).then(function(a){ UR = {}; a.forEach(function(x){ UR[x.t] = x; }); lang(on); }).catch(function(){}); });
+
+  $("fname").textContent = "© " + new Date().getFullYear() + " " + (B.name || "Qazi Forex Tips") + " · WhatsApp " + (B.whatsapp || "") + (B.email ? " · " + B.email : "");
+  $("disc").textContent = S.disclaimer || "";
+  /* light / dark switch (dark is the default; the choice is remembered) */
+  (function(){
+    var btn = document.getElementById("themeBtn"), root = document.documentElement, meta = document.querySelector('meta[name="theme-color"]');
+    function sync(){ var light = root.getAttribute("data-theme") === "light"; btn.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode"); if (meta) meta.setAttribute("content", light ? "#7a1426" : "#0d1220"); }
+    btn.addEventListener("click", function(){
+      var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("qft-theme", next); } catch (e) {}
+      sync(); window.dispatchEvent(new Event("resize"));
+    });
+    sync();
+  })();
+})();
+</script>
+<!--WAM--><script src="wa-menu.js" defer></script><!--/WAM-->
+<script src="/app-shell.js?v=17" defer></script>
+</body>
+</html>

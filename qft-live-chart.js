@@ -7168,6 +7168,31 @@
     function boot() { if (window.QFTNW) { window.QFTNW.open(API); return; } if (boot.busy) return; boot.busy = 1; var sc = document.createElement("script"); sc.src = "/qft-news.min.js?v=1"; sc.async = true; sc.onload = function () { boot.busy = 0; if (window.QFTNW) window.QFTNW.open(API); }; sc.onerror = function () { boot.busy = 0; np.innerHTML = '<p style="padding:16px">News could not load. Check your internet and open it again.</p>'; }; document.head.appendChild(sc); }
   })();
 
+  /* ---------- What's new (2 Jan 2027): the list is inside /qft-whatsnew.js, loaded on the first press. WNT = time of the newest update, written by .github/scripts/build-updates.py ---------- */
+  (function () {
+    if (SLOT || !root.getAttribute("data-home")) return;
+    var WNT = 1798866720, WO = false, bodyEl = $(".qlc-body"), rs = bodyEl.querySelector(".qlc-rstrip"), wp = document.createElement("aside"); wp.className = "qlc-nw qlc-wn"; wp.hidden = true; bodyEl.insertBefore(wp, rs);
+    var ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h3l9 4.5v-15L8 9H5a1 1 0 0 0-1 1zM8 15l1.5 5H12l-1.3-3.7M20 10.5v3"/></svg><i></i>';
+    var L = [rs, $(".qlc-nwb")].map(function (at, i) { if (!at) return null; var b = document.createElement("button"); b.type = "button"; b.title = "What's new on the live chart"; b.setAttribute("aria-label", "What's new"); b.setAttribute("aria-pressed", "false"); b.innerHTML = ICO; if (i) { b.className = "qlc-nwb qlc-wnb"; at.parentNode.insertBefore(b, at.nextSibling); } else { b.setAttribute("data-rs", "wn"); b.className = "qlc-wnb"; at.insertBefore(b, at.querySelector('[data-rs="full"]')); } b.addEventListener("click", function (e) { e.stopPropagation(); show(!WO); }); return b; });
+    var st = document.createElement("style"); st.textContent = "#qlc .qlc-wnb{position:relative}#qlc .qlc-wnb>i{display:none;position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#f23645;box-shadow:0 0 0 2px var(--surface)}#qlc .qlc-wnb.un>i{display:block}"; document.head.appendChild(st);
+    function each(f) { L.forEach(function (b) { if (b) f(b); }); }
+    function seen() { return +store("qlc-wn") || 0; }
+    each(function (b) { b.classList.toggle("un", seen() < WNT); });
+    var h0 = window.__qlcNwHide, h1 = window.__qlcCmHide, off = function () { if (WO) show(false); };
+    window.__qlcNwHide = function () { if (h0) h0(); off(); }; window.__qlcCmHide = function () { if (h1) h1(); off(); };
+    function show(on) { if (on === WO) return; WO = on; wp.hidden = !on; each(function (b) { b.classList.toggle("on2", on); b.setAttribute("aria-pressed", String(on)); });
+      if (on) { if (wlOpen) wlToggle(false); if (dwOpen) dwToggle(false); if (h0) h0(); if (h1) h1(); if (window.__qlcAnHide) window.__qlcAnHide(); boot(); }
+      try { chart.resize(box.clientWidth, box.clientHeight); } catch (e) {} dirty = true; }
+    function go(a) { var k = String(a).split(":"), press = function (q) { var b = root.querySelector(q); if (b) b.click(); }; if (matchMedia("(max-width:760px)").matches) show(false);
+      if (k[0] === "ind" && SDEF[k[1]]) { var on = STD.some(function (s) { return s.t === k[1]; }); if (!on) { STD.push(stNew(k[1])); stRebuild(); } toastMsg(SDEF[k[1]].sh + (on ? " is already on your chart." : " added to your chart. Open its settings from its name at the top left.")); }
+      else if (k[0] === "alerts") alOpen(); else if (k[0] === "replay") press(".qlc-rpb:not(.on2)"); else if (k[0] === "layout") setTimeout(function () { press('[data-act="lay"]'); }, 0); else if (k[0] === "community") press(".qlc-qcyb"); else if (k[0] === "news") press('.qlc-nwb:not(.qlc-wnb)'); else if (k[0] === "analysis") press(".qlc-anb"); }
+    var API = { el: wp, lang: function () { return lang; }, go: go, close: function () { show(false); } };
+    function opened() { var s = seen(); window.QFTWN.open(API, s); store("qlc-wn", String(WNT)); each(function (b) { b.classList.remove("un"); }); }
+    function boot() { if (window.QFTWN) { opened(); return; } if (boot.busy) return; boot.busy = 1; var sc = document.createElement("script"); sc.src = "/qft-whatsnew.min.js?v=" + WNT; sc.async = true; sc.onload = function () { boot.busy = 0; if (window.QFTWN && WO) opened(); }; sc.onerror = function () { boot.busy = 0; wp.innerHTML = '<p style="padding:16px">This list could not load. Check your internet and open it again.</p>'; }; document.head.appendChild(sc); }
+    /* link from the updates page: chart.html?go=replay (once; a refresh does not repeat it) */
+    var q = qs.get("go"); if (q === "updates" || /^(alerts|replay|layout|community|news|analysis)$/.test(q)) { try { qs.delete("go"); history.replaceState(history.state, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash); } catch (e) {} (function w(n) { if (raw.length || n > 40) { if (q === "updates") show(true); else go(q); } else setTimeout(function () { w(n + 1); }, 300); })(0); }
+  })();
+
   /* ---------- QFT Chart Analyst: rule-based, educational read of the open chart (no AI, no signals) ---------- */
   (function () {
     var AO = false, aLines = [], aCs = null, aKey = "", aLang = "", aRes = null, showLv = store("qlc-anl") !== "0";
