@@ -33,6 +33,12 @@
 .mr .v b.fu{background:rgba(32,170,110,.22)}.mr .v b.fd{background:rgba(214,49,47,.2)}
 .mkst{width:30px;height:30px;display:grid;place-items:center;flex:none;color:var(--mu);font-size:19px;line-height:1;border-radius:8px;-webkit-tap-highlight-color:transparent}
 .mkst.on{color:#d4a017}
+.mkst{position:relative}.mkst::after{content:"";position:absolute;inset:-9px -8px}
+.addb{display:block;width:100%;padding:14px 0;border-top:1px solid var(--ln);font-weight:700;font-size:14.5px;color:var(--ink);text-align:center}
+.addh{display:flex;gap:9px;align-items:center;padding:11px 0}
+.addh input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--card2);color:var(--ink)}
+.addh button{flex:none;font-weight:700;font-size:14px;padding:9px 15px;border-radius:10px;background:var(--m);color:#fff}
+.gh{font-size:12.5px;font-weight:700;color:var(--mu);padding:12px 0 6px;border-top:1px solid var(--ln)}.gh+.mr{border-top:0}
 .lv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--up);margin-right:5px;vertical-align:1px;animation:lvp 1.6s ease-in-out infinite}
 @keyframes lvp{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.lv{animation:none}}
 .mst{font-size:12.5px;color:var(--mu);margin:2px 4px 10px;display:flex;justify-content:space-between;gap:8px}
@@ -57,14 +63,15 @@
   <a class="card" data-setups href="/qft-app-setups.html"></a>
   <div class="mst"><span id="mst"></span><span id="mtm"></span></div>
   <section class="card mk" id="list"><div class="skr skel"></div><div class="skr skel"></div><div class="skr skel"></div><div class="skr skel"></div></section>
-  <p class="note" id="hint" data-t="hint">Tap ☆ to add a market to My list. Tap a market to open its live chart.</p>
+  <p class="note" id="hint">Tap ☆ to add a market to My list. Tap a market to open its live chart.</p>
   <p class="note" data-t="note">Prices are indicative (broker feed) and can differ slightly from your broker. Change is against the previous day's close.</p>
 </main>
 <script>
 window.QFT_UR={title:"مارکیٹس",sub:"لائیو قیمتیں · چارٹ کے لیے ٹیپ کریں",g_fav:"★ میری لسٹ",g_fx:"فاریکس",g_mt:"میٹلز اور آئل",g_ix:"انڈیکس",g_cr:"کرپٹو",
+add:"+ مارکیٹ شامل کریں",done:"ہو گیا",find:"تلاش کریں، مثلاً EURUSD",none:"یہ مارکیٹ نہیں ملی۔",hintfav:"نئی مارکیٹ کے لیے + والا بٹن دبائیں۔ ہٹانے کے لیے ★ دبائیں۔",
 hint:"کسی مارکیٹ کو میری لسٹ میں ڈالنے کے لیے ☆ دبائیں۔ لائیو چارٹ کے لیے مارکیٹ پر ٹیپ کریں۔",
 note:"قیمتیں بروکر فیڈ سے ہیں اور آپ کے بروکر سے تھوڑی مختلف ہو سکتی ہیں۔ تبدیلی پچھلے دن کے کلوز کے مقابلے میں ہے۔",
-live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ): آخری قیمتیں",wait:"قیمتیں آ رہی ہیں…",empty:"آپ کی لسٹ خالی ہے۔ کسی بھی سیکشن میں ☆ دبائیں۔",off:"انٹرنیٹ یا فیڈ نہیں مل رہی، دوبارہ کوشش ہو رہی ہے…"};
+live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ): آخری قیمتیں",wait:"قیمتیں آ رہی ہیں…",empty:"آپ کی لسٹ خالی ہے۔ نیچے والے بٹن سے مارکیٹ شامل کریں۔",off:"انٹرنیٹ یا فیڈ نہیں مل رہی، دوبارہ کوشش ہو رہی ہے…"};
 </script>
 <script src="/qft-app.js?v=7"></script>
 <script>
@@ -92,24 +99,35 @@ live:"لائیو",closed:"فاریکس مارکیٹ بند ہے (ویک اینڈ
   function saveFav(){A.ls.set("qft-mk-fav",JSON.stringify(FAV));}
   function dp(id,d){if(BY[id]&&BY[id][3]==="cr")return /^(DOGE|XRP)/.test(id)?4:2;if(d!=null&&d>=0)return Math.min(d,5);if(/JPY$/.test(id))return 3;if(/^(DOGE|XRP)/.test(id))return 4;if(/USD$/.test(id)&&id.length===6&&!/^X/.test(id))return 5;return 2;}
   function fmt(v,n){return(+v).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});}
-  function rows(){
+  var ADD=false; /* ADD = the "Add market" view inside My list: every market with its star, and a search box */
+  function row(id){var m=BY[id],on=FAV.indexOf(id)>=0;
+    return '<div class="mr" data-id="'+id+'"><a href="/chart.html?symbol='+id+'"><span class="ic '+m[5]+'">'+A.esc(m[4])+'</span><span class="n"><b>'+A.esc(m[1])+'</b><small>'+A.esc(m[2])+'</small></span>'+
+      '<span class="v"><b class="num" data-p>—</b><span data-c></span></span></a><button type="button" class="mkst'+(on?' on':'')+'" data-st="'+id+'" aria-label="'+(on?"Remove from My list":"Add to My list")+'">'+(on?"★":"☆")+'</button></div>';}
+  function hint(){$("hint").textContent=G==="fav"&&!ADD?A.t("hintfav","Tap + Add market to add a pair, or ★ to remove one. Tap a market to open its live chart."):A.t("hint","Tap ☆ to add a market to My list. Tap a market to open its live chart.");}
+  function addList(f){f=(f||"").toUpperCase().replace(/[^A-Z0-9]/g,"");var h="";
+    [["fx","g_fx","Forex"],["mt","g_mt","Metals & Energy"],["ix","g_ix","Indices"],["cr","g_cr","Crypto"]].forEach(function(g){
+      var x=M.filter(function(m){return m[3]===g[0]&&(!f||(m[0]+"|"+m[1]+"|"+m[2]).toUpperCase().replace(/[^A-Z0-9|]/g,"").indexOf(f)>=0);});
+      if(x.length)h+='<div class="gh">'+A.esc(A.t(g[1],g[2]))+'</div>'+x.map(function(m){return row(m[0]);}).join("");});
+    $("adl").innerHTML=h||'<div class="empty">'+A.t("none","No market found.")+'</div>';M.forEach(function(m){paint(m[0]);});}
+  function rows(){hint();
+    if(G==="fav"&&ADD){$("list").innerHTML='<div class="addh"><input type="search" id="adq" autocomplete="off" aria-label="Search markets" placeholder="'+A.esc(A.t("find","Search, e.g. EURUSD"))+'"><button type="button" data-done>'+A.t("done","Done")+'</button></div><div id="adl"></div>';
+      $("adq").addEventListener("input",function(){addList(this.value);});addList("");return;}
     var ids=G==="fav"?FAV.filter(function(k){return BY[k];}):M.filter(function(m){return m[3]===G;}).map(function(m){return m[0];});
-    if(G==="fav"&&!ids.length){$("list").innerHTML='<div class="empty">'+A.t("empty","Your list is empty. Tap ☆ in any section to add a market.")+'</div>';return;}
-    $("list").innerHTML=ids.map(function(id){var m=BY[id],on=FAV.indexOf(id)>=0;
-      return '<div class="mr" data-id="'+id+'"><a href="/chart.html?symbol='+id+'"><span class="ic '+m[5]+'">'+A.esc(m[4])+'</span><span class="n"><b>'+A.esc(m[1])+'</b><small>'+A.esc(m[2])+'</small></span>'+
-        '<span class="v"><b class="num" data-p>—</b><span data-c></span></span></a><button type="button" class="mkst'+(on?' on':'')+'" data-st="'+id+'" aria-label="'+(on?"Remove from My list":"Add to My list")+'">'+(on?"★":"☆")+'</button></div>';}).join("");
-    ids.forEach(paint);
+    $("list").innerHTML=(G==="fav"&&!ids.length?'<div class="empty">'+A.t("empty","Your list is empty. Use the button below to add a market.")+'</div>':ids.map(row).join(""))+
+      (G==="fav"?'<button type="button" class="addb" data-add>'+A.t("add","+ Add market")+'</button>':"");
+    ids.forEach(paint0);
   }
+  function paint0(id){paint(id);}
   function paint(id,fl){var r=$("list").querySelector('.mr[data-id="'+id+'"]');if(!r)return;var q=Q[id];if(!q||!q.p)return;
     var b=r.querySelector("[data-p]"),c=r.querySelector("[data-c]"),n=dp(id,q.d);b.textContent=fmt(q.p,n);
     if(fl){b.classList.remove("fu","fd");void b.offsetWidth;b.classList.add(fl>0?"fu":"fd");setTimeout(function(){b.classList.remove("fu","fd");},650);}
     if(q.ch!=null&&isFinite(q.ch)){c.textContent=(q.ch>=0?"+":"")+q.ch.toFixed(2)+"%";c.className=q.ch>=0?"up":"dn";}}
   function set(id,p,ref,d,ch){var q=Q[id]=Q[id]||{},old=q.p;q.p=+p;if(ref)q.ref=+ref;if(d!=null)q.d=d;q.ch=ch!=null?ch:(q.ref?(q.p/q.ref-1)*100:null);
     paint(id,old&&q.p!==old?(q.p>old?1:-1):0);}
-  $("list").addEventListener("click",function(e){var s=e.target.closest("[data-st]");if(!s)return;e.preventDefault();var id=s.getAttribute("data-st"),i=FAV.indexOf(id);
+  $("list").addEventListener("click",function(e){var ad=e.target.closest("[data-add],[data-done]");if(ad){ADD=ad.hasAttribute("data-add");rows();window.scrollTo(0,0);return;}var s=e.target.closest("[data-st]");if(!s)return;e.preventDefault();var id=s.getAttribute("data-st"),i=FAV.indexOf(id);
     if(i>=0)FAV.splice(i,1);else FAV.push(id);saveFav();if(navigator.vibrate)try{navigator.vibrate(8);}catch(x){}
-    if(G==="fav")rows();else{var on=i<0;s.classList.toggle("on",on);s.textContent=on?"★":"☆";}});
-  $("grp").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;G=b.getAttribute("data-g");A.ls.set("qft-mk-grp",G);
+    if(G==="fav"&&!ADD)rows();else{var on=i<0;s.setAttribute("aria-label",on?"Remove from My list":"Add to My list");s.classList.toggle("on",on);s.textContent=on?"★":"☆";}});
+  $("grp").addEventListener("click",function(e){var b=e.target.closest("button[data-g]");if(!b)return;ADD=false;G=b.getAttribute("data-g");A.ls.set("qft-mk-grp",G);
     $("grp").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});rows();});
   $("grp").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-g")===G);});
 
